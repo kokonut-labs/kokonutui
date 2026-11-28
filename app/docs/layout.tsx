@@ -1,10 +1,10 @@
 import type * as PageTree from "fumadocs-core/page-tree";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import type { Metadata } from "next";
+import { DocsLinkIntent } from "@/components/docs-link-intent";
 import HeaderProSmall from "@/components/landing/header-pro-small";
 import { getParts } from "@/components/landing/home/parts";
 import { LEAF, MONO } from "@/components/landing/home/styles";
-import { SidebarIntentPrefetch } from "@/components/sidebar-intent-prefetch";
 import { isRecentlyUpdatedPage } from "@/lib/changelog";
 import { isProPeekUrl } from "@/lib/pro-peeks";
 import { PRO_SHOWCASE_PAGE } from "@/lib/pro-showcase";
@@ -125,17 +125,29 @@ function withCodes(tree: PageTree.Root): PageTree.Root {
   return { ...tree, children: tree.children.map(visit) };
 }
 
+/** Each page's demo components, so a link can start loading them on hover. */
+function demosByUrl() {
+  const demos: Record<string, string[]> = {};
+  for (const page of source.getPages()) {
+    const list = page.data._exports?.demos;
+    if (Array.isArray(list) && list.length > 0) {
+      demos[page.url] = list as string[];
+    }
+  }
+  return demos;
+}
+
 export default function Layout({ children }: LayoutProps<"/docs">) {
   return (
     <DocsLayout
       {...baseOptions()}
       // The sidebar lists every page. Prefetching each row as it scrolled
       // into view cost about 80 requests per page view, on phones too, so
-      // rows prefetch on hover or focus instead (SidebarIntentPrefetch).
+      // rows prefetch on hover, press or focus instead (DocsLinkIntent).
       sidebar={{ footer: <HeaderProSmall />, prefetch: false }}
       tree={withCodes(source.getPageTree())}
     >
-      <SidebarIntentPrefetch />
+      <DocsLinkIntent demos={demosByUrl()} />
       {children}
     </DocsLayout>
   );
