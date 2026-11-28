@@ -1,14 +1,8 @@
-import type {
-  ExportNamedDeclaration,
-  ImportDeclaration,
-  Program,
-  Statement,
-} from "estree";
+import type { ImportDeclaration, Program, Statement } from "estree";
 import type { Root } from "mdast";
 
 /**
- * Turns a docs page's demo imports into lazy ones, and lists them as the
- * page's `demos` export so a link to the page can start loading them early.
+ * Turns a docs page's demo imports into lazy ones.
  *
  * `lib/source.ts` imports every MDX file, and the bundler gives each page
  * every client component it can reach, so a plain
@@ -76,36 +70,9 @@ function helperImport(): ImportDeclaration {
   };
 }
 
-// `export const demos = ["kokonutui/x", ...]`, read back from the page's
-// exports by the docs layout.
-function demosExport(paths: string[]): ExportNamedDeclaration {
-  return {
-    type: "ExportNamedDeclaration",
-    declaration: {
-      type: "VariableDeclaration",
-      kind: "const",
-      declarations: [
-        {
-          type: "VariableDeclarator",
-          id: { type: "Identifier", name: "demos" },
-          init: {
-            type: "ArrayExpression",
-            elements: paths.map((path) => ({ type: "Literal", value: path })),
-          },
-        },
-      ],
-    },
-    specifiers: [],
-    source: null,
-    attributes: [],
-  };
-}
-
 export function remarkLazyDemos() {
   return (tree: Root) => {
     let helperAdded = false;
-    let lastProgram: Program | undefined;
-    const paths: string[] = [];
 
     for (const child of tree.children) {
       if (child.type !== "mdxjsEsm") {
@@ -123,7 +90,6 @@ export function remarkLazyDemos() {
           return statement;
         }
         changed = true;
-        paths.push(found.path);
         return lazyConst(found.local, found.path);
       });
       if (!changed) {
@@ -133,9 +99,6 @@ export function remarkLazyDemos() {
       // page's Markdown version should show; only the compiled code changes.
       program.body = helperAdded ? body : [helperImport(), ...body];
       helperAdded = true;
-      lastProgram = program;
     }
-
-    lastProgram?.body.push(demosExport([...new Set(paths)]));
   };
 }
