@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import HeaderProSmall from "@/components/landing/header-pro-small";
 import { getParts } from "@/components/landing/home/parts";
 import { LEAF, MONO } from "@/components/landing/home/styles";
-import { SidebarIntentPrefetch } from "@/components/sidebar-intent-prefetch";
 import { isRecentlyUpdatedPage } from "@/lib/changelog";
 import { isProPeekUrl } from "@/lib/pro-peeks";
 import { PRO_SHOWCASE_PAGE } from "@/lib/pro-showcase";
@@ -129,13 +128,11 @@ export default function Layout({ children }: LayoutProps<"/docs">) {
   return (
     <DocsLayout
       {...baseOptions()}
-      // The sidebar lists every page. Prefetching each row as it scrolled
-      // into view cost about 80 requests per page view, on phones too, so
-      // rows prefetch on hover or focus instead (SidebarIntentPrefetch).
-      sidebar={{ footer: <HeaderProSmall />, prefetch: false }}
+      // Rows keep Next's default prefetch: the ones on screen are fetched in
+      // the background (about 20, 10 KB each), so a click doesn't wait.
+      sidebar={{ footer: <HeaderProSmall /> }}
       tree={withCodes(source.getPageTree())}
     >
-      <SidebarIntentPrefetch />
       {children}
     </DocsLayout>
   );
