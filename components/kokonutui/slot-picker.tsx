@@ -27,6 +27,13 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * A Notionists face by Zoish (CC0), drawn by DiceBear from the name. It sits
+ * over the initials, so they still show if the image can't load.
+ */
+const face = (name: string) =>
+  `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`;
+
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 /** Meetings start on the quarter hour. */
 const STEP = 15;
@@ -529,8 +536,13 @@ export default function SlotPicker({
       )}
     >
       <div className="flex items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sky-100 font-medium text-sky-700 text-xs dark:bg-sky-500/15 dark:text-sky-300">
+        <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100 font-medium text-sky-700 text-xs dark:bg-sky-500/15 dark:text-sky-300">
           {initials}
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 rounded-full bg-center bg-cover"
+            style={{ backgroundImage: face(host.name) }}
+          />
         </span>
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100">

@@ -15,6 +15,13 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { type ReactNode, useId, useState } from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * A Notionists face by Zoish (CC0), drawn by DiceBear from the name. It sits
+ * over the initials, so they still show if the image can't load.
+ */
+const face = (name: string) =>
+  `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`;
+
 /** A span of hours in the day, e.g. [9.5, 11] for 9:30 to 11:00. */
 type Span = [number, number];
 
@@ -532,7 +539,7 @@ function Avatar({
   return (
     <span
       className={cn(
-        "flex size-6 items-center justify-center rounded-full font-semibold text-[9.5px]",
+        "relative flex size-6 items-center justify-center overflow-hidden rounded-full font-semibold text-[9.5px]",
         tone === "you"
           ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
           : "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-200"
@@ -540,6 +547,11 @@ function Avatar({
       title={person.name}
     >
       {person.initials}
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 rounded-full bg-center bg-cover"
+        style={{ backgroundImage: face(person.name) }}
+      />
     </span>
   );
 }

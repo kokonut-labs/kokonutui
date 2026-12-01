@@ -29,6 +29,13 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * A Notionists face by Zoish (CC0), drawn by DiceBear from the name. It sits
+ * over the initials, so they still show if the image can't load.
+ */
+const face = (name: string) =>
+  `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`;
+
 export interface SwipeTabItem {
   id: string;
   title: string;
@@ -210,8 +217,13 @@ const DEFAULT_TABS: SwipeTabItem[] = [
       <ul className="flex flex-col gap-3">
         {MEMBERS.map(([initials, name, role]) => (
           <li className="flex items-center gap-3" key={name}>
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-zinc-100 font-medium text-[11px] text-zinc-600 dark:bg-zinc-900 dark:text-zinc-300">
+            <span className="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-100 font-medium text-[11px] text-zinc-600 dark:bg-zinc-900 dark:text-zinc-300">
               {initials}
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 rounded-full bg-center bg-cover"
+                style={{ backgroundImage: face(name) }}
+              />
             </span>
             <span className="flex-1 truncate text-sm text-zinc-800 dark:text-zinc-200">
               {name}

@@ -46,12 +46,21 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * A Notionists face by Zoish (CC0), drawn by DiceBear from the name. It sits
+ * over the initials, so they still show if the image can't load.
+ */
+const face = (name: string) =>
+  `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`;
+
 export interface Account {
   id: string;
   name: string;
   email: string;
   /** Shown in the avatar. Defaults to the first letters of `name`. */
   initials?: string;
+  /** Draws a Notionists face from `name` over the initials, for a person rather than a workspace. */
+  face?: boolean;
   /** Plain label shown in the menu header, such as "Pro". */
   plan?: string;
 }
@@ -92,7 +101,13 @@ interface ProfileDropdownProps
 }
 
 const SAMPLE_ACCOUNTS: Account[] = [
-  { id: "personal", name: "Maya Ortega", email: "maya@ortega.me", plan: "Pro" },
+  {
+    id: "personal",
+    name: "Maya Ortega",
+    email: "maya@ortega.me",
+    plan: "Pro",
+    face: true,
+  },
   {
     id: "studio",
     name: "Fieldwork Studio",
@@ -264,6 +279,12 @@ function Avatar({
       )}
     >
       {initialsOf(account)}
+      {account.face ? (
+        <span
+          className="absolute inset-0 rounded-full bg-center bg-cover"
+          style={{ backgroundImage: face(account.name) }}
+        />
+      ) : null}
       {dot ? (
         <span
           className={cn(
