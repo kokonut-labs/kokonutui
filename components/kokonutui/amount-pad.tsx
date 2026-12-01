@@ -28,6 +28,13 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * A Notionists face by Zoish (CC0), drawn by DiceBear from the name. It sits
+ * over the initials, so they still show if the image can't load.
+ */
+const face = (name: string) =>
+  `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`;
+
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const MAX_WHOLE_DIGITS = 7;
 const DIGIT = /^\d$/;
@@ -309,8 +316,13 @@ export default function AmountPad({
       onKeyDown={onKeyDown}
     >
       <div className="flex items-center gap-3">
-        <span className="flex size-9 items-center justify-center rounded-full bg-orange-100 font-medium text-orange-700 text-xs dark:bg-orange-500/15 dark:text-orange-300">
+        <span className="relative flex size-9 items-center justify-center overflow-hidden rounded-full bg-orange-100 font-medium text-orange-700 text-xs dark:bg-orange-500/15 dark:text-orange-300">
           {initials}
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 rounded-full bg-center bg-cover"
+            style={{ backgroundImage: face(recipient.name) }}
+          />
         </span>
         <div className="min-w-0 leading-tight">
           <p className="text-xs text-zinc-500 dark:text-zinc-400">Send to</p>

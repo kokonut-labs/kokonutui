@@ -31,6 +31,13 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * A Notionists face by Zoish (CC0), drawn by DiceBear from the name. It sits
+ * over the initials, so they still show if the image can't load.
+ */
+const face = (name: string) =>
+  `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`;
+
 /** Horizontal pixels of drag per step when scrubbing the number. */
 const SCRUB_STEP_PX = 24;
 /** Furthest the number stretches past a bound, however far you pull. */
@@ -46,7 +53,7 @@ const SNAP_BACK = { type: "spring", stiffness: 600, damping: 32 } as const;
 export interface TeamMember {
   id: string;
   name: string;
-  /** Optional photo. Without it the avatar shows the member's initials. */
+  /** Optional photo. Without it the avatar is a Notionists face over the member's initials. */
   avatarUrl?: string;
 }
 
@@ -175,7 +182,7 @@ function RollingText({
 
 function SeatAvatar({ seat, index }: { seat: Seat; index: number }) {
   const base =
-    "flex size-10 items-center justify-center overflow-hidden rounded-full ring-2 ring-white dark:ring-zinc-900";
+    "relative flex size-10 items-center justify-center overflow-hidden rounded-full ring-2 ring-white dark:ring-zinc-900";
 
   if (seat.avatarUrl) {
     return (
@@ -213,6 +220,11 @@ function SeatAvatar({ seat, index }: { seat: Seat; index: number }) {
       style={{ "--hue": getHue(seat.name) } as CSSProperties}
     >
       {getInitials(seat.name)}
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 rounded-full bg-center bg-cover"
+        style={{ backgroundImage: face(seat.name) }}
+      />
     </span>
   );
 }

@@ -15,6 +15,13 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * A Notionists face by Zoish (CC0), drawn by DiceBear from the name. It sits
+ * over the initials, so they still show if the image can't load.
+ */
+const face = (name: string) =>
+  `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`;
+
 export interface HandoffAgent {
   name: string;
   initials: string;
@@ -286,7 +293,7 @@ export default function AIHandoff({
                         <motion.span
                           animate={{ opacity: picking && i > 0 ? 0.25 : 1 }}
                           className={cn(
-                            "-ml-1 flex size-6 items-center justify-center rounded-full font-semibold text-[10px] ring-2 transition-[box-shadow] duration-200 first:ml-0",
+                            "relative -ml-1 flex size-6 items-center justify-center rounded-full font-semibold text-[10px] ring-2 transition-[box-shadow] duration-200 first:ml-0",
                             picking && i === 0
                               ? "ring-zinc-900 dark:ring-zinc-100"
                               : "ring-white dark:ring-zinc-900",
@@ -300,6 +307,11 @@ export default function AIHandoff({
                           transition={{ duration: 0.3, ease: EASE_OUT }}
                         >
                           {a.initials}
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-full bg-center bg-cover"
+                            style={{ backgroundImage: face(a.name) }}
+                          />
                         </motion.span>
                       ))}
                     </span>
@@ -358,7 +370,7 @@ export default function AIHandoff({
                 <span className="flex items-center gap-2">
                   <motion.span
                     className={cn(
-                      "flex size-5 items-center justify-center rounded-full font-semibold text-[9px]",
+                      "relative flex size-5 items-center justify-center overflow-hidden rounded-full font-semibold text-[9px]",
                       agent.tone
                     )}
                     // Shared only for the flight in; once landed it stays put
@@ -367,6 +379,11 @@ export default function AIHandoff({
                     transition={{ duration: FLIGHT_S, ease: EASE_IN_OUT }}
                   >
                     {agent.initials}
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-full bg-center bg-cover"
+                      style={{ backgroundImage: face(agent.name) }}
+                    />
                   </motion.span>
                   <span>
                     <span className="font-medium text-zinc-700 dark:text-zinc-300">

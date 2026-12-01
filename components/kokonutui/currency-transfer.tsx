@@ -14,6 +14,13 @@ import { CheckIcon, CopyIcon, RotateCcwIcon, XIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * A Notionists face by Zoish (CC0), drawn by DiceBear from the name. It sits
+ * over the initials, so they still show if the image can't load.
+ */
+const face = (name: string) =>
+  `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`;
+
 export type TransferStatus = "processing" | "completed" | "failed";
 
 export interface TransferAccount {
@@ -426,9 +433,15 @@ export default function CurrencyTransfer({
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 font-medium text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+          className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-100 font-medium text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
         >
           {initialsOf(recipient)}
+          {to.name ? (
+            <span
+              className="absolute inset-0 rounded-full bg-center bg-cover"
+              style={{ backgroundImage: face(to.name) }}
+            />
+          ) : null}
         </span>
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100">
