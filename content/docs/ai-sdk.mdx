@@ -1,0 +1,50 @@
+---
+title: Use with the AI SDK
+description: Which Kokonut UI component draws each part of an AI SDK message, from text and sources to tool calls that stream, wait for approval or return a card.
+keywords: ["ai sdk", "vercel ai sdk", "useChat", "message parts", "tool calls", "tool approval", "streamText", "generative ui", "react"]
+---
+
+Kokonut UI's AI components take the AI SDK's shapes as they come. Tool parts keep their `state` names, streams can be passed straight in, and a tool's `output` is the data a card needs. Every component also plays a demo when you leave its data out, so you can place it first and wire it after.
+
+## Message parts
+
+`useChat()` gives you `messages`, and each message has `parts`. Draw each part with the component on its row.
+
+| AI SDK part | Component | What you pass |
+| --- | --- | --- |
+| `text`, before the first token | [AI Text Loading](/docs/ai/ai-text-loading) | Show it while `status` is `submitted`; `showElapsed` adds the seconds |
+| `source-url` | [AI Inline Citations](/docs/ai/ai-citations) | The text as `parts`, each part's `cite` ids, and the sources as `sources` |
+| `tool-*`, read-only tools (search, fetch) | [AI Tool Calls](/docs/ai/ai-tool-calls) | One row per part; its `state` is the part's state |
+| `tool-*` with `needsApproval` | [AI Tool Approval](/docs/ai/ai-tool-approval) | The calls, and `onRespond` that calls `addToolApprovalResponse` |
+| `tool-*` for sub-agents | [AI Agent Lanes](/docs/ai/ai-agent-lanes) | A lane per sub-agent, a step from `input-available` to `output-available` |
+
+## Tools that return a card
+
+Give the model a tool, and pass its `output` (or its streaming `input`) to the card.
+
+| Tool | Component | Draw it when |
+| --- | --- | --- |
+| `prepare_order` | [AI Checkout](/docs/ai/ai-checkout) | The order is ready to pay |
+| `track_order` | [AI Order Status](/docs/ai/ai-order-status) | Call it again, or stream data parts, for fresh positions |
+| `find_times` | [AI Schedule](/docs/ai/ai-schedule) | The free slots from both calendars are back |
+| `draft_email` | [AI Send](/docs/ai/ai-send) | While its input streams, so the draft writes itself in |
+| `create_post` | [AI Post](/docs/ai/ai-post) | Poll or stream to move rows from scheduled to posted |
+| `save_memory` | [AI Memory](/docs/ai/ai-memory) | The model decides to keep or replace a fact |
+| `handoff_to_human` | [AI Handoff](/docs/ai/ai-handoff) | Its part reaches `output-available` with your ticket id |
+| A tool that needs an app | [AI Connect](/docs/ai/ai-connect) | The call stops for a missing connection, then retries |
+
+## Streams
+
+| Stream | Component | Prop |
+| --- | --- | --- |
+| `streamText(...).textStream` for a rewrite | [AI Inline Edit](/docs/ai/ai-inline-edit) | `rewrite` returns the stream |
+| A coding agent's file edits | [AI Diff Review](/docs/ai/ai-diff-review) | `files`, and `onDecision` per file |
+| Token log probabilities | [AI Token Alternatives](/docs/ai/ai-token-alternatives) | `slots` with what else the model weighed, and `compose` to write the rest after a pick |
+
+## The prompt box
+
+[AI Input Selector](/docs/ai/ai-prompt) calls `onSubmit` with the text, the model and `{ effort, files, signal }`. Call `sendMessage` there and pass `stop` as `onStop`; return a Promise and the Stop key shows until it settles. [AI Input Search](/docs/ai/ai-input-search) works the same way through `onSearch`, with an `onSource` callback for each `source-url` part as it arrives.
+
+[AI Message Queue](/docs/ai/ai-message-queue) holds follow-ups typed while a run is going. Its `respond` returns a stream of updates, and each queued message goes in when the run before it ends. [AI Context Meter](/docs/ai/ai-context-meter) sits in the footer and shows how full the window is.
+
+For the thread itself, see [Use with shadcn chat](/docs/shadcn-chat).
