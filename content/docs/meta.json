@@ -5,6 +5,9 @@
   "pages": [
     "index",
     "agents",
+    "ai-chat-ui",
+    "ai-sdk",
+    "shadcn-chat",
     "changelog",
     "templates",
     "pro",

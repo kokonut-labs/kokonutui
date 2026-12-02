@@ -15,7 +15,7 @@
   <a href="https://kokonutui.com/docs">Docs</a> ·
   <a href="https://kokonutui.com/docs/changelog">Changelog</a> ·
   <a href="https://kokonutui.com/docs/agents">Agents</a> ·
-  <a href="https://kokonutui.pro">Pro</a>
+  <a href="https://kokonutui.pro/?utm_source=github&utm_medium=readme&utm_content=header">Pro</a>
 </p>
 
 ## Quick start
@@ -74,7 +74,7 @@ Claude Code, Cursor, VS Code and Codex can search and install Kokonut UI compone
 
 ## Kokonut UI Pro
 
-[Kokonut UI Pro](https://kokonutui.pro) adds premium components, blocks and full Next.js [templates](https://kokonutui.com/docs/templates). Pro components install through the same shadcn CLI.
+[Kokonut UI Pro](https://kokonutui.pro/?utm_source=github&utm_medium=readme&utm_content=pro-section) adds premium components, blocks and full Next.js [templates](https://kokonutui.com/docs/templates). Pro components install through the same shadcn CLI.
 
 ## Contributing
 
