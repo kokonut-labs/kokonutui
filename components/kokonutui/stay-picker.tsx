@@ -216,14 +216,15 @@ function sweepFor(segments: Segment[]) {
   const cells = segments.map((s) => s.to - s.from + 1);
   const count = cells.reduce((sum, n) => sum + n, 0);
   const total = Math.min(Math.max(count * 0.07, 0.32), 0.7);
+  // One ease-out across the whole stay: the fill leaves check-in fast and
+  // settles into check-out, however many rows it crosses. This is the time
+  // at which a cubic ease-out has covered `share` of the stay.
+  const at = (share: number) => total * (1 - Math.cbrt(1 - share));
   let before = 0;
   const steps = cells.map((n) => {
-    const step = {
-      delay: (before / count) * total,
-      duration: (n / count) * total,
-    };
+    const from = at(before / count);
     before += n;
-    return step;
+    return { delay: from, duration: at(before / count) - from };
   });
   return { total, steps };
 }
@@ -287,7 +288,7 @@ function DayCell({
       aria-label={`${shortDate(day)}, ${night.blocked ? "sold out" : `${money(night.price)} a night`}`}
       aria-pressed={edge}
       className={cn(
-        "group absolute flex flex-col items-center justify-center outline-none transition-opacity duration-300 ease-out",
+        "group absolute flex flex-col items-center justify-center outline-none transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
         dim && "opacity-35"
       )}
       data-day={day}
@@ -370,26 +371,32 @@ function BookedFill({
     <AnimatePresence>
       {segments.map((s, i) => (
         <motion.div
-          animate={{ clipPath: clipFor(s) }}
+          animate={{ clipPath: clipFor(s), opacity: 1 }}
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 h-11 bg-emerald-100 dark:bg-emerald-950"
           exit={{
             opacity: 0,
-            transition: { duration: reduceMotion ? 0 : 0.18, ease: EASE_OUT },
+            transition: { duration: 0.18, ease: EASE_OUT },
           }}
-          initial={{
-            clipPath: clipFor({
-              ...s,
-              to: s.from,
-              roundLeft: true,
-              roundRight: true,
-            }),
-          }}
+          // Reduced motion: the green fades in where it lands, no travel.
+          initial={
+            reduceMotion
+              ? { clipPath: clipFor(s), opacity: 0 }
+              : {
+                  clipPath: clipFor({
+                    ...s,
+                    to: s.from,
+                    roundLeft: true,
+                    roundRight: true,
+                  }),
+                  opacity: 1,
+                }
+          }
           key={s.row}
           style={{ top: s.row * ROW + (ROW - 44) / 2 }}
           transition={
             reduceMotion
-              ? { duration: 0 }
+              ? { duration: 0.2, ease: EASE_OUT }
               : {
                   delay: sweep.steps[i].delay,
                   duration: sweep.steps[i].duration,
@@ -530,14 +537,14 @@ function BookedStay({
   reduceMotion: boolean;
 }) {
   const nights = end - start;
+  // Reduced motion keeps the fade and drops the rise.
   const enter = (delay: number) => ({
-    animate: { opacity: 1, y: 0 },
-    initial: { opacity: 0, y: reduceMotion ? 0 : 6 },
-    transition: {
-      duration: reduceMotion ? 0 : 0.3,
-      delay: reduceMotion ? 0 : delay,
-      ease: EASE_OUT,
+    animate: { opacity: 1, transform: "translateY(0px)" },
+    initial: {
+      opacity: 0,
+      transform: `translateY(${reduceMotion ? 0 : 6}px)`,
     },
+    transition: { duration: 0.3, delay, ease: EASE_OUT },
   });
   return (
     <div aria-live="polite" className="px-1 pt-1 pb-2">
@@ -599,7 +606,7 @@ function BookedStay({
             }}
             transition={{
               delay: reduceMotion ? 0 : 0.22,
-              duration: reduceMotion ? 0 : 0.45,
+              duration: reduceMotion ? 0 : 0.3,
               ease: EASE_OUT,
             }}
           >
@@ -845,6 +852,8 @@ export default function StayPicker({
     ? { duration: 0 }
     : { type: "spring" as const, duration: 0.35, bounce: 0 };
   const fade = { duration: reduceMotion ? 0 : 0.18, ease: EASE_OUT };
+  // Changing step keeps its fade even with reduced motion; only travel goes.
+  const stepFade = { duration: 0.18, ease: EASE_OUT };
 
   const summary = summaryFor(start, end, reserved);
   const sweep = sweepFor(segments);
@@ -864,7 +873,7 @@ export default function StayPicker({
         away into the stay instead of jumping. */}
       <motion.div
         animate={{ height: stepHeight ?? "auto" }}
-        className="-m-1 overflow-hidden p-1"
+        className="relative -m-1 overflow-hidden p-1"
         initial={false}
         transition={spring}
       >
@@ -876,7 +885,7 @@ export default function StayPicker({
                 exit={{ opacity: 0 }}
                 initial={{ opacity: 1 }}
                 key="booked"
-                transition={fade}
+                transition={stepFade}
               >
                 <BookedStay
                   end={end}
@@ -886,11 +895,13 @@ export default function StayPicker({
               </motion.div>
             ) : (
               <motion.div
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, filter: "blur(0px)" }}
+                // A touch of blur, so the month and the booking read as one
+                // change rather than two layers crossing.
+                exit={{ opacity: 0, filter: "blur(2px)" }}
+                initial={{ opacity: 0, filter: "blur(2px)" }}
                 key="pick"
-                transition={fade}
+                transition={stepFade}
               >
                 <div className="flex items-center justify-between px-1">
                   <div className="relative h-5 flex-1 overflow-hidden">
@@ -1085,7 +1096,7 @@ export default function StayPicker({
             // Let the fill reach check-out and the check draw, then move on.
             confirmTimer.current = setTimeout(
               () => setConfirmed(true),
-              reduceMotion ? 0 : (sweep.total + 0.55) * 1000
+              (reduceMotion ? 0.4 : sweep.total + 0.5) * 1000
             );
           }}
           ready={total > 0}
