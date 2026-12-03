@@ -403,39 +403,62 @@ function BookedFill({
 }
 
 /** Its check draws once the green fill reaches check-out. */
+function buttonTone(ready: boolean, reserved: boolean, confirmed: boolean) {
+  if (confirmed) {
+    return "bg-zinc-100 text-zinc-900 hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800";
+  }
+  if (reserved) {
+    return "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950";
+  }
+  return ready
+    ? "bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+    : "bg-zinc-100 text-zinc-400 dark:bg-zinc-900 dark:text-zinc-600";
+}
+
+/**
+ * Reserve, then a check that draws once the green fill reaches check-out,
+ * then the way back to the month once the stay is booked.
+ */
 function ReserveButton({
   ready,
   reserved,
+  confirmed,
   delay,
   reduceMotion,
   onReserve,
+  onChange,
 }: {
   ready: boolean;
   reserved: boolean;
+  confirmed: boolean;
   delay: number;
   reduceMotion: boolean;
   onReserve: () => void;
+  onChange: () => void;
 }) {
+  let label = "Reserve";
+  if (confirmed) {
+    label = "Change dates";
+  } else if (reserved) {
+    label = "Reserved";
+  }
   return (
     <button
-      aria-disabled={!ready || reserved}
+      aria-disabled={!ready || (reserved && !confirmed)}
       className={cn(
         "flex h-10 min-w-[7.75rem] shrink-0 items-center justify-center gap-1.5 rounded-full px-5 font-medium text-sm outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950",
-        reserved &&
-          "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950",
-        !reserved &&
-          (ready
-            ? "bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
-            : "bg-zinc-100 text-zinc-400 dark:bg-zinc-900 dark:text-zinc-600")
+        buttonTone(ready, reserved, confirmed)
       )}
       onClick={() => {
-        if (ready && !reserved) {
+        if (confirmed) {
+          onChange();
+        } else if (ready && !reserved) {
           onReserve();
         }
       }}
       type="button"
     >
-      {reserved && (
+      {reserved && !confirmed && (
         <svg
           aria-hidden="true"
           className="size-3.5"
@@ -458,8 +481,139 @@ function ReserveButton({
           />
         </svg>
       )}
-      {reserved ? "Reserved" : "Reserve"}
+      {label}
     </button>
+  );
+}
+
+/** Tracks an element's height, so a parent can animate to it. */
+function useHeight() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) {
+      return;
+    }
+    const observer = new ResizeObserver(([entry]) =>
+      setHeight(entry.borderBoxSize[0].blockSize)
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, height] as const;
+}
+
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+const longDate = (day: number) =>
+  `${DAY_NAMES[new Date(day * DAY_MS).getUTCDay()]}, ${shortDate(day)}`;
+
+/** A booking code made from the dates, so the same stay reads the same. */
+function codeFor(start: number, end: number) {
+  const n = (start * 2_654_435_761 + end * 40_503) % 2_147_483_647;
+  const code = n.toString(36).toUpperCase().padStart(6, "0").slice(-6);
+  return `${code.slice(0, 3)}-${code.slice(3)}`;
+}
+
+/**
+ * The booked step: the month folds away and the stay is left on its own,
+ * the pill from the calendar now a short bar between the two dates.
+ */
+function BookedStay({
+  start,
+  end,
+  reduceMotion,
+}: {
+  start: number;
+  end: number;
+  reduceMotion: boolean;
+}) {
+  const nights = end - start;
+  const enter = (delay: number) => ({
+    animate: { opacity: 1, y: 0 },
+    initial: { opacity: 0, y: reduceMotion ? 0 : 6 },
+    transition: {
+      duration: reduceMotion ? 0 : 0.3,
+      delay: reduceMotion ? 0 : delay,
+      ease: EASE_OUT,
+    },
+  });
+  return (
+    <div aria-live="polite" className="px-1 pt-1 pb-2">
+      <motion.div className="flex items-center gap-3" {...enter(0.05)}>
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950">
+          <svg
+            aria-hidden="true"
+            className="size-4"
+            fill="none"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2.5}
+            viewBox="0 0 24 24"
+          >
+            <motion.path
+              animate={{ pathLength: 1 }}
+              d="M20 6 9 17l-5-5"
+              initial={{ pathLength: reduceMotion ? 1 : 0 }}
+              transition={{
+                delay: reduceMotion ? 0 : 0.2,
+                duration: reduceMotion ? 0 : 0.3,
+                ease: EASE_OUT,
+              }}
+            />
+          </svg>
+        </span>
+        <div className="min-w-0 leading-tight">
+          <p className="font-medium text-sm text-zinc-900 dark:text-zinc-100">
+            You're booked
+          </p>
+          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+            Confirmation{" "}
+            <span className="font-medium text-zinc-700 tabular-nums dark:text-zinc-300">
+              {codeFor(start, end)}
+            </span>
+          </p>
+        </div>
+      </motion.div>
+
+      <motion.div
+        className="mt-5 grid grid-cols-[auto_1fr_auto] items-end gap-3"
+        {...enter(0.12)}
+      >
+        <div className="leading-tight">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">Check-in</p>
+          <p className="mt-1 font-medium text-sm text-zinc-900 tabular-nums dark:text-zinc-100">
+            {longDate(start)}
+          </p>
+        </div>
+        <div className="relative mb-px h-6">
+          <motion.div
+            animate={{ clipPath: "inset(0% 0% 0% 0% round 12px)" }}
+            className="absolute inset-0 flex items-center justify-center rounded-full bg-emerald-100 font-medium text-[11px] text-emerald-700 tabular-nums dark:bg-emerald-950 dark:text-emerald-400"
+            initial={{
+              clipPath: reduceMotion
+                ? "inset(0% 0% 0% 0% round 12px)"
+                : "inset(0% 100% 0% 0% round 12px)",
+            }}
+            transition={{
+              delay: reduceMotion ? 0 : 0.22,
+              duration: reduceMotion ? 0 : 0.45,
+              ease: EASE_OUT,
+            }}
+          >
+            {nights} {nights === 1 ? "night" : "nights"}
+          </motion.div>
+        </div>
+        <div className="text-right leading-tight">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">Check-out</p>
+          <p className="mt-1 font-medium text-sm text-zinc-900 tabular-nums dark:text-zinc-100">
+            {longDate(end)}
+          </p>
+        </div>
+      </motion.div>
+    </div>
   );
 }
 
@@ -468,16 +622,12 @@ function StatusLine({
   note,
   summary,
   reserved,
-  delay,
   reduceMotion,
-  onChange,
 }: {
   note: string | null;
   summary: string;
   reserved: boolean;
-  delay: number;
   reduceMotion: boolean;
-  onChange: () => void;
 }) {
   const fade = { duration: reduceMotion ? 0 : 0.18, ease: EASE_OUT };
   return (
@@ -497,21 +647,6 @@ function StatusLine({
         >
           {note ?? summary}
         </motion.p>
-      </AnimatePresence>
-      <AnimatePresence initial={false}>
-        {reserved && (
-          <motion.button
-            animate={{ opacity: 1 }}
-            className="absolute top-1/2 right-1 -translate-y-1/2 rounded text-zinc-500 underline decoration-zinc-300 underline-offset-2 outline-none transition-colors duration-150 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-zinc-100"
-            exit={{ opacity: 0, transition: fade }}
-            initial={{ opacity: 0 }}
-            onClick={onChange}
-            transition={{ ...fade, delay: reduceMotion ? 0 : delay }}
-            type="button"
-          >
-            Change dates
-          </motion.button>
-        )}
       </AnimatePresence>
     </div>
   );
@@ -537,6 +672,9 @@ export default function StayPicker({
   const [hover, setHover] = useState<number | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [reserved, setReserved] = useState(false);
+  // Reserving plays in the month first, then the card moves on to the booking.
+  const [confirmed, setConfirmed] = useState(false);
+  const [stepRef, stepHeight] = useHeight();
   const reduceMotion = Boolean(useReducedMotion());
 
   const dragging = useRef(false);
@@ -545,7 +683,15 @@ export default function StayPicker({
   const rootRef = useRef<HTMLDivElement>(null);
   const noteTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  useEffect(() => () => clearTimeout(noteTimer.current), []);
+  const confirmTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(
+    () => () => {
+      clearTimeout(noteTimer.current);
+      clearTimeout(confirmTimer.current);
+    },
+    []
+  );
 
   const first = dayOf(view.year, view.month, 1);
   const daysIn = new Date(Date.UTC(view.year, view.month + 1, 0)).getUTCDate();
@@ -714,146 +860,193 @@ export default function StayPicker({
       )}
       ref={rootRef}
     >
-      <div className="flex items-center justify-between px-1">
-        <div className="relative h-5 flex-1 overflow-hidden">
-          <AnimatePresence custom={direction} initial={false} mode="popLayout">
-            <motion.p
-              animate={{ opacity: 1, x: 0 }}
-              className="font-medium text-sm text-zinc-900 dark:text-zinc-100"
-              exit={{ opacity: 0, x: -12 * direction }}
-              initial={{ opacity: 0, x: 12 * direction }}
-              key={`${view.year}-${view.month}`}
-              transition={fade}
-            >
-              {MONTHS[view.month]} {view.year}
-            </motion.p>
+      {/* The card's height follows its step, so booking folds the month
+        away into the stay instead of jumping. */}
+      <motion.div
+        animate={{ height: stepHeight ?? "auto" }}
+        className="-m-1 overflow-hidden p-1"
+        initial={false}
+        transition={spring}
+      >
+        <div ref={stepRef}>
+          <AnimatePresence initial={false} mode="popLayout">
+            {confirmed && start !== null && end !== null ? (
+              <motion.div
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                initial={{ opacity: 1 }}
+                key="booked"
+                transition={fade}
+              >
+                <BookedStay
+                  end={end}
+                  reduceMotion={reduceMotion}
+                  start={start}
+                />
+              </motion.div>
+            ) : (
+              <motion.div
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                initial={{ opacity: 0 }}
+                key="pick"
+                transition={fade}
+              >
+                <div className="flex items-center justify-between px-1">
+                  <div className="relative h-5 flex-1 overflow-hidden">
+                    <AnimatePresence
+                      custom={direction}
+                      initial={false}
+                      mode="popLayout"
+                    >
+                      <motion.p
+                        animate={{ opacity: 1, x: 0 }}
+                        className="font-medium text-sm text-zinc-900 dark:text-zinc-100"
+                        exit={{ opacity: 0, x: -12 * direction }}
+                        initial={{ opacity: 0, x: 12 * direction }}
+                        key={`${view.year}-${view.month}`}
+                        transition={fade}
+                      >
+                        {MONTHS[view.month]} {view.year}
+                      </motion.p>
+                    </AnimatePresence>
+                  </div>
+                  <div className="flex gap-1">
+                    {[-1, 1].map((delta) => (
+                      <button
+                        aria-label={delta < 0 ? "Previous month" : "Next month"}
+                        className="flex size-8 items-center justify-center rounded-full text-zinc-500 outline-none transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+                        key={delta}
+                        onClick={() => go(delta)}
+                        type="button"
+                      >
+                        {delta < 0 ? (
+                          <ChevronLeft aria-hidden className="size-4" />
+                        ) : (
+                          <ChevronRight aria-hidden className="size-4" />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-3 grid grid-cols-7 text-center text-[11px] text-zinc-400 dark:text-zinc-500">
+                  {WEEKDAYS.map((d) => (
+                    <span key={d}>{d}</span>
+                  ))}
+                </div>
+
+                <AnimatePresence
+                  custom={direction}
+                  initial={false}
+                  mode="popLayout"
+                >
+                  <motion.div
+                    animate={{ opacity: 1, x: 0 }}
+                    className="mt-1"
+                    exit={{ opacity: 0, x: -16 * direction }}
+                    initial={{ opacity: 0, x: 16 * direction }}
+                    key={`${view.year}-${view.month}`}
+                    transition={fade}
+                  >
+                    <div
+                      className="relative touch-none"
+                      // Booked stays are locked until you choose to change them.
+                      inert={reserved}
+                      onPointerCancel={() => {
+                        dragging.current = false;
+                      }}
+                      onPointerDown={onPointerDown}
+                      onPointerLeave={() => setHover(null)}
+                      onPointerMove={onPointerMove}
+                      onPointerUp={onPointerUp}
+                      style={{ height: rows * ROW }}
+                    >
+                      {/* The stay: one pill per row, ends rounded only where the stay
+                      really starts and stops, so it reads as a single shape. */}
+                      {segments.map((s) => (
+                        <motion.div
+                          animate={{ clipPath: clipFor(s), opacity: 1 }}
+                          aria-hidden="true"
+                          className={cn(
+                            "pointer-events-none absolute inset-x-0 h-11 bg-zinc-100 dark:bg-zinc-800/70",
+                            picking && "bg-zinc-100/70 dark:bg-zinc-800/50"
+                          )}
+                          initial={{
+                            clipPath: clipFor({
+                              ...s,
+                              to: s.from,
+                              roundLeft: true,
+                              roundRight: true,
+                            }),
+                            opacity: 0,
+                          }}
+                          key={s.row}
+                          style={{ top: s.row * ROW + (ROW - 44) / 2 }}
+                          transition={{ ...spring, opacity: fade }}
+                        />
+                      ))}
+
+                      {/* Reserving fills the stay in green, check-in to check-out,
+                      running from row to row like the pill was drawn. */}
+                      <BookedFill
+                        reduceMotion={reduceMotion}
+                        segments={reserved ? segments : []}
+                      />
+
+                      {days.map((day, i) => (
+                        <DayCell
+                          booked={reserved}
+                          cell={i + lead}
+                          cheap={cheap}
+                          day={day}
+                          dim={
+                            reserved &&
+                            !(
+                              start !== null &&
+                              end !== null &&
+                              day >= start &&
+                              day <= end
+                            )
+                          }
+                          edge={
+                            day === start ||
+                            day === end ||
+                            (day === shownEnd && !picking)
+                          }
+                          edgeDelay={
+                            day === end && !reduceMotion ? sweep.total : 0
+                          }
+                          focusable={day === tabDay}
+                          hoverEnd={picking && day === shownEnd}
+                          inStay={
+                            start !== null &&
+                            shownEnd != null &&
+                            day > start &&
+                            day < shownEnd
+                          }
+                          key={day}
+                          label={i + 1}
+                          money={money}
+                          night={nightOf(day)}
+                          onKeyDown={onKeyDown}
+                        />
+                      ))}
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+
+                <StatusLine
+                  note={note}
+                  reduceMotion={reduceMotion}
+                  reserved={reserved}
+                  summary={summary}
+                />
+              </motion.div>
+            )}
           </AnimatePresence>
         </div>
-        <div className="flex gap-1">
-          {[-1, 1].map((delta) => (
-            <button
-              aria-label={delta < 0 ? "Previous month" : "Next month"}
-              className="flex size-8 items-center justify-center rounded-full text-zinc-500 outline-none transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
-              key={delta}
-              onClick={() => go(delta)}
-              type="button"
-            >
-              {delta < 0 ? (
-                <ChevronLeft aria-hidden className="size-4" />
-              ) : (
-                <ChevronRight aria-hidden className="size-4" />
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-3 grid grid-cols-7 text-center text-[11px] text-zinc-400 dark:text-zinc-500">
-        {WEEKDAYS.map((d) => (
-          <span key={d}>{d}</span>
-        ))}
-      </div>
-
-      <AnimatePresence custom={direction} initial={false} mode="popLayout">
-        <motion.div
-          animate={{ opacity: 1, x: 0 }}
-          className="mt-1"
-          exit={{ opacity: 0, x: -16 * direction }}
-          initial={{ opacity: 0, x: 16 * direction }}
-          key={`${view.year}-${view.month}`}
-          transition={fade}
-        >
-          <div
-            className="relative touch-none"
-            // Booked stays are locked until you choose to change them.
-            inert={reserved}
-            onPointerCancel={() => {
-              dragging.current = false;
-            }}
-            onPointerDown={onPointerDown}
-            onPointerLeave={() => setHover(null)}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            style={{ height: rows * ROW }}
-          >
-            {/* The stay: one pill per row, ends rounded only where the stay
-              really starts and stops, so it reads as a single shape. */}
-            {segments.map((s) => (
-              <motion.div
-                animate={{ clipPath: clipFor(s), opacity: 1 }}
-                aria-hidden="true"
-                className={cn(
-                  "pointer-events-none absolute inset-x-0 h-11 bg-zinc-100 dark:bg-zinc-800/70",
-                  picking && "bg-zinc-100/70 dark:bg-zinc-800/50"
-                )}
-                initial={{
-                  clipPath: clipFor({
-                    ...s,
-                    to: s.from,
-                    roundLeft: true,
-                    roundRight: true,
-                  }),
-                  opacity: 0,
-                }}
-                key={s.row}
-                style={{ top: s.row * ROW + (ROW - 44) / 2 }}
-                transition={{ ...spring, opacity: fade }}
-              />
-            ))}
-
-            {/* Reserving fills the stay in green, check-in to check-out,
-              running from row to row like the pill was drawn. */}
-            <BookedFill
-              reduceMotion={reduceMotion}
-              segments={reserved ? segments : []}
-            />
-
-            {days.map((day, i) => (
-              <DayCell
-                booked={reserved}
-                cell={i + lead}
-                cheap={cheap}
-                day={day}
-                dim={
-                  reserved &&
-                  !(
-                    start !== null &&
-                    end !== null &&
-                    day >= start &&
-                    day <= end
-                  )
-                }
-                edge={
-                  day === start || day === end || (day === shownEnd && !picking)
-                }
-                edgeDelay={day === end && !reduceMotion ? sweep.total : 0}
-                focusable={day === tabDay}
-                hoverEnd={picking && day === shownEnd}
-                inStay={
-                  start !== null &&
-                  shownEnd != null &&
-                  day > start &&
-                  day < shownEnd
-                }
-                key={day}
-                label={i + 1}
-                money={money}
-                night={nightOf(day)}
-                onKeyDown={onKeyDown}
-              />
-            ))}
-          </div>
-        </motion.div>
-      </AnimatePresence>
-
-      <StatusLine
-        delay={sweep.total}
-        note={note}
-        onChange={() => setReserved(false)}
-        reduceMotion={reduceMotion}
-        reserved={reserved}
-        summary={summary}
-      />
+      </motion.div>
 
       <div className="mt-3 flex items-center justify-between gap-3 border-zinc-100 border-t px-1 pt-3 dark:border-zinc-900">
         <div className="min-w-0 leading-tight">
@@ -874,7 +1067,13 @@ export default function StayPicker({
           </div>
         </div>
         <ReserveButton
+          confirmed={confirmed}
           delay={sweep.total}
+          onChange={() => {
+            clearTimeout(confirmTimer.current);
+            setConfirmed(false);
+            setReserved(false);
+          }}
           onReserve={() => {
             if (start === null || end === null) {
               return;
@@ -883,6 +1082,11 @@ export default function StayPicker({
             clearTimeout(noteTimer.current);
             setNote(null);
             setReserved(true);
+            // Let the fill reach check-out and the check draw, then move on.
+            confirmTimer.current = setTimeout(
+              () => setConfirmed(true),
+              reduceMotion ? 0 : (sweep.total + 0.55) * 1000
+            );
           }}
           ready={total > 0}
           reduceMotion={reduceMotion}
