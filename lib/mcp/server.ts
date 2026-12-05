@@ -114,7 +114,16 @@ async function describeComponent(name: string, includeSource: boolean) {
 export async function createKokonutServer(): Promise<McpServer> {
   const server = new McpServer(
     { name: "kokonutui", title: "Kokonut UI", version: "1.0.0" },
-    { instructions: INSTRUCTIONS }
+    {
+      instructions: INSTRUCTIONS,
+      // The tool list and skill never change while a server is up, so say so.
+      // With listChanged on, clients open a `subscriptions/listen` stream that
+      // nothing ever writes to, and it stays open until the function times out.
+      capabilities: {
+        tools: { listChanged: false },
+        resources: { listChanged: false },
+      },
+    }
   );
 
   const categories = getCategories().map((category) => category.id);
