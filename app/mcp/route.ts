@@ -11,7 +11,33 @@ const handler = createMcpHandler(createKokonutServer, {
   onerror: (error) => console.error("[mcp]", error),
 });
 
-const serve = (request: Request) => handler.fetch(request);
+/**
+ * Browser clients (inspectors, directory playgrounds) can call it too. Safe
+ * to open to every origin: it is public, read-only and uses no cookies.
+ */
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers":
+    "Content-Type, Accept, Authorization, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID",
+  "Access-Control-Expose-Headers": "Mcp-Session-Id, Mcp-Protocol-Version",
+  "Access-Control-Max-Age": "86400",
+};
+
+function withCors(response: Response): Response {
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(CORS)) {
+    headers.set(name, value);
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+const serve = async (request: Request) =>
+  withCors(await handler.fetch(request));
 
 /** A person opening /mcp in a browser lands on the setup docs. */
 const get = (request: Request) =>
@@ -20,6 +46,8 @@ const get = (request: Request) =>
         new URL("/docs/agents#kokonut-ui-mcp-server", request.url),
         302
       )
-    : handler.fetch(request);
+    : serve(request);
 
-export { serve as DELETE, get as GET, serve as POST };
+const options = () => new Response(null, { status: 204, headers: CORS });
+
+export { serve as DELETE, get as GET, options as OPTIONS, serve as POST };

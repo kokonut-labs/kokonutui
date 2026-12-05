@@ -1,0 +1,16 @@
+{
+  "name": "kokonutui",
+  "owner": {
+    "name": "Kokonut UI",
+    "url": "https://kokonutui.com"
+  },
+  "description": "Kokonut UI's MCP server and skill for coding agents.",
+  "plugins": [
+    {
+      "name": "kokonutui",
+      "source": "./plugins/kokonutui",
+      "description": "Search 100+ React components for AI chat and apps, and get the shadcn install command and props.",
+      "version": "1.1.0"
+    }
+  ]
+}

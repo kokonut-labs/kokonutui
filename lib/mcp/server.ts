@@ -14,10 +14,20 @@ import {
   searchCatalog,
 } from "@/lib/mcp/catalog";
 import { getSkillsExtension, SKILL_NAME } from "@/lib/mcp/skill";
+// The listing in the MCP Registry. Its version and icons are the server's.
+import listing from "@/server.json";
 
 const INSTRUCTIONS = `Kokonut UI is a shadcn/ui registry of 100+ React components (AI chat, buttons, cards, inputs, text effects, backgrounds). Use search_components to find one, get_component to read its install command and props, then install it with \`npx shadcn@latest add @kokonutui/<name>\`. The "${SKILL_NAME}" skill has the full workflow.`;
 
 const DEFAULT_LIMIT = 10;
+
+/** Both tools only read the registry and docs, so every hint is explicit. */
+const READ_ONLY = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+};
 const COMPONENTS_PATH = "components/kokonutui/";
 const WORD_START = /(^|-)([a-z0-9])/g;
 
@@ -113,7 +123,14 @@ async function describeComponent(name: string, includeSource: boolean) {
 /** A fresh server per request: the handler is stateless. */
 export async function createKokonutServer(): Promise<McpServer> {
   const server = new McpServer(
-    { name: "kokonutui", title: "Kokonut UI", version: "1.0.0" },
+    {
+      name: "kokonutui",
+      title: listing.title,
+      version: listing.version,
+      description: listing.description,
+      websiteUrl: listing.websiteUrl,
+      icons: listing.icons,
+    },
     {
       instructions: INSTRUCTIONS,
       // The tool list and skill never change while a server is up, so say so.
@@ -152,7 +169,7 @@ export async function createKokonutServer(): Promise<McpServer> {
             `How many results to return. Default ${DEFAULT_LIMIT}, or all when the query is empty.`
           ),
       }),
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY,
     },
     ({ query, category, limit }) => {
       const results = searchCatalog(query, category);
@@ -192,7 +209,7 @@ export async function createKokonutServer(): Promise<McpServer> {
           .default(false)
           .describe("Also return the component's full source code."),
       }),
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY,
     },
     ({ name, include_source }) =>
       describeComponent(name.trim().toLowerCase(), include_source)

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.kokonutui/kokonutui",
+  "title": "Kokonut UI",
+  "description": "Search 100+ React components for AI chat and apps, and get the shadcn install command and props.",
+  "version": "1.1.0",
+  "websiteUrl": "https://kokonutui.com/docs/agents#kokonut-ui-mcp-server",
+  "repository": {
+    "url": "https://github.com/kokonut-labs/kokonutui",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://kokonutui.com/mcp/icon.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    },
+    {
+      "src": "https://kokonutui.com/mcp/icon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://kokonutui.com/mcp"
+    }
+  ]
+}

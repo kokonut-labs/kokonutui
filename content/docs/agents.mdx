@@ -30,13 +30,70 @@ Any other client that speaks the Model Context Protocol works too: point it at `
 
 ### Kokonut UI MCP server
 
-Kokonut UI also runs its own MCP server at `https://kokonutui.com/mcp`. It has two tools, one that searches the components by what they do and one that returns a component's install command, props and source, plus a `kokonutui` skill that tells your agent when to reach for Kokonut UI and how to install a component. Clients that support skills over MCP, like Claude Code, load the skill when the work calls for it.
+Kokonut UI also runs its own MCP server at `https://kokonutui.com/mcp`. It is free, read-only and needs no account. It gives your agent:
+
+- `search_components`: finds components by what they do, like "chat input with model picker" or "hold to confirm button", optionally within one category.
+- `get_component`: returns one component's install command, the files and packages it adds, its import line, props and docs link, and its source when asked.
+- The `kokonutui` skill: tells the agent when to reach for Kokonut UI and how to install a component. Clients that support skills over MCP, like Claude Code, load it when the work calls for it.
+
+It runs over Streamable HTTP, so any client that takes a remote MCP server URL works. In one click: <a href="cursor://anysphere.cursor-deeplink/mcp/install?name=kokonutui&config=eyJ1cmwiOiJodHRwczovL2tva29udXR1aS5jb20vbWNwIn0=">Add to Cursor</a> or <a href="vscode:mcp/install?%7B%22name%22%3A%22kokonutui%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fkokonutui.com%2Fmcp%22%7D">Add to VS Code</a>.
 
 ```bash title="Claude Code"
 claude mcp add --transport http kokonutui https://kokonutui.com/mcp
 ```
 
-In Claude, add `https://kokonutui.com/mcp` as a custom connector. Other clients take the same URL as a remote (Streamable HTTP) server.
+In Claude (web, desktop and mobile), open Settings, then Connectors, add a custom connector and paste `https://kokonutui.com/mcp`. In ChatGPT, add the same URL as an app in developer mode, with no authentication.
+
+```json title=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "kokonutui": { "url": "https://kokonutui.com/mcp" }
+  }
+}
+```
+
+```json title=".vscode/mcp.json"
+{
+  "servers": {
+    "kokonutui": { "type": "http", "url": "https://kokonutui.com/mcp" }
+  }
+}
+```
+
+```json title="~/.codeium/windsurf/mcp_config.json"
+{
+  "mcpServers": {
+    "kokonutui": { "serverUrl": "https://kokonutui.com/mcp" }
+  }
+}
+```
+
+```toml title="~/.codex/config.toml"
+[mcp_servers.kokonutui]
+url = "https://kokonutui.com/mcp"
+```
+
+```bash title="Gemini CLI"
+gemini mcp add --transport http kokonutui https://kokonutui.com/mcp
+```
+
+Claude Code can also install it as a plugin, with the skill bundled: run `/plugin marketplace add kokonut-labs/kokonutui`, then `/plugin install kokonutui@kokonutui`.
+
+#### Try it
+
+Once it is connected, ask:
+
+- "Add a chat input with a model picker to this page using Kokonut UI."
+- "Find a Kokonut UI button that asks the user to hold to confirm a delete."
+- "What props does the Kokonut UI card-flip component take?"
+
+#### Troubleshooting
+
+- **The tools don't show up.** Check that the URL ends in `/mcp` and that the client uses HTTP (Streamable HTTP), not stdio. Restart the client after adding it.
+- **The agent pastes code instead of installing.** Add the [rules file](#add-a-rules-file), and make sure the project has a `components.json`.
+- **`shadcn add` can't find `@kokonutui/...`.** [Add the registry](#add-the-registry) to `components.json`, or install from the full URL: `npx shadcn@latest add https://kokonutui.com/r/<name>.json`.
+
+Something else? Open an issue on [GitHub](https://github.com/kokonut-labs/kokonutui/issues) or email [hi@kokonutui.pro](mailto:hi@kokonutui.pro). The server stores nothing you send; see the [Privacy Policy](/privacy) and [Terms](/terms).
 
 ## Ask your agent
 
