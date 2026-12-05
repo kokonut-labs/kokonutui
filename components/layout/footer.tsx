@@ -199,7 +199,21 @@ export function Footer() {
               </a>
               .
             </p>
-            <p className={META}>React, Tailwind CSS, Motion, shadcn/ui</p>
+            <p className={cn("flex gap-4", META)}>
+              <Link
+                className="hover:text-black dark:hover:text-white"
+                href="/privacy"
+              >
+                Privacy
+              </Link>
+              <Link
+                className="hover:text-black dark:hover:text-white"
+                href="/terms"
+              >
+                Terms
+              </Link>
+              <span>React, Tailwind CSS, Motion, shadcn/ui</span>
+            </p>
           </div>
         </div>
       </div>

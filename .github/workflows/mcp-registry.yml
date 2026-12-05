@@ -1,0 +1,65 @@
+name: MCP Registry
+
+# Publishes server.json to the official MCP Registry
+# (registry.modelcontextprotocol.io) when it changes on main. Bump its
+# version to publish again. The registry checks kokonutui.com by fetching
+# /.well-known/mcp-registry-auth, which must match the private key in the
+# MCP_REGISTRY_PRIVATE_KEY secret (hex Ed25519 seed).
+
+on:
+    push:
+        branches:
+            - main
+        paths:
+            - "server.json"
+            - ".github/workflows/mcp-registry.yml"
+    workflow_dispatch:
+
+concurrency:
+    group: mcp-registry
+    cancel-in-progress: false
+
+jobs:
+    publish:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        env:
+            MCP_REGISTRY_PRIVATE_KEY: ${{ secrets.MCP_REGISTRY_PRIVATE_KEY }}
+
+        steps:
+            - uses: actions/checkout@v5
+
+            - name: Skip without the key
+              id: key
+              run: |
+                  if [ -z "$MCP_REGISTRY_PRIVATE_KEY" ]; then
+                      echo "::notice::MCP_REGISTRY_PRIVATE_KEY is not set, so nothing was published."
+                  else
+                      echo "ok=true" >> "$GITHUB_OUTPUT"
+                  fi
+
+            # The push that changed server.json is deploying at the same
+            # time. Wait until the live site serves this commit's key file.
+            - name: Wait for the deploy
+              if: steps.key.outputs.ok == 'true'
+              run: |
+                  expected="$(cat public/.well-known/mcp-registry-auth)"
+                  for _ in $(seq 1 40); do
+                      live="$(curl -fsS https://kokonutui.com/.well-known/mcp-registry-auth || true)"
+                      if [ "$live" = "$expected" ]; then exit 0; fi
+                      sleep 15
+                  done
+                  echo "::error::kokonutui.com does not serve the expected mcp-registry-auth file."
+                  exit 1
+
+            - name: Install mcp-publisher
+              if: steps.key.outputs.ok == 'true'
+              run: |
+                  curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+
+            - name: Publish
+              if: steps.key.outputs.ok == 'true'
+              run: |
+                  ./mcp-publisher login http --domain kokonutui.com --private-key "$MCP_REGISTRY_PRIVATE_KEY"
+                  ./mcp-publisher publish

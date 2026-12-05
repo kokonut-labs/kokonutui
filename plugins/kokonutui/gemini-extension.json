@@ -1,0 +1,11 @@
+{
+  "name": "kokonutui",
+  "version": "1.1.0",
+  "description": "Search 100+ React components for AI chat and apps, and get the shadcn install command and props.",
+  "mcpServers": {
+    "kokonutui": {
+      "httpUrl": "https://kokonutui.com/mcp"
+    }
+  },
+  "contextFileName": "skills/kokonutui/SKILL.md"
+}
