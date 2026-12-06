@@ -34,6 +34,17 @@ export const NEW_FOR_DAYS = 14;
 
 export const RELEASES: Release[] = [
   {
+    date: "2026-12-06",
+    added: [],
+    improved: [],
+    library: [
+      {
+        note: "The Kokonut UI MCP server is in the Claude Directory, so Claude users add it and its skill in one click. It is also in the official MCP Registry and installs as a Claude Code plugin.",
+        prs: [172, 173],
+      },
+    ],
+  },
+  {
     date: "2026-11-28",
     added: [
       { name: "ai-post", pr: 164 },
@@ -576,7 +587,7 @@ export const CHANGELOG_URL = "/docs/changelog";
  * The sidebar tags each one Updated for as long as the release is recent.
  */
 const PAGE_UPDATES: { url: string; date: string }[] = [
-  { url: "/docs/agents", date: "2026-11-28" },
+  { url: "/docs/agents", date: "2026-12-06" },
 ];
 
 /** Whether the sidebar should tag this docs page Updated. */

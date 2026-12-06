@@ -1,7 +1,7 @@
 ---
 title: Agents
 description: Use Kokonut UI with Claude Code, Cursor, VS Code or Codex. Connect the shadcn or Kokonut UI MCP server, add a rules file, and give your agent the docs as Markdown.
-keywords: ["mcp", "mcp server", "ai", "llm", "llms.txt", "claude code", "cursor", "codex", "copilot", "agents.md", "rules"]
+keywords: ["mcp", "mcp server", "claude directory", "claude connector", "ai", "llm", "llms.txt", "claude code", "cursor", "codex", "copilot", "agents.md", "rules"]
 ---
 
 Kokonut UI is a shadcn/ui registry, so any agent that can run the shadcn CLI can install its components. Ask for a component by name, or describe what you need, and the agent finds it, installs it with its dependencies, and edits it in your codebase like any other file.
@@ -36,13 +36,13 @@ Kokonut UI also runs its own MCP server at `https://kokonutui.com/mcp`. It is fr
 - `get_component`: returns one component's install command, the files and packages it adds, its import line, props and docs link, and its source when asked.
 - The `kokonutui` skill: tells the agent when to reach for Kokonut UI and how to install a component. Clients that support skills over MCP, like Claude Code, load it when the work calls for it.
 
-It runs over Streamable HTTP, so any client that takes a remote MCP server URL works. In one click: <a href="cursor://anysphere.cursor-deeplink/mcp/install?name=kokonutui&config=eyJ1cmwiOiJodHRwczovL2tva29udXR1aS5jb20vbWNwIn0=">Add to Cursor</a> or <a href="vscode:mcp/install?%7B%22name%22%3A%22kokonutui%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fkokonutui.com%2Fmcp%22%7D">Add to VS Code</a>.
+It runs over Streamable HTTP, so any client that takes a remote MCP server URL works. In one click: <a href="https://claude.ai/plugins/id/plugin_01LCnXTMXb4iAFR2ik4T6mVm">Add to Claude</a>, <a href="cursor://anysphere.cursor-deeplink/mcp/install?name=kokonutui&config=eyJ1cmwiOiJodHRwczovL2tva29udXR1aS5jb20vbWNwIn0=">Add to Cursor</a> or <a href="vscode:mcp/install?%7B%22name%22%3A%22kokonutui%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fkokonutui.com%2Fmcp%22%7D">Add to VS Code</a>.
 
 ```bash title="Claude Code"
 claude mcp add --transport http kokonutui https://kokonutui.com/mcp
 ```
 
-In Claude (web, desktop and mobile), open Settings, then Connectors, add a custom connector and paste `https://kokonutui.com/mcp`. In ChatGPT, add the same URL as an app in developer mode, with no authentication.
+In Claude (web, desktop and mobile), install Kokonut UI from the [Claude Directory](https://claude.ai/plugins/id/plugin_01LCnXTMXb4iAFR2ik4T6mVm), which adds the server and the skill with no URL to paste. In ChatGPT, open Plugins, add a custom MCP server with `https://kokonutui.com/mcp` and no authentication.
 
 ```json title=".cursor/mcp.json"
 {
