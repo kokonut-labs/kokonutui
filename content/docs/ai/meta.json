@@ -1,6 +1,7 @@
 {
   "title": "AI",
   "pages": [
+    "ai-composer",
     "ai-prompt",
     "ai-input-search",
     "ai-loading",
