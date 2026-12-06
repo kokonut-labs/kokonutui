@@ -1,0 +1,48 @@
+---
+title: AI Composer
+description: A chat composer that shows what the model will read. Type @ to pull in files, docs, chats and pages as tokens in the message, and watch each one get read when you send.
+keywords: ["chat composer", "prompt box", "mentions", "@ mentions", "context", "attachments", "llm", "claude", "chat ui", "agent"]
+icon: AtSign
+full: false
+---
+
+
+import AIComposer from "@/components/kokonutui/ai-composer";
+
+<Preview link="ai-composer" comment={["Motion"]}>
+    <AIComposer />
+</Preview>
+
+## Usage
+
+Pass `sources` for what @ can pull in, and `onSubmit` to send. It gets the message, the model, the sources mentioned (in the order they appear), the files dropped or pasted in, and a `signal` that aborts when the user presses Stop. Return a promise and the composer stays in its run until it settles. Without `onSubmit`, it plays a short pretend run.
+
+```tsx
+"use client";
+
+import AIComposer, { type ComposerSource } from "@/components/kokonutui/ai-composer";
+
+const sources: ComposerSource[] = [
+  { id: "readme", label: "README.md", kind: "file", detail: "Repository root", tokens: 1800 },
+  { id: "roadmap", label: "Roadmap", kind: "doc", detail: "Doc · Product", tokens: 4200 },
+];
+
+export function Chat() {
+  return (
+    <AIComposer
+      defaultValue=""
+      onSubmit={async (message, { model, sources, files, signal }) => {
+        const body = new FormData();
+        body.set("message", message);
+        body.set("model", model);
+        body.set("sources", JSON.stringify(sources.map((s) => s.id)));
+        for (const file of files) body.append("files", file);
+        await fetch("/api/chat", { method: "POST", body, signal });
+      }}
+      sources={sources}
+    />
+  );
+}
+```
+
+A mention is `@` followed by a source's `label`, so labels can hold spaces ("@Q4 launch plan"). Backspace takes a whole mention at once, removing a chip takes its mentions out of the message, and clicking a chip selects its words. `tokens` is a rough size per source, added up in the context bar.

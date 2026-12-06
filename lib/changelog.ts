@@ -35,7 +35,7 @@ export const NEW_FOR_DAYS = 14;
 export const RELEASES: Release[] = [
   {
     date: "2026-12-06",
-    added: [],
+    added: [{ name: "ai-composer", pr: 175 }],
     improved: [],
     library: [
       {

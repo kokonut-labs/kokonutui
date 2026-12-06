@@ -1051,6 +1051,18 @@ export const component: Registry = [
     ],
   },
   {
+    name: "ai-composer",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["dropdown-menu"],
+    files: [
+      {
+        path: "components/kokonutui/ai-composer.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
     name: "ai-message-queue",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
