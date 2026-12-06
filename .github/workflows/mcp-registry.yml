@@ -53,10 +53,17 @@ jobs:
                   echo "::error::kokonutui.com does not serve the expected mcp-registry-auth file."
                   exit 1
 
+            # The newest release that ships the binary: a release can be
+            # published before its assets (v1.8.23 had none).
             - name: Install mcp-publisher
               if: steps.key.outputs.ok == 'true'
+              env:
+                  GH_TOKEN: ${{ github.token }}
               run: |
-                  curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+                  asset=mcp-publisher_linux_amd64.tar.gz
+                  tag="$(gh api "repos/modelcontextprotocol/registry/releases?per_page=10" --jq "[.[] | select(.draft | not) | select(any(.assets[]; .name == \"$asset\"))][0].tag_name")"
+                  echo "Using mcp-publisher $tag"
+                  curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/$tag/$asset" | tar xz mcp-publisher
 
             - name: Publish
               if: steps.key.outputs.ok == 'true'
