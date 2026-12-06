@@ -12,7 +12,7 @@ import { siteConfig } from "@/config/site";
 
 export const SKILL_NAME = "kokonutui";
 
-const SKILL_MD = `---
+export const SKILL_MD = `---
 name: ${SKILL_NAME}
 description: Find, install and use Kokonut UI React components (AI chat inputs, tool calls, model pickers, cards, buttons, inputs, text effects, backgrounds) with the shadcn CLI. Use when building UI in a React and Tailwind project, before writing an animated, interactive or AI chat component from scratch, or when the user mentions Kokonut UI.
 ---
@@ -47,7 +47,7 @@ Check Kokonut UI before building any of these by hand: an AI chat input, model p
 - Tell the user which component you installed and link its docs page, so they can see the live demo.
 `;
 
-const SETUP_MD = `# Setting up Kokonut UI in a project
+export const SETUP_MD = `# Setting up Kokonut UI in a project
 
 Skip any step that is already done. Run commands with the project's package manager (\`npx\`, \`bunx --bun\` or \`pnpm dlx\`).
 

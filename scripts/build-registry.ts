@@ -6,6 +6,7 @@ import type { z } from "zod";
 import type { registryItemFileSchema } from "@/registry/schema";
 import { PRO_PEEKS } from "../lib/pro-peeks";
 import { registry } from "../registry/index";
+import { buildPlugin } from "./build-plugin";
 
 const REGISTRY_BASE_PATH = process.cwd();
 const PUBLIC_FOLDER_BASE_PATH = "public/r";
@@ -512,6 +513,14 @@ const main = async () => {
     `${colors.yellow}${symbols.arrow} Generating agent skills index${colors.reset}`
   );
   await generateAgentSkillsIndex();
+
+  printDivider();
+
+  // The plugin carries the MCP server's skill, so it follows the server.
+  console.log(
+    `${colors.yellow}${symbols.arrow} Generating the Kokonut UI plugin${colors.reset}`
+  );
+  await buildPlugin();
 
   printDivider();
 };
