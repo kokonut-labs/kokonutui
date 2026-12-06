@@ -130,6 +130,31 @@ export const LIVE: Record<string, LiveEntry> = {
     ({ default: C }) => <C />,
     "Scrub a day, or drag a range"
   ),
+  "halftone-background": live(
+    () => import("@/components/kokonutui/halftone-background"),
+    ({ default: C }) => <C className="min-h-[400px]" />,
+    "Hover to look through the loupe"
+  ),
+  "smooth-tab": live(
+    () => import("@/components/kokonutui/smooth-tab"),
+    ({ default: C }) => <C />,
+    "Swipe the panel, or pick a tab"
+  ),
+  "clip-trimmer": live(
+    () => import("@/components/kokonutui/clip-trimmer"),
+    ({ default: C }) => <C />,
+    "Drag a handle to trim the clip"
+  ),
+  "promise-toast": live(
+    () => import("@/components/kokonutui/promise-toast"),
+    ({ default: C }) => <C />,
+    "Start a task, then undo or retry"
+  ),
+  "split-flap-text": live(
+    () => import("@/components/kokonutui/split-flap-text"),
+    ({ default: C }) => <C />,
+    "Each tile flips to its next letter"
+  ),
 };
 
 /**
