@@ -76,6 +76,11 @@ interface AIPromptProps {
   /** The model the header talks about; its icon leads the header. */
   promotedModel?: string;
   /**
+   * Runs when the header button is pressed, instead of switching to
+   * `promotedModel`: for a header that links somewhere, e.g. a pricing page.
+   */
+  onHeaderAction?: () => void;
+  /**
    * Sends the message. Return a promise to show the Stop button until it
    * settles; `signal` aborts when the user presses Stop. Without it, the
    * component plays a short pretend reply so the demo feels alive.
@@ -507,6 +512,27 @@ function SendButton({
   );
 }
 
+/**
+ * The header button: it switches to the promoted model (and reads "In use"
+ * once that model is picked), or runs the caller's own action.
+ */
+function headerState({
+  custom,
+  models,
+  promotedModel,
+  selectedModel,
+}: {
+  custom: boolean;
+  models: PromptModel[];
+  promotedModel: string;
+  selectedModel: string;
+}) {
+  return {
+    canSwitch: custom || models.some((m) => m.name === promotedModel),
+    inUse: !custom && selectedModel === promotedModel,
+  };
+}
+
 function PromoHeader({
   model,
   text,
@@ -755,6 +781,7 @@ export default function AI_Prompt({
   headerText = "Claude Fable 5.1 is free this weekend",
   headerAction = "Try it",
   promotedModel = "Claude Fable 5.1",
+  onHeaderAction,
   onSubmit,
   onStop,
   onAttach,
@@ -789,6 +816,14 @@ export default function AI_Prompt({
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
+  const switchToPromoted = () => {
+    const promoted = models.find((m) => m.name === promotedModel);
+    if (promoted) {
+      pickModel(promoted);
+    }
+    textareaRef.current?.focus();
+  };
 
   const pickModel = (next: PromptModel) => {
     setEffort(carryEffort(currentModel, next, effort));
@@ -956,16 +991,14 @@ export default function AI_Prompt({
         {headerText && (
           <PromoHeader
             action={headerAction}
-            canSwitch={models.some((m) => m.name === promotedModel)}
-            inUse={selectedModel === promotedModel}
+            {...headerState({
+              custom: Boolean(onHeaderAction),
+              models,
+              promotedModel,
+              selectedModel,
+            })}
             model={promotedModel}
-            onAction={() => {
-              const promoted = models.find((m) => m.name === promotedModel);
-              if (promoted) {
-                pickModel(promoted);
-              }
-              textareaRef.current?.focus();
-            }}
+            onAction={onHeaderAction ?? switchToPromoted}
             text={headerText}
           />
         )}

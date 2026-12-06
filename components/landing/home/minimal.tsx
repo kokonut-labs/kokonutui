@@ -1,15 +1,13 @@
 "use client";
 
 import { useSearchContext } from "fumadocs-ui/contexts/search";
-import {
-  ArrowRightIcon,
-  ArrowUpRightIcon,
-  SearchIcon,
-  XIcon,
-} from "lucide-react";
+import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
+import { useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { Suspense, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Suspense, useRef, useState } from "react";
 import { HoverLink } from "@/components/hover-link";
+import AIPrompt from "@/components/kokonutui/ai-prompt";
 import CommandButton from "@/components/kokonutui/command-button";
 import { cn } from "@/lib/utils";
 import { Plate, PlateFoot } from "./catalog";
@@ -43,8 +41,9 @@ import {
  * at a category runs one of its components.
  * C, AI and UI: the two halves of the library side by side, one live part
  * each, and the one command that installs both.
- * D, Composer: a composer in the middle that filters the live components
- * under it as you type, with Browse components as its send button.
+ * D, Composer: Kokonut's own AI Input Selector in the middle, with Browse
+ * components in its header; what you send there picks the live components
+ * under it, and / picks a category.
  */
 export function MinimalLanding({
   variant,
@@ -619,7 +618,7 @@ function InstallBand({ command }: { command: string }) {
 
 /* D, Composer ----------------------------------------------------------- */
 
-/** What the grid runs before anything is typed: AI and UI in turns. */
+/** What the grid runs before anything is asked: AI and UI in turns. */
 const SHOWN = [
   "ai-checkout",
   "receipt-printer",
@@ -635,51 +634,113 @@ const SHOWN = [
   "boarding-pass",
 ];
 
-const KINDS = [
-  { id: "all", label: "All" },
-  { id: "ai", label: "AI" },
-  { id: "ui", label: "UI" },
-] as const;
-type Kind = (typeof KINDS)[number]["id"];
+const SUGGESTIONS = ["checkout", "calendar", "voice", "receipt", "chart"];
+const WORDS = /[^a-z0-9]+/;
+const STOP = new Set([
+  "a",
+  "an",
+  "and",
+  "for",
+  "the",
+  "with",
+  "in",
+  "to",
+  "of",
+  "my",
+  "me",
+  "i",
+  "need",
+  "that",
+  "this",
+  "some",
+  "on",
+  "want",
+  "add",
+  "app",
+  "component",
+  "components",
+]);
 
-const SPACES = /\s+/;
+interface Ask {
+  text: string;
+  /** Category slug picked with /, if any. */
+  category: string | null;
+}
 
-const SUGGESTIONS = ["checkout", "calendar", "voice", "receipt", "slider"];
-
-function matches(part: Part, query: string, kind: Kind) {
-  if (kind === "ai" && part.categorySlug !== "ai") {
-    return false;
-  }
-  if (kind === "ui" && part.categorySlug === "ai") {
-    return false;
-  }
-  const words = query.toLowerCase().split(SPACES).filter(Boolean);
-  if (words.length === 0) {
-    return true;
-  }
+/** How well a part answers the ask: one point per word it mentions. */
+function score(part: Part, words: string[]) {
   const text =
     `${part.title} ${part.name} ${part.category} ${part.description ?? ""}`.toLowerCase();
-  return words.every((w) => text.includes(w));
+  return words.filter((w) => text.includes(w)).length;
+}
+
+function answer(parts: Part[], ask: Ask) {
+  const words = ask.text
+    .toLowerCase()
+    .split(WORDS)
+    .filter((w) => w.length > 2 && !STOP.has(w))
+    .map((w) => (w.length > 4 && w.endsWith("s") ? w.slice(0, -1) : w));
+  const pool = ask.category
+    ? parts.filter((p) => p.categorySlug === ask.category)
+    : parts;
+  if (words.length === 0) {
+    return pool;
+  }
+  const hits = pool
+    .map((part) => ({ part, points: score(part, words) }))
+    .filter((hit) => hit.points > 0)
+    .sort((a, b) => b.points - a.points);
+  // Keep the parts that answer at least half of what the best one does.
+  const best = hits[0]?.points ?? 0;
+  return hits.filter((hit) => hit.points * 2 >= best).map((hit) => hit.part);
 }
 
 function ComposerLanding({ parts }: { parts: Part[] }) {
-  const [query, setQuery] = useState("");
-  const [kind, setKind] = useState<Kind>("all");
-  const filtering = query.trim() !== "" || kind !== "all";
+  const router = useRouter();
+  const reduceMotion = useReducedMotion();
+  const results = useRef<HTMLDivElement>(null);
+  const [ask, setAsk] = useState<Ask | null>(null);
+
+  const categories = new Map<string, { title: string; count: number }>();
+  for (const p of parts) {
+    const c = categories.get(p.categorySlug);
+    categories.set(p.categorySlug, {
+      title: p.category,
+      count: (c?.count ?? 0) + 1,
+    });
+  }
+  const commands = [...categories.entries()].map(([slug, c]) => ({
+    id: slug,
+    label: c.title,
+    description: `${c.count} components`,
+  }));
+
+  const show = (next: Ask) => {
+    setAsk(next);
+    // After the grid re-renders, bring its first row up under the header.
+    requestAnimationFrame(() =>
+      results.current?.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "start",
+      })
+    );
+  };
 
   const order = new Map(SHOWN.map((name, i) => [name, i]));
-  const hits = parts.filter((p) => matches(p, query, kind));
-  // Live parts first, the picked twelve in their order, then the rest.
-  const live = hits
-    .filter((p) => LIVE[p.name] && (filtering || order.has(p.name)))
-    .sort(
-      (a, b) =>
-        (order.get(a.name) ?? SHOWN.length) -
-        (order.get(b.name) ?? SHOWN.length)
-    );
-  const others = filtering ? hits.filter((p) => !LIVE[p.name]) : [];
+  const hits = ask
+    ? answer(parts, ask)
+    : parts.filter((p) => order.has(p.name));
+  const live = ask
+    ? hits.filter((p) => LIVE[p.name])
+    : hits
+        .filter((p) => LIVE[p.name])
+        .sort((a, b) => (order.get(a.name) ?? 0) - (order.get(b.name) ?? 0));
+  const others = ask ? hits.filter((p) => !LIVE[p.name]) : [];
   const fillLg = (3 - (live.length % 3)) % 3;
   const fillMd = live.length % 2;
+  const categoryTitle = ask?.category
+    ? categories.get(ask.category)?.title
+    : null;
 
   return (
     <section
@@ -688,7 +749,7 @@ function ComposerLanding({ parts }: { parts: Part[] }) {
     >
       <div
         className={cn(
-          "flex flex-col items-center gap-7 px-5 pt-14 pb-12 text-center sm:px-8 sm:pt-20 sm:pb-16",
+          "flex flex-col items-center gap-6 px-4 pt-14 pb-10 text-center sm:px-8 sm:pt-20 sm:pb-14",
           CELL
         )}
       >
@@ -710,15 +771,90 @@ function ComposerLanding({ parts }: { parts: Part[] }) {
           )}
           style={enter(1)}
         >
-          Open-source React components for the chat and the app around it. Every
-          one below is live.
+          Open-source React components for the chat and the app around it. Ask
+          for one below.
         </p>
-        <Composer
-          kind={kind}
-          onKind={setKind}
-          onQuery={setQuery}
-          query={query}
-        />
+        <div
+          className="home-enter flex w-full flex-col items-center text-left"
+          style={enter(2)}
+        >
+          <AIPrompt
+            className="max-w-[640px] py-2"
+            commands={commands}
+            headerAction="Browse components"
+            headerText="Free, open source and ready for your agent"
+            onHeaderAction={() => router.push("/docs")}
+            onSubmit={(text, _model, { command }) =>
+              show({ text, category: command?.id ?? null })
+            }
+            placeholder="What are you building? Type / for a category"
+            promotedModel="Claude Opus 5.5"
+          />
+          <p
+            className={cn(
+              "mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1",
+              META
+            )}
+          >
+            <span>Try</span>
+            {SUGGESTIONS.map((word) => (
+              <button
+                className={cn(
+                  "underline-offset-4 hover:text-black hover:underline dark:hover:text-white",
+                  EASE_COLORS,
+                  FOCUS
+                )}
+                key={word}
+                onClick={() => show({ text: word, category: null })}
+                type="button"
+              >
+                {word}
+              </button>
+            ))}
+          </p>
+        </div>
+      </div>
+
+      <div
+        className={cn(
+          "flex scroll-mt-32 items-baseline justify-between gap-4 px-4 py-3",
+          CELL
+        )}
+        ref={results}
+      >
+        <p className={cn("min-w-0 truncate text-[14px]", INK)}>
+          {ask ? (
+            <>
+              {ask.text ? `“${ask.text}”` : "Everything"}
+              {categoryTitle ? (
+                <span className={SOFT}> in {categoryTitle}</span>
+              ) : null}
+            </>
+          ) : (
+            "Live right here"
+          )}
+        </p>
+        <span className={cn(META, "flex shrink-0 items-baseline gap-3")}>
+          {ask ? (
+            <>
+              <span className="tabular-nums">
+                {hits.length} {hits.length === 1 ? "match" : "matches"}
+              </span>
+              <button
+                className={cn(
+                  "text-black underline underline-offset-4 dark:text-white",
+                  FOCUS
+                )}
+                onClick={() => setAsk(null)}
+                type="button"
+              >
+                Clear
+              </button>
+            </>
+          ) : (
+            "AI and UI, in turns"
+          )}
+        </span>
       </div>
 
       {live.length > 0 ? (
@@ -748,11 +884,13 @@ function ComposerLanding({ parts }: { parts: Part[] }) {
       {others.length > 0 ? (
         <div
           className={cn(
-            "flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-baseline sm:gap-4 sm:px-6",
+            "flex flex-col gap-2 px-4 py-4 sm:flex-row sm:items-baseline sm:gap-4",
             CELL
           )}
         >
-          <span className={cn(META, "shrink-0")}>Also matching</span>
+          <span className={cn(META, "shrink-0")}>
+            {live.length > 0 ? "Also matching" : "Matching"}
+          </span>
           <span className="flex flex-wrap gap-x-4 gap-y-1">
             {others.map((p) => (
               <HoverLink
@@ -771,15 +909,9 @@ function ComposerLanding({ parts }: { parts: Part[] }) {
         </div>
       ) : null}
 
-      {hits.length === 0 ? (
-        <p
-          className={cn(
-            "px-5 py-10 text-center text-[15px] sm:px-6",
-            CELL,
-            SOFT
-          )}
-        >
-          Nothing for “{query.trim()}” yet.{" "}
+      {ask && hits.length === 0 ? (
+        <p className={cn("px-4 py-10 text-center text-[15px]", CELL, SOFT)}>
+          Nothing for that yet.{" "}
           <a
             className={cn(
               "underline decoration-black/25 underline-offset-4 hover:decoration-black dark:decoration-white/25 dark:hover:decoration-white",
@@ -795,151 +927,20 @@ function ComposerLanding({ parts }: { parts: Part[] }) {
         </p>
       ) : null}
 
-      {filtering ? null : (
-        <Link
-          className={cn(
-            "flex items-center justify-center gap-2 px-5 py-4 font-medium text-[14px]",
-            CELL,
-            INK,
-            "hover:bg-black/[0.02] dark:hover:bg-white/[0.03]",
-            EASE_COLORS,
-            FOCUS_INSET
-          )}
-          href="/docs"
-        >
-          See every component
-          <ArrowRightIcon aria-hidden className="size-4" />
-        </Link>
-      )}
-    </section>
-  );
-}
-
-/**
- * The composer: what you type filters the grid under it as you type, the
- * kinds narrow it to AI or UI, and Browse components sits where send would.
- */
-function Composer({
-  query,
-  onQuery,
-  kind,
-  onKind,
-}: {
-  query: string;
-  onQuery: (value: string) => void;
-  kind: Kind;
-  onKind: (value: Kind) => void;
-}) {
-  return (
-    <div
-      className="home-enter flex w-full max-w-[680px] flex-col gap-3"
-      style={enter(2)}
-    >
-      <div
+      <Link
         className={cn(
-          "flex flex-col rounded-[22px] border bg-[#f6f6f6] p-1.5 text-left dark:bg-[#141414]",
-          LINE
+          "flex items-center justify-center gap-2 px-5 py-4 font-medium text-[14px]",
+          CELL,
+          INK,
+          "hover:bg-black/[0.02] dark:hover:bg-white/[0.03]",
+          EASE_COLORS,
+          FOCUS_INSET
         )}
+        href="/docs"
       >
-        <label
-          className={cn(
-            "flex items-center gap-3 rounded-[17px] border bg-white px-4 dark:bg-black",
-            "border-black/[0.08] focus-within:border-black/25 dark:border-white/[0.1] dark:focus-within:border-white/30",
-            EASE_COLORS
-          )}
-        >
-          <SearchIcon
-            aria-hidden
-            className="size-[18px] shrink-0 text-black/40 dark:text-white/40"
-          />
-          <span className="sr-only">Find a component</span>
-          <input
-            autoComplete="off"
-            className={cn(
-              "h-14 min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-black/40 dark:placeholder:text-white/40",
-              INK
-            )}
-            onChange={(e) => onQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                onQuery("");
-              }
-            }}
-            placeholder="What are you building?"
-            spellCheck={false}
-            type="text"
-            value={query}
-          />
-          {query ? (
-            <button
-              aria-label="Clear"
-              className={cn(
-                "-mr-1 grid size-7 shrink-0 place-items-center rounded-full text-black/45 hover:bg-black/[0.05] hover:text-black dark:text-white/45 dark:hover:bg-white/[0.08] dark:hover:text-white",
-                EASE_COLORS,
-                FOCUS
-              )}
-              onClick={() => onQuery("")}
-              type="button"
-            >
-              <XIcon aria-hidden className="size-4" />
-            </button>
-          ) : null}
-        </label>
-        <div className="flex items-center justify-between gap-3 pt-1.5 pr-0.5 pl-1">
-          <fieldset className="m-0 flex shrink-0 gap-1 border-0 p-0">
-            <legend className="sr-only">Kind</legend>
-            {KINDS.map((k) => {
-              const selected = k.id === kind;
-              return (
-                <button
-                  aria-pressed={selected}
-                  className={cn(
-                    "h-8 rounded-full px-2.5 font-medium text-[13px] sm:px-3",
-                    selected
-                      ? "bg-white text-black shadow-[0_0_0_1px_rgba(0,0,0,0.08)] dark:bg-white/[0.1] dark:text-white dark:shadow-none"
-                      : "text-black/55 hover:text-black dark:text-white/55 dark:hover:text-white",
-                    EASE_COLORS,
-                    FOCUS
-                  )}
-                  key={k.id}
-                  onClick={() => onKind(k.id)}
-                  type="button"
-                >
-                  {k.label}
-                </button>
-              );
-            })}
-          </fieldset>
-          <Link
-            className={cn(
-              "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-black pr-3 pl-3.5 font-medium text-[13.5px] text-white hover:bg-black/80 active:bg-black/70 sm:gap-2 sm:pr-3.5 sm:pl-4 sm:text-[14px] dark:bg-white dark:text-black dark:active:bg-white/70 dark:hover:bg-white/85",
-              EASE_COLORS,
-              FOCUS
-            )}
-            href="/docs"
-          >
-            Browse components
-            <ArrowRightIcon aria-hidden className="size-4" />
-          </Link>
-        </div>
-      </div>
-      <p className={cn("flex flex-wrap justify-center gap-x-3 gap-y-1", META)}>
-        <span>Try</span>
-        {SUGGESTIONS.map((word) => (
-          <button
-            className={cn(
-              "underline-offset-4 hover:text-black hover:underline dark:hover:text-white",
-              EASE_COLORS,
-              FOCUS
-            )}
-            key={word}
-            onClick={() => onQuery(word)}
-            type="button"
-          >
-            {word}
-          </button>
-        ))}
-      </p>
-    </div>
+        See every component
+        <ArrowRightIcon aria-hidden className="size-4" />
+      </Link>
+    </section>
   );
 }
