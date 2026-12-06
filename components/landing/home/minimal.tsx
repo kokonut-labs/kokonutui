@@ -15,6 +15,7 @@ import { CopyLine } from "./controls";
 import { PRO_LANDING_URL, PRO_PRICE } from "./data";
 import { Fit, LIVE, LiveFallback } from "./live";
 import { MINIMAL_IDS, MINIMAL_NAMES, type MinimalId } from "./minimal-ids";
+import { EveryName, Spotlight } from "./minimal-more";
 import type { Part } from "./parts";
 import {
   CELL,
@@ -67,6 +68,8 @@ export function MinimalLanding({
       {variant === "b" ? <Contents parts={parts} /> : null}
       {variant === "c" ? <Halves parts={parts} pick={pick} /> : null}
       {variant === "d" ? <ComposerLanding parts={parts} /> : null}
+      {variant === "e" ? <EveryName parts={parts} /> : null}
+      {variant === "f" ? <Spotlight parts={parts} /> : null}
       <ProLine />
     </div>
   );
