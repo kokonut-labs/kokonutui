@@ -1427,6 +1427,25 @@
       ]
     },
     {
+      "name": "ai-composer",
+      "type": "registry:component",
+      "title": "AI Composer",
+      "description": "A chat composer that shows what the model will read. Type @ to pull in files, docs, chats and pages as tokens in the message, and watch each one get read when you send.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/ai-composer.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "ai-message-queue",
       "type": "registry:component",
       "title": "AI Message Queue",

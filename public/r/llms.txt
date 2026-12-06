@@ -1,6 +1,6 @@
 # Kokonut UI - Component Registry Index
 
-121 free, open-source React components for AI chat and agents, plus the inputs, cards and buttons around them. Built with Tailwind CSS, Motion and shadcn/ui.
+122 free, open-source React components for AI chat and agents, plus the inputs, cards and buttons around them. Built with Tailwind CSS, Motion and shadcn/ui.
 
 Install any component with: npx shadcn@latest add @kokonutui/<component-name>
 
@@ -20,6 +20,7 @@ The documentation index for LLMs lives at https://kokonutui.com/llms.txt
 - [AI Autocomplete](https://kokonutui.com/docs/ai/ai-autocomplete.md): A text box that suggests how your sentence ends in grey after the caret. Tab takes it all, the right arrow takes one word, and typing the same letters keeps it. Install: `npx shadcn@latest add @kokonutui/ai-autocomplete`
 - [AI Checkout](https://kokonutui.com/docs/ai/ai-checkout.md): An order the assistant puts together, paid without leaving the chat. The button fills while the charge runs, then the card folds into a one-line receipt. Install: `npx shadcn@latest add @kokonutui/ai-checkout`
 - [AI Code Run](https://kokonutui.com/docs/ai/ai-code-run.md): The assistant runs a short Python script in the reply. A marker steps down the lines, the output prints, and the chart it draws grows in. Install: `npx shadcn@latest add @kokonutui/ai-code-run`
+- [AI Composer](https://kokonutui.com/docs/ai/ai-composer.md): A chat composer that shows what the model will read. Type @ to pull in files, docs, chats and pages as tokens in the message, and watch each one get read when you send. Install: `npx shadcn@latest add @kokonutui/ai-composer`
 - [AI Connect](https://kokonutui.com/docs/ai/ai-connect.md): A tool call that stops because an app is not connected. Connect it right in the message, and the call picks up where it stopped. Install: `npx shadcn@latest add @kokonutui/ai-connect`
 - [AI Context Meter](https://kokonutui.com/docs/ai/ai-context-meter.md): How full the context window is, as a ring in the prompt footer that opens a breakdown by source and compacts when it fills. Install: `npx shadcn@latest add @kokonutui/ai-context-meter`
 - [AI Conversation Branches](https://kokonutui.com/docs/ai/ai-branches.md): A chat where editing a message starts a new branch. A small tree beside it shows every version, and you can jump between them. Install: `npx shadcn@latest add @kokonutui/ai-branches`
