@@ -552,7 +552,7 @@ export function Agents({ number = "02" }: { number?: string }) {
 
 /* Plates --------------------------------------------------------------- */
 
-function Plate({
+export function Plate({
   part,
   room,
 }: {

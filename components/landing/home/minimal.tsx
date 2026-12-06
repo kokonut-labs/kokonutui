@@ -1,13 +1,18 @@
 "use client";
 
 import { useSearchContext } from "fumadocs-ui/contexts/search";
-import { ArrowUpRightIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  SearchIcon,
+  XIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { HoverLink } from "@/components/hover-link";
 import CommandButton from "@/components/kokonutui/command-button";
 import { cn } from "@/lib/utils";
-import { PlateFoot } from "./catalog";
+import { Plate, PlateFoot } from "./catalog";
 import { CopyLine } from "./controls";
 import { PRO_LANDING_URL, PRO_PRICE } from "./data";
 import { Fit, LIVE, LiveFallback } from "./live";
@@ -38,6 +43,8 @@ import {
  * at a category runs one of its components.
  * C, AI and UI: the two halves of the library side by side, one live part
  * each, and the one command that installs both.
+ * D, Composer: a composer in the middle that filters the live components
+ * under it as you type, with Browse components as its send button.
  */
 export function MinimalLanding({
   variant,
@@ -57,11 +64,10 @@ export function MinimalLanding({
   return (
     <div className="mx-auto w-full max-w-[1280px] px-4 pt-6 pb-32 sm:px-6 md:pt-10">
       <ProposalBar current={variant} name={name} />
-      {variant === "a" ? (
-        <OneAtATime count={parts.length} parts={pick(STAGE)} />
-      ) : null}
+      {variant === "a" ? <OneAtATime parts={pick(STAGE)} /> : null}
       {variant === "b" ? <Contents parts={parts} /> : null}
       {variant === "c" ? <Halves parts={parts} pick={pick} /> : null}
+      {variant === "d" ? <ComposerLanding parts={parts} /> : null}
       <ProLine />
     </div>
   );
@@ -138,7 +144,7 @@ function Pitch({ className }: { className?: string }) {
 }
 
 /** Browse and Search, drawn as the same pill: one filled, one outlined. */
-function Actions({ count }: { count: number }) {
+function Actions() {
   const { setOpenSearch } = useSearchContext();
   return (
     <div
@@ -153,7 +159,7 @@ function Actions({ count }: { count: number }) {
         )}
         href="/docs"
       >
-        Browse {count} components
+        Browse components
       </Link>
       <span className="contents" data-search-intent>
         <CommandButton
@@ -263,7 +269,7 @@ const STAGE = [
   "spending-ring",
 ];
 
-function OneAtATime({ parts, count }: { parts: Part[]; count: number }) {
+function OneAtATime({ parts }: { parts: Part[] }) {
   const [name, setName] = useState(parts[0]?.name ?? "");
   const part = parts.find((p) => p.name === name) ?? parts[0];
   if (!part) {
@@ -284,7 +290,7 @@ function OneAtATime({ parts, count }: { parts: Part[]; count: number }) {
         <Headline />
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <Pitch />
-          <Actions count={count} />
+          <Actions />
         </div>
       </div>
 
@@ -379,7 +385,7 @@ function Contents({ parts }: { parts: Part[] }) {
           <div className="flex flex-col gap-7 px-5 pt-10 pb-8 sm:px-8 sm:pt-12 lg:px-10">
             <Headline className="sm:text-[clamp(56px,6.4vw,84px)]" />
             <Pitch className="sm:text-[19px]" />
-            <Actions count={parts.length} />
+            <Actions />
           </div>
           <figure
             className={cn("home-enter flex flex-col border-t", LINE)}
@@ -512,7 +518,7 @@ function Halves({
         <Headline />
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <Pitch />
-          <Actions count={parts.length} />
+          <Actions />
         </div>
       </div>
 
@@ -607,6 +613,333 @@ function InstallBand({ command }: { command: string }) {
           value={command}
         />
       </div>
+    </div>
+  );
+}
+
+/* D, Composer ----------------------------------------------------------- */
+
+/** What the grid runs before anything is typed: AI and UI in turns. */
+const SHOWN = [
+  "ai-checkout",
+  "receipt-printer",
+  "ai-tool-calls",
+  "slide-to-confirm",
+  "ai-schedule",
+  "spending-ring",
+  "ai-handoff",
+  "stay-picker",
+  "ai-send",
+  "metric-card",
+  "ai-order-status",
+  "boarding-pass",
+];
+
+const KINDS = [
+  { id: "all", label: "All" },
+  { id: "ai", label: "AI" },
+  { id: "ui", label: "UI" },
+] as const;
+type Kind = (typeof KINDS)[number]["id"];
+
+const SPACES = /\s+/;
+
+const SUGGESTIONS = ["checkout", "calendar", "voice", "receipt", "slider"];
+
+function matches(part: Part, query: string, kind: Kind) {
+  if (kind === "ai" && part.categorySlug !== "ai") {
+    return false;
+  }
+  if (kind === "ui" && part.categorySlug === "ai") {
+    return false;
+  }
+  const words = query.toLowerCase().split(SPACES).filter(Boolean);
+  if (words.length === 0) {
+    return true;
+  }
+  const text =
+    `${part.title} ${part.name} ${part.category} ${part.description ?? ""}`.toLowerCase();
+  return words.every((w) => text.includes(w));
+}
+
+function ComposerLanding({ parts }: { parts: Part[] }) {
+  const [query, setQuery] = useState("");
+  const [kind, setKind] = useState<Kind>("all");
+  const filtering = query.trim() !== "" || kind !== "all";
+
+  const order = new Map(SHOWN.map((name, i) => [name, i]));
+  const hits = parts.filter((p) => matches(p, query, kind));
+  // Live parts first, the picked twelve in their order, then the rest.
+  const live = hits
+    .filter((p) => LIVE[p.name] && (filtering || order.has(p.name)))
+    .sort(
+      (a, b) =>
+        (order.get(a.name) ?? SHOWN.length) -
+        (order.get(b.name) ?? SHOWN.length)
+    );
+  const others = filtering ? hits.filter((p) => !LIVE[p.name]) : [];
+  const fillLg = (3 - (live.length % 3)) % 3;
+  const fillMd = live.length % 2;
+
+  return (
+    <section
+      aria-label="Kokonut UI"
+      className={cn("grid grid-cols-1 border", GRID, LINE)}
+    >
+      <div
+        className={cn(
+          "flex flex-col items-center gap-7 px-5 pt-14 pb-12 text-center sm:px-8 sm:pt-20 sm:pb-16",
+          CELL
+        )}
+      >
+        <h1
+          className={cn(
+            "home-enter font-semibold text-[clamp(40px,11vw,52px)] tracking-[-0.06em] sm:text-[clamp(56px,7vw,96px)]",
+            INK,
+            "leading-[0.92]"
+          )}
+          style={enter(0)}
+        >
+          UI and AI components <br />
+          that feel right.
+        </h1>
+        <p
+          className={cn(
+            "home-enter max-w-[520px] text-pretty text-[17px] leading-[1.45] sm:text-[19px]",
+            SOFT
+          )}
+          style={enter(1)}
+        >
+          Open-source React components for the chat and the app around it. Every
+          one below is live.
+        </p>
+        <Composer
+          kind={kind}
+          onKind={setKind}
+          onQuery={setQuery}
+          query={query}
+        />
+      </div>
+
+      {live.length > 0 ? (
+        <div
+          className={cn("grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3", GRID)}
+        >
+          {live.map((part) => (
+            <Plate key={part.name} part={part} room="h-[440px]" />
+          ))}
+          {["md-fill"].slice(0, fillMd).map((key) => (
+            <div
+              aria-hidden
+              className={cn("hidden md:block lg:hidden", CELL)}
+              key={key}
+            />
+          ))}
+          {["lg-fill-1", "lg-fill-2"].slice(0, fillLg).map((key) => (
+            <div
+              aria-hidden
+              className={cn("hidden lg:block", CELL)}
+              key={key}
+            />
+          ))}
+        </div>
+      ) : null}
+
+      {others.length > 0 ? (
+        <div
+          className={cn(
+            "flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-baseline sm:gap-4 sm:px-6",
+            CELL
+          )}
+        >
+          <span className={cn(META, "shrink-0")}>Also matching</span>
+          <span className="flex flex-wrap gap-x-4 gap-y-1">
+            {others.map((p) => (
+              <HoverLink
+                className={cn(
+                  "text-[14px] underline-offset-4 hover:underline",
+                  INK,
+                  FOCUS
+                )}
+                href={p.url}
+                key={p.name}
+              >
+                {p.title}
+              </HoverLink>
+            ))}
+          </span>
+        </div>
+      ) : null}
+
+      {hits.length === 0 ? (
+        <p
+          className={cn(
+            "px-5 py-10 text-center text-[15px] sm:px-6",
+            CELL,
+            SOFT
+          )}
+        >
+          Nothing for “{query.trim()}” yet.{" "}
+          <a
+            className={cn(
+              "underline decoration-black/25 underline-offset-4 hover:decoration-black dark:decoration-white/25 dark:hover:decoration-white",
+              INK,
+              FOCUS
+            )}
+            href="https://github.com/kokonut-labs/kokonutui/issues"
+            rel="noreferrer"
+            target="_blank"
+          >
+            Ask for it on GitHub
+          </a>
+        </p>
+      ) : null}
+
+      {filtering ? null : (
+        <Link
+          className={cn(
+            "flex items-center justify-center gap-2 px-5 py-4 font-medium text-[14px]",
+            CELL,
+            INK,
+            "hover:bg-black/[0.02] dark:hover:bg-white/[0.03]",
+            EASE_COLORS,
+            FOCUS_INSET
+          )}
+          href="/docs"
+        >
+          See every component
+          <ArrowRightIcon aria-hidden className="size-4" />
+        </Link>
+      )}
+    </section>
+  );
+}
+
+/**
+ * The composer: what you type filters the grid under it as you type, the
+ * kinds narrow it to AI or UI, and Browse components sits where send would.
+ */
+function Composer({
+  query,
+  onQuery,
+  kind,
+  onKind,
+}: {
+  query: string;
+  onQuery: (value: string) => void;
+  kind: Kind;
+  onKind: (value: Kind) => void;
+}) {
+  return (
+    <div
+      className="home-enter flex w-full max-w-[680px] flex-col gap-3"
+      style={enter(2)}
+    >
+      <div
+        className={cn(
+          "flex flex-col rounded-[22px] border bg-[#f6f6f6] p-1.5 text-left dark:bg-[#141414]",
+          LINE
+        )}
+      >
+        <label
+          className={cn(
+            "flex items-center gap-3 rounded-[17px] border bg-white px-4 dark:bg-black",
+            "border-black/[0.08] focus-within:border-black/25 dark:border-white/[0.1] dark:focus-within:border-white/30",
+            EASE_COLORS
+          )}
+        >
+          <SearchIcon
+            aria-hidden
+            className="size-[18px] shrink-0 text-black/40 dark:text-white/40"
+          />
+          <span className="sr-only">Find a component</span>
+          <input
+            autoComplete="off"
+            className={cn(
+              "h-14 min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-black/40 dark:placeholder:text-white/40",
+              INK
+            )}
+            onChange={(e) => onQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                onQuery("");
+              }
+            }}
+            placeholder="What are you building?"
+            spellCheck={false}
+            type="text"
+            value={query}
+          />
+          {query ? (
+            <button
+              aria-label="Clear"
+              className={cn(
+                "-mr-1 grid size-7 shrink-0 place-items-center rounded-full text-black/45 hover:bg-black/[0.05] hover:text-black dark:text-white/45 dark:hover:bg-white/[0.08] dark:hover:text-white",
+                EASE_COLORS,
+                FOCUS
+              )}
+              onClick={() => onQuery("")}
+              type="button"
+            >
+              <XIcon aria-hidden className="size-4" />
+            </button>
+          ) : null}
+        </label>
+        <div className="flex items-center justify-between gap-3 pt-1.5 pr-0.5 pl-1">
+          <fieldset className="m-0 flex shrink-0 gap-1 border-0 p-0">
+            <legend className="sr-only">Kind</legend>
+            {KINDS.map((k) => {
+              const selected = k.id === kind;
+              return (
+                <button
+                  aria-pressed={selected}
+                  className={cn(
+                    "h-8 rounded-full px-2.5 font-medium text-[13px] sm:px-3",
+                    selected
+                      ? "bg-white text-black shadow-[0_0_0_1px_rgba(0,0,0,0.08)] dark:bg-white/[0.1] dark:text-white dark:shadow-none"
+                      : "text-black/55 hover:text-black dark:text-white/55 dark:hover:text-white",
+                    EASE_COLORS,
+                    FOCUS
+                  )}
+                  key={k.id}
+                  onClick={() => onKind(k.id)}
+                  type="button"
+                >
+                  {k.label}
+                </button>
+              );
+            })}
+          </fieldset>
+          <Link
+            className={cn(
+              "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-black pr-3 pl-3.5 font-medium text-[13.5px] text-white hover:bg-black/80 active:bg-black/70 sm:gap-2 sm:pr-3.5 sm:pl-4 sm:text-[14px] dark:bg-white dark:text-black dark:active:bg-white/70 dark:hover:bg-white/85",
+              EASE_COLORS,
+              FOCUS
+            )}
+            href="/docs"
+          >
+            Browse components
+            <ArrowRightIcon aria-hidden className="size-4" />
+          </Link>
+        </div>
+      </div>
+      <p className={cn("flex flex-wrap justify-center gap-x-3 gap-y-1", META)}>
+        <span>Try</span>
+        {SUGGESTIONS.map((word) => (
+          <button
+            className={cn(
+              "underline-offset-4 hover:text-black hover:underline dark:hover:text-white",
+              EASE_COLORS,
+              FOCUS
+            )}
+            key={word}
+            onClick={() => onQuery(word)}
+            type="button"
+          >
+            {word}
+          </button>
+        ))}
+      </p>
     </div>
   );
 }
