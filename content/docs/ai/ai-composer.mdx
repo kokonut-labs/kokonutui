@@ -15,11 +15,12 @@ import AIComposer from "@/components/kokonutui/ai-composer";
 
 ## Usage
 
-Pass `sources` for what @ can pull in, and `onSubmit` to send. It gets the message, the model, the sources mentioned (in the order they appear), the files dropped or pasted in, and a `signal` that aborts when the user presses Stop. Return a promise and the composer stays in its run until it settles. Without `onSubmit`, it plays a short pretend run.
+Pass `sources` for what @ can pull in. With the AI SDK, hand the composer `useChat`'s `status` and `stop`: "submitted" and "streaming" turn Send into Stop, "ready" finishes the run, and "error" puts the message back in the box. `onSubmit` gets the text, the model, the sources mentioned (in the order they appear) and the files.
 
 ```tsx
 "use client";
 
+import { useChat } from "@ai-sdk/react";
 import AIComposer, { type ComposerSource } from "@/components/kokonutui/ai-composer";
 
 const sources: ComposerSource[] = [
@@ -28,21 +29,35 @@ const sources: ComposerSource[] = [
 ];
 
 export function Chat() {
+  const { sendMessage, status, stop } = useChat();
   return (
     <AIComposer
+      accept="image/*,.pdf,.md"
       defaultValue=""
-      onSubmit={async (message, { model, sources, files, signal }) => {
-        const body = new FormData();
-        body.set("message", message);
-        body.set("model", model);
-        body.set("sources", JSON.stringify(sources.map((s) => s.id)));
-        for (const file of files) body.append("files", file);
-        await fetch("/api/chat", { method: "POST", body, signal });
+      onStop={stop}
+      onSubmit={({ text, model, sources, files }) => {
+        const transfer = new DataTransfer();
+        for (const file of files) transfer.items.add(file);
+        sendMessage(
+          { text, files: transfer.files },
+          { body: { model, sources: sources.map((s) => s.id) } }
+        );
       }}
       sources={sources}
+      status={status}
+      tokenLimit={200_000}
     />
   );
 }
 ```
 
-A mention is `@` followed by a source's `label`, so labels can hold spaces ("@Q4 launch plan"). Backspace takes a whole mention at once, removing a chip takes its mentions out of the message, and clicking a chip selects its words. `tokens` is a rough size per source, added up in the context bar.
+Without `status`, return a promise from `onSubmit` instead: the run lasts until it settles, `signal` aborts on Stop, and a rejection puts the message back. With neither, the composer plays a short pretend run.
+
+## Details
+
+- A mention is `@` and a source's `label`, so labels can hold spaces ("@Q4 launch plan"). Backspace takes a whole mention at once.
+- Hovering a chip lights up its words, clicking it selects them, and its × takes them out of the message.
+- Send is drawn as the key that sends. It goes down when you press Enter, reads "New line" while Shift is held, and turns into Stop (or Esc) during a run.
+- ↑ in an empty box brings back the last message.
+- `accept`, `maxFiles` and `maxFileSize` check files as they are picked, dropped or pasted. A file turned away calls `onError` with a code (`accept`, `max_file_size` or `max_files`), and the bar says why.
+- `tokens` is a rough size per source. The bar adds them up with the files and the message, and past `tokenLimit` it says by how much and Send waits.

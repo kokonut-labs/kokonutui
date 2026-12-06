@@ -11,7 +11,6 @@
  */
 
 import {
-  ArrowUp,
   AtSign,
   Check,
   ChevronDown,
@@ -66,6 +65,23 @@ export interface ComposerModel {
   description?: string;
 }
 
+/** The same states as the AI SDK's `useChat().status`, so you can pass it on. */
+export type ComposerStatus = "ready" | "submitted" | "streaming" | "error";
+
+export interface ComposerMessage {
+  text: string;
+  model: string;
+  /** The sources @-mentioned in the text, in the order they first appear. */
+  sources: ComposerSource[];
+  /** Files picked, dropped or pasted in. */
+  files: File[];
+}
+
+export interface ComposerError {
+  code: "max_files" | "max_file_size" | "accept";
+  message: string;
+}
+
 interface AIComposerProps {
   /** What @ can pull in: files, docs, past chats and pages. */
   sources?: ComposerSource[];
@@ -76,23 +92,36 @@ interface AIComposerProps {
   defaultValue?: string;
   placeholder?: string;
   /**
-   * Sends the message with everything it mentions. Return a promise to keep
-   * the run going until it settles; `signal` aborts when the user presses
-   * Stop. Without it, the composer plays a short pretend run.
+   * Sends the message. Return a promise to keep the run going until it
+   * settles; `signal` aborts on Stop. If it rejects, the message comes back
+   * into the box. Without it (and without `status`), a short pretend run
+   * plays.
    */
   onSubmit?: (
-    message: string,
-    context: {
-      model: string;
-      /** The sources @-mentioned in the message, in the order they appear. */
-      sources: ComposerSource[];
-      /** Files picked, dropped or pasted in. */
-      files: File[];
-      signal: AbortSignal;
-    }
+    message: ComposerMessage,
+    options: { signal: AbortSignal }
   ) => unknown;
-  /** Called when the user presses Stop (or Esc) during a run. */
+  /**
+   * Drives the run from your chat instead of from `onSubmit`'s promise:
+   * pass `useChat().status`. "submitted" and "streaming" show Stop, back to
+   * "ready" finishes the run, and "error" puts the message back.
+   */
+  status?: ComposerStatus;
+  /** Called on Stop (the key, or Esc) during a run. */
   onStop?: () => void;
+  /** File types to take, as in an input's accept: "image/*,.pdf". */
+  accept?: string;
+  /** Most files one message can carry. */
+  maxFiles?: number;
+  /** Largest file, in bytes. */
+  maxFileSize?: number;
+  /** Called when a file is turned away; the bar also says why. */
+  onError?: (error: ComposerError) => void;
+  /**
+   * The model's context budget in tokens. Past it, the bar says by how much
+   * and Send waits until something is taken out.
+   */
+  tokenLimit?: number;
   className?: string;
 }
 
@@ -171,6 +200,10 @@ const DEMO_WRITE_MS = 1500;
 const END_MS = 1800;
 const MENU_LIMIT = 6;
 const IMAGE_TOKENS = 1600;
+const NOTICE_MS = 2800;
+/** How long the on-screen key stays down after Enter on the keyboard. */
+const KEY_PRESS_MS = 140;
+const MB = 1024 * 1024;
 
 /** "@" and what has been typed after it, right before the caret. */
 const MENTION_QUERY = /(?:^|\s)@([^\s@]*)$/;
@@ -233,6 +266,8 @@ interface ContextItem {
   tokens: number;
   sourceId?: string;
   uploadId?: string;
+  /** For dropped images: shown as a thumbnail instead of an icon. */
+  image?: File;
 }
 
 interface Upload {
@@ -241,6 +276,12 @@ interface Upload {
 }
 
 type RunPhase = "reading" | "writing" | "done" | "stopped";
+
+interface Notice {
+  id: number;
+  text: string;
+  tone: "error" | "muted";
+}
 
 interface Run {
   items: ContextItem[];
@@ -319,6 +360,7 @@ const contextItems = (
       icon: isImage ? KIND_ICONS.image : KIND_ICONS.upload,
       tokens: isImage ? IMAGE_TOKENS : Math.ceil(file.size / 4),
       uploadId: id,
+      image: isImage ? file : undefined,
     };
   }),
 ];
@@ -527,9 +569,43 @@ function MentionMenu({
 }
 
 /** One slot that crossfades between the item's icon and a check once read. */
-function ItemIcon({ icon: Icon, read }: { icon: LucideIcon; read: boolean }) {
+function ItemIcon({
+  icon: Icon,
+  image,
+  read,
+}: {
+  icon: LucideIcon;
+  image?: File;
+  read: boolean;
+}) {
+  const [preview, setPreview] = useState<string | null>(null);
+  // Object URLs are made after mount and revoked on unmount, so a removed
+  // chip doesn't keep its image in memory.
+  useEffect(() => {
+    if (!image) {
+      return;
+    }
+    const url = URL.createObjectURL(image);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [image]);
+  let face: ReactNode = <Icon aria-hidden="true" className="size-3.5" />;
+  if (read) {
+    face = <Check aria-hidden="true" className="size-3.5" strokeWidth={2.5} />;
+  } else if (preview) {
+    face = (
+      // biome-ignore lint/performance/noImgElement: object URL preview, nothing to optimise
+      <img
+        alt=""
+        className="size-4 rounded-[4px] object-cover ring-1 ring-black/10 dark:ring-white/15"
+        height={16}
+        src={preview}
+        width={16}
+      />
+    );
+  }
   return (
-    <span className="relative inline-grid size-3.5 shrink-0 text-violet-600 dark:text-violet-400">
+    <span className="relative inline-grid size-4 shrink-0 place-items-center text-violet-600 dark:text-violet-400">
       <AnimatePresence initial={false} mode="popLayout">
         <motion.span
           animate={{ opacity: 1, filter: "blur(0px)" }}
@@ -539,11 +615,7 @@ function ItemIcon({ icon: Icon, read }: { icon: LucideIcon; read: boolean }) {
           key={read ? "read" : "icon"}
           transition={{ duration: 0.15, ease: EASE_OUT }}
         >
-          {read ? (
-            <Check aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
-          ) : (
-            <Icon aria-hidden="true" className="size-3.5" />
-          )}
+          {face}
         </motion.span>
       </AnimatePresence>
     </span>
@@ -615,7 +687,7 @@ function ContextChip({
         tabIndex={onFind ? 0 : -1}
         type="button"
       >
-        <ItemIcon icon={item.icon} read={read} />
+        <ItemIcon icon={item.icon} image={item.image} read={read} />
         <span className="max-w-36 truncate">{item.label}</span>
       </button>
       {onRemove && (
@@ -668,46 +740,112 @@ function RunStatus({ run, startedAt }: { run: Run; startedAt: number }) {
   );
 }
 
-function SendButton({
-  running,
-  canSend,
-  onSend,
-  onStop,
+type KeyFace = "send" | "newline" | "stop";
+
+const KEY_FACES: { face: KeyFace; label: string; key: string }[] = [
+  { face: "send", label: "Send", key: "↵" },
+  { face: "stop", label: "Stop", key: "esc" },
+  { face: "newline", label: "New line", key: "⇧↵" },
+];
+
+/**
+ * Send, drawn as the key that sends: Send ↵. It turns into Stop esc while
+ * a run goes, reads "New line ⇧↵" while Shift is held, and goes down when
+ * Enter is pressed on the keyboard, so the two keys feel like one.
+ */
+function SendKey({
+  face,
+  enabled,
+  pressed,
+  onClick,
 }: {
-  running: boolean;
-  canSend: boolean;
-  onSend: () => void;
-  onStop: () => void;
+  face: KeyFace;
+  enabled: boolean;
+  pressed: boolean;
+  onClick: () => void;
 }) {
-  // One button, two faces: Send turns into Stop in place while a run goes.
-  const face =
-    "absolute inset-0 flex items-center justify-center transition-[opacity,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]";
+  const current = KEY_FACES.find((f) => f.face === face) ?? KEY_FACES[0];
+  const faceRefs = useRef(new Map<KeyFace, HTMLSpanElement>());
+  const [widths, setWidths] = useState<Partial<Record<KeyFace, number>>>({});
+  // Each face is measured as it renders (and again if the font changes it),
+  // so the key eases to the width of the words it shows.
+  useEffect(() => {
+    const observer = new ResizeObserver(() => {
+      const next: Partial<Record<KeyFace, number>> = {};
+      for (const [f, el] of faceRefs.current) {
+        next[f] = el.offsetWidth;
+      }
+      setWidths(next);
+    });
+    for (const el of faceRefs.current.values()) {
+      observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, []);
+  const width = widths[current.face];
+
   return (
     <button
-      aria-label={running ? "Stop" : "Send message"}
+      aria-keyshortcuts={face === "stop" ? "Escape" : "Enter"}
+      aria-label={face === "stop" ? "Stop" : "Send message"}
       className={cn(
-        "relative size-8 shrink-0 rounded-full outline-hidden",
+        "relative h-8 shrink-0 rounded-full pr-1 pl-3 font-medium text-xs outline-hidden [@media(pointer:coarse)]:px-3.5",
         "focus-visible:ring-2 focus-visible:ring-violet-500/50",
-        "transition-[background-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
-        running || canSend
+        "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
+        enabled
           ? "bg-zinc-900 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.16)] hover:bg-zinc-800 active:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:active:bg-zinc-300 dark:hover:bg-zinc-200"
-          : "bg-black/5 text-black/30 dark:bg-white/10 dark:text-white/30"
+          : "bg-black/5 text-black/35 dark:bg-white/10 dark:text-white/35",
+        enabled &&
+          pressed &&
+          "bg-zinc-700 hover:bg-zinc-700 dark:bg-zinc-300 dark:hover:bg-zinc-300"
       )}
-      disabled={!(running || canSend)}
-      onClick={running ? onStop : onSend}
+      disabled={!enabled}
+      onClick={onClick}
+      onMouseDown={(e) => e.preventDefault()}
       type="button"
     >
+      {/* Every face sits in one grid cell, so the key keeps one width and
+          nothing next to it moves when it changes. */}
       <span
-        aria-hidden="true"
-        className={cn(face, running ? "opacity-0 blur-[2px]" : "opacity-100")}
+        className={cn(
+          "grid items-center overflow-hidden transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+          // Until the faces are measured, the widest one sizes the key.
+          width && "grid-cols-[minmax(0,1fr)]"
+        )}
+        style={width ? { width } : undefined}
       >
-        <ArrowUp className="size-4" strokeWidth={2.25} />
-      </span>
-      <span
-        aria-hidden="true"
-        className={cn(face, running ? "opacity-100" : "opacity-0 blur-[2px]")}
-      >
-        <span className="size-2.5 rounded-[2px] bg-current" />
+        {KEY_FACES.map(({ face: f, label, key }) => (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "col-start-1 row-start-1 flex w-max items-center gap-2 justify-self-start",
+              "transition-[opacity,filter] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
+              f === current.face ? "opacity-100" : "opacity-0 blur-[2px]",
+              // Touch keyboards have no Shift to hold.
+              f === "newline" && "[@media(pointer:coarse)]:hidden"
+            )}
+            key={f}
+            ref={(el) => {
+              if (el) {
+                faceRefs.current.set(f, el);
+              } else {
+                faceRefs.current.delete(f);
+              }
+            }}
+          >
+            {label}
+            <kbd
+              className={cn(
+                "inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 font-sans text-[11px] [@media(pointer:coarse)]:hidden",
+                enabled
+                  ? "bg-white/15 text-white/80 dark:bg-black/10 dark:text-zinc-900/70"
+                  : "bg-black/5 dark:bg-white/10"
+              )}
+            >
+              {key}
+            </kbd>
+          </span>
+        ))}
       </span>
     </button>
   );
@@ -809,6 +947,44 @@ function ModelMenu({
   );
 }
 
+function BarStatus({
+  notice,
+  run,
+  over,
+  totalTokens,
+  startedAt,
+}: {
+  notice: Notice | null;
+  run: Run | null;
+  over: number;
+  totalTokens: number;
+  startedAt: number;
+}) {
+  if (notice) {
+    return (
+      <span
+        className={cn(
+          "max-w-56 truncate",
+          notice.tone === "error" && "text-rose-600 dark:text-rose-400"
+        )}
+      >
+        {notice.text}
+      </span>
+    );
+  }
+  if (run) {
+    return <RunStatus run={run} startedAt={startedAt} />;
+  }
+  if (over > 0) {
+    return (
+      <span className="text-rose-600 dark:text-rose-400">
+        {formatTokens(over)} over the limit
+      </span>
+    );
+  }
+  return totalTokens > 0 ? <>{formatTokens(totalTokens)} tokens</> : null;
+}
+
 /** Everything the model will read with this message, and the run reading it. */
 function ContextBar({
   run,
@@ -818,18 +994,49 @@ function ContextBar({
   onHover,
   onRemoveSource,
   onRemoveUpload,
+  totalTokens,
+  tokenLimit,
+  notice,
 }: {
   run: Run | null;
   items: ContextItem[];
   startedAt: number;
+  /** Sources, files and the message itself. */
+  totalTokens: number;
+  tokenLimit?: number;
+  notice: Notice | null;
   onFind: (sourceId: string) => void;
   onHover: (sourceId: string | null) => void;
   onRemoveSource: (sourceId: string) => void;
   onRemoveUpload: (uploadId: string) => void;
 }) {
-  const totalTokens = items.reduce((sum, item) => sum + item.tokens, 0);
+  const over =
+    tokenLimit !== undefined && totalTokens > tokenLimit
+      ? totalTokens - tokenLimit
+      : 0;
+  let statusKey = "draft";
+  if (notice) {
+    statusKey = `notice-${notice.id}`;
+  } else if (run) {
+    statusKey = run.phase;
+  } else if (over > 0) {
+    statusKey = "over";
+  }
   // The bar shows the run while there is one, else what the draft holds.
   const barItems = run ? run.items : items;
+  const listRef = useRef<HTMLUListElement>(null);
+  const countRef = useRef(items.length);
+  // A chip added past the edge scrolls into view, so adding is never blind.
+  useEffect(() => {
+    const grew = items.length > countRef.current;
+    countRef.current = items.length;
+    if (grew && listRef.current) {
+      listRef.current.scrollTo({
+        left: listRef.current.scrollWidth,
+        behavior: "smooth",
+      });
+    }
+  }, [items.length]);
   let barMode: "hint" | "items" | "status" = "hint";
   if (barItems.length > 0) {
     barMode = "items";
@@ -864,6 +1071,7 @@ function ContextBar({
               exit={{ opacity: 0, transition: { duration: 0.12 } }}
               initial={{ opacity: 0 }}
               key={run ? "run" : "draft"}
+              ref={listRef}
               transition={{ duration: 0.15, ease: EASE_OUT }}
             >
               <AnimatePresence initial={false} mode="popLayout">
@@ -906,13 +1114,16 @@ function ContextBar({
             className="flex items-center"
             exit={{ opacity: 0, filter: "blur(2px)" }}
             initial={{ opacity: 0, filter: "blur(2px)" }}
-            key={run ? run.phase : "draft"}
+            key={statusKey}
             transition={{ duration: 0.15, ease: EASE_OUT }}
           >
-            {run && <RunStatus run={run} startedAt={startedAt} />}
-            {!run && items.length > 0 && (
-              <>{formatTokens(totalTokens)} tokens</>
-            )}
+            <BarStatus
+              notice={notice}
+              over={over}
+              run={run}
+              startedAt={startedAt}
+              totalTokens={totalTokens}
+            />
           </motion.span>
         </AnimatePresence>
       </div>
@@ -923,6 +1134,122 @@ function ContextBar({
 const hasFiles = (e: DragEvent) =>
   Array.from(e.dataTransfer.types).includes("Files");
 
+/** The same test as an input's accept attribute. */
+function matchesAccept(file: File, accept?: string) {
+  if (!accept) {
+    return true;
+  }
+  const name = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+  return accept.split(",").some((raw) => {
+    const rule = raw.trim().toLowerCase();
+    if (rule.startsWith(".")) {
+      return name.endsWith(rule);
+    }
+    if (rule.endsWith("/*")) {
+      return type.startsWith(rule.slice(0, -1));
+    }
+    return rule !== "" && type === rule;
+  });
+}
+
+/** Why a file can't come in, or null when it can. */
+function fileProblem(
+  file: File,
+  count: number,
+  limits: { accept?: string; maxFiles: number; maxFileSize: number }
+): ComposerError | null {
+  if (!matchesAccept(file, limits.accept)) {
+    return {
+      code: "accept",
+      message: `${file.name} isn't a file type this takes`,
+    };
+  }
+  if (file.size > limits.maxFileSize) {
+    return {
+      code: "max_file_size",
+      message: `${file.name} is over ${Math.round(limits.maxFileSize / MB)} MB`,
+    };
+  }
+  if (count >= limits.maxFiles) {
+    return {
+      code: "max_files",
+      message: `Up to ${limits.maxFiles} files a message`,
+    };
+  }
+  return null;
+}
+
+/** Files in the message, with the limits checked as they come in. */
+function useFileIntake({
+  accept,
+  maxFiles,
+  maxFileSize,
+  onError,
+  notify,
+}: {
+  accept?: string;
+  maxFiles: number;
+  maxFileSize: number;
+  onError?: (error: ComposerError) => void;
+  notify: (text: string, tone: Notice["tone"]) => void;
+}) {
+  const [uploads, setUploads] = useState<Upload[]>([]);
+  const nextIdRef = useRef(0);
+
+  const addFiles = (files: FileList | File[]) => {
+    const taken: Upload[] = [];
+    let error: ComposerError | null = null;
+    for (const file of Array.from(files)) {
+      const problem = fileProblem(file, uploads.length + taken.length, {
+        accept,
+        maxFiles,
+        maxFileSize,
+      });
+      if (problem) {
+        error = problem;
+        continue;
+      }
+      nextIdRef.current += 1;
+      taken.push({ id: `upload-${nextIdRef.current}`, file });
+    }
+    if (taken.length > 0) {
+      setUploads((current) => [...current, ...taken]);
+    }
+    if (error) {
+      onError?.(error);
+      notify(error.message, "error");
+    }
+  };
+
+  return { uploads, setUploads, addFiles };
+}
+
+/** The mention the caret would cut into, for whole-token deletes. */
+const tokenAtCaret = (tokens: Token[], at: number, key: string) =>
+  tokens.find((t) =>
+    key === "Backspace"
+      ? at > t.start && at <= t.end
+      : at >= t.start && at < t.end
+  );
+
+/** The message with every mention of one source taken out. */
+function withoutSource(value: string, tokens: Token[], id: string) {
+  let next = value;
+  let first = value.length;
+  for (const token of [...tokens].reverse()) {
+    if (token.source.id !== id) {
+      continue;
+    }
+    const end = next[token.end] === " " ? token.end + 1 : token.end;
+    next = next.slice(0, token.start) + next.slice(end);
+    first = token.start;
+  }
+  return { next, caret: Math.min(first, next.length) };
+}
+
+const FAILED = "Didn't go through. Press ↵ to try again";
+
 export default function AIComposer({
   sources = DEFAULT_SOURCES,
   models = DEFAULT_MODELS,
@@ -930,17 +1257,26 @@ export default function AIComposer({
   defaultValue = DEFAULT_VALUE,
   placeholder = "Ask anything. Type @ to add context",
   onSubmit,
+  status,
   onStop,
+  accept,
+  maxFiles = 8,
+  maxFileSize = 20 * MB,
+  onError,
+  tokenLimit,
   className,
 }: AIComposerProps) {
   const [value, setValue] = useState(defaultValue);
   const [caret, setCaret] = useState<number | null>(null);
   const [menuIndex, setMenuIndex] = useState(0);
   const [menuDismissed, setMenuDismissed] = useState(false);
-  const [uploads, setUploads] = useState<Upload[]>([]);
   const [hovered, setHovered] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [run, setRun] = useState<Run | null>(null);
+  const [pending, setPending] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [shiftHeld, setShiftHeld] = useState(false);
+  const [keyDown, setKeyDown] = useState(false);
   const [model, setModel] = useState(() =>
     models.some((m) => m.name === defaultModel)
       ? defaultModel
@@ -949,18 +1285,36 @@ export default function AIComposer({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const startedAtRef = useRef(0);
-  const nextIdRef = useRef(0);
+  const noticeIdRef = useRef(0);
   // Where to put the caret after the next render, once React has written
   // the new value into the textarea.
   const pendingCaretRef = useRef<number | null>(null);
+  // The last message sent, for ↑ in an empty box and to put back on error.
+  const lastSentRef = useRef<{ text: string; uploads: Upload[] } | null>(null);
   const menuId = useId();
   const textareaId = useId();
 
+  const notify = (text: string, tone: Notice["tone"]) => {
+    noticeIdRef.current += 1;
+    setNotice({ id: noticeIdRef.current, text, tone });
+  };
+  const { uploads, setUploads, addFiles } = useFileIntake({
+    accept,
+    maxFiles,
+    maxFileSize,
+    onError,
+    notify,
+  });
+
   const byLabel = new Map(sources.map((s) => [s.label, s]));
   const tokens = findTokens(value, mentionPattern(sources), byLabel);
-
   const mentioned = uniqueSources(tokens);
   const items = contextItems(mentioned, uploads);
+  // The message counts too, at a rough four characters a token.
+  const totalTokens =
+    items.reduce((sum, item) => sum + item.tokens, 0) +
+    Math.ceil(value.trim().length / 4);
+  const overLimit = tokenLimit !== undefined && totalTokens > tokenLimit;
 
   const query =
     caret === null
@@ -970,9 +1324,12 @@ export default function AIComposer({
   const options = menuOptions(sources, query);
   const menuOpen = options.length > 0 && !menuDismissed;
   const activeIndex = Math.min(menuIndex, options.length - 1);
-  const running =
-    run !== null && (run.phase === "reading" || run.phase === "writing");
-  const canSend = (value.trim().length > 0 || uploads.length > 0) && !running;
+  // With `status`, your chat says when a run goes; without, the promise.
+  const busy = status
+    ? status === "submitted" || status === "streaming"
+    : pending;
+  const canSend =
+    (value.trim().length > 0 || uploads.length > 0) && !busy && !overLimit;
 
   useLayoutEffect(() => {
     const next = pendingCaretRef.current;
@@ -986,6 +1343,14 @@ export default function AIComposer({
   });
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
+  useEffect(() => {
+    if (!notice) {
+      return;
+    }
+    const id = setTimeout(() => setNotice(null), NOTICE_MS);
+    return () => clearTimeout(id);
+  }, [notice]);
 
   // Steps the run through its context, one item at a time.
   useEffect(() => {
@@ -1012,6 +1377,43 @@ export default function AIComposer({
     }
   }, [run]);
 
+  const finish = () => {
+    const took = performance.now() - startedAtRef.current;
+    setRun((r) =>
+      r && (r.phase === "reading" || r.phase === "writing")
+        ? { ...r, phase: "done", read: r.items.length, took }
+        : r
+    );
+  };
+
+  /** A send that didn't go through: the message comes back to the box. */
+  const fail = () => {
+    setRun(null);
+    const last = lastSentRef.current;
+    if (last) {
+      setValue(last.text);
+      setUploads(last.uploads);
+      pendingCaretRef.current = last.text.length;
+    }
+    notify(FAILED, "error");
+  };
+
+  // Following `status`: back to ready ends the run, error puts it back.
+  const wasBusyRef = useRef(busy);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reacts to status changes only
+  useEffect(() => {
+    const wasBusy = wasBusyRef.current;
+    wasBusyRef.current = busy;
+    if (!(status && wasBusy) || busy) {
+      return;
+    }
+    if (status === "error") {
+      fail();
+    } else {
+      finish();
+    }
+  }, [busy, status]);
+
   const edit = (next: string, nextCaret: number) => {
     setValue(next);
     setMenuDismissed(false);
@@ -1025,27 +1427,18 @@ export default function AIComposer({
     }
     const start = caret - query.length - 1;
     const after = value.slice(caret);
-    const insert = `@${source.label}${after.startsWith(" ") ? "" : " "}`;
+    const spaced = after.startsWith(" ");
+    const insert = `@${source.label}${spaced ? "" : " "}`;
     edit(
       value.slice(0, start) + insert + after,
-      start + insert.length + (after.startsWith(" ") ? 1 : 0)
+      start + insert.length + (spaced ? 1 : 0)
     );
     textareaRef.current?.focus();
   };
 
-  /** Takes every mention of a source out of the message. */
   const removeSource = (id: string) => {
-    let next = value;
-    let firstStart = value.length;
-    for (const token of [...tokens].reverse()) {
-      if (token.source.id !== id) {
-        continue;
-      }
-      const end = next[token.end] === " " ? token.end + 1 : token.end;
-      next = next.slice(0, token.start) + next.slice(end);
-      firstStart = token.start;
-    }
-    edit(next, Math.min(firstStart, next.length));
+    const { next, caret: at } = withoutSource(value, tokens, id);
+    edit(next, at);
     textareaRef.current?.focus();
   };
 
@@ -1071,61 +1464,67 @@ export default function AIComposer({
     edit(before + insert + value.slice(at), at + insert.length);
   };
 
-  const addFiles = (files: FileList | File[]) => {
-    const list = Array.from(files);
-    if (list.length === 0) {
-      return;
+  /** Runs `onSubmit` (or the demo) when nothing outside drives the run. */
+  const runOnPromise = async (
+    message: ComposerMessage,
+    controller: AbortController,
+    readCount: number
+  ) => {
+    setPending(true);
+    try {
+      await (onSubmit
+        ? onSubmit(message, { signal: controller.signal })
+        : waitFor(readCount * READ_MS + DEMO_WRITE_MS, controller.signal));
+      if (abortRef.current === controller) {
+        finish();
+      }
+    } catch {
+      if (abortRef.current === controller) {
+        fail();
+      }
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setPending(false);
+      }
     }
-    setUploads((current) => [
-      ...current,
-      ...list.map((file) => {
-        nextIdRef.current += 1;
-        return { id: `upload-${nextIdRef.current}`, file };
-      }),
-    ]);
   };
 
-  const submit = async () => {
+  const submit = () => {
     if (!canSend) {
       return;
     }
     const controller = new AbortController();
     abortRef.current = controller;
-    const message = value;
-    const files = uploads.map((u) => u.file);
-    const sent = items;
+    const message: ComposerMessage = {
+      text: value,
+      model,
+      sources: mentioned,
+      files: uploads.map((u) => u.file),
+    };
+    lastSentRef.current = { text: value, uploads };
     startedAtRef.current = performance.now();
     setRun({
-      items: sent,
-      phase: sent.length > 0 ? "reading" : "writing",
+      items,
+      phase: items.length > 0 ? "reading" : "writing",
       read: 0,
     });
     setValue("");
     setUploads([]);
     setCaret(0);
-    try {
-      await (onSubmit
-        ? onSubmit(message, {
-            model,
-            sources: mentioned,
-            files,
-            signal: controller.signal,
-          })
-        : waitFor(sent.length * READ_MS + DEMO_WRITE_MS, controller.signal));
-    } finally {
-      if (abortRef.current === controller) {
-        abortRef.current = null;
-        const took = performance.now() - startedAtRef.current;
-        setRun((r) =>
-          r ? { ...r, phase: "done", read: r.items.length, took } : r
-        );
-      }
+    setNotice(null);
+    if (status) {
+      // Your chat takes it from here; `status` tells the run what happens.
+      onSubmit?.(message, { signal: controller.signal });
+      return;
     }
+    runOnPromise(message, controller, items.length);
   };
 
   const stop = () => {
     abortRef.current?.abort();
     abortRef.current = null;
+    setPending(false);
     setRun((r) => (r ? { ...r, phase: "stopped" } : r));
     onStop?.();
     textareaRef.current?.focus();
@@ -1158,12 +1557,7 @@ export default function AIComposer({
     if (el.selectionStart !== el.selectionEnd) {
       return false;
     }
-    const at = el.selectionStart;
-    const hit = tokens.find((t) =>
-      e.key === "Backspace"
-        ? at > t.start && at <= t.end
-        : at >= t.start && at < t.end
-    );
+    const hit = tokenAtCaret(tokens, el.selectionStart, e.key);
     if (!hit) {
       return false;
     }
@@ -1172,7 +1566,30 @@ export default function AIComposer({
     return true;
   };
 
+  /** ↑ in an empty box brings back the last message, as in a terminal. */
+  const recallLast = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    const last = lastSentRef.current;
+    if (value !== "" || uploads.length > 0 || !last || busy) {
+      return false;
+    }
+    e.preventDefault();
+    edit(last.text, last.text.length);
+    setUploads(last.uploads);
+    return true;
+  };
+
+  /** Enter sends, and the key on screen goes down with it. */
+  const pressEnter = () => {
+    if (!canSend) {
+      return;
+    }
+    setKeyDown(true);
+    setTimeout(() => setKeyDown(false), KEY_PRESS_MS);
+    submit();
+  };
+
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    setShiftHeld(e.shiftKey);
     if (e.nativeEvent.isComposing) {
       return;
     }
@@ -1182,14 +1599,24 @@ export default function AIComposer({
     if ((e.key === "Backspace" || e.key === "Delete") && handleTokenDelete(e)) {
       return;
     }
+    if (e.key === "ArrowUp" && recallLast(e)) {
+      return;
+    }
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      submit();
-    } else if (e.key === "Escape" && running) {
+      pressEnter();
+    } else if (e.key === "Escape" && busy) {
       e.preventDefault();
       stop();
     }
   };
+
+  let keyFace: KeyFace = "send";
+  if (busy) {
+    keyFace = "stop";
+  } else if (shiftHeld) {
+    keyFace = "newline";
+  }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -1219,6 +1646,7 @@ export default function AIComposer({
         <div className="rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/[0.05]">
           <ContextBar
             items={items}
+            notice={notice}
             onFind={findSource}
             onHover={setHovered}
             onRemoveSource={removeSource}
@@ -1227,6 +1655,8 @@ export default function AIComposer({
             }
             run={run}
             startedAt={startedAtRef.current}
+            tokenLimit={tokenLimit}
+            totalTokens={totalTokens}
           />
 
           <div
@@ -1278,7 +1708,10 @@ export default function AIComposer({
                   aria-controls={menuOpen ? menuId : undefined}
                   className="col-start-1 row-start-1 resize-none overflow-hidden whitespace-pre-wrap break-words bg-transparent px-4 pt-3.5 pb-1 text-transparent caret-violet-600 outline-none selection:bg-violet-500/20 placeholder:text-black/35 dark:caret-violet-400 dark:placeholder:text-white/35"
                   id={textareaId}
-                  onBlur={() => setMenuDismissed(true)}
+                  onBlur={() => {
+                    setMenuDismissed(true);
+                    setShiftHeld(false);
+                  }}
                   onChange={(e) => {
                     setValue(e.target.value);
                     setCaret(e.target.selectionStart);
@@ -1287,6 +1720,7 @@ export default function AIComposer({
                   }}
                   onFocus={() => setMenuDismissed(false)}
                   onKeyDown={handleKeyDown}
+                  onKeyUp={(e) => setShiftHeld(e.shiftKey)}
                   onPaste={(e) => {
                     if (e.clipboardData.files.length > 0) {
                       e.preventDefault();
@@ -1302,9 +1736,7 @@ export default function AIComposer({
                     );
                   }}
                   placeholder={
-                    running
-                      ? "Working… Esc to stop, or keep typing"
-                      : placeholder
+                    busy ? "Working… Esc to stop, or keep typing" : placeholder
                   }
                   ref={textareaRef}
                   rows={1}
@@ -1323,6 +1755,7 @@ export default function AIComposer({
                 title="Attach files, or drop or paste them"
               >
                 <input
+                  accept={accept}
                   aria-label="Attach files"
                   className="sr-only"
                   multiple
@@ -1341,17 +1774,18 @@ export default function AIComposer({
                 className={ghostIcon}
                 onClick={insertAt}
                 onMouseDown={(e) => e.preventDefault()}
+                title="Add context (@)"
                 type="button"
               >
                 <AtSign aria-hidden="true" className="size-4" />
               </button>
               <ModelMenu models={models} onSelect={setModel} selected={model} />
               <div className="flex-1" />
-              <SendButton
-                canSend={canSend}
-                onSend={submit}
-                onStop={stop}
-                running={running}
+              <SendKey
+                enabled={busy || canSend}
+                face={keyFace}
+                onClick={busy ? stop : submit}
+                pressed={keyDown}
               />
             </div>
 
