@@ -135,7 +135,7 @@ export function Catalog({
         className
       )}
     >
-      <Cover count={parts.length} steps={steps} />
+      <Cover steps={steps} />
       <Screens pick={pick} />
       <Agents />
       <Index parts={parts} />
@@ -159,7 +159,7 @@ interface FlowStep {
  * pitch and the ways in beside the agent session, then the order it installs,
  * live.
  */
-function Cover({ steps, count }: { steps: FlowStep[]; count: number }) {
+function Cover({ steps }: { steps: FlowStep[] }) {
   return (
     <section
       aria-label="Kokonut UI"
@@ -221,7 +221,7 @@ function Cover({ steps, count }: { steps: FlowStep[]; count: number }) {
               Install them with the shadcn CLI, or ask your agent to.
             </span>
           </p>
-          <HeroActions count={count} />
+          <HeroActions />
         </div>
         <AgentSession
           className="lg:col-span-5"
@@ -279,7 +279,7 @@ function VercelMeta() {
  * The two ways into the library, each drawn with a Kokonut button: Slide Text
  * Button opens the docs, Command Button opens search (and answers ⌘K).
  */
-function HeroActions({ count }: { count: number }) {
+function HeroActions() {
   const { setOpenSearch } = useSearchContext();
   return (
     <div
@@ -291,7 +291,7 @@ function HeroActions({ count }: { count: number }) {
         className="rounded-full px-5 text-[15px] tracking-[-0.01em] active:scale-100 md:min-w-0"
         hoverText="Open the docs"
         href="/docs"
-        text={`Browse ${count} components`}
+        text="Browse components"
       />
       {/* data-search-intent: pointing at it starts loading the search code. */}
       <span className="contents" data-search-intent>
