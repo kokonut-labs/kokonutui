@@ -10,11 +10,11 @@
       "description": "AI chat input with a model menu, a separate Effort control, file chips you can drop or paste, a / command menu, and Stop while replying.",
       "dependencies": [
         "lucide-react",
-        "motion"
+        "motion",
+        "@base-ui/react"
       ],
       "registryDependencies": [
-        "textarea",
-        "dropdown-menu"
+        "textarea"
       ],
       "files": [
         {
@@ -60,10 +60,10 @@
       "description": "Checkout bottom sheet on Vaul snap points, peeking at the total and dragging up for details.",
       "dependencies": [
         "lucide-react",
-        "motion"
+        "motion",
+        "vaul"
       ],
       "registryDependencies": [
-        "drawer",
         "button"
       ],
       "files": [
@@ -167,11 +167,11 @@
       "description": "AI composer with a Tools menu (browse, investigate, draft, run code, reason), a model picker and a live trace that stacks each source's avatar as it is read.",
       "dependencies": [
         "lucide-react",
-        "motion"
+        "motion",
+        "@base-ui/react"
       ],
       "registryDependencies": [
-        "textarea",
-        "dropdown-menu"
+        "textarea"
       ],
       "files": [
         {
@@ -1609,11 +1609,10 @@
       "description": "A chat composer that shows what the model will read. Type @ to pull in files, docs, chats and pages as tokens in the message, and watch each one get read when you send.",
       "dependencies": [
         "lucide-react",
-        "motion"
+        "motion",
+        "@base-ui/react"
       ],
-      "registryDependencies": [
-        "dropdown-menu"
-      ],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/kokonutui/ai-composer.tsx",
