@@ -36,3 +36,28 @@
     animation: home-fade 150ms ease-out both;
   }
 }
+
+/* The drawn note above the hero composer: the arrow draws itself once the
+   page has landed, the words fade in just behind it. */
+@keyframes live-note-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.live-note-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: live-note-draw 700ms cubic-bezier(0.65, 0, 0.35, 1) 900ms both;
+}
+
+.live-note-text {
+  animation: home-fade 400ms ease-out 1300ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-note-line,
+  .live-note-text {
+    animation: none;
+  }
+}

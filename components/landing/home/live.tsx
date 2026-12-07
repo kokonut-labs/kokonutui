@@ -160,6 +160,11 @@ export const LIVE: Record<string, LiveEntry> = {
     ({ default: C }) => <C />,
     "Drag the water level"
   ),
+  "team-selector": live(
+    () => import("@/components/kokonutui/team-selector"),
+    ({ default: C }) => <C />,
+    "Add a seat; the count rolls over"
+  ),
   "ai-token-alternatives": live(
     () => import("@/components/kokonutui/ai-token-alternatives"),
     ({ default: C }) => <C />,

@@ -5,6 +5,7 @@ import { MotionConfig, motion, type Transition } from "motion/react";
 import Link from "next/link";
 import {
   type ReactNode,
+  type RefObject,
   Suspense,
   useCallback,
   useEffect,
@@ -33,11 +34,11 @@ const EXHIBIT = "ai-composer";
 
 /**
  * Two smaller parts either side of it on wide screens, so the first screen
- * already shows there's more without asking for more attention: a control
- * you turn and a voice input, each at its own size.
+ * already shows there's more without asking for more attention: an app
+ * control and a voice input, each at its own size.
  */
 const SIDES = [
-  { name: "detent-dial", room: 240 },
+  { name: "team-selector", room: 202 },
   { name: "ai-voice", room: 200 },
 ];
 
@@ -101,7 +102,9 @@ export function Gallery({ parts }: { parts: Part[] }) {
   });
   const categories = categoriesOf(parts);
 
-  const [active, setActive] = useState(EXHIBIT);
+  // Nothing is framed until you point at a part in the gallery: the hero
+  // stays clean, and the dock starts on the composer.
+  const [active, setActive] = useState("");
   const activePart = byName.get(active) ?? exhibit;
   const dockShown = useDockShown();
 
@@ -115,8 +118,8 @@ export function Gallery({ parts }: { parts: Part[] }) {
         <Hero
           center={
             <Exhibit
-              active={active === EXHIBIT}
-              frame={{ x: -18, y: -2 }}
+              hints
+              note
               onPoint={() => setActive(EXHIBIT)}
               part={exhibit}
               room={191}
@@ -124,9 +127,7 @@ export function Gallery({ parts }: { parts: Part[] }) {
           }
           sides={sides.map((side) => (
             <Exhibit
-              active={active === side.name}
               className="w-[280px]"
-              frame={{ x: -14, y: -14 }}
               key={side.name}
               onPoint={() => setActive(side.name)}
               part={side.part}
@@ -235,28 +236,33 @@ function Hero({ center, sides }: { center: ReactNode; sides: ReactNode[] }) {
  */
 function Exhibit({
   part,
-  active,
   onPoint,
   room,
-  frame,
+  hints = false,
+  note = false,
   className,
 }: {
   part: Part;
-  active: boolean;
   onPoint: () => void;
   /** Height (px) held until the part has loaded. */
   room: number;
-  /** How far the focus frame sits outside the part. */
-  frame: { x: number; y: number };
+  /** Key caps under it that press down with the keys you type in it. */
+  hints?: boolean;
+  /** A small drawn note above it, saying it's live. */
+  note?: boolean;
   className?: string;
 }) {
   const { ref, near } = useNearViewport<HTMLDivElement>();
   const { Component: Demo } = LIVE[part.name];
+  const figure = useRef<HTMLElement>(null);
+  const pressed = usePressedKey(figure, hints);
   return (
     <figure
       className={cn("relative text-left", className)}
+      ref={figure}
       {...pointHandlers(onPoint)}
     >
+      {note ? <LiveNote /> : null}
       <div
         className="relative z-10 flex items-center justify-center"
         ref={ref}
@@ -267,10 +273,110 @@ function Exhibit({
             <Demo />
           </Suspense>
         ) : null}
-        {active ? <Frame {...frame} /> : null}
       </div>
-      <Caption part={part} />
+      <Caption
+        aside={hints ? <KeyHints pressed={pressed} /> : undefined}
+        part={part}
+      />
     </figure>
+  );
+}
+
+/**
+ * The composer's two keys, drawn as caps. Typing @ or Enter in the composer
+ * presses the matching cap for a beat: down in 80ms, back up in 160ms, so
+ * the page answers the keyboard the way the component does.
+ */
+function KeyHints({ pressed }: { pressed: string | null }) {
+  return (
+    <span className="hidden items-center gap-4 text-[12.5px] text-black/45 sm:flex dark:text-white/45">
+      <span className="flex items-center gap-1.5">
+        <KeyCap down={pressed === "@"}>@</KeyCap>
+        add context
+      </span>
+      <span className="flex items-center gap-1.5">
+        <KeyCap down={pressed === "Enter"}>↵</KeyCap>
+        send
+      </span>
+    </span>
+  );
+}
+
+function KeyCap({ children, down }: { children: ReactNode; down: boolean }) {
+  return (
+    <kbd
+      className={cn(
+        "inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-[5px] px-1 font-sans text-[11px] text-black/65 ring-1 dark:text-white/70",
+        "transition-[translate,box-shadow,background-color] ease-out motion-reduce:transition-[background-color]",
+        down
+          ? "translate-y-px bg-black/[0.06] shadow-none ring-black/[0.12] duration-[80ms] dark:bg-white/[0.12] dark:ring-white/[0.16]"
+          : "bg-white shadow-[0_1px_0_0_rgb(0_0_0/0.12)] ring-black/[0.1] duration-[160ms] dark:bg-neutral-900 dark:shadow-[0_1px_0_0_rgb(255_255_255/0.1)] dark:ring-white/[0.12]"
+      )}
+    >
+      {children}
+    </kbd>
+  );
+}
+
+/**
+ * The key last typed inside `scope` (@ or a plain Enter), cleared a beat
+ * later, for the caps.
+ */
+function usePressedKey(scope: RefObject<HTMLElement | null>, on: boolean) {
+  const [pressed, setPressed] = useState<string | null>(null);
+  useEffect(() => {
+    const el = scope.current;
+    if (!(el && on)) {
+      return;
+    }
+    let timer: number | undefined;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const hit = e.key === "@" || (e.key === "Enter" && !e.shiftKey);
+      if (!hit) {
+        return;
+      }
+      setPressed(e.key);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setPressed(null), 140);
+    };
+    el.addEventListener("keydown", onKeyDown);
+    return () => {
+      el.removeEventListener("keydown", onKeyDown);
+      window.clearTimeout(timer);
+    };
+  }, [scope, on]);
+  return pressed;
+}
+
+/**
+ * A hand-drawn arrow and three words above the composer's corner, the kind
+ * of note you'd leave on a shared doc. The line draws itself once, after the
+ * page has landed; with reduced motion it's simply there.
+ */
+function LiveNote() {
+  return (
+    <span
+      aria-hidden
+      className="live-note pointer-events-none absolute -top-12 right-2 hidden items-start gap-1 text-[13px] text-black/50 lg:flex dark:text-white/50"
+    >
+      <svg
+        aria-hidden="true"
+        className="mt-2.5 h-9 w-10 text-black/35 dark:text-white/40"
+        fill="none"
+        viewBox="0 0 40 36"
+      >
+        <path
+          className="live-note-line"
+          d="M37 4C24 3 12 9 8 30M8 30l-4.5-6.5M8 30l6-5"
+          pathLength={1}
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.4"
+        />
+      </svg>
+      <span className="live-note-text">It&apos;s live, try it</span>
+    </span>
   );
 }
 
@@ -358,7 +464,16 @@ function Tile({
   );
 }
 
-function Caption({ part, active }: { part: Part; active?: boolean }) {
+function Caption({
+  part,
+  active,
+  aside,
+}: {
+  part: Part;
+  active?: boolean;
+  /** Shown on the right in place of the category. */
+  aside?: ReactNode;
+}) {
   return (
     <figcaption className="mt-5 flex items-baseline justify-between gap-3 text-[14px]">
       <Link
@@ -373,9 +488,11 @@ function Caption({ part, active }: { part: Part; active?: boolean }) {
       >
         {part.title}
       </Link>
-      <span className="text-[13px] text-black/45 dark:text-white/45">
-        {part.categorySlug === "ai" ? "AI" : part.category}
-      </span>
+      {aside ?? (
+        <span className="text-[13px] text-black/45 dark:text-white/45">
+          {part.categorySlug === "ai" ? "AI" : part.category}
+        </span>
+      )}
     </figcaption>
   );
 }
