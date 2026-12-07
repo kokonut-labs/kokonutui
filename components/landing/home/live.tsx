@@ -130,6 +130,41 @@ export const LIVE: Record<string, LiveEntry> = {
     ({ default: C }) => <C />,
     "Scrub a day, or drag a range"
   ),
+  "ai-composer": live(
+    () => import("@/components/kokonutui/ai-composer"),
+    ({ default: C }) => <C className="w-full" />,
+    "Type @ to add a file, then send"
+  ),
+  "ai-voice": live(
+    () => import("@/components/kokonutui/ai-voice"),
+    ({ default: C }) => <C />,
+    "Talk, then send or discard"
+  ),
+  "uptime-card": live(
+    () => import("@/components/kokonutui/uptime-card"),
+    ({ default: C }) => <C />,
+    "Point at a day to see what happened"
+  ),
+  "smooth-tab": live(
+    () => import("@/components/kokonutui/smooth-tab"),
+    ({ default: C }) => <C />,
+    "Switch tabs; the panel slides along"
+  ),
+  "liquid-slider": live(
+    () => import("@/components/kokonutui/liquid-slider"),
+    ({ default: C }) => <C />,
+    "Drag the water level"
+  ),
+  "liquid-glass-card": live(
+    () => import("@/components/kokonutui/liquid-glass-card"),
+    ({ default: C }) => <C />,
+    "Play, pause, or scrub the track"
+  ),
+  "ai-token-alternatives": live(
+    () => import("@/components/kokonutui/ai-token-alternatives"),
+    ({ default: C }) => <C />,
+    "Click a dotted word to swap it"
+  ),
 };
 
 /**
