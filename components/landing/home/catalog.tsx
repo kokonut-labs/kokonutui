@@ -279,7 +279,7 @@ function VercelMeta() {
  * The two ways into the library, each drawn with a Kokonut button: Slide Text
  * Button opens the docs, Command Button opens search (and answers ⌘K).
  */
-function HeroActions() {
+export function HeroActions() {
   const { setOpenSearch } = useSearchContext();
   return (
     <div

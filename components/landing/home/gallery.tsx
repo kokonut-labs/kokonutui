@@ -1,0 +1,678 @@
+"use client";
+
+import { ArrowUpRightIcon } from "lucide-react";
+import { MotionConfig, motion, type Transition } from "motion/react";
+import Link from "next/link";
+import {
+  type ReactNode,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { cn } from "@/lib/utils";
+import { HeroActions } from "./catalog";
+import { CopyIconSwap, useCopy } from "./client";
+import { installCommand, PRO_LANDING_URL } from "./data";
+import { Fit, LIVE, LiveFallback, useNearViewport } from "./live";
+import type { Part } from "./parts";
+import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
+
+/**
+ * A calmer homepage: one headline, one live part under it, then a quiet
+ * gallery of live parts with no chrome on them. Only two things on the page
+ * move on their own: a focus frame that glides to the part you point at, and
+ * a dock at the bottom that names it and holds its install command. Every
+ * label, code and copy button the catalog puts on each part lives there
+ * instead, once.
+ */
+
+/** The part under the headline. AI leads. */
+const EXHIBIT = "ai-composer";
+
+/**
+ * The gallery as three columns, AI and UI taking turns down each one. `room`
+ * is the height (px) that shows a part at its own size, so nothing shifts as
+ * the parts load. Narrower screens read it row by row.
+ */
+const COLUMNS: { name: string; room: number }[][] = [
+  [
+    { name: "ai-checkout", room: 440 },
+    { name: "spending-ring", room: 430 },
+    { name: "ai-voice", room: 220 },
+    { name: "detent-dial", room: 250 },
+    { name: "ai-schedule", room: 480 },
+  ],
+  [
+    { name: "receipt-printer", room: 490 },
+    { name: "ai-tool-calls", room: 220 },
+    { name: "metric-card", room: 470 },
+    { name: "ai-handoff", room: 260 },
+    { name: "liquid-slider", room: 370 },
+  ],
+  [
+    { name: "ai-order-status", room: 400 },
+    { name: "boarding-pass", room: 350 },
+    { name: "ai-loading", room: 180 },
+    { name: "stay-picker", room: 500 },
+    { name: "uptime-card", room: 370 },
+  ],
+];
+
+/** Space a caption and the gap under it take, for balancing columns. */
+const CAPTION_AND_GAP = 112;
+
+// One spring for everything that travels: the frame's corners and the dock's
+// width. No bounce: it's a pointer, it should arrive, not wobble.
+const GLIDE: Transition = { type: "spring", duration: 0.38, bounce: 0 };
+// Text that swaps in the dock comes in through a 4px blur while the dock's
+// width springs to fit it, so the change reads as one label morphing.
+const SWAP: Transition = { duration: 0.18, ease: [0.23, 1, 0.32, 1] };
+
+type PickPart = (name: string) => Part | undefined;
+
+export function Gallery({ parts }: { parts: Part[] }) {
+  const byName = new Map(parts.map((p) => [p.name, p]));
+  const pick: PickPart = (name) => {
+    const part = byName.get(name);
+    return part && LIVE[name] ? part : undefined;
+  };
+  const exhibit = pick(EXHIBIT);
+  const columns = COLUMNS.map((column) =>
+    column.flatMap((item) => {
+      const part = pick(item.name);
+      return part ? [{ ...item, part }] : [];
+    })
+  );
+  const categories = categoriesOf(parts);
+
+  const [active, setActive] = useState(EXHIBIT);
+  const activePart = byName.get(active) ?? exhibit;
+  const dockShown = useDockShown();
+
+  if (!exhibit) {
+    return null;
+  }
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="mx-auto w-full max-w-[1320px] px-5 pb-24 sm:px-8">
+        <Hero>
+          <Exhibit
+            active={active === EXHIBIT}
+            onPoint={() => setActive(EXHIBIT)}
+            part={exhibit}
+          />
+        </Hero>
+
+        <section aria-label="Live components" className="pt-28 md:pt-40">
+          <p
+            className={cn(
+              "mx-auto mb-14 max-w-[520px] text-center text-[15px] md:mb-20",
+              SOFT
+            )}
+          >
+            <span className="[@media(hover:none)]:hidden">
+              Everything below is live. Point at one to see what it is.
+            </span>
+            <span className="hidden [@media(hover:none)]:inline">
+              Everything below is live. The one in the middle is named at the
+              bottom.
+            </span>
+          </p>
+          <Wall active={active} columns={columns} onPoint={setActive} />
+        </section>
+
+        <Closing categories={categories} />
+      </div>
+      {activePart ? <Dock part={activePart} shown={dockShown} /> : null}
+    </MotionConfig>
+  );
+}
+
+/* Hero ----------------------------------------------------------------- */
+
+function Hero({ children }: { children: ReactNode }) {
+  return (
+    <section
+      aria-label="Kokonut UI"
+      className="flex flex-col items-center pt-16 text-center md:pt-28"
+    >
+      <h1
+        className={cn(
+          "home-enter text-balance font-semibold text-[clamp(40px,9vw,84px)] leading-[0.95] tracking-[-0.055em]",
+          INK
+        )}
+        style={enter(0)}
+      >
+        UI and AI components <br className="hidden sm:block" />
+        that feel right.
+      </h1>
+      <p
+        className="home-enter mt-6 max-w-[560px] text-pretty text-[17px] leading-[1.5] tracking-[-0.01em] sm:text-[19px]"
+        style={enter(1)}
+      >
+        <span className={INK}>
+          Open-source React components for AI chat and the app around it.
+        </span>{" "}
+        <span className={SOFT}>
+          Add one with the shadcn CLI, or{" "}
+          <Link
+            className={cn(
+              "underline decoration-black/25 underline-offset-[3px] hover:text-black hover:decoration-black/60 dark:decoration-white/30 dark:hover:text-white dark:hover:decoration-white/70",
+              EASE_COLORS,
+              FOCUS
+            )}
+            href="/docs/agents"
+          >
+            ask your agent
+          </Link>
+          .
+        </span>
+      </p>
+      <div className="mt-8 flex justify-center">
+        <HeroActions />
+      </div>
+      <div
+        className="home-enter mt-14 w-full max-w-[576px] md:mt-16"
+        style={enter(3)}
+      >
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The composer, at full size and outside a Fit box: its @ menu opens above
+ * it, and a clipped box would cut the menu off. Like the wall's parts it
+ * mounts after hydration (a lazy part rendered on the server didn't match
+ * the client); the room it keeps means nothing moves when it lands.
+ */
+function Exhibit({
+  part,
+  active,
+  onPoint,
+}: {
+  part: Part;
+  active: boolean;
+  onPoint: () => void;
+}) {
+  const { ref, near } = useNearViewport<HTMLDivElement>();
+  const { Component: Demo } = LIVE[part.name];
+  return (
+    <figure className="relative text-left" {...pointHandlers(onPoint)}>
+      <div
+        className={cn("relative z-10", near ? null : "min-h-[191px]")}
+        ref={ref}
+      >
+        {near ? (
+          <Suspense fallback={null}>
+            <Demo />
+          </Suspense>
+        ) : null}
+        {active ? <Frame x={-18} y={-2} /> : null}
+      </div>
+      <Caption part={part} />
+    </figure>
+  );
+}
+
+/* Wall ----------------------------------------------------------------- */
+
+interface WallItem {
+  name: string;
+  part: Part;
+  room: number;
+}
+
+/**
+ * Three columns as curated on wide screens. Narrower, the parts are read row
+ * by row and poured shortest-column-first into two columns, or one.
+ */
+function Wall({
+  columns: curated,
+  active,
+  onPoint,
+}: {
+  columns: WallItem[][];
+  active: string;
+  onPoint: (name: string) => void;
+}) {
+  const count = useColumnCount();
+  const columns =
+    count === curated.length ? curated : balance(byRows(curated), count);
+  useMiddleFocus(onPoint, count);
+
+  return (
+    <div
+      className="grid gap-x-10 xl:gap-x-14"
+      style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
+    >
+      {columns.map((column, i) => (
+        // Columns only regroup when the count changes; their order is fixed.
+        // biome-ignore lint/suspicious/noArrayIndexKey: a column has no identity but its place
+        <div className="flex flex-col gap-y-16 md:gap-y-[72px]" key={i}>
+          {column.map((item) => (
+            <Tile
+              active={active === item.name}
+              key={item.name}
+              onPoint={() => onPoint(item.name)}
+              part={item.part}
+              room={item.room}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Tile({
+  part,
+  room,
+  active,
+  onPoint,
+}: {
+  part: Part;
+  room: number;
+  active: boolean;
+  onPoint: () => void;
+}) {
+  const { ref, near } = useNearViewport<HTMLDivElement>();
+  const { Component: Demo } = LIVE[part.name];
+  return (
+    <figure
+      className="relative"
+      data-tile={part.name}
+      {...pointHandlers(onPoint)}
+    >
+      <div className="relative" ref={ref} style={{ height: room }}>
+        {near ? (
+          <Fit>
+            <Suspense fallback={<LiveFallback />}>
+              <Demo />
+            </Suspense>
+          </Fit>
+        ) : null}
+        {active ? <Frame x={-14} y={-14} /> : null}
+      </div>
+      <Caption active={active} part={part} />
+    </figure>
+  );
+}
+
+function Caption({ part, active }: { part: Part; active?: boolean }) {
+  return (
+    <figcaption className="mt-5 flex items-baseline justify-between gap-3 text-[14px]">
+      <Link
+        className={cn(
+          "font-medium tracking-[-0.01em]",
+          active ? INK : "text-black/70 dark:text-white/70",
+          "hover:text-black dark:hover:text-white",
+          EASE_COLORS,
+          FOCUS
+        )}
+        href={part.url}
+      >
+        {part.title}
+      </Link>
+      <span className="text-[13px] text-black/45 dark:text-white/45">
+        {part.categorySlug === "ai" ? "AI" : part.category}
+      </span>
+    </figcaption>
+  );
+}
+
+/**
+ * Four corner marks around the part in focus. Each corner has its own
+ * layoutId, so moving focus slides four small marks to the new part instead
+ * of stretching one box (whose borders would scale mid-flight).
+ */
+function Frame({ x, y }: { x: number; y: number }) {
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute"
+      style={{ top: y, bottom: y, left: x, right: x }}
+    >
+      {CORNERS.map((corner) => (
+        <motion.span
+          className={cn(
+            "absolute size-3 border-black/45 dark:border-white/50",
+            corner.className
+          )}
+          initial={false}
+          key={corner.id}
+          layoutId={`focus-${corner.id}`}
+          transition={GLIDE}
+        />
+      ))}
+    </span>
+  );
+}
+
+const CORNERS = [
+  { id: "tl", className: "top-0 left-0 border-t-[1.5px] border-l-[1.5px]" },
+  { id: "tr", className: "top-0 right-0 border-t-[1.5px] border-r-[1.5px]" },
+  { id: "bl", className: "bottom-0 left-0 border-b-[1.5px] border-l-[1.5px]" },
+  {
+    id: "br",
+    className: "right-0 bottom-0 border-r-[1.5px] border-b-[1.5px]",
+  },
+];
+
+/**
+ * Mouse focus follows the pointer; a tap or keyboard focus inside a part
+ * moves it too. Touch screens get the middle of the screen instead, below.
+ */
+function pointHandlers(onPoint: () => void) {
+  return {
+    onPointerEnter: (e: { pointerType: string }) => {
+      if (e.pointerType === "mouse") {
+        onPoint();
+      }
+    },
+    onPointerDown: onPoint,
+    onFocus: onPoint,
+  };
+}
+
+/* Dock ----------------------------------------------------------------- */
+
+/**
+ * The one place that says what the part in focus is and how to get it. Its
+ * width springs to the new name; the text swaps through a short blur.
+ */
+function Dock({ part, shown }: { part: Part; shown: boolean }) {
+  const { copied, copy } = useCopy();
+  const command = installCommand(part.name);
+  const hint = LIVE[part.name]?.hint;
+
+  return (
+    <div
+      className={cn(
+        "pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 sm:bottom-6",
+        "transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity",
+        shown ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+      )}
+    >
+      <motion.div
+        className={cn(
+          "flex max-w-full items-center gap-1 overflow-hidden bg-white/95 p-1.5 pl-4 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.25)] ring-1 ring-black/[0.09] backdrop-blur-md dark:bg-neutral-900/95 dark:shadow-none dark:ring-white/[0.12]",
+          shown ? "pointer-events-auto" : "pointer-events-none"
+        )}
+        inert={!shown}
+        layout
+        style={{ borderRadius: 999 }}
+        transition={GLIDE}
+      >
+        <motion.div
+          className="flex min-w-0 items-baseline gap-2.5 pr-2"
+          layout="position"
+          transition={GLIDE}
+        >
+          <motion.span
+            animate={{ opacity: 1, filter: "blur(0px)" }}
+            className="flex min-w-0 items-baseline gap-2.5 whitespace-nowrap"
+            initial={{ opacity: 0, filter: "blur(4px)" }}
+            key={part.name}
+            transition={SWAP}
+          >
+            <span
+              className={cn("font-medium text-[14px] tracking-[-0.01em]", INK)}
+            >
+              {part.title}
+            </span>
+            {hint ? (
+              <span
+                className={cn("hidden truncate text-[13px] md:inline", SOFT)}
+              >
+                {hint}
+              </span>
+            ) : null}
+          </motion.span>
+        </motion.div>
+
+        <motion.button
+          aria-label={`Copy ${command}`}
+          className={cn(
+            "flex h-9 shrink-0 items-center gap-2.5 rounded-full bg-black/[0.04] px-3.5 text-[12.5px] text-black/70 hover:bg-black/[0.07] hover:text-black dark:bg-white/[0.06] dark:text-white/70 dark:hover:bg-white/[0.1] dark:hover:text-white",
+            EASE_COLORS,
+            FOCUS
+          )}
+          layout="position"
+          onClick={() => copy(command, part.title)}
+          transition={GLIDE}
+          type="button"
+        >
+          <span className="home-mono hidden lg:inline">
+            npx shadcn@latest add{" "}
+            <motion.span
+              animate={{ opacity: 1, filter: "blur(0px)" }}
+              className="inline-block"
+              initial={{ opacity: 0, filter: "blur(4px)" }}
+              key={part.name}
+              transition={SWAP}
+            >
+              @kokonutui/{part.name}
+            </motion.span>
+          </span>
+          <span className="lg:hidden">Install</span>
+          <CopyIconSwap copied={copied} />
+        </motion.button>
+
+        <motion.span layout="position" transition={GLIDE}>
+          <Link
+            aria-label={`${part.title} docs`}
+            className={cn(
+              "flex size-9 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-black/80 dark:bg-white dark:text-black dark:hover:bg-white/85",
+              EASE_COLORS,
+              FOCUS
+            )}
+            href={part.url}
+          >
+            <ArrowUpRightIcon aria-hidden className="size-4" />
+          </Link>
+        </motion.span>
+      </motion.div>
+    </div>
+  );
+}
+
+/**
+ * The dock waits until the page has moved past the headline, and leaves
+ * before the closing section, which has its own ways in.
+ */
+function useDockShown() {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const update = () => {
+      const closing = document.getElementById("closing");
+      const pastHero = window.scrollY > 160;
+      const closingTop =
+        closing?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
+      setShown(pastHero && closingTop > window.innerHeight * 0.85);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  return shown;
+}
+
+/* Closing -------------------------------------------------------------- */
+
+function Closing({ categories }: { categories: CategoryLink[] }) {
+  return (
+    <section
+      aria-labelledby="closing-title"
+      className="flex flex-col items-center pt-36 text-center md:pt-48"
+      id="closing"
+    >
+      <h2
+        className={cn(
+          "text-balance font-semibold text-[clamp(32px,5vw,52px)] leading-[1] tracking-[-0.05em]",
+          INK
+        )}
+        id="closing-title"
+      >
+        There&apos;s more in every category.
+      </h2>
+      <nav
+        aria-label="Categories"
+        className="mt-8 flex max-w-[880px] flex-wrap justify-center gap-2"
+      >
+        {categories.map((category) => (
+          <Link
+            className={cn(
+              "rounded-full px-3.5 py-1.5 text-[14px] text-black/70 ring-1 ring-black/[0.1] hover:text-black hover:ring-black/30 dark:text-white/70 dark:ring-white/[0.14] dark:hover:text-white dark:hover:ring-white/35",
+              "transition-[color,box-shadow] duration-150 ease-out",
+              FOCUS
+            )}
+            href={category.url}
+            key={category.url}
+          >
+            {category.title}
+          </Link>
+        ))}
+      </nav>
+      <div className="mt-10">
+        <HeroActions />
+      </div>
+
+      <a
+        className={cn(
+          "group mt-28 flex w-full max-w-[720px] items-center justify-between gap-6 border-black/[0.1] border-t pt-6 text-left dark:border-white/[0.12]",
+          FOCUS
+        )}
+        href={PRO_LANDING_URL}
+        rel="noreferrer"
+        target="_blank"
+      >
+        <span className="text-[15px] leading-[1.45]">
+          <span className={cn("font-medium", INK)}>Kokonut UI Pro.</span>{" "}
+          <span className={SOFT}>
+            More product and AI components, plus website templates.
+          </span>
+        </span>
+        <span
+          className={cn(
+            "flex shrink-0 items-center gap-1 text-[14px] text-black/70 group-hover:text-black dark:text-white/70 dark:group-hover:text-white",
+            EASE_COLORS
+          )}
+        >
+          See Pro
+          <ArrowUpRightIcon aria-hidden className="size-3.5" />
+        </span>
+      </a>
+    </section>
+  );
+}
+
+interface CategoryLink {
+  title: string;
+  url: string;
+}
+
+/** One link per docs category, AI first, in docs order otherwise. */
+function categoriesOf(parts: Part[]): CategoryLink[] {
+  const seen = new Map<string, CategoryLink>();
+  for (const part of parts) {
+    if (!seen.has(part.categorySlug)) {
+      seen.set(part.categorySlug, {
+        title: part.category,
+        url: `/docs/${part.categorySlug}`,
+      });
+    }
+  }
+  return [...seen.values()];
+}
+
+/* Layout helpers ------------------------------------------------------- */
+
+/** Row by row: the first of each column, then the second, and so on. */
+function byRows(columns: WallItem[][]): WallItem[] {
+  const rows = Math.max(...columns.map((column) => column.length));
+  const items: WallItem[] = [];
+  for (let row = 0; row < rows; row++) {
+    for (const column of columns) {
+      const item = column[row];
+      if (item) {
+        items.push(item);
+      }
+    }
+  }
+  return items;
+}
+
+function balance(items: WallItem[], count: number): WallItem[][] {
+  const columns: WallItem[][] = Array.from({ length: count }, () => []);
+  const heights = new Array<number>(count).fill(0);
+  for (const item of items) {
+    let shortest = 0;
+    for (let i = 1; i < count; i++) {
+      if (heights[i] < heights[shortest] - 24) {
+        shortest = i;
+      }
+    }
+    columns[shortest].push(item);
+    heights[shortest] += item.room + CAPTION_AND_GAP;
+  }
+  return columns;
+}
+
+/** 1, 2 or 3 columns. Three on the server, so desktop never reflows. */
+function useColumnCount() {
+  const [count, setCount] = useState(3);
+  useEffect(() => {
+    const two = window.matchMedia("(min-width: 768px)");
+    const three = window.matchMedia("(min-width: 1080px)");
+    const update = () =>
+      setCount(Number(two.matches) + Number(three.matches) + 1);
+    update();
+    two.addEventListener("change", update);
+    three.addEventListener("change", update);
+    return () => {
+      two.removeEventListener("change", update);
+      three.removeEventListener("change", update);
+    };
+  }, []);
+  return count;
+}
+
+/**
+ * On touch screens there is no pointer to follow, so the part crossing the
+ * middle of the screen takes focus as you scroll.
+ */
+function useMiddleFocus(onPoint: (name: string) => void, count: number) {
+  const latest = useRef(onPoint);
+  latest.current = onPoint;
+  // The tiles remount when the column count changes, so observe them again.
+  const observe = useCallback((_count: number) => {
+    if (!window.matchMedia("(hover: none)").matches) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const name = (entry.target as HTMLElement).dataset.tile;
+          if (entry.isIntersecting && name) {
+            latest.current(name);
+          }
+        }
+      },
+      { rootMargin: "-48% 0px -48% 0px" }
+    );
+    for (const tile of document.querySelectorAll("[data-tile]")) {
+      observer.observe(tile);
+    }
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => observe(count), [observe, count]);
+}
