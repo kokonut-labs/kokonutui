@@ -17,6 +17,14 @@ import { cn } from "@/lib/utils";
 import { CopyIconSwap, useCopy } from "./client";
 import { installCommand } from "./data";
 import { Fit, LIVE, LiveFallback, useNearViewport } from "./live";
+import {
+  ClaudeMark,
+  CodexMark,
+  CursorMark,
+  GeminiMark,
+  GrokMark,
+  OpenAIMark,
+} from "./logos";
 import type { Part } from "./parts";
 import { ProSection } from "./pro-section";
 import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
@@ -170,7 +178,7 @@ function Hero({ center, sides }: { center: ReactNode; sides: ReactNode[] }) {
   return (
     <section
       aria-label="Kokonut UI"
-      className="flex flex-col items-center pt-14 text-center md:pt-20"
+      className="flex flex-col items-center pt-14 text-center md:pt-16"
     >
       <h1
         className={cn(
@@ -190,25 +198,21 @@ function Hero({ center, sides }: { center: ReactNode; sides: ReactNode[] }) {
           Open-source React components for AI chat and the app around it.
         </span>{" "}
         <span className={SOFT}>
-          Add one with the shadcn CLI, or{" "}
-          <Link
-            className={cn(
-              "underline decoration-black/25 underline-offset-[3px] hover:text-black hover:decoration-black/60 dark:decoration-white/30 dark:hover:text-white dark:hover:decoration-white/70",
-              EASE_COLORS,
-              FOCUS
-            )}
-            href="/docs/agents"
-          >
+          Add one with the <InlineLink href="/docs">CLI</InlineLink>,{" "}
+          <InlineLink href="/docs/agents#connect-your-editor">MCP</InlineLink>{" "}
+          or{" "}
+          <InlineLink href="/docs/agents#ask-your-agent">
             ask your agent
-          </Link>
+          </InlineLink>
           .
         </span>
       </p>
-      <div className="home-enter mt-8 flex justify-center" style={enter(2)}>
+      <AgentMarks />
+      <div className="home-enter mt-7 flex justify-center" style={enter(2)}>
         <PushActions />
       </div>
       {/* Below lg the sides stay hidden, so they never load on phones. */}
-      <div className="mt-14 grid w-full grid-cols-1 items-end justify-items-center gap-14 md:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,576px)_minmax(0,1fr)] xl:gap-16">
+      <div className="mt-14 grid w-full grid-cols-1 items-end justify-items-center gap-14 md:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,576px)_minmax(0,1fr)] xl:gap-16">
         <div
           className="home-enter hidden justify-self-end lg:block"
           style={enter(4)}
@@ -226,6 +230,76 @@ function Hero({ center, sides }: { center: ReactNode; sides: ReactNode[] }) {
         </div>
       </div>
     </section>
+  );
+}
+
+function InlineLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      className={cn(
+        "underline decoration-black/25 underline-offset-[3px] hover:text-black hover:decoration-black/60 dark:decoration-white/30 dark:hover:text-white dark:hover:decoration-white/70",
+        EASE_COLORS,
+        FOCUS
+      )}
+      href={href}
+    >
+      {children}
+    </Link>
+  );
+}
+
+/** The agents people ask for components from, as marks. */
+const AGENTS = [
+  {
+    name: "Claude Code",
+    Mark: ClaudeMark,
+    hover: "group-hover:text-[#D97757]",
+  },
+  { name: "Codex", Mark: CodexMark },
+  { name: "ChatGPT", Mark: OpenAIMark },
+  { name: "Cursor", Mark: CursorMark },
+  { name: "Grok", Mark: GrokMark },
+  { name: "Gemini", Mark: GeminiMark, hover: "group-hover:text-[#3186FF]" },
+];
+
+/**
+ * A quiet row of agent marks under the pitch. Each sits in grey and takes
+ * ink (or its own colour) when pointed at, and its name rises in beneath it:
+ * 150ms, from 2px below, so the row stays still until you ask.
+ */
+function AgentMarks() {
+  return (
+    <ul
+      aria-label="Works with"
+      className="home-enter mt-6 flex items-center justify-center gap-1"
+      style={enter(1)}
+    >
+      {AGENTS.map(({ name, Mark, hover }) => (
+        <li key={name}>
+          <Link
+            aria-label={`${name}: set up Kokonut UI`}
+            className={cn(
+              "group relative flex size-9 items-center justify-center rounded-full",
+              FOCUS
+            )}
+            href="/docs/agents"
+          >
+            <Mark
+              className={cn(
+                "size-[17px] text-black/35 transition-colors duration-150 ease-out group-hover:text-black dark:text-white/40 dark:group-hover:text-white",
+                hover
+              )}
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute top-full mt-0.5 translate-y-0.5 whitespace-nowrap text-[11.5px] text-black/55 opacity-0 transition-[opacity,translate] duration-150 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 dark:text-white/55"
+            >
+              {name}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
