@@ -1158,6 +1158,182 @@
       ]
     },
     {
+      "name": "ai-chat",
+      "type": "registry:component",
+      "title": "AI Chat",
+      "description": "A chat thread that keeps your place. Your message moves to the top and the reply streams into the space below it, a pill brings you back when you scroll away, and every reply has Copy, rating and Retry.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/ai-chat.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ai-reasoning",
+      "type": "registry:component",
+      "title": "AI Reasoning",
+      "description": "The model's thinking as it streams, as a chain of thoughts, searches and reads. The live step is lit and the thread draws down to it, then the chain folds into \"Thought for 12s\".",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/ai-reasoning.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ai-plan",
+      "type": "registry:component",
+      "title": "AI Plan",
+      "description": "The steps an agent plans to take, written in as it drafts them, then worked through. The rail fills to the running step, each finished step draws its check, and the plan folds once it is done.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/ai-plan.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ai-todo",
+      "type": "registry:component",
+      "title": "AI Todo",
+      "description": "The agent's to-do list, split into what is left and what is done. A finished task draws its check and strike, then slides down into Done, and tasks the agent adds midway arrive highlighted.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/ai-todo.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ai-sources",
+      "type": "registry:component",
+      "title": "AI Sources",
+      "description": "The pages a reply used, folded into one pill of stacked site marks. Open it and each mark flies to its row in the list, with the line from the page that backs the reply.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/ai-sources.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ai-suggestions",
+      "type": "registry:component",
+      "title": "AI Suggestions",
+      "description": "Prompts you can send in one tap. Point at a chip and it writes itself into the composer as a preview; tap it and the chip grows into your message, then follow-ups arrive under the reply.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/ai-suggestions.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ai-checkpoint",
+      "type": "registry:component",
+      "title": "AI Checkpoint",
+      "description": "A point in the conversation you can go back to. Restore one and the turns after it fold into a stack you can redo, while the message you sent hands itself back to the composer to edit.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/ai-checkpoint.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ai-file-tree",
+      "type": "registry:component",
+      "title": "AI File Tree",
+      "description": "The files an agent changed, as a folder tree that grows while it writes. Counts climb on the file being written and roll up into each folder, and single-child folders join into one row.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/ai-file-tree.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ai-terminal",
+      "type": "registry:component",
+      "title": "AI Terminal",
+      "description": "A command the agent runs, typed in, then its output as it streams. The output follows the newest line unless you scroll up, and once the command exits it folds to the last lines with the exit code.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/ai-terminal.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ai-stack-trace",
+      "type": "registry:component",
+      "title": "AI Stack Trace",
+      "description": "A tool call that failed, with its stack. Your own frames come first and open on the line that threw, a caret under the column; library frames fold into one row. Retry, or ask the agent to fix it.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/ai-stack-trace.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ai-test-results",
+      "type": "registry:component",
+      "title": "AI Test Results",
+      "description": "A test run by the agent. One tick per test fills in as each finishes, suites count up as they run, and a failing suite opens on its own to the assertion with expected against received.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/ai-test-results.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "ai-tool-calls",
       "type": "registry:component",
       "title": "AI Tool Calls",
