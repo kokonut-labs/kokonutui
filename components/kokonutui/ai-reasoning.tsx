@@ -447,38 +447,80 @@ function SourceChips({
   );
 }
 
+const SPARK =
+  "M8 0C8.5 4.4 11.6 7.5 16 8C11.6 8.5 8.5 11.6 8 16C7.5 11.6 4.4 8.5 0 8C4.4 7.5 7.5 4.4 8 0Z";
+
 /**
- * Three beads on a thread. While thinking, a light runs along them; once
- * done they settle into a still row.
+ * A four-point spark. While thinking it turns a quarter at a time, lit teal
+ * to sky, with a small spark that winks beside it. Done, it rests grey.
  */
 function Glyph({ streaming }: { streaming: boolean }) {
+  const id = useId();
   return (
     <span
       aria-hidden="true"
-      className="flex size-5 items-center justify-center gap-[3px]"
+      className="relative flex size-5 items-center justify-center"
     >
-      {[0, 1, 2].map((i) => (
-        <motion.span
-          animate={streaming ? { opacity: [0.25, 1, 0.25] } : { opacity: 1 }}
-          className={cn(
-            "size-[4px] rounded-full transition-colors duration-300",
-            streaming
-              ? "bg-gradient-to-b from-teal-300 to-cyan-500 shadow-[0_0_6px_rgb(20_184_166/0.6)]"
-              : "bg-zinc-400 dark:bg-zinc-500"
-          )}
-          key={i}
-          transition={
-            streaming
-              ? {
-                  duration: 1.1,
-                  ease: "easeInOut",
-                  repeat: Number.POSITIVE_INFINITY,
-                  delay: i * 0.18,
-                }
-              : { duration: 0.2 }
-          }
+      <motion.svg
+        animate={
+          streaming
+            ? {
+                transform: [
+                  "rotate(0deg) scale(1)",
+                  "rotate(45deg) scale(0.8)",
+                  "rotate(90deg) scale(1)",
+                ],
+              }
+            : { transform: "rotate(0deg) scale(1)" }
+        }
+        aria-hidden="true"
+        className="size-[15px]"
+        transition={
+          streaming
+            ? {
+                duration: 0.7,
+                ease: [0.65, 0, 0.35, 1],
+                repeat: Number.POSITIVE_INFINITY,
+                repeatDelay: 0.45,
+              }
+            : { duration: 0.3, ease: EASE_OUT }
+        }
+        viewBox="0 0 16 16"
+      >
+        <defs>
+          <linearGradient id={id} x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0%" stopColor="#5eead4" />
+            <stop offset="55%" stopColor="#14b8a6" />
+            <stop offset="100%" stopColor="#0ea5e9" />
+          </linearGradient>
+        </defs>
+        <path className="fill-zinc-400 dark:fill-zinc-500" d={SPARK} />
+        <path
+          className="transition-opacity duration-300"
+          d={SPARK}
+          fill={`url(#${id})`}
+          opacity={streaming ? 1 : 0}
         />
-      ))}
+      </motion.svg>
+      {streaming ? (
+        <motion.svg
+          animate={{
+            opacity: [0, 1, 0],
+            transform: ["scale(0.4)", "scale(1)", "scale(0.4)"],
+          }}
+          aria-hidden="true"
+          className="absolute top-0 right-0 size-[6px] text-sky-400"
+          transition={{
+            duration: 1.15,
+            ease: "easeInOut",
+            repeat: Number.POSITIVE_INFINITY,
+            delay: 0.35,
+          }}
+          viewBox="0 0 16 16"
+        >
+          <path d={SPARK} fill="currentColor" />
+        </motion.svg>
+      ) : null}
     </span>
   );
 }
@@ -493,20 +535,21 @@ function StepNode({
   const Icon = kind === "search" ? Search : FileText;
   return (
     <span className="relative flex h-6 w-5 shrink-0 items-center justify-center">
-      {live ? <Pulse /> : null}
+      {live ? <Orbit /> : null}
       {kind === "thought" ? (
         <span
           className={cn(
             "relative size-[7px] rounded-full transition-[background-color,box-shadow] duration-300",
             live
-              ? "bg-teal-500 shadow-[0_0_0_3px_rgb(20_184_166/0.18),0_0_10px_rgb(20_184_166/0.55)] dark:bg-teal-400"
+              ? "bg-teal-500 dark:bg-teal-400"
               : "bg-zinc-300 dark:bg-zinc-600"
           )}
         />
       ) : (
         <Icon
           className={cn(
-            "relative size-3.5 transition-colors duration-300",
+            "relative transition-[color,width,height] duration-300",
+            live ? "size-3" : "size-3.5",
             live
               ? "text-teal-600 dark:text-teal-400"
               : "text-zinc-400 dark:text-zinc-500"
@@ -517,16 +560,16 @@ function StepNode({
   );
 }
 
-/** A soft teal ring that keeps going out from the live step. */
-function Pulse() {
+/** A teal comet that circles the live step. */
+function Orbit() {
   return (
     <motion.span
-      animate={{ opacity: [0.5, 0], transform: ["scale(0.6)", "scale(1.6)"] }}
+      animate={{ rotate: 360 }}
       aria-hidden="true"
-      className="absolute top-1/2 left-1/2 -mt-2 -ml-2 size-4 rounded-full ring-1 ring-teal-500/70 dark:ring-teal-400/70"
+      className="absolute top-1/2 left-1/2 -mt-[9px] -ml-[9px] size-[18px] rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,rgb(45_212_191/0.15)_120deg,rgb(20_184_166)_330deg,transparent_331deg)] [mask:radial-gradient(circle,transparent_7px,#000_7.5px)]"
       transition={{
-        duration: 1.6,
-        ease: EASE_OUT,
+        duration: 0.9,
+        ease: "linear",
         repeat: Number.POSITIVE_INFINITY,
       }}
     />
