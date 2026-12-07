@@ -47,6 +47,10 @@ export interface AIStackTraceProps {
   className?: string;
 }
 
+const APPLE = /Mac|iPhone|iPad/;
+const WORD = /^[\w$]+/;
+/** One period of a rose wave, repeated under the word that threw. */
+const WAVE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='4'%3E%3Cpath d='M0 3 1.5 1 3 3 4.5 1 6 3' fill='none' stroke='%23f43f5e' stroke-width='1.1'/%3E%3C/svg%3E")`;
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const LIBRARY = /node_modules|^node:|\(node:|^internal\//;
 const PACKAGE = /node_modules\/((?:@[^/]+\/)?[^/]+)/;
@@ -282,11 +286,21 @@ function ErrorHeader({
   );
 }
 
+/** True on Apple devices, where shortcuts use ⌘ instead of Ctrl. Starts true
+ * so the server render matches, then checks once mounted. */
+function useIsMac() {
+  const [mac, setMac] = useState(true);
+  useEffect(() => {
+    setMac(APPLE.test(navigator.userAgent));
+  }, []);
+  return mac;
+}
+
 function Kbd({ children }: { children: string }) {
   return (
     <span
       aria-hidden="true"
-      className="flex h-[18px] items-center rounded-[5px] bg-white/[0.14] px-1 font-sans text-[10.5px] text-white/70 dark:bg-black/[0.08] dark:text-zinc-900/60"
+      className="flex h-[18px] items-center rounded-[5px] bg-white/[0.14] px-1 font-sans text-[10.5px] text-white/70 dark:bg-black/[0.08] dark:text-zinc-900/60 [@media(pointer:coarse)]:hidden"
     >
       {children}
     </span>
@@ -305,6 +319,7 @@ function Actions({
   fixing: boolean;
   frames: number;
 }) {
+  const mac = useIsMac();
   const bar = useRef<HTMLDivElement>(null);
   const fixRef = useRef(fix);
   fixRef.current = fixing ? undefined : fix;
@@ -358,7 +373,7 @@ function Actions({
             className="size-3.5 text-rose-300 dark:text-rose-500"
           />
           {fixing ? "Asked to fix" : "Ask to fix"}
-          <Kbd>⌘↵</Kbd>
+          <Kbd>{mac ? "⌘↵" : "Ctrl+↵"}</Kbd>
         </button>
       ) : null}
     </div>
@@ -459,28 +474,44 @@ function Source({
               >
                 {n}
               </span>
-              <span className="whitespace-pre">{text}</span>
+              <span className="whitespace-pre">
+                {hit && frame.column ? (
+                  <Marked column={frame.column} text={text} />
+                ) : (
+                  text
+                )}
+              </span>
             </div>
-            {hit && frame.column ? (
-              <div aria-hidden="true" className="flex pr-3">
-                <span
-                  className="shrink-0 border-transparent border-l-2"
-                  style={{ minWidth: `${width + 2.5}ch` }}
-                />
-                <motion.span
-                  animate={{ opacity: 1, transform: "translateY(0px)" }}
-                  className="whitespace-pre text-rose-500"
-                  initial={{ opacity: 0, transform: "translateY(-3px)" }}
-                  transition={{ duration: 0.25, ease: EASE_OUT, delay: 0.15 }}
-                >
-                  {`${" ".repeat(Math.max(0, frame.column - 1))}^`}
-                </motion.span>
-              </div>
-            ) : null}
           </Fragment>
         );
       })}
     </pre>
+  );
+}
+
+/**
+ * The line that threw, with a wavy rose underline drawn under the word at
+ * the error's column.
+ */
+function Marked({ text, column }: { text: string; column: number }) {
+  const at = Math.max(0, column - 1);
+  const word = WORD.exec(text.slice(at))?.[0] || text.charAt(at);
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="relative">
+        {word}
+        <motion.span
+          animate={{ clipPath: "inset(0 0% 0 0)" }}
+          aria-hidden="true"
+          className="absolute inset-x-0 -bottom-[3px] h-[4px] bg-repeat-x"
+          initial={{ clipPath: "inset(0 100% 0 0)" }}
+          style={{ backgroundImage: WAVE, backgroundSize: "6px 4px" }}
+          transition={{ duration: 0.4, ease: EASE_OUT, delay: 0.15 }}
+        />
+      </span>
+      {text.slice(at + word.length)}
+    </>
   );
 }
 

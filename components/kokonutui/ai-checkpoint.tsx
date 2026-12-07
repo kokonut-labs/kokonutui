@@ -45,6 +45,7 @@ export interface AICheckpointProps {
   className?: string;
 }
 
+const APPLE = /Mac|iPhone|iPad/;
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 const DEMO_TURNS: CheckpointTurn[] = [
@@ -301,6 +302,7 @@ function Checkpoint({
           "absolute top-1/2 right-0 z-10 h-6 -translate-y-1/2 rounded-full bg-gradient-to-b from-sky-400 to-sky-600 px-2.5 font-medium text-[11.5px] text-white outline-hidden",
           "shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_1px_2px_rgb(2_132_199/0.35),0_4px_12px_-4px_rgb(14_165_233/0.5)]",
           "transition-[opacity,translate,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:brightness-110 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-sky-500/50 focus-visible:ring-offset-2 dark:ring-offset-zinc-950",
+          "[@media(hover:none)]:bg-none [@media(hover:none)]:bg-sky-500/10 [@media(hover:none)]:text-sky-700 [@media(hover:none)]:shadow-none dark:[@media(hover:none)]:text-sky-300",
           "[@media(hover:hover)]:translate-x-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/cp:translate-x-0 [@media(hover:hover)]:group-hover/cp:opacity-100"
         )}
         onClick={onRestore}
@@ -336,6 +338,16 @@ function Line({ side }: { side: "left" | "right" }) {
   );
 }
 
+/** True on Apple devices, where shortcuts use ⌘ instead of Ctrl. Starts true
+ * so the server render matches, then checks once mounted. */
+function useIsMac() {
+  const [mac, setMac] = useState(true);
+  useEffect(() => {
+    setMac(APPLE.test(navigator.userAgent));
+  }, []);
+  return mac;
+}
+
 /**
  * Where the undone turns went: a folded strip of stacked edges, one per
  * turn, with Redo.
@@ -349,6 +361,7 @@ function Undone({
   time?: string;
   onRedo: () => void;
 }) {
+  const mac = useIsMac();
   const [shown, setShown] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setShown(true), 60);
@@ -403,9 +416,9 @@ function Undone({
             Redo
             <span
               aria-hidden="true"
-              className="ml-0.5 hidden h-[18px] items-center rounded-[5px] bg-zinc-50 px-1 text-[10.5px] text-zinc-400 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] sm:flex dark:bg-white/[0.05] dark:text-zinc-500 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)]"
+              className="ml-0.5 hidden h-[18px] items-center rounded-[5px] bg-zinc-50 px-1 text-[10.5px] text-zinc-400 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] sm:flex dark:bg-white/[0.05] dark:text-zinc-500 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)] [@media(pointer:coarse)]:hidden"
             >
-              ⇧⌘Z
+              {mac ? "⇧⌘Z" : "Ctrl+Shift+Z"}
             </span>
           </button>
         </div>

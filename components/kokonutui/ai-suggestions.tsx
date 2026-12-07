@@ -58,6 +58,8 @@ export interface AISuggestionsProps {
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const SPRING = { type: "spring", duration: 0.5, bounce: 0.1 } as const;
 const WORDS = /(\s+)/;
+const DIGIT = /^Digit([1-9])$/;
+const APPLE = /Mac|iPhone|iPad/;
 
 const STARTERS: Suggestion[] = [
   {
@@ -237,9 +239,13 @@ export default function AISuggestions({
                 className="w-full bg-transparent text-[16px] text-zinc-900 outline-hidden placeholder:text-zinc-400 sm:text-[14px] dark:text-zinc-100 dark:placeholder:text-zinc-500"
                 onChange={(e) => setValue(e.target.value)}
                 onKeyDown={(e) => {
-                  // With an empty composer, 1 to 9 pick the chip with that number.
-                  const pick = suggestions[Number(e.key) - 1];
-                  if (!value && pick && !e.metaKey && !e.ctrlKey) {
+                  // ⌥1 to ⌥9 (Alt elsewhere) pick the chip with that number.
+                  // e.code, because ⌥ changes the character on a Mac.
+                  const digit = DIGIT.exec(e.code);
+                  const pick = digit
+                    ? suggestions[Number(digit[1]) - 1]
+                    : undefined;
+                  if (e.altKey && pick) {
                     e.preventDefault();
                     send(pick, keyOf(pick));
                   }
@@ -291,6 +297,16 @@ function Ghost({ text }: { text: string | null }) {
   );
 }
 
+/** True on Apple devices, where the pick key reads ⌥ instead of Alt. Starts
+ * true so the server render matches, then checks once mounted. */
+function useIsMac() {
+  const [mac, setMac] = useState(true);
+  useEffect(() => {
+    setMac(APPLE.test(navigator.userAgent));
+  }, []);
+  return mac;
+}
+
 function Chips({
   suggestions,
   followUp,
@@ -302,6 +318,7 @@ function Chips({
   onHover: (s: Suggestion | null) => void;
   onPick: (s: Suggestion, from: string) => void;
 }) {
+  const mac = useIsMac();
   return (
     <ul
       aria-label="Suggestions"
@@ -367,7 +384,7 @@ function Chips({
                   </span>
                 ) : null}
                 {suggestion.label ?? suggestion.text}
-                {i < 9 ? <Key n={i + 1} /> : null}
+                {i < 9 ? <Key mac={mac} n={i + 1} /> : null}
               </motion.button>
             </motion.li>
           );
@@ -381,15 +398,15 @@ function Chips({
  * The chip's number. It slides open while the composer has focus, where
  * pressing it picks the chip.
  */
-function Key({ n }: { n: number }) {
+function Key({ n, mac }: { n: number; mac: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className="-mr-1 grid grid-cols-[0fr] transition-[grid-template-columns] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-has-[input:focus-visible]/sugg:grid-cols-[1fr]"
+      className="-mr-1 grid grid-cols-[0fr] transition-[grid-template-columns] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-has-[input:focus-visible]/sugg:grid-cols-[1fr] [@media(pointer:coarse)]:hidden"
     >
       <span className="overflow-hidden">
         <span className="ml-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-zinc-50 px-1 text-[10.5px] text-zinc-400 tabular-nums shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] dark:bg-white/[0.05] dark:text-zinc-500 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)]">
-          {n}
+          {mac ? `⌥${n}` : `Alt+${n}`}
         </span>
       </span>
     </span>

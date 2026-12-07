@@ -362,7 +362,7 @@ export default function AIFileTree({
                 `${files.length} ${files.length === 1 ? "file" : "files"} changed`
               )}
             </span>
-            <span className="ml-auto hidden shrink-0 items-center gap-1.5 sm:flex">
+            <span className="ml-auto hidden shrink-0 items-center gap-1.5 sm:flex [@media(pointer:coarse)]:hidden">
               <Kbd>↑</Kbd>
               <Kbd>↓</Kbd>
               move

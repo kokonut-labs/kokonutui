@@ -330,28 +330,35 @@ function Row({ todo, fresh }: { todo: TodoItem; fresh: boolean }) {
               animate={{ opacity: 1, filter: "blur(0px)" }}
               className={cn(
                 "block text-pretty text-[13.5px] leading-5 transition-colors duration-300",
-                active &&
-                  "bg-[length:250%_100%] bg-[position:100%_0] bg-clip-text font-medium text-transparent [background-image:linear-gradient(90deg,#18181b_40%,#a5b4fc_50%,#18181b_60%)] dark:[background-image:linear-gradient(90deg,#fafafa_40%,#818cf8_50%,#fafafa_60%)]",
+                active && "font-medium",
                 todo.status === "pending" && "text-zinc-600 dark:text-zinc-300",
                 complete && "text-zinc-400 dark:text-zinc-500"
               )}
               exit={{ opacity: 0, filter: "blur(2px)" }}
               initial={{ opacity: 0, filter: "blur(2px)" }}
               key={active ? "active" : "rest"}
-              ref={active ? shimmer : undefined}
               transition={{ duration: 0.2 }}
             >
-              {active ? (todo.activeForm ?? todo.content) : todo.content}
+              {active ? (
+                <span
+                  className="bg-[length:250%_100%] bg-[position:100%_0] bg-clip-text text-transparent [background-image:linear-gradient(90deg,#18181b_40%,#a5b4fc_50%,#18181b_60%)] dark:[background-image:linear-gradient(90deg,#fafafa_40%,#818cf8_50%,#fafafa_60%)]"
+                  ref={shimmer}
+                >
+                  {todo.activeForm ?? todo.content}
+                </span>
+              ) : (
+                // The strike draws across each line from the left when done.
+                <span
+                  className={cn(
+                    "bg-[linear-gradient(currentColor,currentColor)] bg-[position:0_58%] box-decoration-clone bg-no-repeat transition-[background-size] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                    complete ? "bg-[length:100%_1px]" : "bg-[length:0%_1px]"
+                  )}
+                >
+                  {todo.content}
+                </span>
+              )}
             </motion.span>
           </AnimatePresence>
-          {/* The strike draws across from the left when the task is done. */}
-          <span
-            aria-hidden="true"
-            className={cn(
-              "absolute top-[10px] left-0 h-px w-full origin-left bg-zinc-400 transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none dark:bg-zinc-500",
-              complete ? "scale-x-100" : "scale-x-0"
-            )}
-          />
         </span>
       </div>
     </motion.li>

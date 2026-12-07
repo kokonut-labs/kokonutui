@@ -44,6 +44,7 @@ export interface AITestResultsProps {
   className?: string;
 }
 
+const APPLE = /Mac|iPhone|iPad/;
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 const pass = (name: string) => ({ name, result: "pass" as const });
@@ -384,6 +385,16 @@ function Shimmer({ children }: { children: string }) {
   );
 }
 
+/** True on Apple devices, where shortcuts use ⌘ instead of Ctrl. Starts true
+ * so the server render matches, then checks once mounted. */
+function useIsMac() {
+  const [mac, setMac] = useState(true);
+  useEffect(() => {
+    setMac(APPLE.test(navigator.userAgent));
+  }, []);
+  return mac;
+}
+
 /** How far the run got on the left; Run again on the right once it ends. */
 function Footer({
   running,
@@ -398,6 +409,7 @@ function Footer({
   ms: number;
   onRerun?: () => void;
 }) {
+  const mac = useIsMac();
   const bar = useRef<HTMLDivElement>(null);
   const rerun = useRef(onRerun);
   rerun.current = running ? undefined : onRerun;
@@ -441,9 +453,9 @@ function Footer({
           Run again
           <span
             aria-hidden="true"
-            className="flex h-[18px] items-center rounded-[5px] bg-white px-1 font-sans text-[10.5px] text-zinc-500 shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_1px_0_rgb(0_0_0/0.08)] dark:bg-white/[0.06] dark:text-zinc-400 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.06)]"
+            className="flex h-[18px] items-center rounded-[5px] bg-white px-1 font-sans text-[10.5px] text-zinc-500 shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_1px_0_rgb(0_0_0/0.08)] dark:bg-white/[0.06] dark:text-zinc-400 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.06)] [@media(pointer:coarse)]:hidden"
           >
-            ⌘↵
+            {mac ? "⌘↵" : "Ctrl+↵"}
           </span>
         </button>
       ) : null}

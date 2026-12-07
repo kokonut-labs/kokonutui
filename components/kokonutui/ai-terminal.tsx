@@ -47,6 +47,7 @@ export interface AITerminalProps {
   className?: string;
 }
 
+const APPLE = /Mac|iPhone|iPad/;
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const LINE = 19;
 const AT_BOTTOM = 6;
@@ -400,11 +401,21 @@ function Shimmer({ children }: { children: string }) {
   );
 }
 
+/** True on Apple devices, where shortcuts use ⌘ instead of Ctrl. Starts true
+ * so the server render matches, then checks once mounted. */
+function useIsMac() {
+  const [mac, setMac] = useState(true);
+  useEffect(() => {
+    setMac(APPLE.test(navigator.userAgent));
+  }, []);
+  return mac;
+}
+
 function Kbd({ children }: { children: string }) {
   return (
     <span
       aria-hidden="true"
-      className="flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-white px-1 font-sans text-[10.5px] text-zinc-500 shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_1px_0_rgb(0_0_0/0.08)] dark:bg-white/[0.06] dark:text-zinc-400 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.06)]"
+      className="flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-white px-1 font-sans text-[10.5px] text-zinc-500 shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_1px_0_rgb(0_0_0/0.08)] dark:bg-white/[0.06] dark:text-zinc-400 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.06)] [@media(pointer:coarse)]:hidden"
     >
       {children}
     </span>
@@ -437,6 +448,7 @@ function Footer({
   onToggle: () => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const mac = useIsMac();
   const bar = useRef<HTMLDivElement>(null);
   const copy = useRef<() => void>(() => undefined);
   copy.current = () => {
@@ -546,7 +558,7 @@ function Footer({
             />
           </span>
           {copied ? "Copied" : "Copy"}
-          <Kbd>⌘C</Kbd>
+          <Kbd>{mac ? "⌘C" : "Ctrl+C"}</Kbd>
         </button>
       </span>
     </div>
