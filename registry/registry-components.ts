@@ -4,8 +4,8 @@ export const component: Registry = [
   {
     name: "ai-prompt",
     type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    registryDependencies: ["textarea", "dropdown-menu"],
+    dependencies: ["lucide-react", "motion", "@base-ui/react"],
+    registryDependencies: ["textarea"],
     files: [
       {
         path: "components/kokonutui/ai-prompt.tsx",
@@ -42,8 +42,8 @@ export const component: Registry = [
   {
     name: "smooth-drawer",
     type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    registryDependencies: ["drawer", "button"],
+    dependencies: ["lucide-react", "motion", "vaul"],
+    registryDependencies: ["button"],
     files: [
       {
         path: "components/kokonutui/smooth-drawer.tsx",
@@ -119,8 +119,8 @@ export const component: Registry = [
   {
     name: "ai-input-search",
     type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    registryDependencies: ["textarea", "dropdown-menu"],
+    dependencies: ["lucide-react", "motion", "@base-ui/react"],
+    registryDependencies: ["textarea"],
     files: [
       {
         path: "components/kokonutui/ai-input-search.tsx",
@@ -1174,8 +1174,8 @@ export const component: Registry = [
   {
     name: "ai-composer",
     type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    registryDependencies: ["dropdown-menu"],
+    dependencies: ["lucide-react", "motion", "@base-ui/react"],
+    registryDependencies: [],
     files: [
       {
         path: "components/kokonutui/ai-composer.tsx",

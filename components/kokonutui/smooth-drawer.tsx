@@ -26,14 +26,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer";
+import { Drawer } from "vaul";
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export interface OrderItem {
@@ -276,7 +270,9 @@ export default function SmoothDrawer({
   };
 
   return (
-    <Drawer
+    // Vaul directly rather than shadcn's drawer: the snap points are Vaul's,
+    // and shadcn's Base UI drawer isn't built on it.
+    <Drawer.Root
       activeSnapPoint={snapPoints[expanded ? 1 : 0]}
       fadeFromIndex={0}
       onOpenChange={handleOpenChange}
@@ -284,193 +280,198 @@ export default function SmoothDrawer({
       setActiveSnapPoint={(point) => setSnap(point === 1)}
       snapPoints={snapPoints}
     >
-      <DrawerTrigger asChild>
-        <Button className="h-10 rounded-lg px-4" variant="outline">
-          {triggerLabel}
-        </Button>
-      </DrawerTrigger>
-      <DrawerContent
+      <Drawer.Trigger
         className={cn(
-          "mx-auto w-full max-w-[420px] rounded-t-2xl border border-zinc-200 border-b-0 bg-white outline-none dark:border-zinc-800 dark:bg-zinc-950",
-          "mb-0! data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:max-h-none data-[vaul-drawer-direction=bottom]:rounded-t-2xl",
-          // Sit flush on the bottom edge even if the host styles dialogs with a
-          // margin. Swap the stock wide handle for a small pill.
-          "[&>div:first-child]:hidden"
+          buttonVariants({ variant: "outline" }),
+          "h-10 rounded-lg px-4"
         )}
-        onPointerCancel={clearDragStyles}
-        onPointerMove={handlePointerMove}
-        onPointerUp={clearDragStyles}
-        style={{ height: sheetHeight }}
       >
-        <div className="flex h-full flex-col">
-          <div
-            aria-hidden="true"
-            className="flex h-6 shrink-0 items-center justify-center"
-          >
-            <span className="h-1 w-9 rounded-full bg-zinc-300 dark:bg-zinc-700" />
-          </div>
-
-          <div className="shrink-0 px-5 pt-1">
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <DrawerTitle className="font-semibold text-[15px] text-zinc-900 tracking-tight dark:text-zinc-50">
-                  {title}
-                </DrawerTitle>
-                <DrawerDescription className="mt-0.5 text-[13px] text-zinc-500 dark:text-zinc-400">
-                  {description ??
-                    `${itemCount} ${itemCount === 1 ? "item" : "items"} · ${arrival}`}
-                </DrawerDescription>
-              </div>
-              <div className="shrink-0 text-right">
-                <p className="text-[13px] text-zinc-500 dark:text-zinc-400">
-                  Total
-                </p>
-                <p className="mt-0.5 font-semibold text-lg text-zinc-900 leading-6 tracking-tight dark:text-zinc-50">
-                  <RollingAmount format={money.format(total)} value={total} />
-                </p>
-              </div>
+        {triggerLabel}
+      </Drawer.Trigger>
+      <Drawer.Portal>
+        <Drawer.Overlay className="fixed inset-0 z-50 bg-black/50" />
+        <Drawer.Content
+          className={cn(
+            "fixed inset-x-0 bottom-0 z-50 mx-auto flex w-full max-w-[420px] flex-col rounded-t-2xl border border-zinc-200 border-b-0 bg-white outline-none dark:border-zinc-800 dark:bg-zinc-950",
+            // Sit flush on the bottom edge even if the host styles dialogs with a
+            // margin.
+            "mb-0!"
+          )}
+          onPointerCancel={clearDragStyles}
+          onPointerMove={handlePointerMove}
+          onPointerUp={clearDragStyles}
+          style={{ height: sheetHeight }}
+        >
+          <div className="flex h-full flex-col">
+            <div
+              aria-hidden="true"
+              className="flex h-6 shrink-0 items-center justify-center"
+            >
+              <span className="h-1 w-9 rounded-full bg-zinc-300 dark:bg-zinc-700" />
             </div>
 
-            <button
-              className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 font-medium text-sm text-white outline-none transition-colors duration-150 ease-out hover:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white active:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:active:bg-zinc-300 dark:focus-visible:ring-offset-zinc-950 dark:hover:bg-zinc-200"
-              onClick={handleConfirm}
-              type="button"
-            >
-              {confirmLabel}
-            </button>
-
-            <button
-              aria-expanded={expanded}
-              className="mt-1 flex h-10 w-full items-center justify-center gap-1.5 rounded-lg text-[13px] text-zinc-500 outline-none transition-colors duration-150 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:hover:text-zinc-100"
-              onClick={() => setSnap(!expanded)}
-              type="button"
-            >
-              {expanded ? "Hide details" : "Order details"}
-              <ChevronUp
-                aria-hidden="true"
-                className={cn(
-                  "size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
-                  expanded && "rotate-180"
-                )}
-              />
-            </button>
-          </div>
-
-          <div
-            className={cn(
-              "min-h-0 flex-1 px-5 pb-6",
-              "transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:translate-y-0",
-              expanded
-                ? "translate-y-0 overflow-y-auto opacity-100"
-                : "translate-y-3 overflow-hidden opacity-0"
-            )}
-            inert={!expanded}
-            ref={detailsRef}
-          >
-            <div className="border-zinc-200 border-t pt-4 dark:border-zinc-800">
-              <ul className="space-y-3">
-                {items.map((item) => (
-                  <li className="flex items-center gap-3" key={item.id}>
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 font-medium text-sm text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-                      {item.name.charAt(0)}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100">
-                        {item.name}
-                      </p>
-                      {item.detail ? (
-                        <p className="truncate text-[13px] text-zinc-500 dark:text-zinc-400">
-                          {item.detail}
-                        </p>
-                      ) : null}
-                    </div>
-                    <span className="text-sm text-zinc-900 tabular-nums dark:text-zinc-100">
-                      {money.format(item.price * (item.quantity ?? 1))}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-
-              <fieldset className="mt-5">
-                <legend className="font-medium text-[13px] text-zinc-500 dark:text-zinc-400">
-                  Delivery
-                </legend>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  {(Object.keys(DELIVERY) as DeliverySpeed[]).map((speed) => {
-                    const option = DELIVERY[speed];
-                    const checked = delivery === speed;
-                    return (
-                      <label
-                        className={cn(
-                          "relative flex cursor-pointer flex-col rounded-xl border px-3 py-2.5 transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-zinc-400",
-                          checked
-                            ? "border-zinc-900 bg-zinc-50 dark:border-zinc-200 dark:bg-zinc-900"
-                            : "border-zinc-200 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700"
-                        )}
-                        key={speed}
-                      >
-                        <input
-                          checked={checked}
-                          className="sr-only"
-                          name={deliveryName}
-                          onChange={() => setDelivery(speed)}
-                          type="radio"
-                          value={speed}
-                        />
-                        <span className="flex items-baseline justify-between gap-2">
-                          <span className="font-medium text-sm text-zinc-900 dark:text-zinc-100">
-                            {option.label}
-                          </span>
-                          <span className="text-[13px] text-zinc-900 tabular-nums dark:text-zinc-100">
-                            {option.price === 0
-                              ? "Free"
-                              : money.format(option.price)}
-                          </span>
-                        </span>
-                        <span className="mt-0.5 text-[13px] text-zinc-500 dark:text-zinc-400">
-                          {option.eta}
-                        </span>
-                      </label>
-                    );
-                  })}
+            <div className="shrink-0 px-5 pt-1">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <Drawer.Title className="font-semibold text-[15px] text-zinc-900 tracking-tight dark:text-zinc-50">
+                    {title}
+                  </Drawer.Title>
+                  <Drawer.Description className="mt-0.5 text-[13px] text-zinc-500 dark:text-zinc-400">
+                    {description ??
+                      `${itemCount} ${itemCount === 1 ? "item" : "items"} · ${arrival}`}
+                  </Drawer.Description>
                 </div>
-              </fieldset>
+                <div className="shrink-0 text-right">
+                  <p className="text-[13px] text-zinc-500 dark:text-zinc-400">
+                    Total
+                  </p>
+                  <p className="mt-0.5 font-semibold text-lg text-zinc-900 leading-6 tracking-tight dark:text-zinc-50">
+                    <RollingAmount format={money.format(total)} value={total} />
+                  </p>
+                </div>
+              </div>
 
-              <dl className="mt-5 space-y-1.5 text-sm tabular-nums">
-                <div className="flex justify-between text-zinc-500 dark:text-zinc-400">
-                  <dt>Subtotal</dt>
-                  <dd>{money.format(subtotal)}</dd>
-                </div>
-                <div className="flex justify-between text-zinc-500 dark:text-zinc-400">
-                  <dt>Delivery</dt>
-                  <dd>{shipping === 0 ? "Free" : money.format(shipping)}</dd>
-                </div>
-                <div className="flex justify-between text-zinc-500 dark:text-zinc-400">
-                  <dt>Estimated tax</dt>
-                  <dd>{money.format(tax)}</dd>
-                </div>
-                <div className="flex justify-between border-zinc-200 border-t pt-2 font-medium text-zinc-900 dark:border-zinc-800 dark:text-zinc-100">
-                  <dt>Total</dt>
-                  <dd>{money.format(total)}</dd>
-                </div>
-              </dl>
+              <button
+                className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 font-medium text-sm text-white outline-none transition-colors duration-150 ease-out hover:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white active:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:active:bg-zinc-300 dark:focus-visible:ring-offset-zinc-950 dark:hover:bg-zinc-200"
+                onClick={handleConfirm}
+                type="button"
+              >
+                {confirmLabel}
+              </button>
 
-              <div className="mt-5 flex items-center gap-3 rounded-xl border border-zinc-200 px-3 py-2.5 dark:border-zinc-800">
-                <CreditCard
+              <button
+                aria-expanded={expanded}
+                className="mt-1 flex h-10 w-full items-center justify-center gap-1.5 rounded-lg text-[13px] text-zinc-500 outline-none transition-colors duration-150 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:hover:text-zinc-100"
+                onClick={() => setSnap(!expanded)}
+                type="button"
+              >
+                {expanded ? "Hide details" : "Order details"}
+                <ChevronUp
                   aria-hidden="true"
-                  className="size-4 text-zinc-500 dark:text-zinc-400"
+                  className={cn(
+                    "size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+                    expanded && "rotate-180"
+                  )}
                 />
-                <span className="flex-1 text-sm text-zinc-900 dark:text-zinc-100">
-                  Visa ending 4242
-                </span>
-                <span className="text-[13px] text-zinc-500 dark:text-zinc-400">
-                  Default
-                </span>
+              </button>
+            </div>
+
+            <div
+              className={cn(
+                "min-h-0 flex-1 px-5 pb-6",
+                "transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:translate-y-0",
+                expanded
+                  ? "translate-y-0 overflow-y-auto opacity-100"
+                  : "translate-y-3 overflow-hidden opacity-0"
+              )}
+              inert={!expanded}
+              ref={detailsRef}
+            >
+              <div className="border-zinc-200 border-t pt-4 dark:border-zinc-800">
+                <ul className="space-y-3">
+                  {items.map((item) => (
+                    <li className="flex items-center gap-3" key={item.id}>
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 font-medium text-sm text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+                        {item.name.charAt(0)}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100">
+                          {item.name}
+                        </p>
+                        {item.detail ? (
+                          <p className="truncate text-[13px] text-zinc-500 dark:text-zinc-400">
+                            {item.detail}
+                          </p>
+                        ) : null}
+                      </div>
+                      <span className="text-sm text-zinc-900 tabular-nums dark:text-zinc-100">
+                        {money.format(item.price * (item.quantity ?? 1))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+
+                <fieldset className="mt-5">
+                  <legend className="font-medium text-[13px] text-zinc-500 dark:text-zinc-400">
+                    Delivery
+                  </legend>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    {(Object.keys(DELIVERY) as DeliverySpeed[]).map((speed) => {
+                      const option = DELIVERY[speed];
+                      const checked = delivery === speed;
+                      return (
+                        <label
+                          className={cn(
+                            "relative flex cursor-pointer flex-col rounded-xl border px-3 py-2.5 transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-zinc-400",
+                            checked
+                              ? "border-zinc-900 bg-zinc-50 dark:border-zinc-200 dark:bg-zinc-900"
+                              : "border-zinc-200 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700"
+                          )}
+                          key={speed}
+                        >
+                          <input
+                            checked={checked}
+                            className="sr-only"
+                            name={deliveryName}
+                            onChange={() => setDelivery(speed)}
+                            type="radio"
+                            value={speed}
+                          />
+                          <span className="flex items-baseline justify-between gap-2">
+                            <span className="font-medium text-sm text-zinc-900 dark:text-zinc-100">
+                              {option.label}
+                            </span>
+                            <span className="text-[13px] text-zinc-900 tabular-nums dark:text-zinc-100">
+                              {option.price === 0
+                                ? "Free"
+                                : money.format(option.price)}
+                            </span>
+                          </span>
+                          <span className="mt-0.5 text-[13px] text-zinc-500 dark:text-zinc-400">
+                            {option.eta}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+
+                <dl className="mt-5 space-y-1.5 text-sm tabular-nums">
+                  <div className="flex justify-between text-zinc-500 dark:text-zinc-400">
+                    <dt>Subtotal</dt>
+                    <dd>{money.format(subtotal)}</dd>
+                  </div>
+                  <div className="flex justify-between text-zinc-500 dark:text-zinc-400">
+                    <dt>Delivery</dt>
+                    <dd>{shipping === 0 ? "Free" : money.format(shipping)}</dd>
+                  </div>
+                  <div className="flex justify-between text-zinc-500 dark:text-zinc-400">
+                    <dt>Estimated tax</dt>
+                    <dd>{money.format(tax)}</dd>
+                  </div>
+                  <div className="flex justify-between border-zinc-200 border-t pt-2 font-medium text-zinc-900 dark:border-zinc-800 dark:text-zinc-100">
+                    <dt>Total</dt>
+                    <dd>{money.format(total)}</dd>
+                  </div>
+                </dl>
+
+                <div className="mt-5 flex items-center gap-3 rounded-xl border border-zinc-200 px-3 py-2.5 dark:border-zinc-800">
+                  <CreditCard
+                    aria-hidden="true"
+                    className="size-4 text-zinc-500 dark:text-zinc-400"
+                  />
+                  <span className="flex-1 text-sm text-zinc-900 dark:text-zinc-100">
+                    Visa ending 4242
+                  </span>
+                  <span className="text-[13px] text-zinc-500 dark:text-zinc-400">
+                    Default
+                  </span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </DrawerContent>
-    </Drawer>
+        </Drawer.Content>
+      </Drawer.Portal>
+    </Drawer.Root>
   );
 }

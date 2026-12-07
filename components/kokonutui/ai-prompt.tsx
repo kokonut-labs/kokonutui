@@ -10,6 +10,7 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
+import { Menu } from "@base-ui/react/menu";
 import {
   AlignLeft,
   ArrowUp,
@@ -26,15 +27,6 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { useAutoResizeTextarea } from "@/hooks/use-auto-resize-textarea";
 import { cn } from "@/lib/utils";
@@ -586,14 +578,26 @@ function EffortBars({ count, level }: { count: number; level: number }) {
 
 const ghostButton = cn(
   "flex h-8 items-center gap-1.5 rounded-full px-2.5 text-black/70 text-xs dark:text-white/70",
-  "hover:bg-black/5 hover:text-black data-[state=open]:bg-black/5 data-[state=open]:text-black",
-  "dark:data-[state=open]:bg-white/10 dark:data-[state=open]:text-white dark:hover:bg-white/10 dark:hover:text-white",
+  "hover:bg-black/5 hover:text-black data-popup-open:bg-black/5 data-popup-open:text-black",
+  "dark:data-popup-open:bg-white/10 dark:data-popup-open:text-white dark:hover:bg-white/10 dark:hover:text-white",
   "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
   "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500/60"
 );
 
-const menuPanel =
-  "origin-(--radix-dropdown-menu-content-transform-origin) rounded-xl border-black/10 p-1 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.18)] dark:border-white/10 dark:bg-zinc-900";
+// The menus are Base UI's, styled here, so they look and behave the same
+// whichever primitives the host's shadcn setup uses.
+const menuPanel = cn(
+  "min-w-[8rem] origin-(--transform-origin) overflow-hidden rounded-xl border border-black/10 bg-white p-1 text-zinc-950 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.18)] outline-none",
+  "dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50",
+  // Grows out of its trigger.
+  "transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-ending-style:scale-95 data-starting-style:scale-95 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none"
+);
+
+const menuItem =
+  "relative flex cursor-default select-none items-center rounded-sm text-sm outline-none transition-colors data-disabled:pointer-events-none data-highlighted:bg-zinc-100 data-highlighted:text-zinc-900 data-disabled:opacity-50 dark:data-highlighted:bg-zinc-800 dark:data-highlighted:text-zinc-50";
+
+const menuLabel =
+  "px-2 pt-1.5 pb-1 text-[11px] text-black/40 dark:text-white/40";
 
 function ModelMenu({
   models,
@@ -605,74 +609,76 @@ function ModelMenu({
   onSelect: (model: PromptModel) => void;
 }) {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button className={cn(ghostButton, "group pr-2")} type="button">
-          <span className="flex items-center [&_svg]:size-3.5">
-            {getModelIcon(selected)}
-          </span>
-          {/* Only the name swaps; the chevron stays put. */}
-          <span className="relative inline-grid">
-            <AnimatePresence initial={false} mode="popLayout">
-              <motion.span
-                animate={{ opacity: 1, filter: "blur(0px)" }}
-                className="col-start-1 row-start-1 whitespace-nowrap font-medium"
-                exit={{ opacity: 0, filter: "blur(2px)" }}
-                initial={{ opacity: 0, filter: "blur(2px)" }}
-                key={selected}
-                transition={{ duration: 0.15, ease: EASE_OUT }}
-              >
-                {selected}
-              </motion.span>
-            </AnimatePresence>
-          </span>
-          <ChevronDown
-            aria-hidden="true"
-            className="size-3 opacity-50 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[state=open]:rotate-180"
-          />
-        </button>
-      </DropdownMenuTrigger>
-      {/* Opens upward, as the prompt sits at the bottom of a chat, and
-          grows out of its trigger. */}
-      <DropdownMenuContent
-        align="start"
-        className={cn(menuPanel, "w-72")}
-        side="top"
-        sideOffset={8}
-      >
-        <DropdownMenuLabel className="px-2 pt-1.5 pb-1 font-normal text-[11px] text-black/40 dark:text-white/40">
-          Model
-        </DropdownMenuLabel>
-        {models.map((model) => (
-          <DropdownMenuItem
-            className="flex items-center gap-2.5 rounded-lg px-2 py-1.5"
-            key={model.name}
-            onSelect={() => onSelect(model)}
-          >
-            <span className="flex size-4 shrink-0 items-center justify-center [&_svg]:size-3.5">
-              {getModelIcon(model.name)}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-black text-xs dark:text-white">
-                {model.name}
-              </span>
-              {model.description && (
-                <span className="block truncate text-[11px] text-black/45 dark:text-white/45">
-                  {model.description}
-                </span>
-              )}
-            </span>
-            <Check
-              aria-hidden="true"
-              className={cn(
-                "size-3.5 shrink-0 text-black dark:text-white",
-                model.name !== selected && "invisible"
-              )}
-            />
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Menu.Root>
+      <Menu.Trigger className={cn(ghostButton, "group pr-2")}>
+        <span className="flex items-center [&_svg]:size-3.5">
+          {getModelIcon(selected)}
+        </span>
+        {/* Only the name swaps; the chevron stays put. */}
+        <span className="relative inline-grid">
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.span
+              animate={{ opacity: 1, filter: "blur(0px)" }}
+              className="col-start-1 row-start-1 whitespace-nowrap font-medium"
+              exit={{ opacity: 0, filter: "blur(2px)" }}
+              initial={{ opacity: 0, filter: "blur(2px)" }}
+              key={selected}
+              transition={{ duration: 0.15, ease: EASE_OUT }}
+            >
+              {selected}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          className="size-3 opacity-50 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-popup-open:rotate-180"
+        />
+      </Menu.Trigger>
+      <Menu.Portal>
+        {/* Opens upward, as the prompt sits at the bottom of a chat, and
+            grows out of its trigger. */}
+        <Menu.Positioner
+          align="start"
+          className="z-50"
+          side="top"
+          sideOffset={8}
+        >
+          <Menu.Popup className={cn(menuPanel, "w-72")}>
+            <Menu.Group>
+              <Menu.GroupLabel className={menuLabel}>Model</Menu.GroupLabel>
+              {models.map((model) => (
+                <Menu.Item
+                  className={cn(menuItem, "gap-2.5 rounded-lg px-2 py-1.5")}
+                  key={model.name}
+                  onClick={() => onSelect(model)}
+                >
+                  <span className="flex size-4 shrink-0 items-center justify-center [&_svg]:size-3.5">
+                    {getModelIcon(model.name)}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-black text-xs dark:text-white">
+                      {model.name}
+                    </span>
+                    {model.description && (
+                      <span className="block truncate text-[11px] text-black/45 dark:text-white/45">
+                        {model.description}
+                      </span>
+                    )}
+                  </span>
+                  <Check
+                    aria-hidden="true"
+                    className={cn(
+                      "size-3.5 shrink-0 text-black dark:text-white",
+                      model.name !== selected && "invisible"
+                    )}
+                  />
+                </Menu.Item>
+              ))}
+            </Menu.Group>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }
 
@@ -691,60 +697,63 @@ function EffortMenu({
 }) {
   const level = Math.max(0, efforts.indexOf(value));
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          aria-label={`Effort: ${value}. Change`}
-          className={ghostButton}
-          type="button"
-        >
-          <EffortBars count={efforts.length} level={level} />
-          <span className="tabular-nums">{value}</span>
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="start"
-        className={cn(menuPanel, "w-60")}
-        side="top"
-        sideOffset={8}
+    <Menu.Root>
+      <Menu.Trigger
+        aria-label={`Effort: ${value}. Change`}
+        className={ghostButton}
       >
-        <DropdownMenuLabel className="px-2 pt-1.5 pb-1 font-normal text-[11px] text-black/40 dark:text-white/40">
-          Effort
-        </DropdownMenuLabel>
-        {/* Highest first, so the list reads like the bars: up is more. */}
-        <DropdownMenuRadioGroup onValueChange={onChange} value={value}>
-          {[...efforts].reverse().map((effort) => {
-            const index = efforts.indexOf(effort);
-            return (
-              <DropdownMenuRadioItem
-                className="flex items-center gap-2.5 rounded-lg py-1.5 pr-2 pl-2 [&>span:first-child]:hidden"
-                key={effort}
-                value={effort}
-              >
-                <EffortBars count={efforts.length} level={index} />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-black text-xs dark:text-white">
-                    {effort}
-                  </span>
-                  {EFFORT_HINTS[effort] && (
-                    <span className="block truncate text-[11px] text-black/45 dark:text-white/45">
-                      {EFFORT_HINTS[effort]}
+        <EffortBars count={efforts.length} level={level} />
+        <span className="tabular-nums">{value}</span>
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner
+          align="start"
+          className="z-50"
+          side="top"
+          sideOffset={8}
+        >
+          <Menu.Popup className={cn(menuPanel, "w-60")}>
+            {/* Highest first, so the list reads like the bars: up is more. */}
+            <Menu.RadioGroup
+              onValueChange={(effort: string) => onChange(effort)}
+              value={value}
+            >
+              <Menu.GroupLabel className={menuLabel}>Effort</Menu.GroupLabel>
+              {[...efforts].reverse().map((effort) => {
+                const index = efforts.indexOf(effort);
+                return (
+                  <Menu.RadioItem
+                    className={cn(menuItem, "gap-2.5 rounded-lg px-2 py-1.5")}
+                    closeOnClick
+                    key={effort}
+                    value={effort}
+                  >
+                    <EffortBars count={efforts.length} level={index} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-black text-xs dark:text-white">
+                        {effort}
+                      </span>
+                      {EFFORT_HINTS[effort] && (
+                        <span className="block truncate text-[11px] text-black/45 dark:text-white/45">
+                          {EFFORT_HINTS[effort]}
+                        </span>
+                      )}
                     </span>
-                  )}
-                </span>
-                <Check
-                  aria-hidden="true"
-                  className={cn(
-                    "size-3.5 shrink-0 text-black dark:text-white",
-                    effort !== value && "invisible"
-                  )}
-                />
-              </DropdownMenuRadioItem>
-            );
-          })}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+                    <Check
+                      aria-hidden="true"
+                      className={cn(
+                        "size-3.5 shrink-0 text-black dark:text-white",
+                        effort !== value && "invisible"
+                      )}
+                    />
+                  </Menu.RadioItem>
+                );
+              })}
+            </Menu.RadioGroup>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }
 

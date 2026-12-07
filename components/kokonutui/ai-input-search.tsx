@@ -10,6 +10,7 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
+import { Menu } from "@base-ui/react/menu";
 import {
   Braces,
   Check,
@@ -28,19 +29,13 @@ import {
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
   type ReactNode,
+  type RefObject,
   useEffect,
   useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { useAutoResizeTextarea } from "@/hooks/use-auto-resize-textarea";
 import { cn } from "@/lib/utils";
@@ -507,12 +502,21 @@ const ghostButton = cn(
   "transition-[background-color,color] duration-150",
   EASE_OUT_CSS,
   "hover:bg-black/[0.04] hover:text-black dark:hover:bg-white/[0.06] dark:hover:text-white",
-  "data-[state=open]:bg-black/[0.05] data-[state=open]:text-black dark:data-[state=open]:bg-white/[0.08] dark:data-[state=open]:text-white",
+  "data-popup-open:bg-black/[0.05] data-popup-open:text-black dark:data-popup-open:bg-white/[0.08] dark:data-popup-open:text-white",
   "focus-visible:ring-2 focus-visible:ring-black/15 dark:focus-visible:ring-white/20"
 );
 
-const menuPanel =
-  "origin-(--radix-dropdown-menu-content-transform-origin) rounded-xl border-black/10 p-1 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.18)] dark:border-white/10 dark:bg-zinc-900";
+// The menus are Base UI's, styled here, so they look and behave the same
+// whichever primitives the host's shadcn setup uses.
+const menuPanel = cn(
+  "min-w-[8rem] origin-(--transform-origin) overflow-hidden rounded-xl border border-black/10 bg-white p-1 text-zinc-950 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.18)] outline-none",
+  "dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50",
+  // Grows out of its trigger.
+  "transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-ending-style:scale-95 data-starting-style:scale-95 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none"
+);
+
+const menuItem =
+  "relative flex cursor-default select-none items-center rounded-sm text-sm outline-none transition-colors data-disabled:pointer-events-none data-highlighted:bg-zinc-100 data-highlighted:text-zinc-900 data-disabled:opacity-50 dark:data-highlighted:bg-zinc-800 dark:data-highlighted:text-zinc-50";
 
 /**
  * Width of what an element holds, so its wrapper can animate to it rather
@@ -567,7 +571,7 @@ function ToolPill({
   open,
   onOpenChange,
   onSelect,
-  onCloseAutoFocus,
+  finalFocus,
 }: {
   tools: SearchTool[];
   tool: SearchTool | null;
@@ -575,7 +579,8 @@ function ToolPill({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSelect: (id: string | null) => void;
-  onCloseAutoFocus: (event: Event) => void;
+  /** Where focus goes when the menu closes. */
+  finalFocus: RefObject<HTMLElement | null>;
 }) {
   const [innerRef, width] = useContentWidth<HTMLSpanElement>();
 
@@ -606,140 +611,149 @@ function ToolPill({
       transition={{ duration: 0.25, ease: EASE_OUT }}
     >
       <span className="flex h-full w-max items-center" ref={innerRef}>
-        <DropdownMenu modal={false} onOpenChange={onOpenChange} open={open}>
-          <DropdownMenuTrigger asChild>
-            <button
-              aria-label={tool ? `Tool: ${tool.label}. Change` : "Tools"}
-              className={cn(
-                // A plain ghost control, like the model picker: no outline,
-                // just the tool's coloured icon and its name.
-                "group flex h-8 items-center gap-1.5 rounded-full pr-2 pl-2.5 text-xs outline-hidden",
-                "transition-[background-color,color] duration-150",
-                EASE_OUT_CSS,
-                "focus-visible:ring-2 focus-visible:ring-black/15 dark:focus-visible:ring-white/20",
-                "hover:bg-black/5 hover:text-black data-[state=open]:bg-black/5 data-[state=open]:text-black dark:data-[state=open]:bg-white/10 dark:data-[state=open]:text-white dark:hover:bg-white/10 dark:hover:text-white",
-                tool
-                  ? "font-medium text-black/80 dark:text-white/85"
-                  : "text-black/70 dark:text-white/70"
-              )}
-              type="button"
-            >
-              <span className="relative inline-grid size-4 shrink-0 place-items-center">
-                <AnimatePresence initial={false} mode="popLayout">
-                  <motion.span
-                    animate={{ opacity: 1, filter: "blur(0px)", rotate: 0 }}
-                    className="col-start-1 row-start-1 text-(--tool)"
-                    exit={{ opacity: 0, filter: "blur(2px)", rotate: 30 }}
-                    initial={{ opacity: 0, filter: "blur(2px)", rotate: -30 }}
-                    key={tool?.id ?? "tools"}
-                    transition={{ duration: 0.18, ease: EASE_OUT }}
-                  >
-                    <Icon aria-hidden="true" className="size-4" />
-                  </motion.span>
-                </AnimatePresence>
-              </span>
-              <span className="relative inline-grid">
-                <AnimatePresence initial={false} mode="popLayout">
-                  <motion.span
-                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                    className="col-start-1 row-start-1 max-w-[4rem] truncate whitespace-nowrap sm:max-w-none"
-                    exit={{ opacity: 0, filter: "blur(2px)", y: -4 }}
-                    initial={{ opacity: 0, filter: "blur(2px)", y: 4 }}
-                    key={label}
-                    transition={{ duration: 0.18, ease: EASE_OUT }}
-                  >
-                    {label}
-                  </motion.span>
-                </AnimatePresence>
-              </span>
-              <ChevronDown
-                aria-hidden="true"
-                className={cn(
-                  "size-3 shrink-0 opacity-50 transition-transform duration-200 group-data-[state=open]:rotate-180",
-                  EASE_OUT_CSS
-                )}
-              />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="start"
-            className={cn(menuPanel, "w-72")}
-            onCloseAutoFocus={onCloseAutoFocus}
-            onKeyDown={onMenuKeyDown}
-            // Below the box by default; Radix flips it up when there is no
-            // room, so it also works with the composer at the bottom of a chat.
-            side="bottom"
-            sideOffset={8}
+        <Menu.Root
+          modal={false}
+          onOpenChange={(next) => onOpenChange(next)}
+          open={open}
+        >
+          <Menu.Trigger
+            aria-label={tool ? `Tool: ${tool.label}. Change` : "Tools"}
+            className={cn(
+              // A plain ghost control, like the model picker: no outline,
+              // just the tool's coloured icon and its name.
+              "group flex h-8 items-center gap-1.5 rounded-full pr-2 pl-2.5 text-xs outline-hidden",
+              "transition-[background-color,color] duration-150",
+              EASE_OUT_CSS,
+              "focus-visible:ring-2 focus-visible:ring-black/15 dark:focus-visible:ring-white/20",
+              "hover:bg-black/5 hover:text-black data-popup-open:bg-black/5 data-popup-open:text-black dark:data-popup-open:bg-white/10 dark:data-popup-open:text-white dark:hover:bg-white/10 dark:hover:text-white",
+              tool
+                ? "font-medium text-black/80 dark:text-white/85"
+                : "text-black/70 dark:text-white/70"
+            )}
           >
-            <div className="flex items-center justify-between px-2 pt-1.5 pb-1 text-[11px] text-black/40 dark:text-white/40">
-              <span>Tools</span>
-              <span>Press 1–{tools.length}</span>
-            </div>
-            {tools.map((item, i) => {
-              const ItemIcon = item.icon;
-              const isSelected = item.id === tool?.id;
-              const left = remaining[item.id];
-              const spent = left !== undefined && left <= 0;
-              return (
-                <DropdownMenuCheckboxItem
-                  checked={isSelected}
-                  className={cn(
-                    "group/item flex items-center gap-2.5 rounded-lg px-2 py-1.5 [&>span:first-child]:hidden",
-                    "focus:bg-black/[0.04] dark:focus:bg-white/[0.06]"
-                  )}
-                  disabled={spent}
-                  key={item.id}
-                  // Picking the active tool again clears it, like the pill's x.
-                  onCheckedChange={(checked) =>
-                    onSelect(checked ? item.id : null)
-                  }
-                  style={
-                    {
-                      "--tool": item.color ?? "currentColor",
-                    } as React.CSSProperties
-                  }
+            <span className="relative inline-grid size-4 shrink-0 place-items-center">
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.span
+                  animate={{ opacity: 1, filter: "blur(0px)", rotate: 0 }}
+                  className="col-start-1 row-start-1 text-(--tool)"
+                  exit={{ opacity: 0, filter: "blur(2px)", rotate: 30 }}
+                  initial={{ opacity: 0, filter: "blur(2px)", rotate: -30 }}
+                  key={tool?.id ?? "tools"}
+                  transition={{ duration: 0.18, ease: EASE_OUT }}
                 >
-                  <span className="flex size-4 shrink-0 items-center justify-center text-(--tool)">
-                    <ItemIcon aria-hidden="true" className="size-3.5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2">
-                      <span
-                        className={cn(
-                          "truncate text-xs",
-                          isSelected
-                            ? "text-black dark:text-white"
-                            : "text-black/75 dark:text-white/75"
-                        )}
-                      >
-                        {item.label}
-                      </span>
-                      {left !== undefined && item.limit !== undefined && (
-                        <RunsLeft left={left} limit={item.limit} />
+                  <Icon aria-hidden="true" className="size-4" />
+                </motion.span>
+              </AnimatePresence>
+            </span>
+            <span className="relative inline-grid">
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.span
+                  animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+                  className="col-start-1 row-start-1 max-w-[4rem] truncate whitespace-nowrap sm:max-w-none"
+                  exit={{ opacity: 0, filter: "blur(2px)", y: -4 }}
+                  initial={{ opacity: 0, filter: "blur(2px)", y: 4 }}
+                  key={label}
+                  transition={{ duration: 0.18, ease: EASE_OUT }}
+                >
+                  {label}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+            <ChevronDown
+              aria-hidden="true"
+              className={cn(
+                "size-3 shrink-0 opacity-50 transition-transform duration-200 group-data-popup-open:rotate-180",
+                EASE_OUT_CSS
+              )}
+            />
+          </Menu.Trigger>
+          <Menu.Portal>
+            {/* Below the box by default; it flips up when there is no room,
+                so it also works with the composer at the bottom of a chat. */}
+            <Menu.Positioner
+              align="start"
+              className="z-50"
+              side="bottom"
+              sideOffset={8}
+            >
+              <Menu.Popup
+                className={cn(menuPanel, "w-72")}
+                finalFocus={finalFocus}
+                onKeyDown={onMenuKeyDown}
+              >
+                <div className="flex items-center justify-between px-2 pt-1.5 pb-1 text-[11px] text-black/40 dark:text-white/40">
+                  <span>Tools</span>
+                  <span>Press 1–{tools.length}</span>
+                </div>
+                {tools.map((item, i) => {
+                  const ItemIcon = item.icon;
+                  const isSelected = item.id === tool?.id;
+                  const left = remaining[item.id];
+                  const spent = left !== undefined && left <= 0;
+                  return (
+                    <Menu.CheckboxItem
+                      checked={isSelected}
+                      className={cn(
+                        menuItem,
+                        "group/item gap-2.5 rounded-lg px-2 py-1.5",
+                        "data-highlighted:bg-black/[0.04] dark:data-highlighted:bg-white/[0.06]"
                       )}
-                    </span>
-                    {item.hint && (
-                      <span className="block truncate text-[11px] text-black/40 dark:text-white/40">
-                        {spent ? "None left today" : item.hint}
+                      closeOnClick
+                      disabled={spent}
+                      key={item.id}
+                      // Picking the active tool again clears it, like the pill's x.
+                      onCheckedChange={(checked: boolean) =>
+                        onSelect(checked ? item.id : null)
+                      }
+                      style={
+                        {
+                          "--tool": item.color ?? "currentColor",
+                        } as React.CSSProperties
+                      }
+                    >
+                      <span className="flex size-4 shrink-0 items-center justify-center text-(--tool)">
+                        <ItemIcon aria-hidden="true" className="size-3.5" />
                       </span>
-                    )}
-                  </span>
-                  {isSelected ? (
-                    <Check
-                      aria-hidden="true"
-                      className="size-3.5 shrink-0 text-black dark:text-white"
-                      strokeWidth={2.25}
-                    />
-                  ) : (
-                    <kbd className="w-3.5 shrink-0 text-center font-sans text-[11px] text-black/30 tabular-nums dark:text-white/30">
-                      {i + 1}
-                    </kbd>
-                  )}
-                </DropdownMenuCheckboxItem>
-              );
-            })}
-          </DropdownMenuContent>
-        </DropdownMenu>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-2">
+                          <span
+                            className={cn(
+                              "truncate text-xs",
+                              isSelected
+                                ? "text-black dark:text-white"
+                                : "text-black/75 dark:text-white/75"
+                            )}
+                          >
+                            {item.label}
+                          </span>
+                          {left !== undefined && item.limit !== undefined && (
+                            <RunsLeft left={left} limit={item.limit} />
+                          )}
+                        </span>
+                        {item.hint && (
+                          <span className="block truncate text-[11px] text-black/40 dark:text-white/40">
+                            {spent ? "None left today" : item.hint}
+                          </span>
+                        )}
+                      </span>
+                      {isSelected ? (
+                        <Check
+                          aria-hidden="true"
+                          className="size-3.5 shrink-0 text-black dark:text-white"
+                          strokeWidth={2.25}
+                        />
+                      ) : (
+                        <kbd className="w-3.5 shrink-0 text-center font-sans text-[11px] text-black/30 tabular-nums dark:text-white/30">
+                          {i + 1}
+                        </kbd>
+                      )}
+                    </Menu.CheckboxItem>
+                  );
+                })}
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
         <AnimatePresence initial={false} mode="popLayout">
           {tool && (
             <motion.button
@@ -775,77 +789,79 @@ function ModelMenu({
   models,
   selected,
   onSelect,
-  onCloseAutoFocus,
+  finalFocus,
 }: {
   models: string[];
   selected: string;
   onSelect: (model: string) => void;
-  onCloseAutoFocus: (event: Event) => void;
+  /** Where focus goes when the menu closes. */
+  finalFocus: RefObject<HTMLElement | null>;
 }) {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          aria-label={`Model: ${selected}. Change`}
-          className={cn(ghostButton, "group gap-1 pr-2")}
-          type="button"
-        >
-          {/* Only the name swaps; the chevron stays put. */}
-          <span className="relative inline-grid">
-            <AnimatePresence initial={false} mode="popLayout">
-              <motion.span
-                animate={{ opacity: 1, filter: "blur(0px)" }}
-                className="col-start-1 row-start-1 whitespace-nowrap"
-                exit={{ opacity: 0, filter: "blur(2px)" }}
-                initial={{ opacity: 0, filter: "blur(2px)" }}
-                key={selected}
-                transition={{ duration: 0.15, ease: EASE_OUT }}
-              >
-                {/* Phones get the family name only, to leave room for the chip. */}
-                <span className="sm:hidden">{selected.split(" ")[0]}</span>
-                <span className="hidden sm:inline">{selected}</span>
-              </motion.span>
-            </AnimatePresence>
-          </span>
-          <ChevronDown
-            aria-hidden="true"
-            className={cn(
-              "size-3.5 opacity-60 transition-transform duration-200 group-data-[state=open]:rotate-180",
-              EASE_OUT_CSS
-            )}
-          />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className={cn(menuPanel, "w-44")}
-        onCloseAutoFocus={onCloseAutoFocus}
-        side="bottom"
-        sideOffset={8}
+    <Menu.Root>
+      <Menu.Trigger
+        aria-label={`Model: ${selected}. Change`}
+        className={cn(ghostButton, "group gap-1 pr-2")}
       >
-        {models.map((model) => (
-          <DropdownMenuItem
-            className={cn(
-              "flex h-8 items-center gap-2 rounded-lg px-2 text-xs",
-              model === selected
-                ? "text-black dark:text-white"
-                : "text-black/55 dark:text-white/55"
-            )}
-            key={model}
-            onSelect={() => onSelect(model)}
-          >
-            <span className="flex-1">{model}</span>
-            {model === selected && (
-              <Check
-                aria-hidden="true"
-                className="size-3.5"
-                strokeWidth={2.25}
-              />
-            )}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+        {/* Only the name swaps; the chevron stays put. */}
+        <span className="relative inline-grid">
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.span
+              animate={{ opacity: 1, filter: "blur(0px)" }}
+              className="col-start-1 row-start-1 whitespace-nowrap"
+              exit={{ opacity: 0, filter: "blur(2px)" }}
+              initial={{ opacity: 0, filter: "blur(2px)" }}
+              key={selected}
+              transition={{ duration: 0.15, ease: EASE_OUT }}
+            >
+              {/* Phones get the family name only, to leave room for the chip. */}
+              <span className="sm:hidden">{selected.split(" ")[0]}</span>
+              <span className="hidden sm:inline">{selected}</span>
+            </motion.span>
+          </AnimatePresence>
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn(
+            "size-3.5 opacity-60 transition-transform duration-200 group-data-popup-open:rotate-180",
+            EASE_OUT_CSS
+          )}
+        />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner
+          align="end"
+          className="z-50"
+          side="bottom"
+          sideOffset={8}
+        >
+          <Menu.Popup className={cn(menuPanel, "w-44")} finalFocus={finalFocus}>
+            {models.map((model) => (
+              <Menu.Item
+                className={cn(
+                  menuItem,
+                  "h-8 gap-2 rounded-lg px-2 text-xs",
+                  model === selected
+                    ? "text-black dark:text-white"
+                    : "text-black/55 dark:text-white/55"
+                )}
+                key={model}
+                onClick={() => onSelect(model)}
+              >
+                <span className="flex-1">{model}</span>
+                {model === selected && (
+                  <Check
+                    aria-hidden="true"
+                    className="size-3.5"
+                    strokeWidth={2.25}
+                  />
+                )}
+              </Menu.Item>
+            ))}
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }
 
@@ -1068,12 +1084,6 @@ export default function AI_Input_Search({
     textareaRef.current?.focus();
   };
 
-  // Menus hand focus back to the field, not their trigger, so typing carries on.
-  const backToField = (event: Event) => {
-    event.preventDefault();
-    textareaRef.current?.focus();
-  };
-
   // A metered tool spends a run; at zero it drops off the box.
   const spendRun = (spent: SearchTool | null) => {
     const left = spent ? remaining[spent.id] : undefined;
@@ -1285,7 +1295,9 @@ export default function AI_Input_Search({
                 type="file"
               />
               <ToolPill
-                onCloseAutoFocus={backToField}
+                // Menus hand focus back to the field, not their trigger, so typing
+                // carries on.
+                finalFocus={textareaRef}
                 onOpenChange={setMenuOpen}
                 onSelect={pickTool}
                 open={menuOpen}
@@ -1295,8 +1307,8 @@ export default function AI_Input_Search({
               />
               <div className="min-w-0 flex-1" />
               <ModelMenu
+                finalFocus={textareaRef}
                 models={models}
-                onCloseAutoFocus={backToField}
                 onSelect={setModel}
                 selected={model}
               />
