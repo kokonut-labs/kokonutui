@@ -98,7 +98,8 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
     return notFound();
   }
 
-  const MDX = page.data.body;
+  // Each page's content loads when it renders, not with every page.
+  const { body: MDX, toc } = await page.data.load();
 
   const pageUrl = `${siteConfig.url}${page.url}`;
   const lastModified = page.data.lastModified;
@@ -166,7 +167,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   // default TOC would render nothing but its "No Headings" empty state. Those
   // pages drop the heading list and show the Pro banner on its own; pages that
   // do have headings keep the real TOC with the banner underneath.
-  const hasHeadings = page.data.toc.length > 0;
+  const hasHeadings = toc.length > 0;
   const tableOfContent = page.data.full
     ? undefined
     : {
@@ -189,7 +190,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
       full={page.data.full}
       tableOfContent={tableOfContent}
       tableOfContentPopover={{ enabled: hasHeadings }}
-      toc={page.data.toc}
+      toc={toc}
     >
       <script
         // biome-ignore lint/security/noDangerouslySetInnerHtml: static schema.org JSON-LD built from page data
@@ -265,7 +266,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
         {part ? (
           <ComponentGuide
             docsPath={page.path}
-            hasUsage={page.data.toc.some((item) => item.url === "#usage")}
+            hasUsage={toc.some((item) => item.url === "#usage")}
             part={part}
           />
         ) : null}

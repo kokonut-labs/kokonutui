@@ -7,8 +7,9 @@ import { source } from "@/lib/source";
 export const { staticGET: GET } = createFromSource(source, {
   // https://docs.orama.com/docs/orama-js/supported-languages
   language: "english",
-  buildIndex(page) {
-    const { title, description, keywords, structuredData } = page.data;
+  async buildIndex(page) {
+    const { title, description, keywords } = page.data;
+    const structuredData = await page.data.structuredData();
 
     return {
       id: page.url,
