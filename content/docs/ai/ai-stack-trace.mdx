@@ -1,0 +1,58 @@
+---
+title: AI Stack Trace
+description: A tool call that failed, with its stack. Your own frames come first and open on the line that threw, a caret under the column; library frames fold into one row. Retry, or ask the agent to fix it.
+keywords: ["stack trace", "error", "exception", "tool call", "debugging", "coding agent", "ai sdk", "llm"]
+icon: Bug
+full: false
+---
+
+import AIStackTrace from "@/components/kokonutui/ai-stack-trace";
+
+<Preview link="ai-stack-trace">
+    <AIStackTrace />
+</Preview>
+
+## Usage
+
+With no `error`, the component shows the demo above. Pass `error` and `frames` and it draws your failed call. `parseStack` turns an `Error.stack` string into frames. Frames from `node_modules` or Node itself fold into one row; mark others with `library`. Give a frame `source` and it opens on that code, with the line that threw marked.
+
+```tsx
+"use client";
+
+import { isToolUIPart, type UIMessage } from "ai";
+import AIStackTrace, { parseStack } from "@/components/kokonutui/ai-stack-trace";
+
+/** Your tool returns `{ name, message, stack }` in `errorText` as JSON. */
+export function FailedCalls({
+  message,
+  retry,
+  fix,
+}: {
+  message: UIMessage;
+  retry: (toolCallId: string) => void;
+  fix: (prompt: string) => void;
+}) {
+  return message.parts
+    .filter(isToolUIPart)
+    .filter((part) => part.state === "output-error")
+    .map((part) => {
+      const error = JSON.parse(part.errorText) as {
+        name: string;
+        message: string;
+        stack: string;
+      };
+      return (
+        <AIStackTrace
+          error={error}
+          frames={parseStack(error.stack)}
+          key={part.toolCallId}
+          onFix={() => fix(`Fix this error: ${error.name}: ${error.message}`)}
+          onRetry={() => retry(part.toolCallId)}
+          tool={part.type.slice("tool-".length)}
+        />
+      );
+    });
+}
+```
+
+Retry and Ask to fix only show when you pass `onRetry` and `onFix`. The first of your frames that has `source` starts open.

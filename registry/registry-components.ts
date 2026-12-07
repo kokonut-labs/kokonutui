@@ -864,6 +864,127 @@ export const component: Registry = [
     ],
   },
   {
+    name: "ai-chat",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-chat.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-reasoning",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-reasoning.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-plan",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-plan.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-todo",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-todo.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-sources",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-sources.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-suggestions",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-suggestions.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-checkpoint",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-checkpoint.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-file-tree",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-file-tree.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-terminal",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-terminal.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-stack-trace",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-stack-trace.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-test-results",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-test-results.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
     name: "ai-tool-calls",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],

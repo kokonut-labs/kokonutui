@@ -1,0 +1,60 @@
+---
+title: AI Terminal
+description: A command the agent runs, typed in, then its output as it streams. The output follows the newest line unless you scroll up, and once the command exits it folds to the last lines with the exit code.
+keywords: ["terminal", "shell", "command", "bash", "output", "coding agent", "tool call", "ai sdk", "claude code"]
+icon: SquareTerminal
+full: false
+---
+
+import AITerminal from "@/components/kokonutui/ai-terminal";
+
+<Preview link="ai-terminal">
+    <AITerminal />
+</Preview>
+
+## Usage
+
+With no `command`, the component plays the demo above. Pass `command`, `output` and `state` and it draws your agent's shell call. The states are the AI SDK's tool part states: `input-streaming` while the agent is still writing the command, `input-available` while it runs, then `output-available` or `output-error`. Pass `exitCode` once it ends.
+
+```tsx
+"use client";
+
+import { isToolUIPart, type UIMessage } from "ai";
+import AITerminal from "@/components/kokonutui/ai-terminal";
+
+export function ShellCalls({
+  message,
+  streams,
+}: {
+  message: UIMessage;
+  /** Output your app has received so far, by tool call id. */
+  streams: Record<string, string>;
+}) {
+  return message.parts
+    .filter(isToolUIPart)
+    .filter((part) => part.type === "tool-bash")
+    .map((part) => {
+      const output =
+        part.state === "output-available"
+          ? (part.output as { stdout: string; exitCode: number })
+          : undefined;
+      return (
+        <AITerminal
+          command={(part.input as { command?: string } | undefined)?.command ?? ""}
+          exitCode={output?.exitCode}
+          key={part.toolCallId}
+          output={output?.stdout ?? streams[part.toolCallId] ?? ""}
+          state={
+            part.state === "output-error" || part.state === "output-available"
+              ? part.state
+              : part.state === "input-streaming"
+                ? "input-streaming"
+                : "input-available"
+          }
+        />
+      );
+    });
+}
+```
+
+Lines that start with ✓, ⚠ or `error` get their colour. The fold keeps `tailLines` lines (4 by default). The root carries `data-state` with the state.
