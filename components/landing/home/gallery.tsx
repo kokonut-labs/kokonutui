@@ -21,7 +21,7 @@ import {
   ClaudeMark,
   CodexMark,
   CursorMark,
-  GeminiMark,
+  GeminiColorMark,
   GrokMark,
   OpenAIMark,
 } from "./logos";
@@ -248,23 +248,20 @@ function InlineLink({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-/** The agents people ask for components from, as marks. */
+/** The agents people ask for components from, as their own marks (SVGL), in their own colours. */
+const MONO = "text-neutral-900 dark:text-white";
 const AGENTS = [
-  {
-    name: "Claude Code",
-    Mark: ClaudeMark,
-    hover: "group-hover:text-[#D97757]",
-  },
-  { name: "Codex", Mark: CodexMark },
-  { name: "ChatGPT", Mark: OpenAIMark },
-  { name: "Cursor", Mark: CursorMark },
-  { name: "Grok", Mark: GrokMark },
-  { name: "Gemini", Mark: GeminiMark, hover: "group-hover:text-[#3186FF]" },
+  { name: "Claude Code", Mark: ClaudeMark, tone: "text-[#D97757]" },
+  { name: "Codex", Mark: CodexMark, tone: MONO },
+  { name: "ChatGPT", Mark: OpenAIMark, tone: MONO },
+  { name: "Cursor", Mark: CursorMark, tone: MONO },
+  { name: "Grok", Mark: GrokMark, tone: MONO },
+  { name: "Gemini", Mark: GeminiColorMark, tone: "" },
 ];
 
 /**
- * A quiet row of agent marks under the pitch. Each sits in grey and takes
- * ink (or its own colour) when pointed at, and its name rises in beneath it:
+ * A quiet row of agent marks under the pitch, each in its own colour. Pointed
+ * at, a mark gets a soft round backing and its name rises in beneath it:
  * 150ms, from 2px below, so the row stays still until you ask.
  */
 function AgentMarks() {
@@ -274,22 +271,17 @@ function AgentMarks() {
       className="home-enter mt-6 flex items-center justify-center gap-1"
       style={enter(1)}
     >
-      {AGENTS.map(({ name, Mark, hover }) => (
+      {AGENTS.map(({ name, Mark, tone }) => (
         <li key={name}>
           <Link
             aria-label={`${name}: set up Kokonut UI`}
             className={cn(
-              "group relative flex size-9 items-center justify-center rounded-full",
+              "group relative flex size-9 items-center justify-center rounded-full transition-colors duration-150 ease-out hover:bg-black/[0.05] dark:hover:bg-white/[0.08]",
               FOCUS
             )}
             href="/docs/agents"
           >
-            <Mark
-              className={cn(
-                "size-[17px] text-black/35 transition-colors duration-150 ease-out group-hover:text-black dark:text-white/40 dark:group-hover:text-white",
-                hover
-              )}
-            />
+            <Mark className={cn("size-[17px]", tone)} />
             <span
               aria-hidden
               className="pointer-events-none absolute top-full mt-0.5 translate-y-0.5 whitespace-nowrap text-[11.5px] text-black/55 opacity-0 transition-[opacity,translate] duration-150 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 dark:text-white/55"
@@ -488,23 +480,29 @@ function PushActions() {
 
 const PUSH = cn(
   "relative inline-flex h-11 select-none items-center justify-center rounded-2xl px-6 font-medium text-[15px] tracking-[-0.01em]",
-  "transition-[translate,box-shadow,background-color] duration-100 ease-out motion-reduce:transition-[background-color]",
+  "transition-[translate,box-shadow,background-color] duration-150 ease-out active:duration-75 motion-reduce:transition-[background-color]",
+  // Pointed at, the key rises 2px off its base (the base stays put); pressed, it sinks.
+  "motion-reduce:hover:translate-y-0 [@media(hover:hover)]:hover:-translate-y-0.5",
   "outline-none focus-visible:outline-2 focus-visible:outline-neutral-950 focus-visible:outline-offset-4 dark:focus-visible:outline-white"
 );
 const PUSH_INK = cn(
   "bg-neutral-900 text-white hover:bg-neutral-800",
   "shadow-[0_5px_0_0_#0a0a0a,0_10px_16px_-6px_rgb(0_0_0/0.35)]",
+  "hover:shadow-[0_7px_0_0_#0a0a0a,0_14px_20px_-6px_rgb(0_0_0/0.35)]",
   "active:translate-y-1 active:shadow-[0_1px_0_0_#0a0a0a,0_3px_6px_-3px_rgb(0_0_0/0.35)]",
   "dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-white",
   "dark:shadow-[0_5px_0_0_#a3a3a3,0_10px_16px_-6px_rgb(0_0_0/0.6)]",
+  "dark:hover:shadow-[0_7px_0_0_#a3a3a3,0_14px_20px_-6px_rgb(0_0_0/0.6)]",
   "dark:active:shadow-[0_1px_0_0_#a3a3a3,0_3px_6px_-3px_rgb(0_0_0/0.6)]"
 );
 const PUSH_SOFT = cn(
   "bg-white text-neutral-900 hover:bg-neutral-50",
   "shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1),0_5px_0_0_#d4d4d4]",
+  "hover:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.14),0_7px_0_0_#d4d4d4]",
   "active:translate-y-1 active:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1),0_1px_0_0_#d4d4d4]",
   "dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700",
   "dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08),0_5px_0_0_#262626]",
+  "dark:hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12),0_7px_0_0_#262626]",
   "dark:active:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08),0_1px_0_0_#262626]"
 );
 const KBD =
