@@ -32,6 +32,16 @@ import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
 const EXHIBIT = "ai-composer";
 
 /**
+ * Two smaller parts either side of it on wide screens, so the first screen
+ * already shows there's more without asking for more attention: a control
+ * you turn and a voice input, each at its own size.
+ */
+const SIDES = [
+  { name: "detent-dial", room: 240 },
+  { name: "ai-voice", room: 200 },
+];
+
+/**
  * The gallery as three columns, AI and UI taking turns down each one. `room`
  * is the height (px) that shows a part at its own size, so nothing shifts as
  * the parts load. Narrower screens read it row by row.
@@ -40,8 +50,8 @@ const COLUMNS: { name: string; room: number }[][] = [
   [
     { name: "ai-checkout", room: 440 },
     { name: "spending-ring", room: 430 },
-    { name: "ai-voice", room: 220 },
-    { name: "detent-dial", room: 250 },
+    { name: "ai-token-alternatives", room: 270 },
+    { name: "smooth-tab", room: 280 },
     { name: "ai-schedule", room: 480 },
   ],
   [
@@ -85,6 +95,10 @@ export function Gallery({ parts }: { parts: Part[] }) {
       return part ? [{ ...item, part }] : [];
     })
   );
+  const sides = SIDES.flatMap((side) => {
+    const part = pick(side.name);
+    return part ? [{ ...side, part }] : [];
+  });
   const categories = categoriesOf(parts);
 
   const [active, setActive] = useState(EXHIBIT);
@@ -98,13 +112,28 @@ export function Gallery({ parts }: { parts: Part[] }) {
   return (
     <MotionConfig reducedMotion="user">
       <div className="mx-auto w-full max-w-[1320px] px-5 pb-24 sm:px-8">
-        <Hero>
-          <Exhibit
-            active={active === EXHIBIT}
-            onPoint={() => setActive(EXHIBIT)}
-            part={exhibit}
-          />
-        </Hero>
+        <Hero
+          center={
+            <Exhibit
+              active={active === EXHIBIT}
+              frame={{ x: -18, y: -2 }}
+              onPoint={() => setActive(EXHIBIT)}
+              part={exhibit}
+              room={191}
+            />
+          }
+          sides={sides.map((side) => (
+            <Exhibit
+              active={active === side.name}
+              className="w-[280px]"
+              frame={{ x: -14, y: -14 }}
+              key={side.name}
+              onPoint={() => setActive(side.name)}
+              part={side.part}
+              room={side.room}
+            />
+          ))}
+        />
 
         <section aria-label="Live components" className="pt-28 md:pt-40">
           <p
@@ -133,7 +162,8 @@ export function Gallery({ parts }: { parts: Part[] }) {
 
 /* Hero ----------------------------------------------------------------- */
 
-function Hero({ children }: { children: ReactNode }) {
+function Hero({ center, sides }: { center: ReactNode; sides: ReactNode[] }) {
+  const [left, right] = sides;
   return (
     <section
       aria-label="Kokonut UI"
@@ -174,45 +204,70 @@ function Hero({ children }: { children: ReactNode }) {
       <div className="mt-8 flex justify-center">
         <HeroActions />
       </div>
-      <div
-        className="home-enter mt-14 w-full max-w-[576px] md:mt-16"
-        style={enter(3)}
-      >
-        {children}
+      {/* Below lg the sides stay hidden, so they never load on phones. */}
+      <div className="mt-14 grid w-full grid-cols-1 items-end justify-items-center gap-14 md:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,576px)_minmax(0,1fr)] xl:gap-16">
+        <div
+          className="home-enter hidden justify-self-end lg:block"
+          style={enter(4)}
+        >
+          {left}
+        </div>
+        <div className="home-enter w-full max-w-[576px]" style={enter(3)}>
+          {center}
+        </div>
+        <div
+          className="home-enter hidden justify-self-start lg:block"
+          style={enter(4)}
+        >
+          {right}
+        </div>
       </div>
     </section>
   );
 }
 
 /**
- * The composer, at full size and outside a Fit box: its @ menu opens above
- * it, and a clipped box would cut the menu off. Like the wall's parts it
- * mounts after hydration (a lazy part rendered on the server didn't match
- * the client); the room it keeps means nothing moves when it lands.
+ * A part in the hero, at full size and outside a Fit box: the composer's @
+ * menu opens above it, and a clipped box would cut the menu off. Like the
+ * wall's parts it mounts after hydration (a lazy part rendered on the server
+ * didn't match the client); the room it keeps means nothing moves when it
+ * lands.
  */
 function Exhibit({
   part,
   active,
   onPoint,
+  room,
+  frame,
+  className,
 }: {
   part: Part;
   active: boolean;
   onPoint: () => void;
+  /** Height (px) held until the part has loaded. */
+  room: number;
+  /** How far the focus frame sits outside the part. */
+  frame: { x: number; y: number };
+  className?: string;
 }) {
   const { ref, near } = useNearViewport<HTMLDivElement>();
   const { Component: Demo } = LIVE[part.name];
   return (
-    <figure className="relative text-left" {...pointHandlers(onPoint)}>
+    <figure
+      className={cn("relative text-left", className)}
+      {...pointHandlers(onPoint)}
+    >
       <div
-        className={cn("relative z-10", near ? null : "min-h-[191px]")}
+        className="relative z-10 flex items-center justify-center"
         ref={ref}
+        style={near ? undefined : { minHeight: room }}
       >
         {near ? (
           <Suspense fallback={null}>
             <Demo />
           </Suspense>
         ) : null}
-        {active ? <Frame x={-18} y={-2} /> : null}
+        {active ? <Frame {...frame} /> : null}
       </div>
       <Caption part={part} />
     </figure>

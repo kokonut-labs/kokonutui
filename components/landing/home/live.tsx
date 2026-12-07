@@ -160,6 +160,11 @@ export const LIVE: Record<string, LiveEntry> = {
     ({ default: C }) => <C />,
     "Drag the water level"
   ),
+  "ai-token-alternatives": live(
+    () => import("@/components/kokonutui/ai-token-alternatives"),
+    ({ default: C }) => <C />,
+    "Click a dotted word to swap it"
+  ),
   "split-flap-text": live(
     () => import("@/components/kokonutui/split-flap-text"),
     ({ default: C }) => <C />,
