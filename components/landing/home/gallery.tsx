@@ -15,9 +15,10 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import { CopyIconSwap, useCopy } from "./client";
-import { installCommand, PRO_LANDING_URL } from "./data";
+import { installCommand } from "./data";
 import { Fit, LIVE, LiveFallback, useNearViewport } from "./live";
 import type { Part } from "./parts";
+import { ProSection } from "./pro-section";
 import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
 
 /**
@@ -155,6 +156,7 @@ export function Gallery({ parts }: { parts: Part[] }) {
         </section>
 
         <Closing categories={categories} />
+        <ProSection />
       </div>
       {activePart ? <Dock part={activePart} shown={dockShown} /> : null}
     </MotionConfig>
@@ -763,32 +765,6 @@ function Closing({ categories }: { categories: CategoryLink[] }) {
       <div className="mt-10">
         <PushActions />
       </div>
-
-      <a
-        className={cn(
-          "group mt-28 flex w-full max-w-[720px] items-center justify-between gap-6 border-black/[0.1] border-t pt-6 text-left dark:border-white/[0.12]",
-          FOCUS
-        )}
-        href={PRO_LANDING_URL}
-        rel="noreferrer"
-        target="_blank"
-      >
-        <span className="text-[15px] leading-[1.45]">
-          <span className={cn("font-medium", INK)}>Kokonut UI Pro.</span>{" "}
-          <span className={SOFT}>
-            More product and AI components, plus website templates.
-          </span>
-        </span>
-        <span
-          className={cn(
-            "flex shrink-0 items-center gap-1 text-[14px] text-black/70 group-hover:text-black dark:text-white/70 dark:group-hover:text-white",
-            EASE_COLORS
-          )}
-        >
-          See Pro
-          <ArrowUpRightIcon aria-hidden className="size-3.5" />
-        </span>
-      </a>
     </section>
   );
 }

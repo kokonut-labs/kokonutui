@@ -140,11 +140,6 @@ export const LIVE: Record<string, LiveEntry> = {
     ({ default: C }) => <C />,
     "Talk, then send or discard"
   ),
-  "detent-dial": live(
-    () => import("@/components/kokonutui/detent-dial"),
-    ({ default: C }) => <C />,
-    "Turn it; each step clicks into place"
-  ),
   "uptime-card": live(
     () => import("@/components/kokonutui/uptime-card"),
     ({ default: C }) => <C />,
@@ -169,11 +164,6 @@ export const LIVE: Record<string, LiveEntry> = {
     () => import("@/components/kokonutui/ai-token-alternatives"),
     ({ default: C }) => <C />,
     "Click a dotted word to swap it"
-  ),
-  "split-flap-text": live(
-    () => import("@/components/kokonutui/split-flap-text"),
-    ({ default: C }) => <C />,
-    "Letters flip to the next word"
   ),
 };
 
