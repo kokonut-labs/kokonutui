@@ -1,0 +1,65 @@
+---
+title: AI Plan
+description: The steps an agent plans to take, written in as it drafts them, then worked through. The rail fills to the running step, each finished step draws its check, and the plan folds once it is done.
+keywords: ["plan", "agent", "steps", "progress", "task", "workflow", "ai sdk", "llm"]
+icon: ListOrdered
+full: false
+---
+
+import AIPlan from "@/components/kokonutui/ai-plan";
+
+<Preview link="ai-plan">
+    <AIPlan />
+</Preview>
+
+## Usage
+
+With no `steps`, the component plays the demo above. Pass `steps` with a `status` on each and it draws your agent's plan: `pending`, `running`, `done` or `error`. While `drafting` is true the steps arrive as text and the rail waits. A running step shows its `detail` under it, so you can say what it is doing right now.
+
+Agents usually write the plan with a tool call, so the tool's streamed input is the plan and later parts move it along:
+
+```tsx
+"use client";
+
+import { isToolUIPart, type UIMessage } from "ai";
+import AIPlan, { type PlanStep } from "@/components/kokonutui/ai-plan";
+
+interface PlanInput {
+  title?: string;
+  steps?: { title: string }[];
+}
+
+export function PlanPart({
+  message,
+  progress,
+}: {
+  message: UIMessage;
+  /** Your own state: index of the running step, and its detail. */
+  progress: { current: number; detail?: string };
+}) {
+  const part = message.parts.find(
+    (p) => isToolUIPart(p) && p.type === "tool-write_plan"
+  );
+  if (!(part && isToolUIPart(part))) {
+    return null;
+  }
+  const input = (part.input ?? {}) as PlanInput;
+  const steps: PlanStep[] = (input.steps ?? []).map((step, i) => ({
+    id: String(i),
+    title: step.title,
+    detail: i === progress.current ? progress.detail : undefined,
+    status:
+      i < progress.current ? "done" : i === progress.current ? "running" : "pending",
+  }));
+
+  return (
+    <AIPlan
+      drafting={part.state === "input-streaming"}
+      steps={steps}
+      title={input.title}
+    />
+  );
+}
+```
+
+The root carries `data-state` (`drafting`, `running` or `done`) and each step its own status.

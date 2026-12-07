@@ -1,0 +1,35 @@
+---
+title: AI Sources
+description: The pages a reply used, folded into one pill of stacked site marks. Open it and each mark flies to its row in the list, with the line from the page that backs the reply.
+keywords: ["sources", "citations", "references", "links", "web search", "rag", "perplexity", "ai sdk", "llm"]
+icon: Link2
+full: false
+---
+
+import AISources from "@/components/kokonutui/ai-sources";
+
+<Preview link="ai-sources">
+    <AISources />
+</Preview>
+
+## Usage
+
+With no `sources`, the component shows the demo above. Pass `sources` and it draws the pages your reply used, in order. The AI SDK sends them as `source-url` parts, so they map straight in. The reply itself only shows when you pass `answer`, since your chat already draws it.
+
+```tsx
+"use client";
+
+import type { UIMessage } from "ai";
+import AISources from "@/components/kokonutui/ai-sources";
+
+export function MessageSources({ message }: { message: UIMessage }) {
+  const sources = message.parts.flatMap((part) =>
+    part.type === "source-url"
+      ? [{ id: part.sourceId, url: part.url, title: part.title }]
+      : []
+  );
+  return sources.length > 0 ? <AISources sources={sources} /> : null;
+}
+```
+
+Each site gets a colour from its name, so the same site keeps the same mark in every reply. Add a `snippet` to a source to show the line that backs the reply. The root carries `data-state="open"` or `"closed"`.
