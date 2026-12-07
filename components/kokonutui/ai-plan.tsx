@@ -12,7 +12,7 @@
 
 import { ChevronRight, X } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export type PlanStepStatus = "pending" | "running" | "done" | "error";
@@ -174,29 +174,51 @@ export default function AIPlan({
     <MotionConfig reducedMotion="user">
       <div
         className={cn(
-          "w-full max-w-md rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/[0.04]",
+          "w-full max-w-md rounded-[22px] bg-zinc-950/[0.035] p-1 ring-1 ring-black/[0.03] dark:bg-white/[0.035] dark:ring-white/[0.04]",
           className
         )}
         data-state={state}
       >
-        <div className="rounded-[18px] bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10">
+        <div className="rounded-[18px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)] dark:ring-white/[0.08]">
           <button
             aria-controls={listId}
             aria-expanded={open}
-            className="flex w-full items-center gap-3 rounded-[18px] px-4 pt-3.5 pb-3 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-orange-500/40"
+            className="flex w-full items-end gap-3 rounded-[18px] px-4 pt-3.5 pb-3 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-orange-500/40"
             disabled={!finished}
             onClick={() => setOpen((o) => !o)}
             type="button"
           >
             <span className="min-w-0 flex-1">
-              <span className="block text-[11.5px] text-zinc-400 dark:text-zinc-500">
+              <span className="flex items-center gap-1.5 text-[11.5px] text-zinc-400 dark:text-zinc-500">
+                <svg
+                  aria-hidden="true"
+                  className="size-3 text-orange-500 dark:text-orange-400"
+                  fill="none"
+                  viewBox="0 0 12 12"
+                >
+                  <circle cx="2.5" cy="2.5" fill="currentColor" r="1.5" />
+                  <circle
+                    cx="9.5"
+                    cy="9.5"
+                    r="1.5"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                  />
+                  <path
+                    d="M4 2.5h3.5a2 2 0 0 1 0 4h-3a2 2 0 0 0 0 4H8"
+                    stroke="currentColor"
+                    strokeDasharray="1.6 1.4"
+                    strokeLinecap="round"
+                    strokeWidth="1.2"
+                  />
+                </svg>
                 Plan
               </span>
               <span className="block truncate font-medium text-[14px] text-zinc-900 dark:text-zinc-100">
                 {shownTitle}
               </span>
             </span>
-            <span className="flex shrink-0 items-center gap-2">
+            <span className="flex h-5 shrink-0 items-center gap-2">
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.span
                   animate={{
@@ -223,7 +245,7 @@ export default function AIPlan({
                   key={status}
                   transition={{ duration: 0.2, ease: EASE_OUT }}
                 >
-                  {status}
+                  {drafting ? <Shimmer>{status}</Shimmer> : status}
                 </motion.span>
               </AnimatePresence>
               {finished ? (
@@ -275,7 +297,10 @@ export default function AIPlan({
   );
 }
 
-/** One segment per step: they fill as steps finish, the running one pulses. */
+/**
+ * One segment per step. Together they read as one orange-to-rose bar; the
+ * running segment carries a light that sweeps across it.
+ */
 function Segments({
   steps,
   drafting,
@@ -285,6 +310,7 @@ function Segments({
   drafting: boolean;
   folded: boolean;
 }) {
+  const count = steps.length;
   return (
     <div
       aria-hidden="true"
@@ -293,39 +319,85 @@ function Segments({
         folded ? "pb-4" : "pb-1"
       )}
     >
-      {steps.map((step) => (
+      {steps.map((step, i) => (
         <motion.span
           animate={{ opacity: 1 }}
-          className="relative h-1 flex-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800"
+          className="relative h-1 flex-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-white/[0.07]"
           initial={{ opacity: 0 }}
           key={step.id}
           transition={{ duration: 0.2 }}
         >
           <span
             className={cn(
-              "absolute inset-0 rounded-full transition-[clip-path,background-color] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]",
-              step.status === "error"
-                ? "bg-rose-500"
-                : "bg-orange-500 dark:bg-orange-400",
+              "absolute inset-0 rounded-full transition-[clip-path] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]",
+              step.status === "error" && "bg-rose-500",
               step.status === "done" || step.status === "error"
                 ? "[clip-path:inset(0_0_0_0)]"
                 : "[clip-path:inset(0_100%_0_0)]"
             )}
+            style={{
+              backgroundImage:
+                step.status === "error"
+                  ? undefined
+                  : "linear-gradient(90deg, #fb923c, #f43f5e)",
+              backgroundSize: `${count * 100}% 100%`,
+              backgroundPosition: `${count > 1 ? (i / (count - 1)) * 100 : 0}% 0`,
+            }}
           />
-          {step.status === "running" && !drafting ? (
-            <motion.span
-              animate={{ opacity: [0.15, 0.5, 0.15] }}
-              className="absolute inset-0 rounded-full bg-orange-500 dark:bg-orange-400"
-              transition={{
-                duration: 1.4,
-                ease: "easeInOut",
-                repeat: Number.POSITIVE_INFINITY,
-              }}
-            />
-          ) : null}
+          {step.status === "running" && !drafting ? <Sweep /> : null}
         </motion.span>
       ))}
     </div>
+  );
+}
+
+/** An orange light that runs across the live segment, over and over. */
+function Sweep() {
+  return (
+    <motion.span
+      animate={{ transform: "translateX(100%)" }}
+      className="absolute inset-y-0 left-0 w-full bg-gradient-to-r from-transparent via-orange-400 to-transparent dark:via-orange-300"
+      initial={{ transform: "translateX(-100%)" }}
+      transition={{
+        duration: 1.1,
+        ease: [0.65, 0, 0.35, 1],
+        repeat: Number.POSITIVE_INFINITY,
+        repeatDelay: 0.15,
+      }}
+    />
+  );
+}
+
+/** Sweeps a highlight across text while it runs; off for reduced motion. */
+function Shimmer({
+  children,
+  className,
+}: {
+  children: string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const sweep = el.animate(
+      [{ backgroundPosition: "100% 0" }, { backgroundPosition: "0% 0" }],
+      { duration: 1800, iterations: Number.POSITIVE_INFINITY, easing: "linear" }
+    );
+    return () => sweep.cancel();
+  }, []);
+  return (
+    <span
+      className={cn(
+        "bg-[length:250%_100%] bg-[position:100%_0] bg-clip-text text-transparent [--base:#71717a] [background-image:linear-gradient(90deg,var(--base)_40%,#fb923c_50%,var(--base)_60%)] dark:[--base:#a1a1aa]",
+        className
+      )}
+      ref={ref}
+    >
+      {children}
+    </span>
   );
 }
 
@@ -355,12 +427,12 @@ function Row({
         <>
           <span
             aria-hidden="true"
-            className="absolute top-8 bottom-[-8px] left-[11.5px] w-px bg-zinc-200 dark:bg-zinc-700/80"
+            className="absolute top-8 bottom-[-8px] left-[11.5px] w-px bg-[repeating-linear-gradient(to_bottom,#e4e4e7_0_3px,transparent_3px_6px)] dark:bg-[repeating-linear-gradient(to_bottom,#3f3f46_0_3px,transparent_3px_6px)]"
           />
           <span
             aria-hidden="true"
             className={cn(
-              "absolute top-8 bottom-[-8px] left-[11.5px] w-px origin-top bg-orange-500 transition-transform duration-500 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none dark:bg-orange-400",
+              "absolute top-8 bottom-[-8px] left-[11.5px] w-px origin-top bg-gradient-to-b from-orange-500 to-rose-500 transition-transform duration-500 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none dark:from-orange-400 dark:to-rose-400",
               filled ? "scale-y-100" : "scale-y-0"
             )}
           />
@@ -379,7 +451,13 @@ function Row({
             step.status === "error" && "text-rose-700 dark:text-rose-300"
           )}
         >
-          {step.title}
+          {running ? (
+            <Shimmer className="[--base:#18181b] dark:[--base:#fafafa]">
+              {step.title}
+            </Shimmer>
+          ) : (
+            step.title
+          )}
         </p>
         <AnimatePresence initial={false}>
           {running && step.detail ? (
@@ -401,6 +479,7 @@ function Row({
 
 /** The number, a ring that runs while the step does, then a drawn check. */
 function Node({ status, index }: { status: PlanStepStatus; index: number }) {
+  const arcId = useId();
   const shell =
     "absolute inset-0 flex items-center justify-center rounded-full transition-[opacity,background-color,box-shadow] duration-300";
   return (
@@ -408,10 +487,10 @@ function Node({ status, index }: { status: PlanStepStatus; index: number }) {
       <span
         className={cn(
           shell,
-          "bg-white font-medium text-[11px] tabular-nums ring-1 dark:bg-zinc-900",
+          "bg-white font-medium text-[11px] tabular-nums dark:bg-zinc-900",
           status === "running"
-            ? "text-orange-600 ring-orange-500/40 dark:text-orange-400"
-            : "text-zinc-400 ring-zinc-200 dark:text-zinc-500 dark:ring-zinc-700",
+            ? "text-orange-600 shadow-[0_0_0_4px_rgb(249_115_22/0.1)] ring-1 ring-orange-500/30 dark:text-orange-300 dark:shadow-[0_0_0_4px_rgb(251_146_60/0.12),0_0_16px_rgb(251_146_60/0.25)]"
+            : "text-zinc-400 outline-dashed outline-1 outline-zinc-300 -outline-offset-1 dark:text-zinc-500 dark:outline-zinc-600",
           status === "done" || status === "error" ? "opacity-0" : "opacity-100"
         )}
       >
@@ -430,9 +509,15 @@ function Node({ status, index }: { status: PlanStepStatus; index: number }) {
           }}
           viewBox="0 0 24 24"
         >
+          <defs>
+            <linearGradient id={arcId} x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0%" stopColor="#fb923c" stopOpacity="0" />
+              <stop offset="100%" stopColor="#f97316" />
+            </linearGradient>
+          </defs>
           <path
-            d="M12 0.5a11.5 11.5 0 0 1 11.5 11.5"
-            stroke="currentColor"
+            d="M12 0.75A11.25 11.25 0 0 1 23.25 12"
+            stroke={`url(#${arcId})`}
             strokeLinecap="round"
             strokeWidth="1.5"
           />
@@ -443,7 +528,7 @@ function Node({ status, index }: { status: PlanStepStatus; index: number }) {
           shell,
           status === "error"
             ? "bg-rose-500 text-white"
-            : "bg-orange-500 text-white dark:bg-orange-400 dark:text-zinc-950",
+            : "bg-gradient-to-b from-orange-400 to-orange-600 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_1px_3px_rgb(234_88_12/0.35)] dark:from-orange-400 dark:to-rose-500",
           status === "done" || status === "error" ? "opacity-100" : "opacity-0"
         )}
       >

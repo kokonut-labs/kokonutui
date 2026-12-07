@@ -17,7 +17,6 @@ import {
   Map as MapIcon,
   PenLine,
   RotateCcw,
-  Sparkles,
 } from "lucide-react";
 import {
   AnimatePresence,
@@ -193,7 +192,7 @@ export default function AISuggestions({
       <LayoutGroup id={group}>
         <div
           className={cn(
-            "flex min-h-[340px] w-full max-w-md flex-col justify-end gap-4",
+            "group/sugg flex min-h-[340px] w-full max-w-md flex-col justify-end gap-4",
             className
           )}
           data-state={turn ? "chatting" : "empty"}
@@ -212,7 +211,7 @@ export default function AISuggestions({
               initial={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
             >
-              <Sparkles aria-hidden="true" className="size-4 text-zinc-400" />
+              <Orb />
               {greeting}
             </motion.p>
           )}
@@ -226,9 +225,9 @@ export default function AISuggestions({
 
           <form
             className={cn(
-              "relative flex h-12 items-center gap-2 rounded-full bg-white pr-2 pl-4 ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
-              "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_20px_-10px_rgb(0_0_0/0.12)]",
-              "transition-shadow duration-150 has-[input:focus-visible]:ring-black/20 dark:has-[input:focus-visible]:ring-white/25"
+              "relative flex h-12 items-center gap-2 rounded-full bg-white pr-2 pl-4 ring-1 ring-black/[0.07] dark:bg-zinc-900 dark:ring-white/[0.08]",
+              "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.2)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)]",
+              "transition-shadow duration-200 has-[input:focus-visible]:shadow-[0_0_0_4px_rgb(139_92_246/0.12),0_12px_32px_-16px_rgb(0_0_0/0.2)] has-[input:focus-visible]:ring-violet-500/40 dark:has-[input:focus-visible]:shadow-[0_0_0_4px_rgb(167_139_250/0.14)] dark:has-[input:focus-visible]:ring-violet-400/40"
             )}
             onSubmit={submit}
           >
@@ -237,6 +236,14 @@ export default function AISuggestions({
                 aria-label="Message"
                 className="w-full bg-transparent text-[16px] text-zinc-900 outline-hidden placeholder:text-zinc-400 sm:text-[14px] dark:text-zinc-100 dark:placeholder:text-zinc-500"
                 onChange={(e) => setValue(e.target.value)}
+                onKeyDown={(e) => {
+                  // With an empty composer, 1 to 9 pick the chip with that number.
+                  const pick = suggestions[Number(e.key) - 1];
+                  if (!value && pick && !e.metaKey && !e.ctrlKey) {
+                    e.preventDefault();
+                    send(pick, keyOf(pick));
+                  }
+                }}
                 placeholder={hovered && !value ? "" : placeholder}
                 value={value}
               />
@@ -331,9 +338,9 @@ function Chips({
             >
               <motion.button
                 className={cn(
-                  "flex h-8 items-center gap-1.5 rounded-full bg-zinc-100 px-3 text-[13px] text-zinc-700 outline-hidden",
-                  "transition-colors duration-150 hover:bg-zinc-200/70 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-zinc-400/50",
-                  "dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-white"
+                  "flex h-8 items-center gap-1.5 rounded-full bg-white px-3 text-[13px] text-zinc-700 outline-hidden ring-1 ring-black/[0.07]",
+                  "shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-[background-color,color,box-shadow] duration-150 hover:text-zinc-950 hover:ring-black/[0.14] focus-visible:ring-2 focus-visible:ring-violet-500/50",
+                  "dark:bg-white/[0.04] dark:text-zinc-300 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] dark:ring-white/[0.08] dark:hover:bg-white/[0.07] dark:hover:text-white dark:hover:ring-white/[0.16]"
                 )}
                 layoutId={`chip-${key}`}
                 onBlur={() => onHover(null)}
@@ -360,12 +367,56 @@ function Chips({
                   </span>
                 ) : null}
                 {suggestion.label ?? suggestion.text}
+                {i < 9 ? <Key n={i + 1} /> : null}
               </motion.button>
             </motion.li>
           );
         })}
       </AnimatePresence>
     </ul>
+  );
+}
+
+/**
+ * The chip's number. It slides open while the composer has focus, where
+ * pressing it picks the chip.
+ */
+function Key({ n }: { n: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="-mr-1 grid grid-cols-[0fr] transition-[grid-template-columns] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-has-[input:focus-visible]/sugg:grid-cols-[1fr]"
+    >
+      <span className="overflow-hidden">
+        <span className="ml-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-zinc-50 px-1 text-[10.5px] text-zinc-400 tabular-nums shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] dark:bg-white/[0.05] dark:text-zinc-500 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)]">
+          {n}
+        </span>
+      </span>
+    </span>
+  );
+}
+
+/** A small ring of colour; it turns while a reply is on its way. */
+function Orb({ spinning = false }: { spinning?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative inline-block size-4 align-middle"
+    >
+      <motion.span
+        animate={spinning ? { rotate: 360 } : { rotate: 0 }}
+        className="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,#a78bfa,#f472b6,#38bdf8,#34d399,#a78bfa)] [mask:radial-gradient(circle,transparent_52%,#000_56%)]"
+        transition={
+          spinning
+            ? {
+                duration: 1.4,
+                ease: "linear",
+                repeat: Number.POSITIVE_INFINITY,
+              }
+            : { duration: 0 }
+        }
+      />
+    </span>
   );
 }
 
@@ -393,7 +444,7 @@ function DemoTurn({
           <RotateCcw className="size-3.5" />
         </button>
         <motion.p
-          className="max-w-[85%] text-pretty bg-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug dark:bg-zinc-800 dark:text-zinc-100"
+          className="max-w-[85%] text-pretty bg-gradient-to-b from-zinc-50 to-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug shadow-[inset_0_1px_0_rgb(255_255_255),0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.05] dark:from-zinc-800 dark:to-zinc-800/80 dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] dark:ring-white/[0.06]"
           initial={turn.from ? false : { opacity: 0 }}
           layoutId={turn.from ? `chip-${turn.from}` : undefined}
           style={{ borderRadius: 20, borderBottomRightRadius: 6 }}
@@ -403,15 +454,18 @@ function DemoTurn({
         </motion.p>
       </div>
       <div className="min-h-[84px] text-pretty text-[15px] text-zinc-800 leading-7 dark:text-zinc-200">
-        {reply || (
-          <motion.span
-            animate={{ opacity: [0.3, 1, 0.3] }}
-            className="inline-block size-2 rounded-full bg-zinc-400"
-            transition={{ duration: 1.1, repeat: Number.POSITIVE_INFINITY }}
-          />
-        )}
+        {reply || <Orb spinning />}
         {streaming && reply ? (
-          <span className="ml-0.5 inline-block h-4 w-px translate-y-[3px] animate-pulse bg-zinc-400" />
+          <motion.span
+            animate={{ opacity: [1, 0.45, 1] }}
+            aria-hidden="true"
+            className="ml-1 inline-block size-2 translate-y-[-1px] rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 align-middle shadow-[0_0_8px_rgb(168_85_247/0.6)]"
+            transition={{
+              duration: 1,
+              ease: "easeInOut",
+              repeat: Number.POSITIVE_INFINITY,
+            }}
+          />
         ) : null}
       </div>
     </div>

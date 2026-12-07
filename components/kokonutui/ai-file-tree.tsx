@@ -10,9 +10,16 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { ChevronRight, FileText, Folder, FolderOpen } from "lucide-react";
+import {
+  ChevronRight,
+  FileCode2,
+  FileJson,
+  FileText,
+  Folder,
+  FolderOpen,
+} from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export type FileChangeStatus = "added" | "modified" | "deleted" | "renamed";
@@ -226,6 +233,50 @@ const BADGE: Record<FileChangeStatus, { letter: string; className: string }> = {
   renamed: { letter: "R", className: "text-violet-600 dark:text-violet-400" },
 };
 
+/** A tint per file type, so the tree reads at a glance. */
+function iconOf(name: string) {
+  const ext = name.split(".").at(-1) ?? "";
+  if (ext === "tsx" || ext === "jsx") {
+    return { Icon: FileCode2, tint: "text-sky-500 dark:text-sky-400" };
+  }
+  if (ext === "ts" || ext === "js") {
+    return { Icon: FileCode2, tint: "text-blue-600 dark:text-blue-400" };
+  }
+  if (ext === "json") {
+    return { Icon: FileJson, tint: "text-orange-500 dark:text-orange-400" };
+  }
+  if (ext === "css") {
+    return { Icon: FileCode2, tint: "text-fuchsia-500 dark:text-fuchsia-400" };
+  }
+  return { Icon: FileText, tint: "text-zinc-400 dark:text-zinc-500" };
+}
+
+/** ↑ and ↓ move between rows while focus is inside the tree. */
+function useArrowKeys() {
+  const ref = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const list = ref.current;
+      if (
+        !list?.contains(document.activeElement) ||
+        (event.key !== "ArrowDown" && event.key !== "ArrowUp")
+      ) {
+        return;
+      }
+      const rows = [...list.querySelectorAll<HTMLElement>("[data-row]")];
+      const at = rows.indexOf(document.activeElement as HTMLElement);
+      const next = rows[at + (event.key === "ArrowDown" ? 1 : -1)];
+      if (next) {
+        event.preventDefault();
+        next.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  return ref;
+}
+
 export default function AIFileTree({
   files: filesProp,
   selected: selectedProp,
@@ -243,6 +294,8 @@ export default function AIFileTree({
     { add: 0, del: 0 }
   );
   const writing = files.find((f) => f.writing);
+  const list = useArrowKeys();
+  const share = all.add + all.del === 0 ? 0 : all.add / (all.add + all.del);
 
   const select = (path: string) => {
     setOwnSelected(path);
@@ -253,13 +306,13 @@ export default function AIFileTree({
     <MotionConfig reducedMotion="user">
       <div
         className={cn(
-          "w-full max-w-sm rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/[0.04]",
+          "w-full max-w-sm rounded-[22px] bg-zinc-950/[0.035] p-1 ring-1 ring-black/[0.03] dark:bg-white/[0.035] dark:ring-white/[0.04]",
           className
         )}
         data-state={writing ? "writing" : "done"}
       >
-        <div className="rounded-[18px] bg-white pb-1.5 ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10">
-          <div className="flex h-11 items-center gap-2 border-zinc-100 border-b px-3.5 dark:border-zinc-800">
+        <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)] dark:ring-white/[0.08]">
+          <div className="relative flex h-11 items-center gap-2 px-3.5">
             <span className="font-medium text-[13.5px] text-zinc-900 dark:text-zinc-100">
               Changed files
             </span>
@@ -278,8 +331,22 @@ export default function AIFileTree({
                 </span>
               ) : null}
             </span>
+            {/* Added against removed, as one bar along the header's edge. */}
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 flex h-px bg-black/[0.06] dark:bg-white/[0.06]"
+            >
+              <span
+                className="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-[width] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
+                style={{ width: `${share * 100}%` }}
+              />
+              <span
+                className="h-full bg-gradient-to-r from-rose-400 to-rose-500 transition-[width] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
+                style={{ width: `${(1 - share) * 100}%` }}
+              />
+            </span>
           </div>
-          <ul className="px-1.5 pt-1.5">
+          <ul className="px-1.5 py-1.5" ref={list}>
             <Nodes
               depth={0}
               nodes={tree}
@@ -287,6 +354,22 @@ export default function AIFileTree({
               selected={selected}
             />
           </ul>
+          <div className="flex h-9 items-center gap-3 border-black/[0.06] border-t px-3.5 text-[11.5px] text-zinc-400 dark:border-white/[0.06] dark:text-zinc-500">
+            <span className="min-w-0 truncate">
+              {writing ? (
+                <Shimmer>{`Writing ${writing.path.split("/").at(-1)}`}</Shimmer>
+              ) : (
+                `${files.length} ${files.length === 1 ? "file" : "files"} changed`
+              )}
+            </span>
+            <span className="ml-auto hidden shrink-0 items-center gap-1.5 sm:flex">
+              <Kbd>↑</Kbd>
+              <Kbd>↓</Kbd>
+              move
+              <Kbd>↵</Kbd>
+              open
+            </span>
+          </div>
         </div>
         <p aria-live="polite" className="sr-only">
           {writing ? `Writing ${writing.path}` : ""}
@@ -356,7 +439,8 @@ function Dir({
     <motion.li {...rowEnter} className="list-none overflow-hidden">
       <button
         aria-expanded={open}
-        className="flex h-7 w-full items-center gap-1.5 rounded-lg pr-2 text-left text-[13px] text-zinc-700 outline-hidden transition-colors duration-150 hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-300 dark:hover:bg-zinc-800/60"
+        className="flex h-7 w-full items-center gap-1.5 rounded-lg pr-2 text-left text-[13px] text-zinc-700 outline-hidden transition-colors duration-150 hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-violet-500/40 dark:text-zinc-300 dark:hover:bg-white/[0.04]"
+        data-row=""
         onClick={() => setOpen((o) => !o)}
         style={{ paddingLeft: 6 + depth * INDENT }}
         type="button"
@@ -371,12 +455,12 @@ function Dir({
         {open ? (
           <FolderOpen
             aria-hidden="true"
-            className="size-3.5 shrink-0 text-zinc-400"
+            className="size-3.5 shrink-0 fill-zinc-400/15 text-zinc-400 dark:fill-zinc-500/20 dark:text-zinc-500"
           />
         ) : (
           <Folder
             aria-hidden="true"
-            className="size-3.5 shrink-0 text-zinc-400"
+            className="size-3.5 shrink-0 fill-zinc-400/15 text-zinc-400 dark:fill-zinc-500/20 dark:text-zinc-500"
           />
         )}
         <span className="min-w-0 truncate">{node.name}</span>
@@ -395,7 +479,7 @@ function Dir({
             {/* Indent guide */}
             <span
               aria-hidden="true"
-              className="absolute top-0 bottom-1 w-px bg-zinc-100 dark:bg-zinc-800"
+              className="absolute top-0 bottom-1 w-px bg-gradient-to-b from-zinc-200 to-transparent dark:from-zinc-700"
               style={{ left: 11.5 + depth * INDENT }}
             />
             <Nodes
@@ -424,24 +508,32 @@ function File({
 }) {
   const { file } = node;
   const badge = BADGE[file.status];
+  const { Icon, tint } = iconOf(node.name);
   return (
     <motion.li {...rowEnter} className="list-none overflow-hidden">
       <button
         aria-current={selected ? "true" : undefined}
         className={cn(
-          "flex h-7 w-full items-center gap-1.5 rounded-lg pr-2 text-left text-[13px] outline-hidden transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-zinc-400/50",
+          "relative isolate flex h-7 w-full items-center gap-1.5 overflow-hidden rounded-lg pr-2 text-left text-[13px] outline-hidden transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-violet-500/40",
           selected
-            ? "bg-zinc-100 text-zinc-950 dark:bg-zinc-800 dark:text-white"
-            : "text-zinc-600 hover:bg-zinc-50 dark:text-zinc-400 dark:hover:bg-zinc-800/60"
+            ? "bg-violet-500/[0.08] text-zinc-950 ring-1 ring-violet-500/15 ring-inset dark:bg-violet-400/[0.12] dark:text-white dark:ring-violet-400/20"
+            : "text-zinc-600 hover:bg-zinc-50 dark:text-zinc-400 dark:hover:bg-white/[0.04]"
         )}
+        data-row=""
         data-state={file.writing ? "writing" : file.status}
         onClick={() => onSelect(file.path)}
         style={{ paddingLeft: 6 + depth * INDENT + 15 }}
         type="button"
       >
-        <FileText
+        {file.writing ? <Sweep /> : null}
+        <Icon
           aria-hidden="true"
-          className="size-3.5 shrink-0 text-zinc-400"
+          className={cn(
+            "size-3.5 shrink-0",
+            file.status === "deleted"
+              ? "text-zinc-300 dark:text-zinc-600"
+              : tint
+          )}
         />
         <span
           className={cn(
@@ -509,7 +601,7 @@ function WritingDot() {
     <motion.span
       animate={{ opacity: [0.35, 1, 0.35] }}
       aria-label="Writing"
-      className="size-1.5 shrink-0 rounded-full bg-violet-500 dark:bg-violet-400"
+      className="size-1.5 shrink-0 rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 shadow-[0_0_6px_rgb(168_85_247/0.7)]"
       role="img"
       transition={{
         duration: 1,
@@ -517,5 +609,57 @@ function WritingDot() {
         repeat: Number.POSITIVE_INFINITY,
       }}
     />
+  );
+}
+
+/** A violet light that passes along the row while the agent writes it. */
+function Sweep() {
+  return (
+    <motion.span
+      animate={{ transform: "translateX(100%)" }}
+      aria-hidden="true"
+      className="absolute inset-0 -z-10 bg-gradient-to-r from-transparent via-violet-500/[0.12] to-transparent dark:via-violet-400/[0.16]"
+      initial={{ transform: "translateX(-100%)" }}
+      transition={{
+        duration: 1.4,
+        ease: [0.65, 0, 0.35, 1],
+        repeat: Number.POSITIVE_INFINITY,
+      }}
+    />
+  );
+}
+
+function Kbd({ children }: { children: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-white px-1 font-sans text-[10.5px] text-zinc-500 shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_1px_0_rgb(0_0_0/0.08)] dark:bg-white/[0.06] dark:text-zinc-400 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.06)]"
+    >
+      {children}
+    </span>
+  );
+}
+
+/** Sweeps a light across text while it runs; off for reduced motion. */
+function Shimmer({ children }: { children: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const sweep = el.animate(
+      [{ backgroundPosition: "100% 0" }, { backgroundPosition: "0% 0" }],
+      { duration: 1600, iterations: Number.POSITIVE_INFINITY, easing: "linear" }
+    );
+    return () => sweep.cancel();
+  }, []);
+  return (
+    <span
+      className="bg-[length:250%_100%] bg-[position:100%_0] bg-clip-text text-transparent [--base:#71717a] [background-image:linear-gradient(90deg,var(--base)_38%,#8b5cf6_50%,var(--base)_62%)] dark:[--base:#a1a1aa] dark:[background-image:linear-gradient(90deg,var(--base)_38%,#c4b5fd_50%,var(--base)_62%)]"
+      ref={ref}
+    >
+      {children}
+    </span>
   );
 }

@@ -12,7 +12,7 @@
 
 import { ChevronRight, RotateCcw, Sparkles, X } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export interface StackFrame {
@@ -182,12 +182,17 @@ export default function AIStackTrace({
     <MotionConfig reducedMotion="user">
       <div
         className={cn(
-          "w-full max-w-lg rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/[0.04]",
+          "w-full max-w-lg rounded-[22px] bg-zinc-950/[0.035] p-1 ring-1 ring-black/[0.03] dark:bg-white/[0.035] dark:ring-white/[0.04]",
           className
         )}
         data-state="error"
       >
-        <div className="overflow-hidden rounded-[18px] bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10">
+        <div className="relative isolate overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)] dark:ring-white/[0.08]">
+          {/* A rose wash behind the error, fading down into the frames. */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 -z-10 h-24 bg-[radial-gradient(90%_100%_at_0%_0%,rgb(244_63_94/0.12),transparent_70%)] dark:bg-[radial-gradient(90%_100%_at_0%_0%,rgb(244_63_94/0.16),transparent_70%)]"
+          />
           <ErrorHeader
             duration={shownDuration}
             error={error}
@@ -195,7 +200,7 @@ export default function AIStackTrace({
           />
 
           {frames.length > 0 ? (
-            <ol className="border-zinc-100 border-t px-1.5 py-1.5 dark:border-zinc-800">
+            <ol className="border-black/[0.06] border-t px-1.5 py-1.5 dark:border-white/[0.06]">
               {groups.map((g) => {
                 const start = index;
                 index += g.frames.length;
@@ -219,7 +224,12 @@ export default function AIStackTrace({
             </ol>
           ) : null}
 
-          <Actions fixing={fixing} onFix={fix} onRetry={retry} />
+          <Actions
+            fixing={fixing}
+            frames={frames.length}
+            onFix={fix}
+            onRetry={retry}
+          />
         </div>
       </div>
     </MotionConfig>
@@ -238,13 +248,13 @@ function ErrorHeader({
   return (
     <>
       <div className="flex items-center gap-2.5 px-3.5 pt-3">
-        <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-rose-500 text-white">
+        <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-rose-400 to-rose-600 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_0_0_3px_rgb(244_63_94/0.12)]">
           <X aria-hidden="true" className="size-2.5" strokeWidth={3} />
         </span>
         <span className="min-w-0 truncate text-[13px] text-zinc-700 dark:text-zinc-300">
           {shownTool ? (
             <>
-              <code className="font-mono text-[12.5px] text-zinc-900 dark:text-zinc-100">
+              <code className="rounded-md bg-white/70 px-1.5 py-px font-mono text-[12px] text-zinc-900 ring-1 ring-black/[0.06] dark:bg-white/[0.06] dark:text-zinc-100 dark:ring-white/[0.08]">
                 {shownTool}
               </code>{" "}
               failed
@@ -272,39 +282,83 @@ function ErrorHeader({
   );
 }
 
+function Kbd({ children }: { children: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-[18px] items-center rounded-[5px] bg-white/[0.14] px-1 font-sans text-[10.5px] text-white/70 dark:bg-black/[0.08] dark:text-zinc-900/60"
+    >
+      {children}
+    </span>
+  );
+}
+
+/** A bar of actions, Raycast style: what's there on the left, actions right. */
 function Actions({
   onRetry: retry,
   onFix: fix,
   fixing,
+  frames,
 }: {
   onRetry?: () => void;
   onFix?: () => void;
   fixing: boolean;
+  frames: number;
 }) {
+  const bar = useRef<HTMLDivElement>(null);
+  const fixRef = useRef(fix);
+  fixRef.current = fixing ? undefined : fix;
+  // ⌘↵ asks to fix while focus is inside the card.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const card = bar.current?.parentElement;
+      if (
+        card?.contains(document.activeElement) &&
+        (event.metaKey || event.ctrlKey) &&
+        event.key === "Enter"
+      ) {
+        event.preventDefault();
+        fixRef.current?.();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
   if (!(retry || fix)) {
     return null;
   }
   return (
-    <div className="flex items-center gap-1.5 border-zinc-100 border-t px-2.5 py-2 dark:border-zinc-800">
-      {fix ? (
-        <button
-          className="flex h-8 items-center gap-1.5 rounded-full bg-zinc-900 px-3 font-medium text-[12.5px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.16)] outline-hidden transition-colors duration-150 hover:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-rose-500/40 active:bg-zinc-700 disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
-          disabled={fixing}
-          onClick={fix}
-          type="button"
-        >
-          <Sparkles aria-hidden="true" className="size-3.5" />
-          {fixing ? "Asked to fix" : "Ask to fix"}
-        </button>
-      ) : null}
+    <div
+      className="flex h-11 items-center gap-1 border-black/[0.06] border-t pr-1.5 pl-3.5 dark:border-white/[0.06]"
+      ref={bar}
+    >
+      <span className="mr-auto text-[12px] text-zinc-400 tabular-nums dark:text-zinc-500">
+        {frames} {frames === 1 ? "frame" : "frames"}
+      </span>
       {retry ? (
         <button
-          className="flex h-8 items-center gap-1.5 rounded-full px-3 font-medium text-[12.5px] text-zinc-700 outline-hidden transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+          className="flex h-8 items-center gap-1.5 rounded-full px-3 font-medium text-[12.5px] text-zinc-700 outline-hidden transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
           onClick={retry}
           type="button"
         >
           <RotateCcw aria-hidden="true" className="size-3.5" />
           Retry
+        </button>
+      ) : null}
+      {fix ? (
+        <button
+          className="flex h-8 items-center gap-1.5 rounded-full bg-zinc-900 pr-1.5 pl-3 font-medium text-[12.5px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.16)] outline-hidden transition-colors duration-150 hover:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-rose-500/40 active:bg-zinc-700 disabled:opacity-70 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+          disabled={fixing}
+          onClick={fix}
+          type="button"
+        >
+          <Sparkles
+            aria-hidden="true"
+            className="size-3.5 text-rose-300 dark:text-rose-500"
+          />
+          {fixing ? "Asked to fix" : "Ask to fix"}
+          <Kbd>⌘↵</Kbd>
         </button>
       ) : null}
     </div>
@@ -328,7 +382,7 @@ function OwnFrame({
     <li className="list-none">
       <button
         aria-expanded={canOpen ? open : undefined}
-        className="flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left outline-hidden transition-colors duration-150 hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-zinc-400/50 disabled:hover:bg-transparent dark:hover:bg-zinc-800/60"
+        className="flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left outline-hidden transition-colors duration-150 hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-rose-500/40 disabled:hover:bg-transparent dark:hover:bg-white/[0.04]"
         disabled={!canOpen}
         onClick={onToggle}
         type="button"
@@ -380,7 +434,7 @@ function Source({
 }) {
   const width = String(source.start + source.lines.length).length;
   return (
-    <pre className="mx-2 mt-0.5 mb-2 overflow-x-auto rounded-xl bg-zinc-50 py-2 font-mono text-[11.5px] leading-[19px] dark:bg-zinc-950">
+    <pre className="mx-2 mt-0.5 mb-2 overflow-x-auto rounded-xl bg-zinc-50 py-2 font-mono text-[11.5px] leading-[19px] ring-1 ring-black/[0.04] dark:bg-zinc-950 dark:ring-white/[0.05]">
       {source.lines.map((text, i) => {
         const n = source.start + i;
         const hit = n === frame.line;
@@ -390,7 +444,7 @@ function Source({
               className={cn(
                 "flex pr-3",
                 hit
-                  ? "bg-rose-50 text-zinc-900 dark:bg-rose-950/50 dark:text-zinc-100"
+                  ? "bg-gradient-to-r from-rose-500/[0.14] via-rose-500/[0.05] to-transparent text-zinc-900 dark:from-rose-500/25 dark:via-rose-500/[0.08] dark:text-zinc-100"
                   : "text-zinc-500 dark:text-zinc-400"
               )}
             >

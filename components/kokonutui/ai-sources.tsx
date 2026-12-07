@@ -94,12 +94,12 @@ const domainOf = (url: string) => {
 
 /** A tint per site, from its name, so a site keeps its colour everywhere. */
 const TINTS = [
-  "bg-emerald-500",
-  "bg-sky-500",
-  "bg-orange-500",
-  "bg-violet-500",
-  "bg-rose-500",
-  "bg-teal-500",
+  "from-emerald-400 to-emerald-600",
+  "from-sky-400 to-blue-600",
+  "from-orange-400 to-orange-600",
+  "from-violet-400 to-violet-600",
+  "from-rose-400 to-rose-600",
+  "from-teal-400 to-cyan-600",
 ];
 const tintOf = (domain: string) =>
   TINTS[
@@ -112,7 +112,7 @@ function Mark({ url, className }: { url: string; className?: string }) {
     <span
       aria-hidden="true"
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-full font-semibold text-white uppercase ring-2 ring-white dark:ring-zinc-900",
+        "flex shrink-0 items-center justify-center rounded-full bg-gradient-to-b font-semibold text-white uppercase shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] ring-2 ring-white dark:ring-zinc-900",
         tintOf(domain),
         className
       )}
@@ -150,7 +150,7 @@ export default function AISources({
         data-state={open ? "open" : "closed"}
       >
         {shownPrompt ? (
-          <p className="mb-1 max-w-[85%] self-end text-pretty rounded-2xl rounded-br-md bg-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug dark:bg-zinc-800 dark:text-zinc-100">
+          <p className="mb-1 max-w-[85%] self-end text-pretty rounded-[20px] rounded-br-md bg-gradient-to-b from-zinc-50 to-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug shadow-[inset_0_1px_0_rgb(255_255_255),0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.05] dark:from-zinc-800 dark:to-zinc-800/80 dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] dark:ring-white/[0.06]">
             {shownPrompt}
           </p>
         ) : null}
@@ -166,9 +166,9 @@ export default function AISources({
               aria-controls={listId}
               aria-expanded={open}
               className={cn(
-                "flex h-8 items-center gap-2 rounded-full bg-zinc-100 pr-2.5 pl-1 text-[13px] text-zinc-700 outline-hidden",
-                "transition-colors duration-150 hover:bg-zinc-200/70 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-zinc-400/50",
-                "dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-white"
+                "flex h-8 items-center gap-2 rounded-full bg-white pr-2.5 pl-1 text-[13px] text-zinc-700 outline-hidden ring-1 ring-black/[0.07]",
+                "shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-[color,box-shadow,background-color] duration-150 hover:text-zinc-950 hover:ring-black/[0.14] focus-visible:ring-2 focus-visible:ring-sky-500/50",
+                "dark:bg-white/[0.04] dark:text-zinc-300 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] dark:ring-white/[0.08] dark:hover:bg-white/[0.07] dark:hover:text-white"
               )}
               onClick={() => setOpen((o) => !o)}
               type="button"
@@ -230,7 +230,7 @@ export default function AISources({
                   initial={{ height: 0, opacity: 0 }}
                   transition={{ duration: 0.3, ease: EASE_OUT }}
                 >
-                  <ol className="flex flex-col gap-0.5 pt-2">
+                  <ol className="mt-2 overflow-hidden rounded-2xl bg-white p-1 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)] dark:ring-white/[0.08]">
                     {sources.map((source, i) => (
                       <Row index={i} key={source.id} source={source} />
                     ))}
@@ -257,7 +257,7 @@ function Row({ source, index }: { source: Source; index: number }) {
       transition={{ duration: 0.25, ease: EASE_OUT, delay: index * 0.04 }}
     >
       <a
-        className="group/row -mx-2 flex items-start gap-3 rounded-xl px-2 py-2 outline-hidden transition-colors duration-150 hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:hover:bg-zinc-800/60"
+        className="group/row flex items-start gap-3 rounded-xl px-2.5 py-2 outline-hidden transition-colors duration-150 hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-sky-500/40 dark:hover:bg-white/[0.04]"
         href={source.url}
         rel="noopener noreferrer"
         target="_blank"
@@ -281,7 +281,7 @@ function Row({ source, index }: { source: Source; index: number }) {
             </span>
             <ArrowUpRight
               aria-hidden="true"
-              className="size-3.5 shrink-0 text-zinc-400 opacity-0 transition-opacity duration-150 group-hover/row:opacity-100 group-focus-visible/row:opacity-100"
+              className="group-hover/row:translate-0 group-focus-visible/row:translate-0 size-3.5 shrink-0 -translate-x-1 translate-y-0.5 text-sky-500 opacity-0 transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/row:opacity-100 group-focus-visible/row:opacity-100 motion-reduce:transition-none dark:text-sky-400"
             />
           </span>
           <span className="block truncate text-[12.5px] text-zinc-500 leading-5 dark:text-zinc-400">
@@ -289,7 +289,7 @@ function Row({ source, index }: { source: Source; index: number }) {
             {source.snippet ? ` · ${source.snippet}` : null}
           </span>
         </span>
-        <span className="pt-0.5 font-mono text-[11px] text-zinc-300 tabular-nums dark:text-zinc-600">
+        <span className="mt-px flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-zinc-50 px-1 text-[10.5px] text-zinc-400 tabular-nums shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] transition-colors duration-150 group-hover/row:text-zinc-700 dark:bg-white/[0.05] dark:text-zinc-500 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)] dark:group-hover/row:text-zinc-200">
           {index + 1}
         </span>
       </a>

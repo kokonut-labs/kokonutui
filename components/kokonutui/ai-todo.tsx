@@ -192,27 +192,36 @@ export default function AITodo({
     <MotionConfig reducedMotion="user">
       <div
         className={cn(
-          "w-full max-w-md rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/[0.04]",
+          "w-full max-w-md rounded-[22px] bg-zinc-950/[0.035] p-1 ring-1 ring-black/[0.03] dark:bg-white/[0.035] dark:ring-white/[0.04]",
           className
         )}
         data-state={finished ? "done" : "running"}
       >
-        <div className="rounded-[18px] bg-white pb-1.5 ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10">
-          <div className="flex h-11 items-center gap-2.5 px-4">
+        <div className="overflow-hidden rounded-[18px] bg-white pb-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)] dark:ring-white/[0.08]">
+          <div className="flex h-12 items-center gap-2.5 px-4">
             <Ring done={todos.length - remaining} total={todos.length} />
-            <span className="font-medium text-[14px] text-zinc-900 dark:text-zinc-100">
+            <span className="font-medium text-[14px] text-zinc-900 tracking-[-0.01em] dark:text-zinc-100">
               {title}
             </span>
             <span className="ml-auto flex items-center gap-1 text-[12px] text-zinc-500 tabular-nums dark:text-zinc-400">
               {finished ? (
-                "All done"
+                <span className="text-indigo-600 dark:text-indigo-300">
+                  All done
+                </span>
               ) : (
                 <>
-                  <Rolling value={remaining} /> left
+                  <span className="inline-flex items-center text-zinc-900 dark:text-zinc-100">
+                    <Rolling value={todos.length - remaining} />
+                  </span>
+                  <span>of {todos.length}</span>
                 </>
               )}
             </span>
           </div>
+          <div
+            aria-hidden="true"
+            className="mx-4 mb-1.5 h-px bg-gradient-to-r from-transparent via-black/[0.07] to-transparent dark:via-white/[0.08]"
+          />
 
           <LayoutGroup>
             <ul className="px-1.5">
@@ -233,7 +242,7 @@ export default function AITodo({
                 <button
                   aria-controls={doneId}
                   aria-expanded={doneOpen}
-                  className="mx-1.5 mt-1 flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[12px] text-zinc-500 outline-hidden transition-colors duration-150 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-emerald-500/40 dark:text-zinc-400 dark:hover:text-zinc-100"
+                  className="mx-1.5 mt-1 flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[12px] text-zinc-500 outline-hidden transition-colors duration-150 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-indigo-500/40 dark:text-zinc-400 dark:hover:text-zinc-100"
                   onClick={() => setDoneOpen((o) => !o)}
                   type="button"
                 >
@@ -245,7 +254,7 @@ export default function AITodo({
                     )}
                   />
                   Done
-                  <span className="text-zinc-400 tabular-nums dark:text-zinc-500">
+                  <span className="rounded-full bg-zinc-100 px-1.5 text-[11px] text-zinc-500 tabular-nums leading-[18px] dark:bg-white/[0.06] dark:text-zinc-400">
                     {done.length}
                   </span>
                 </button>
@@ -266,9 +275,30 @@ export default function AITodo({
   );
 }
 
+/** Sweeps a highlight across text while a task runs; off for reduced motion. */
+function useShimmer(on: boolean) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (
+      !(on && el) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const sweep = el.animate(
+      [{ backgroundPosition: "100% 0" }, { backgroundPosition: "0% 0" }],
+      { duration: 1800, iterations: Number.POSITIVE_INFINITY, easing: "linear" }
+    );
+    return () => sweep.cancel();
+  }, [on]);
+  return ref;
+}
+
 function Row({ todo, fresh }: { todo: TodoItem; fresh: boolean }) {
   const active = todo.status === "in_progress";
   const complete = todo.status === "completed";
+  const shimmer = useShimmer(active);
   return (
     <motion.li
       animate={{ opacity: 1 }}
@@ -281,11 +311,18 @@ function Row({ todo, fresh }: { todo: TodoItem; fresh: boolean }) {
     >
       <div
         className={cn(
-          "flex min-h-9 items-start gap-3 rounded-xl px-2.5 py-2 transition-colors duration-700",
-          fresh ? "bg-sky-50 dark:bg-sky-950/60" : "bg-transparent",
-          active && "bg-zinc-50 dark:bg-zinc-800/50"
+          "relative flex min-h-9 items-start gap-3 overflow-hidden rounded-xl px-2.5 py-2 transition-colors duration-700",
+          fresh ? "bg-fuchsia-50 dark:bg-fuchsia-500/10" : "bg-transparent"
         )}
       >
+        {/* The running task sits on a soft indigo wash that fades in. */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-r from-indigo-500/[0.09] via-indigo-500/[0.03] to-transparent ring-1 ring-indigo-500/[0.12] ring-inset transition-opacity duration-300 dark:from-indigo-400/[0.14] dark:via-indigo-400/[0.04] dark:ring-indigo-400/[0.16]",
+            active ? "opacity-100" : "opacity-0"
+          )}
+        />
         <Check status={todo.status} />
         <span className="relative min-w-0">
           <AnimatePresence initial={false} mode="popLayout">
@@ -293,13 +330,15 @@ function Row({ todo, fresh }: { todo: TodoItem; fresh: boolean }) {
               animate={{ opacity: 1, filter: "blur(0px)" }}
               className={cn(
                 "block text-pretty text-[13.5px] leading-5 transition-colors duration-300",
-                active && "font-medium text-zinc-900 dark:text-zinc-50",
+                active &&
+                  "bg-[length:250%_100%] bg-[position:100%_0] bg-clip-text font-medium text-transparent [background-image:linear-gradient(90deg,#18181b_40%,#a5b4fc_50%,#18181b_60%)] dark:[background-image:linear-gradient(90deg,#fafafa_40%,#818cf8_50%,#fafafa_60%)]",
                 todo.status === "pending" && "text-zinc-600 dark:text-zinc-300",
                 complete && "text-zinc-400 dark:text-zinc-500"
               )}
               exit={{ opacity: 0, filter: "blur(2px)" }}
               initial={{ opacity: 0, filter: "blur(2px)" }}
               key={active ? "active" : "rest"}
+              ref={active ? shimmer : undefined}
               transition={{ duration: 0.2 }}
             >
               {active ? (todo.activeForm ?? todo.content) : todo.content}
@@ -319,45 +358,71 @@ function Row({ todo, fresh }: { todo: TodoItem; fresh: boolean }) {
   );
 }
 
-/** Empty, a running arc, or a filled circle that draws its check. */
+/**
+ * Status circles: dashed when waiting, a turning half disc while running,
+ * and a filled indigo disc that draws its check and sends out one ring.
+ */
 function Check({ status }: { status: TodoStatus }) {
+  const complete = status === "completed";
+  // One ring goes out when a task finishes here, not when it mounts done.
+  const [burst, setBurst] = useState(0);
+  const previous = useRef(status);
+  useEffect(() => {
+    if (previous.current !== "completed" && status === "completed") {
+      setBurst((b) => b + 1);
+    }
+    previous.current = status;
+  }, [status]);
   return (
     <span aria-hidden="true" className="relative mt-[2px] size-4 shrink-0">
-      <span
+      <svg
+        aria-hidden="true"
         className={cn(
-          "absolute inset-0 rounded-full ring-[1.5px] ring-inset transition-colors duration-200",
+          "absolute inset-0 size-4 transition-colors duration-200",
           status === "in_progress"
-            ? "ring-sky-500/25 dark:ring-sky-400/25"
-            : "ring-zinc-300 dark:ring-zinc-600"
+            ? "text-indigo-500 dark:text-indigo-400"
+            : "text-zinc-300 dark:text-zinc-600"
         )}
-      />
+        fill="none"
+        viewBox="0 0 16 16"
+      >
+        <circle
+          cx="8"
+          cy="8"
+          r="6.75"
+          stroke="currentColor"
+          strokeDasharray={status === "pending" ? "2.4 2.1" : undefined}
+          strokeWidth="1.5"
+        />
+      </svg>
       {status === "in_progress" ? (
         <motion.svg
           animate={{ rotate: 360 }}
           aria-hidden="true"
-          className="absolute inset-0 size-4 text-sky-500 dark:text-sky-400"
-          fill="none"
+          className="absolute inset-0 size-4 text-indigo-500 dark:text-indigo-400"
           transition={{
-            duration: 0.8,
+            duration: 2.4,
             ease: "linear",
             repeat: Number.POSITIVE_INFINITY,
           }}
           viewBox="0 0 16 16"
         >
-          <path
-            d="M8 .75A7.25 7.25 0 0 1 15.25 8"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeWidth="1.5"
-          />
+          <path d="M8 3.5a4.5 4.5 0 0 1 0 9z" fill="currentColor" />
         </motion.svg>
+      ) : null}
+      {burst > 0 ? (
+        <motion.span
+          animate={{ opacity: 0, transform: "scale(2)" }}
+          className="absolute inset-0 rounded-full ring-2 ring-indigo-500/60 dark:ring-indigo-400/60"
+          initial={{ opacity: 0.8, transform: "scale(1)" }}
+          key={burst}
+          transition={{ duration: 0.55, ease: EASE_OUT }}
+        />
       ) : null}
       <span
         className={cn(
-          "absolute inset-0 flex items-center justify-center rounded-full bg-emerald-500 text-white transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] dark:bg-emerald-400 dark:text-zinc-950",
-          status === "completed"
-            ? "scale-100 opacity-100"
-            : "scale-90 opacity-0"
+          "absolute inset-0 flex items-center justify-center rounded-full bg-gradient-to-b from-indigo-400 to-indigo-600 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_1px_2px_rgb(79_70_229/0.4)] transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] dark:from-indigo-400 dark:to-violet-500",
+          complete ? "scale-100 opacity-100" : "scale-90 opacity-0"
         )}
       >
         <svg
@@ -367,7 +432,7 @@ function Check({ status }: { status: TodoStatus }) {
           viewBox="0 0 12 12"
         >
           <motion.path
-            animate={{ pathLength: status === "completed" ? 1 : 0 }}
+            animate={{ pathLength: complete ? 1 : 0 }}
             d="M2.5 6.2 5 8.6l4.5-5"
             initial={false}
             stroke="currentColor"
@@ -382,8 +447,9 @@ function Check({ status }: { status: TodoStatus }) {
   );
 }
 
-/** How much of the list is done, as a ring that fills. */
+/** How much of the list is done, as a ring that fills in indigo to violet. */
 function Ring({ done, total }: { done: number; total: number }) {
+  const id = useId();
   const r = 7;
   const c = 2 * Math.PI * r;
   return (
@@ -392,6 +458,12 @@ function Ring({ done, total }: { done: number; total: number }) {
       className="size-[18px] -rotate-90"
       viewBox="0 0 18 18"
     >
+      <defs>
+        <linearGradient id={id} x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0%" stopColor="#818cf8" />
+          <stop offset="100%" stopColor="#c084fc" />
+        </linearGradient>
+      </defs>
       <circle
         className="stroke-zinc-200 dark:stroke-zinc-700"
         cx="9"
@@ -401,11 +473,12 @@ function Ring({ done, total }: { done: number; total: number }) {
         strokeWidth="2"
       />
       <circle
-        className="stroke-emerald-500 transition-[stroke-dashoffset] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] dark:stroke-emerald-400"
+        className="transition-[stroke-dashoffset] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
         cx="9"
         cy="9"
         fill="none"
         r={r}
+        stroke={`url(#${id})`}
         strokeDasharray={c}
         strokeDashoffset={total === 0 ? c : c * (1 - done / total)}
         strokeLinecap="round"
@@ -414,7 +487,6 @@ function Ring({ done, total }: { done: number; total: number }) {
     </svg>
   );
 }
-
 const ROLL = {
   enter: (d: number) => ({ transform: `translateY(${-d * 100}%)`, opacity: 0 }),
   center: { transform: "translateY(0%)", opacity: 1 },

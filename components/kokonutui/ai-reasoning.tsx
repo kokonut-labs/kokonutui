@@ -116,11 +116,11 @@ const domainOf = (url: string) => {
 
 /** A tint per site, from its name, so the same site keeps its colour. */
 const TINTS = [
-  "bg-teal-500",
-  "bg-sky-500",
-  "bg-orange-500",
-  "bg-violet-500",
-  "bg-rose-500",
+  "from-teal-400 to-teal-600",
+  "from-sky-400 to-blue-600",
+  "from-orange-400 to-orange-600",
+  "from-violet-400 to-violet-600",
+  "from-rose-400 to-rose-600",
 ];
 const tintOf = (domain: string) =>
   TINTS[
@@ -375,7 +375,7 @@ function Header({
           key={streaming ? "thinking" : "thought"}
           transition={{ duration: 0.2, ease: EASE_OUT }}
         >
-          {streaming ? "Thinking" : summary}
+          {streaming ? <Shimmer>Thinking</Shimmer> : summary}
         </motion.span>
       </AnimatePresence>
       {streaming && seconds !== undefined ? (
@@ -421,7 +421,7 @@ function SourceChips({
         return (
           <motion.a
             animate={{ opacity: 1, transform: "translateY(0px)" }}
-            className="flex h-6 items-center gap-1.5 rounded-full bg-zinc-100 pr-2.5 pl-1 text-[12px] text-zinc-600 outline-hidden transition-colors duration-150 hover:bg-zinc-200/70 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-teal-500/40 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-white"
+            className="flex h-6 items-center gap-1.5 rounded-full bg-white pr-2.5 pl-1 text-[12px] text-zinc-600 shadow-[0_1px_2px_rgb(0_0_0/0.05)] outline-hidden ring-1 ring-black/[0.07] transition-colors duration-150 hover:bg-zinc-50 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-teal-500/40 dark:bg-white/[0.04] dark:text-zinc-300 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] dark:ring-white/[0.08] dark:hover:bg-white/[0.08] dark:hover:text-white"
             href={source.url}
             initial={
               still ? false : { opacity: 0, transform: "translateY(3px)" }
@@ -433,7 +433,7 @@ function SourceChips({
           >
             <span
               className={cn(
-                "flex size-4 items-center justify-center rounded-full font-semibold text-[9px] text-white uppercase",
+                "flex size-4 items-center justify-center rounded-full bg-gradient-to-b font-semibold text-[9px] text-white uppercase shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]",
                 tintOf(domain)
               )}
             >
@@ -463,7 +463,7 @@ function Glyph({ streaming }: { streaming: boolean }) {
           className={cn(
             "size-[4px] rounded-full transition-colors duration-300",
             streaming
-              ? "bg-teal-500 dark:bg-teal-400"
+              ? "bg-gradient-to-b from-teal-300 to-cyan-500 shadow-[0_0_6px_rgb(20_184_166/0.6)]"
               : "bg-zinc-400 dark:bg-zinc-500"
           )}
           key={i}
@@ -483,6 +483,80 @@ function Glyph({ streaming }: { streaming: boolean }) {
   );
 }
 
+function StepNode({
+  kind,
+  live,
+}: {
+  kind: ReasoningStep["kind"];
+  live: boolean;
+}) {
+  const Icon = kind === "search" ? Search : FileText;
+  return (
+    <span className="relative flex h-6 w-5 shrink-0 items-center justify-center">
+      {live ? <Pulse /> : null}
+      {kind === "thought" ? (
+        <span
+          className={cn(
+            "relative size-[7px] rounded-full transition-[background-color,box-shadow] duration-300",
+            live
+              ? "bg-teal-500 shadow-[0_0_0_3px_rgb(20_184_166/0.18),0_0_10px_rgb(20_184_166/0.55)] dark:bg-teal-400"
+              : "bg-zinc-300 dark:bg-zinc-600"
+          )}
+        />
+      ) : (
+        <Icon
+          className={cn(
+            "relative size-3.5 transition-colors duration-300",
+            live
+              ? "text-teal-600 dark:text-teal-400"
+              : "text-zinc-400 dark:text-zinc-500"
+          )}
+        />
+      )}
+    </span>
+  );
+}
+
+/** A soft teal ring that keeps going out from the live step. */
+function Pulse() {
+  return (
+    <motion.span
+      animate={{ opacity: [0.5, 0], transform: ["scale(0.6)", "scale(1.6)"] }}
+      aria-hidden="true"
+      className="absolute top-1/2 left-1/2 -mt-2 -ml-2 size-4 rounded-full ring-1 ring-teal-500/70 dark:ring-teal-400/70"
+      transition={{
+        duration: 1.6,
+        ease: EASE_OUT,
+        repeat: Number.POSITIVE_INFINITY,
+      }}
+    />
+  );
+}
+
+/** Sweeps a teal light across text while it runs; off for reduced motion. */
+function Shimmer({ children }: { children: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const sweep = el.animate(
+      [{ backgroundPosition: "100% 0" }, { backgroundPosition: "0% 0" }],
+      { duration: 1600, iterations: Number.POSITIVE_INFINITY, easing: "linear" }
+    );
+    return () => sweep.cancel();
+  }, []);
+  return (
+    <span
+      className="bg-[length:250%_100%] bg-[position:100%_0] bg-clip-text text-transparent [--base:#18181b] [background-image:linear-gradient(90deg,var(--base)_38%,#2dd4bf_50%,var(--base)_62%)] dark:[--base:#f4f4f5]"
+      ref={ref}
+    >
+      {children}
+    </span>
+  );
+}
+
 function Step({
   step,
   live,
@@ -494,7 +568,6 @@ function Step({
   isLast: boolean;
   still: boolean;
 }) {
-  const Icon = step.kind === "search" ? Search : FileText;
   return (
     <motion.li
       animate={{ opacity: 1, transform: "translateY(0px)" }}
@@ -509,32 +582,12 @@ function Step({
         <motion.span
           animate={{ transform: "scaleY(1)" }}
           aria-hidden="true"
-          className="absolute top-[22px] bottom-0 left-[9.5px] w-px origin-top bg-zinc-200 dark:bg-zinc-700/80"
+          className="absolute top-[22px] bottom-0 left-[9.5px] w-px origin-top bg-gradient-to-b from-zinc-200 to-zinc-200/40 dark:from-zinc-700 dark:to-zinc-700/30"
           initial={still ? false : { transform: "scaleY(0)" }}
           transition={{ duration: 0.35, ease: EASE_OUT }}
         />
       )}
-      <span className="relative flex h-6 w-5 shrink-0 items-center justify-center">
-        {step.kind === "thought" ? (
-          <span
-            className={cn(
-              "size-[7px] rounded-full ring-[3px] transition-colors duration-300",
-              live
-                ? "bg-teal-500 ring-teal-500/20 dark:bg-teal-400 dark:ring-teal-400/20"
-                : "bg-zinc-300 ring-transparent dark:bg-zinc-600"
-            )}
-          />
-        ) : (
-          <Icon
-            className={cn(
-              "size-3.5 transition-colors duration-300",
-              live
-                ? "text-teal-600 dark:text-teal-400"
-                : "text-zinc-400 dark:text-zinc-500"
-            )}
-          />
-        )}
-      </span>
+      <StepNode kind={step.kind} live={live} />
       <div className="min-w-0 flex-1 pt-[2px]">
         {step.kind === "thought" ? (
           <p
@@ -559,8 +612,15 @@ function Step({
             >
               {VERBS[step.kind][live ? 1 : 0]}
             </span>
-            <span className="min-w-0 truncate text-zinc-400 dark:text-zinc-500">
-              {step.text}
+            <span
+              className={cn(
+                "min-w-0 truncate",
+                live
+                  ? "text-zinc-500 dark:text-zinc-400"
+                  : "text-zinc-400 dark:text-zinc-500"
+              )}
+            >
+              {live ? <Shimmer>{step.text}</Shimmer> : step.text}
             </span>
           </p>
         )}

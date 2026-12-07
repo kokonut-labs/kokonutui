@@ -178,9 +178,9 @@ export default function AICheckpoint({
 
         <form
           className={cn(
-            "mt-4 flex h-11 items-center gap-2 rounded-full bg-white pr-1.5 pl-4 ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
-            "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_20px_-10px_rgb(0_0_0/0.12)]",
-            "transition-shadow duration-150 has-[input:focus-visible]:ring-black/20 dark:has-[input:focus-visible]:ring-white/25"
+            "mt-4 flex h-11 items-center gap-2 rounded-full bg-white pr-1.5 pl-4 ring-1 ring-black/[0.07] dark:bg-zinc-900 dark:ring-white/[0.08]",
+            "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.2)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)]",
+            "transition-shadow duration-200 has-[input:focus-visible]:shadow-[0_0_0_4px_rgb(14_165_233/0.12),0_12px_32px_-16px_rgb(0_0_0/0.2)] has-[input:focus-visible]:ring-sky-500/40 dark:has-[input:focus-visible]:shadow-[0_0_0_4px_rgb(56_189_248/0.14)] dark:has-[input:focus-visible]:ring-sky-400/40"
           )}
           onSubmit={submit}
         >
@@ -188,6 +188,18 @@ export default function AICheckpoint({
             aria-label="Message"
             className="min-w-0 flex-1 bg-transparent text-[16px] text-zinc-900 caret-sky-500 outline-hidden placeholder:text-zinc-400 sm:text-[14px] dark:text-zinc-100 dark:placeholder:text-zinc-500"
             onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              const mod = e.metaKey || e.ctrlKey;
+              if (
+                restoredTo &&
+                mod &&
+                e.shiftKey &&
+                e.key.toLowerCase() === "z"
+              ) {
+                e.preventDefault();
+                redo();
+              }
+            }}
             placeholder={
               restoredTo ? "Edit and send again" : "Ask for a change"
             }
@@ -234,15 +246,27 @@ function Turn({
     >
       <Checkpoint onRestore={onRestore} time={turn.time} />
       <div className="flex flex-col gap-2.5 pb-2">
-        <p className="max-w-[85%] self-end text-pretty rounded-2xl rounded-br-md bg-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug dark:bg-zinc-800 dark:text-zinc-100">
+        <p className="max-w-[85%] self-end text-pretty rounded-[20px] rounded-br-md bg-gradient-to-b from-zinc-50 to-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug shadow-[inset_0_1px_0_rgb(255_255_255),0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.05] dark:from-zinc-800 dark:to-zinc-800/80 dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] dark:ring-white/[0.06]">
           {turn.prompt}
         </p>
         <p className="text-pretty text-[14.5px] text-zinc-800 leading-6 dark:text-zinc-200">
           {turn.reply}
         </p>
         {turn.change ? (
-          <p className="flex items-center gap-1.5 text-[12px] text-zinc-500 dark:text-zinc-400">
-            <span className="size-1.5 rounded-full bg-sky-500 dark:bg-sky-400" />
+          <p className="flex w-fit items-center gap-1 rounded-full bg-sky-500/[0.06] py-px pr-2 pl-1.5 text-[11.5px] text-sky-700 dark:bg-sky-400/10 dark:text-sky-300">
+            <svg
+              aria-hidden="true"
+              className="size-3 text-sky-500 dark:text-sky-400"
+              fill="none"
+              viewBox="0 0 12 12"
+            >
+              <path
+                d="M6 2.5v7M2.5 6h7"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeWidth="1.6"
+              />
+            </svg>
             {turn.change}
           </p>
         ) : null}
@@ -264,25 +288,51 @@ function Checkpoint({
 }) {
   return (
     <div className="group/cp relative flex h-10 items-center gap-2">
-      <span className="h-px flex-1 bg-zinc-200 transition-colors duration-200 group-hover/cp:bg-sky-500/40 dark:bg-zinc-800" />
-      <span className="flex items-center gap-1.5 text-[11.5px] text-zinc-400 transition-colors duration-200 group-hover/cp:text-zinc-600 dark:text-zinc-500 dark:group-hover/cp:text-zinc-300">
-        <History aria-hidden="true" className="size-3" />
+      <Line side="left" />
+      <span className="flex items-center gap-1.5 text-[11.5px] text-zinc-400 transition-colors duration-200 group-hover/cp:text-zinc-700 dark:text-zinc-500 dark:group-hover/cp:text-zinc-200">
+        <History
+          aria-hidden="true"
+          className="size-3 transition-colors duration-200 group-hover/cp:text-sky-500 dark:group-hover/cp:text-sky-400"
+        />
         Checkpoint{time ? ` · ${time}` : ""}
       </span>
       <button
         className={cn(
-          "absolute top-1/2 right-0 h-6 -translate-y-1/2 rounded-full bg-sky-50 px-2.5 font-medium text-[11.5px] text-sky-700 outline-hidden ring-1 ring-sky-600/15",
-          "transition-[opacity,background-color] duration-150 hover:bg-sky-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-sky-500/50",
-          "dark:bg-sky-950 dark:text-sky-300 dark:ring-sky-400/20 dark:hover:bg-sky-900",
-          "[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/cp:opacity-100"
+          "absolute top-1/2 right-0 z-10 h-6 -translate-y-1/2 rounded-full bg-gradient-to-b from-sky-400 to-sky-600 px-2.5 font-medium text-[11.5px] text-white outline-hidden",
+          "shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_1px_2px_rgb(2_132_199/0.35),0_4px_12px_-4px_rgb(14_165_233/0.5)]",
+          "transition-[opacity,translate,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:brightness-110 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-sky-500/50 focus-visible:ring-offset-2 dark:ring-offset-zinc-950",
+          "[@media(hover:hover)]:translate-x-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/cp:translate-x-0 [@media(hover:hover)]:group-hover/cp:opacity-100"
         )}
         onClick={onRestore}
         type="button"
       >
         Restore
       </button>
-      <span className="h-px flex-1 bg-zinc-200 transition-colors duration-200 group-hover/cp:bg-sky-500/40 dark:bg-zinc-800" />
+      <Line side="right" />
     </div>
+  );
+}
+
+/** A hairline that fades out toward its end and lights sky on hover. */
+function Line({ side }: { side: "left" | "right" }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none relative h-px flex-1"
+    >
+      <span
+        className={cn(
+          "absolute inset-0 from-transparent to-zinc-200 dark:to-zinc-800",
+          side === "left" ? "bg-gradient-to-r" : "bg-gradient-to-l"
+        )}
+      />
+      <span
+        className={cn(
+          "absolute inset-0 from-transparent to-sky-500/70 opacity-0 transition-opacity duration-200 group-hover/cp:opacity-100 dark:to-sky-400/70",
+          side === "left" ? "bg-gradient-to-r" : "bg-gradient-to-l"
+        )}
+      />
+    </span>
   );
 }
 
@@ -329,7 +379,11 @@ function Undone({
             }}
           />
         ))}
-        <div className="relative flex h-11 items-center gap-2 rounded-2xl bg-white px-3.5 ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10">
+        <div className="relative isolate flex h-11 items-center gap-2 overflow-hidden rounded-2xl bg-white px-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.07] dark:bg-zinc-900 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] dark:ring-white/[0.08]">
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-0 left-0 -z-10 w-24 bg-gradient-to-r from-sky-500/[0.12] to-transparent dark:from-sky-400/[0.14]"
+          />
           <History
             aria-hidden="true"
             className="size-3.5 text-sky-600 dark:text-sky-400"
@@ -347,6 +401,12 @@ function Undone({
           >
             <Redo2 aria-hidden="true" className="size-3.5" />
             Redo
+            <span
+              aria-hidden="true"
+              className="ml-0.5 hidden h-[18px] items-center rounded-[5px] bg-zinc-50 px-1 text-[10.5px] text-zinc-400 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] sm:flex dark:bg-white/[0.05] dark:text-zinc-500 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)]"
+            >
+              ⇧⌘Z
+            </span>
           </button>
         </div>
       </div>
