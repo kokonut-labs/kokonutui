@@ -10,6 +10,7 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
+import { Menu } from "@base-ui/react/menu";
 import {
   AtSign,
   Check,
@@ -36,14 +37,6 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 export type ComposerSourceKind = "file" | "doc" | "chat" | "web";
@@ -868,82 +861,96 @@ function ModelMenu({
   onSelect: (model: string) => void;
 }) {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          className={cn(
-            "group flex h-8 min-w-0 items-center gap-1.5 rounded-full pr-2 pl-2.5 text-black/70 text-xs dark:text-white/70",
-            "hover:bg-black/5 hover:text-black data-[state=open]:bg-black/5 data-[state=open]:text-black",
-            "dark:data-[state=open]:bg-white/10 dark:data-[state=open]:text-white dark:hover:bg-white/10 dark:hover:text-white",
-            "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
-            "outline-hidden focus-visible:ring-2 focus-visible:ring-violet-500/50"
-          )}
-          type="button"
-        >
-          <span className="flex items-center [&_svg]:size-3.5">
-            {CLAUDE_ICON}
-          </span>
-          <span className="relative inline-grid min-w-0">
-            <AnimatePresence initial={false} mode="popLayout">
-              <motion.span
-                animate={{ opacity: 1, filter: "blur(0px)" }}
-                className="col-start-1 row-start-1 truncate font-medium"
-                exit={{ opacity: 0, filter: "blur(2px)" }}
-                initial={{ opacity: 0, filter: "blur(2px)" }}
-                key={selected}
-                transition={{ duration: 0.15, ease: EASE_OUT }}
-              >
-                {selected.replace(CLAUDE_PREFIX, "")}
-              </motion.span>
-            </AnimatePresence>
-          </span>
-          <ChevronDown
-            aria-hidden="true"
-            className="size-3 shrink-0 opacity-50 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[state=open]:rotate-180"
-          />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="start"
-        className="w-64 origin-(--radix-dropdown-menu-content-transform-origin) rounded-2xl border-black/10 p-1 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.18)] dark:border-white/10 dark:bg-zinc-900"
-        side="top"
-        sideOffset={8}
+    // Base UI's menu, styled here, so it looks and behaves the same whichever
+    // primitives the host's shadcn setup uses.
+    <Menu.Root>
+      <Menu.Trigger
+        className={cn(
+          "group flex h-8 min-w-0 items-center gap-1.5 rounded-full pr-2 pl-2.5 text-black/70 text-xs dark:text-white/70",
+          "hover:bg-black/5 hover:text-black data-popup-open:bg-black/5 data-popup-open:text-black",
+          "dark:data-popup-open:bg-white/10 dark:data-popup-open:text-white dark:hover:bg-white/10 dark:hover:text-white",
+          "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
+          "outline-hidden focus-visible:ring-2 focus-visible:ring-violet-500/50"
+        )}
       >
-        <DropdownMenuLabel className="px-2 pt-1.5 pb-1 font-normal text-[11px] text-black/40 dark:text-white/40">
-          Model
-        </DropdownMenuLabel>
-        <DropdownMenuRadioGroup onValueChange={onSelect} value={selected}>
-          {models.map((model) => (
-            <DropdownMenuRadioItem
-              className="flex items-center gap-2.5 rounded-xl py-1.5 pr-2 pl-2 [&>span:first-child]:hidden"
-              key={model.name}
-              value={model.name}
+        <span className="flex items-center [&_svg]:size-3.5">
+          {CLAUDE_ICON}
+        </span>
+        <span className="relative inline-grid min-w-0">
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.span
+              animate={{ opacity: 1, filter: "blur(0px)" }}
+              className="col-start-1 row-start-1 truncate font-medium"
+              exit={{ opacity: 0, filter: "blur(2px)" }}
+              initial={{ opacity: 0, filter: "blur(2px)" }}
+              key={selected}
+              transition={{ duration: 0.15, ease: EASE_OUT }}
             >
-              <span className="flex size-4 shrink-0 items-center justify-center [&_svg]:size-3.5">
-                {CLAUDE_ICON}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-black text-xs dark:text-white">
-                  {model.name}
-                </span>
-                {model.description && (
-                  <span className="block truncate text-[11px] text-black/45 dark:text-white/45">
-                    {model.description}
+              {selected.replace(CLAUDE_PREFIX, "")}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          className="size-3 shrink-0 opacity-50 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-popup-open:rotate-180"
+        />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner
+          align="start"
+          className="z-50"
+          side="top"
+          sideOffset={8}
+        >
+          <Menu.Popup
+            className={cn(
+              "w-64 origin-(--transform-origin) overflow-hidden rounded-2xl border border-black/10 bg-white p-1 text-zinc-950 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.18)] outline-none",
+              "dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50",
+              // Grows out of its trigger.
+              "transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-ending-style:scale-95 data-starting-style:scale-95 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none"
+            )}
+          >
+            <Menu.RadioGroup
+              onValueChange={(name: string) => onSelect(name)}
+              value={selected}
+            >
+              <Menu.GroupLabel className="px-2 pt-1.5 pb-1 text-[11px] text-black/40 dark:text-white/40">
+                Model
+              </Menu.GroupLabel>
+              {models.map((model) => (
+                <Menu.RadioItem
+                  className="relative flex cursor-default select-none items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm outline-none transition-colors data-highlighted:bg-zinc-100 data-highlighted:text-zinc-900 dark:data-highlighted:bg-zinc-800 dark:data-highlighted:text-zinc-50"
+                  closeOnClick
+                  key={model.name}
+                  value={model.name}
+                >
+                  <span className="flex size-4 shrink-0 items-center justify-center [&_svg]:size-3.5">
+                    {CLAUDE_ICON}
                   </span>
-                )}
-              </span>
-              <Check
-                aria-hidden="true"
-                className={cn(
-                  "size-3.5 shrink-0 text-black dark:text-white",
-                  model.name !== selected && "invisible"
-                )}
-              />
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-black text-xs dark:text-white">
+                      {model.name}
+                    </span>
+                    {model.description && (
+                      <span className="block truncate text-[11px] text-black/45 dark:text-white/45">
+                        {model.description}
+                      </span>
+                    )}
+                  </span>
+                  <Check
+                    aria-hidden="true"
+                    className={cn(
+                      "size-3.5 shrink-0 text-black dark:text-white",
+                      model.name !== selected && "invisible"
+                    )}
+                  />
+                </Menu.RadioItem>
+              ))}
+            </Menu.RadioGroup>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }
 

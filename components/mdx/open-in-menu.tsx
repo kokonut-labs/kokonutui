@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuPortal,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@radix-ui/react-dropdown-menu";
+import { Menu } from "@base-ui/react/menu";
 import {
   ArrowUpRightIcon,
   ChevronDownIcon,
@@ -125,10 +118,10 @@ export function OpenInMenu({
   // so no keyboard ring lingers on it after a pick.
   const byPointer = useRef(false);
   return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger
+    <Menu.Root modal={false}>
+      <Menu.Trigger
         className={cn(
-          "group inline-flex h-8 items-center gap-1.5 px-3 text-[12px] text-black/55 hover:text-black data-[state=open]:text-black dark:text-white/55 dark:data-[state=open]:text-white dark:hover:text-white",
+          "group inline-flex h-8 items-center gap-1.5 px-3 text-[12px] text-black/55 hover:text-black data-popup-open:text-black dark:text-white/55 dark:data-popup-open:text-white dark:hover:text-white",
           MONO,
           EASE_COLORS,
           FOCUS_INSET,
@@ -146,59 +139,60 @@ export function OpenInMenu({
         Open in
         <ChevronDownIcon
           aria-hidden
-          className="size-3 transition-transform duration-150 ease-out group-data-[state=open]:rotate-180"
+          className="size-3 transition-transform duration-150 ease-out group-data-popup-open:rotate-180"
         />
-      </DropdownMenuTrigger>
-      <DropdownMenuPortal>
-        <DropdownMenuContent
-          align="end"
-          className={cn(
-            "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[side=bottom]:slide-in-from-top-1 z-50 min-w-[13rem] border py-1 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.18)] data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:duration-100 data-[state=open]:duration-150 dark:shadow-none",
-            LINE,
-            CELL
-          )}
-          onCloseAutoFocus={(event) => {
-            if (byPointer.current) {
-              event.preventDefault();
-            }
-          }}
-          sideOffset={6}
-        >
-          {destinations(name, markdownUrl).map(
-            ({ label, icon: Icon, href }) => (
-              <DropdownMenuItem asChild key={label}>
-                <a className={ITEM} href={href} rel="noopener" target="_blank">
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner align="end" className="z-50" sideOffset={6}>
+          <Menu.Popup
+            className={cn(
+              "min-w-[13rem] border py-1 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.18)] outline-none dark:shadow-none",
+              "transition-[opacity,translate] duration-150 ease-out data-starting-style:-translate-y-1 data-ending-style:opacity-0 data-starting-style:opacity-0 data-ending-style:duration-100",
+              LINE,
+              CELL
+            )}
+            finalFocus={() => !byPointer.current}
+          >
+            {destinations(name, markdownUrl).map(
+              ({ label, icon: Icon, href }) => (
+                <Menu.LinkItem
+                  className={ITEM}
+                  closeOnClick
+                  href={href}
+                  key={label}
+                  rel="noopener"
+                  target="_blank"
+                >
                   <Icon aria-hidden className="size-3.5 shrink-0" />
                   <span className="flex-1">{label}</span>
                   <ArrowUpRightIcon
                     aria-hidden
                     className="size-3 text-black/35 dark:text-white/35"
                   />
-                </a>
-              </DropdownMenuItem>
-            )
-          )}
-          <DropdownMenuSeparator className={cn("my-1 border-t", LINE)} />
-          <DropdownMenuItem
-            className={ITEM}
-            onSelect={() => copyMarkdown(markdownUrl)}
-          >
-            <CopyIcon aria-hidden className="size-3.5 shrink-0" />
-            Copy page as Markdown
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <a
+                </Menu.LinkItem>
+              )
+            )}
+            <Menu.Separator className={cn("my-1 border-t", LINE)} />
+            <Menu.Item
               className={ITEM}
+              onClick={() => copyMarkdown(markdownUrl)}
+            >
+              <CopyIcon aria-hidden className="size-3.5 shrink-0" />
+              Copy page as Markdown
+            </Menu.Item>
+            <Menu.LinkItem
+              className={ITEM}
+              closeOnClick
               href={markdownUrl}
               rel="noopener"
               target="_blank"
             >
               <FileTextIcon aria-hidden className="size-3.5 shrink-0" />
               View as Markdown
-            </a>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenuPortal>
-    </DropdownMenu>
+            </Menu.LinkItem>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }
