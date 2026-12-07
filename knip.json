@@ -6,6 +6,7 @@
     "registry/index.ts",
     "scripts/*.ts",
     "content/**/*.mdx",
+    "source.config.ts",
     "lib/demo.tsx"
   ],
   "project": ["**/*.{ts,tsx,mdx}", "!.agents/**"],

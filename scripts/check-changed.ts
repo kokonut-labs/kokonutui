@@ -64,7 +64,7 @@ if (changed.some((file) => TYPED_RE.test(file))) {
   results.push(
     run("Typecheck", "sh", [
       "-c",
-      "bunx next typegen >/dev/null && bunx fumadocs-mdx >/dev/null && bunx tsc --noEmit",
+      "bunx next typegen >/dev/null && bunx tsc --noEmit",
     ])
   );
 }
