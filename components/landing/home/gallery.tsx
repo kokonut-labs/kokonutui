@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchContext } from "fumadocs-ui/contexts/search";
 import { ArrowUpRightIcon } from "lucide-react";
 import { MotionConfig, motion, type Transition } from "motion/react";
 import Link from "next/link";
@@ -13,7 +14,6 @@ import {
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
-import { HeroActions } from "./catalog";
 import { CopyIconSwap, useCopy } from "./client";
 import { installCommand, PRO_LANDING_URL } from "./data";
 import { Fit, LIVE, LiveFallback, useNearViewport } from "./live";
@@ -34,11 +34,11 @@ const EXHIBIT = "ai-composer";
 
 /**
  * Two smaller parts either side of it on wide screens, so the first screen
- * already shows there's more without asking for more attention: an app
- * control and a voice input, each at its own size.
+ * already shows there's more without asking for more attention: a now
+ * playing card and a voice input, each at its own size.
  */
 const SIDES = [
-  { name: "team-selector", room: 202 },
+  { name: "liquid-glass-card", room: 264 },
   { name: "ai-voice", room: 200 },
 ];
 
@@ -74,7 +74,7 @@ const COLUMNS: { name: string; room: number }[][] = [
 /** Space a caption and the gap under it take, for balancing columns. */
 const CAPTION_AND_GAP = 112;
 
-// One spring for everything that travels: the frame's corners and the dock's
+// One spring for everything that travels: the focus dot and the dock's
 // width. No bounce: it's a pointer, it should arrive, not wobble.
 const GLIDE: Transition = { type: "spring", duration: 0.38, bounce: 0 };
 // Text that swaps in the dock comes in through a 4px blur while the dock's
@@ -168,7 +168,7 @@ function Hero({ center, sides }: { center: ReactNode; sides: ReactNode[] }) {
   return (
     <section
       aria-label="Kokonut UI"
-      className="flex flex-col items-center pt-16 text-center md:pt-28"
+      className="flex flex-col items-center pt-14 text-center md:pt-20"
     >
       <h1
         className={cn(
@@ -202,11 +202,11 @@ function Hero({ center, sides }: { center: ReactNode; sides: ReactNode[] }) {
           .
         </span>
       </p>
-      <div className="mt-8 flex justify-center">
-        <HeroActions />
+      <div className="home-enter mt-8 flex justify-center" style={enter(2)}>
+        <PushActions />
       </div>
       {/* Below lg the sides stay hidden, so they never load on phones. */}
-      <div className="mt-14 grid w-full grid-cols-1 items-end justify-items-center gap-14 md:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,576px)_minmax(0,1fr)] xl:gap-16">
+      <div className="mt-14 grid w-full grid-cols-1 items-end justify-items-center gap-14 md:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,576px)_minmax(0,1fr)] xl:gap-16">
         <div
           className="home-enter hidden justify-self-end lg:block"
           style={enter(4)}
@@ -380,6 +380,73 @@ function LiveNote() {
   );
 }
 
+/**
+ * The two ways in, drawn as push keys: a hard shadow under the face that the
+ * face sinks into on press (translate, never scale). Browse is the ink key,
+ * Search the light one, with the shortcut that opens it.
+ */
+function PushActions() {
+  const { setOpenSearch } = useSearchContext();
+  const mod = useModKey();
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3 pb-1">
+      <Link className={cn(PUSH, PUSH_INK)} href="/docs">
+        Browse components
+      </Link>
+      {/* data-search-intent: pointing at it starts loading the search code. */}
+      <button
+        className={cn(PUSH, PUSH_SOFT, "gap-3 pr-3.5")}
+        data-search-intent
+        onClick={() => setOpenSearch(true)}
+        type="button"
+      >
+        Search
+        <span className="flex items-center gap-1">
+          <kbd className={KBD}>{mod}</kbd>
+          <kbd className={KBD}>K</kbd>
+        </span>
+      </button>
+    </div>
+  );
+}
+
+const PUSH = cn(
+  "relative inline-flex h-11 select-none items-center justify-center rounded-2xl px-6 font-medium text-[15px] tracking-[-0.01em]",
+  "transition-[translate,box-shadow,background-color] duration-100 ease-out motion-reduce:transition-[background-color]",
+  "outline-none focus-visible:outline-2 focus-visible:outline-neutral-950 focus-visible:outline-offset-4 dark:focus-visible:outline-white"
+);
+const PUSH_INK = cn(
+  "bg-neutral-900 text-white hover:bg-neutral-800",
+  "shadow-[0_5px_0_0_#0a0a0a,0_10px_16px_-6px_rgb(0_0_0/0.35)]",
+  "active:translate-y-1 active:shadow-[0_1px_0_0_#0a0a0a,0_3px_6px_-3px_rgb(0_0_0/0.35)]",
+  "dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-white",
+  "dark:shadow-[0_5px_0_0_#a3a3a3,0_10px_16px_-6px_rgb(0_0_0/0.6)]",
+  "dark:active:shadow-[0_1px_0_0_#a3a3a3,0_3px_6px_-3px_rgb(0_0_0/0.6)]"
+);
+const PUSH_SOFT = cn(
+  "bg-white text-neutral-900 hover:bg-neutral-50",
+  "shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1),0_5px_0_0_#d4d4d4]",
+  "active:translate-y-1 active:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1),0_1px_0_0_#d4d4d4]",
+  "dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700",
+  "dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08),0_5px_0_0_#262626]",
+  "dark:active:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08),0_1px_0_0_#262626]"
+);
+const KBD =
+  "inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-neutral-100 px-1 font-sans font-normal text-[11px] text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400";
+
+const APPLE = /Mac|iPhone|iPad/;
+
+/** ⌘ on Apple devices, Ctrl elsewhere; Ctrl until mounted. */
+function useModKey() {
+  const [mod, setMod] = useState("Ctrl");
+  useEffect(() => {
+    if (APPLE.test(navigator.platform || navigator.userAgent)) {
+      setMod("⌘");
+    }
+  }, []);
+  return mod;
+}
+
 /* Wall ----------------------------------------------------------------- */
 
 interface WallItem {
@@ -457,7 +524,6 @@ function Tile({
             </Suspense>
           </Fit>
         ) : null}
-        {active ? <Frame x={-14} y={-14} /> : null}
       </div>
       <Caption active={active} part={part} />
     </figure>
@@ -476,18 +542,21 @@ function Caption({
 }) {
   return (
     <figcaption className="mt-5 flex items-baseline justify-between gap-3 text-[14px]">
-      <Link
-        className={cn(
-          "font-medium tracking-[-0.01em]",
-          active ? INK : "text-black/70 dark:text-white/70",
-          "hover:text-black dark:hover:text-white",
-          EASE_COLORS,
-          FOCUS
-        )}
-        href={part.url}
-      >
-        {part.title}
-      </Link>
+      <span className="relative">
+        {active ? <FocusDot /> : null}
+        <Link
+          className={cn(
+            "font-medium tracking-[-0.01em]",
+            active ? INK : "text-black/70 dark:text-white/70",
+            "hover:text-black dark:hover:text-white",
+            EASE_COLORS,
+            FOCUS
+          )}
+          href={part.url}
+        >
+          {part.title}
+        </Link>
+      </span>
       {aside ?? (
         <span className="text-[13px] text-black/45 dark:text-white/45">
           {part.categorySlug === "ai" ? "AI" : part.category}
@@ -498,42 +567,19 @@ function Caption({
 }
 
 /**
- * Four corner marks around the part in focus. Each corner has its own
- * layoutId, so moving focus slides four small marks to the new part instead
- * of stretching one box (whose borders would scale mid-flight).
+ * The mark beside the name of the part in focus. There is only ever one, so
+ * with a shared layoutId it glides from name to name as focus moves.
  */
-function Frame({ x, y }: { x: number; y: number }) {
+function FocusDot() {
   return (
-    <span
+    <motion.span
       aria-hidden
-      className="pointer-events-none absolute"
-      style={{ top: y, bottom: y, left: x, right: x }}
-    >
-      {CORNERS.map((corner) => (
-        <motion.span
-          className={cn(
-            "absolute size-3 border-black/45 dark:border-white/50",
-            corner.className
-          )}
-          initial={false}
-          key={corner.id}
-          layoutId={`focus-${corner.id}`}
-          transition={GLIDE}
-        />
-      ))}
-    </span>
+      className="absolute top-[calc(50%-3px)] -left-3.5 size-1.5 rounded-full bg-black dark:bg-white"
+      layoutId="focus-dot"
+      transition={GLIDE}
+    />
   );
 }
-
-const CORNERS = [
-  { id: "tl", className: "top-0 left-0 border-t-[1.5px] border-l-[1.5px]" },
-  { id: "tr", className: "top-0 right-0 border-t-[1.5px] border-r-[1.5px]" },
-  { id: "bl", className: "bottom-0 left-0 border-b-[1.5px] border-l-[1.5px]" },
-  {
-    id: "br",
-    className: "right-0 bottom-0 border-r-[1.5px] border-b-[1.5px]",
-  },
-];
 
 /**
  * Mouse focus follows the pointer; a tap or keyboard focus inside a part
@@ -715,7 +761,7 @@ function Closing({ categories }: { categories: CategoryLink[] }) {
         ))}
       </nav>
       <div className="mt-10">
-        <HeroActions />
+        <PushActions />
       </div>
 
       <a
