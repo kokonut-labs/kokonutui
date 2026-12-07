@@ -25,16 +25,15 @@ jobs:
         with:
           bun-version: latest
 
+      # fumadocs-mdx 16 needs Node 22.15+; Vercel builds on 24.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
       - run: bun install --frozen-lockfile
 
-      # Loading next.config starts fumadocs' own .source regeneration without
-      # awaiting it, so typegen can exit mid-write and leave server.ts empty.
-      # Run typegen first, then regenerate .source with the CLI, which awaits.
       - name: Generate route types
         run: bunx next typegen
-
-      - name: Generate MDX sources
-        run: bunx fumadocs-mdx
 
       - run: bunx tsc --noEmit
 

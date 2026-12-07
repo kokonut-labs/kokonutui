@@ -69,7 +69,8 @@ async function renderPreview({ attributes }: PlaceholderArgs): Promise<string> {
 /**
  * Renders a docs page as clean Markdown for LLM consumption.
  *
- * Relies on `postprocess.includeProcessedMarkdown` in `source.config.ts`.
+ * Relies on `postprocess.includeProcessedMarkdown` of the docs collection in
+ * `lib/source.ts`.
  * The `Preview` components are preserved as placeholders during compilation
  * and expanded here, since the pages themselves carry almost no prose.
  */
