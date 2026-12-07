@@ -12,7 +12,7 @@
 
 import { ChevronRight, X } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export type PlanStepStatus = "pending" | "running" | "done" | "error";
@@ -262,32 +262,26 @@ export default function AIPlan({
 
           <Segments drafting={drafting} folded={!open} steps={steps} />
 
-          <AnimatePresence initial={false}>
-            {open ? (
-              <motion.div
-                animate={{ height: "auto", opacity: 1 }}
-                className="overflow-hidden"
-                exit={{ height: 0, opacity: 0 }}
-                id={listId}
-                initial={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3, ease: EASE_OUT }}
-              >
-                <div className="relative px-4 pt-2 pb-3">
-                  <ol>
-                    {steps.map((step, i) => (
-                      <Row
-                        filled={!drafting && i < reach}
-                        index={i}
-                        isLast={i === steps.length - 1}
-                        key={step.id}
-                        step={step}
-                      />
-                    ))}
-                  </ol>
-                </div>
-              </motion.div>
-            ) : null}
-          </AnimatePresence>
+          {/* Grows to fit as steps are written, folds when the plan is done. */}
+          <Collapse id={listId} open={open}>
+            <ol className="relative px-4 pt-2 pb-2">
+              {steps.map((step, i) => (
+                <Row
+                  filled={!drafting && i < reach}
+                  index={i}
+                  isLast={i === steps.length - 1}
+                  key={step.id}
+                  step={step}
+                />
+              ))}
+            </ol>
+            <Live
+              drafting={drafting}
+              failed={failed}
+              finished={finished}
+              steps={steps}
+            />
+          </Collapse>
         </div>
         <p aria-live="polite" className="sr-only">
           {status}
@@ -311,6 +305,22 @@ function Segments({
   folded: boolean;
 }) {
   const count = steps.length;
+  if (drafting) {
+    // One bar while the plan is written, so segments don't resize per step.
+    return (
+      <div
+        aria-hidden="true"
+        className={cn(
+          "px-4 transition-[padding] duration-300",
+          folded ? "pb-4" : "pb-1"
+        )}
+      >
+        <span className="relative block h-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-white/[0.07]">
+          <Sweep />
+        </span>
+      </div>
+    );
+  }
   return (
     <div
       aria-hidden="true"
@@ -351,12 +361,127 @@ function Segments({
   );
 }
 
+const HEIGHT_SPRING = { type: "spring", duration: 0.35, bounce: 0 } as const;
+
+/**
+ * Animates to its content's measured height, so the card grows smoothly as
+ * steps arrive instead of stepping a row at a time. Starts at auto so the
+ * first render matches the server.
+ */
+function Collapse({
+  open,
+  id,
+  children,
+}: {
+  open: boolean;
+  id: string;
+  children: ReactNode;
+}) {
+  const inner = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | "auto">("auto");
+  useEffect(() => {
+    const el = inner.current;
+    if (!el) {
+      return;
+    }
+    const observer = new ResizeObserver(() => setHeight(el.offsetHeight));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <motion.div
+      animate={{ height: open ? height : 0, opacity: open ? 1 : 0 }}
+      className="overflow-hidden"
+      id={id}
+      inert={!open}
+      initial={false}
+      transition={{ height: HEIGHT_SPRING, opacity: { duration: 0.2 } }}
+    >
+      <div ref={inner}>{children}</div>
+    </motion.div>
+  );
+}
+
+/**
+ * One fixed line under the steps that says what is happening now. It swaps
+ * its text in place, so the rows above never move.
+ */
+function Live({
+  steps,
+  drafting,
+  finished,
+  failed,
+}: {
+  steps: PlanStep[];
+  drafting: boolean;
+  finished: boolean;
+  failed: boolean;
+}) {
+  const at = steps.findIndex((s) => s.status === "running");
+  const running = at >= 0 ? steps[at] : undefined;
+  let key = "idle";
+  let text: ReactNode = null;
+  if (drafting) {
+    key = `draft-${steps.length}`;
+    text = <Shimmer>{`Writing step ${steps.length}`}</Shimmer>;
+  } else if (failed) {
+    const stopped = steps.findIndex((s) => s.status === "error");
+    key = "failed";
+    text = (
+      <span className="text-rose-600 dark:text-rose-400">
+        Stopped at step {stopped + 1}
+      </span>
+    );
+  } else if (finished) {
+    key = "done";
+    text = `All ${steps.length} steps done`;
+  } else if (running) {
+    key = `run-${running.id}`;
+    text = (
+      <>
+        <span className="font-mono text-[11px] text-orange-600 tabular-nums dark:text-orange-400">
+          {at + 1}
+        </span>
+        <Shimmer>{running.detail ?? running.title}</Shimmer>
+      </>
+    );
+  }
+  return (
+    <div className="relative flex h-10 items-center overflow-hidden border-black/[0.06] border-t px-4 text-[12.5px] text-zinc-500 dark:border-white/[0.06] dark:text-zinc-400">
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.span
+          animate={{
+            opacity: 1,
+            transform: "translateY(0px)",
+            filter: "blur(0px)",
+          }}
+          className="flex min-w-0 items-center gap-2 truncate"
+          exit={{
+            opacity: 0,
+            transform: "translateY(-6px)",
+            filter: "blur(2px)",
+          }}
+          initial={{
+            opacity: 0,
+            transform: "translateY(6px)",
+            filter: "blur(2px)",
+          }}
+          key={key}
+          transition={{ duration: 0.22, ease: EASE_OUT }}
+        >
+          {text}
+        </motion.span>
+      </AnimatePresence>
+    </div>
+  );
+}
+
 /** An orange light that runs across the live segment, over and over. */
 function Sweep() {
   return (
     <motion.span
       animate={{ transform: "translateX(100%)" }}
-      className="absolute inset-y-0 left-0 w-full bg-gradient-to-r from-transparent via-orange-400 to-transparent dark:via-orange-300"
+      className="absolute inset-y-0 left-0 w-full max-w-48 bg-gradient-to-r from-transparent via-orange-400 to-transparent dark:via-orange-300"
       initial={{ transform: "translateX(-100%)" }}
       transition={{
         duration: 1.1,
@@ -459,19 +584,6 @@ function Row({
             step.title
           )}
         </p>
-        <AnimatePresence initial={false}>
-          {running && step.detail ? (
-            <motion.p
-              animate={{ height: "auto", opacity: 1, filter: "blur(0px)" }}
-              className="overflow-hidden text-[12.5px] text-zinc-500 leading-5 dark:text-zinc-400"
-              exit={{ height: 0, opacity: 0, filter: "blur(2px)" }}
-              initial={{ height: 0, opacity: 0, filter: "blur(2px)" }}
-              transition={{ duration: 0.25, ease: EASE_OUT }}
-            >
-              {step.detail}
-            </motion.p>
-          ) : null}
-        </AnimatePresence>
       </div>
     </motion.li>
   );
