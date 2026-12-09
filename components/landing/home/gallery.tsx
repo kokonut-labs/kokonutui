@@ -255,7 +255,7 @@ const AGENTS = [
   { name: "Codex", Mark: CodexMark, tone: MONO },
   { name: "ChatGPT", Mark: OpenAIMark, tone: MONO },
   { name: "Cursor", Mark: CursorMark, tone: MONO },
-  { name: "Grok", Mark: GrokMark, tone: MONO },
+  { name: "Grok Build", Mark: GrokMark, tone: MONO },
   { name: "Gemini", Mark: GeminiColorMark, tone: "" },
 ];
 
