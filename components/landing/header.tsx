@@ -7,7 +7,6 @@ import XIcon from "@/components/icons/x-icon";
 import { siteConfig } from "@/config/site";
 import { PRO_TEMPLATES_PAGE } from "@/lib/pro-templates";
 import { ThemeToggle } from "@/lib/theme-toggle";
-import { HeaderProducts } from "./header-products";
 
 function formatNumber(value: number) {
   return Intl.NumberFormat("en", {
@@ -64,7 +63,6 @@ export function Header() {
     <header className="sticky top-0 right-0 left-0 z-50">
       <div className="w-full bg-white dark:bg-black">
         <div className="flex w-full flex-col items-center justify-center">
-          <HeaderProducts />
           <div className="relative flex w-full items-center justify-between px-6 py-3.5">
             <div className="relative z-10 mx-auto flex w-full max-w-[1400px] items-center justify-between gap-2">
               <div className="flex items-center gap-3 sm:gap-6">

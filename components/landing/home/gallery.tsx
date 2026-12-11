@@ -25,6 +25,7 @@ import {
   GrokMark,
   OpenAIMark,
 } from "./logos";
+import { MoreFromUs } from "./more-from-us";
 import type { Part } from "./parts";
 import { ProSection } from "./pro-section";
 import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
@@ -229,6 +230,7 @@ function Hero({ center, sides }: { center: ReactNode; sides: ReactNode[] }) {
           {right}
         </div>
       </div>
+      <MoreFromUs />
     </section>
   );
 }
