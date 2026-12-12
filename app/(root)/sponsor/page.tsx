@@ -30,17 +30,17 @@ const PRICE = "$400";
 const MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Sponsoring Kokonut UI")}`;
 
 /**
- * kokonutui.com over the last 30 days, from Vercel Web Analytics. Filled in
- * by hand; null shows a dash until it is.
+ * kokonutui.com over the last 30 days, from Vercel Web Analytics, rounded
+ * down. Nov 12 to Dec 11, 2026: 53,087 visitors, 767,511 page views.
  */
-const TRAFFIC: { visitors: string | null; pageviews: string | null } = {
-  visitors: null,
-  pageviews: null,
+const TRAFFIC = {
+  visitors: "53K",
+  pageviews: "767K",
 };
 
 const FACTS = [
-  { value: TRAFFIC.visitors ?? "—", label: "visitors a month" },
-  { value: TRAFFIC.pageviews ?? "—", label: "page views a month" },
+  { value: TRAFFIC.visitors, label: "visitors a month" },
+  { value: TRAFFIC.pageviews, label: "page views a month" },
   { value: "100+", label: "component pages carry the line" },
   // Rounded down; 2.5K on 2026-12-01.
   { value: "2.5K+", label: "stars on GitHub" },
