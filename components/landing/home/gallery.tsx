@@ -13,6 +13,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { KeptFreeBy } from "@/components/landing/products/kept-free-by";
 import { cn } from "@/lib/utils";
 import { CopyIconSwap, useCopy } from "./client";
 import { installCommand } from "./data";
@@ -25,7 +26,6 @@ import {
   GrokMark,
   OpenAIMark,
 } from "./logos";
-import { MoreFromUs } from "./more-from-us";
 import type { Part } from "./parts";
 import { ProSection } from "./pro-section";
 import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
@@ -166,6 +166,7 @@ export function Gallery({ parts }: { parts: Part[] }) {
 
         <Closing categories={categories} />
         <ProSection />
+        <KeptFreeBy />
       </div>
       {activePart ? <Dock part={activePart} shown={dockShown} /> : null}
     </MotionConfig>
@@ -230,7 +231,6 @@ function Hero({ center, sides }: { center: ReactNode; sides: ReactNode[] }) {
           {right}
         </div>
       </div>
-      <MoreFromUs />
     </section>
   );
 }
