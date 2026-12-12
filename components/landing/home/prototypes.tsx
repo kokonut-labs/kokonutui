@@ -41,7 +41,7 @@ const ROWS = {
 
 export function Prototype({ id, parts }: { id: PrototypeId; parts: Part[] }) {
   const arrival: Arrival | undefined =
-    id === "stream" || id === "rise" || id === "roll" ? id : undefined;
+    id === "settle" || id === "focus" || id === "wipe" ? id : undefined;
   const row =
     id === "deck" || id === "grid" || id === "stage" ? ROWS[id] : undefined;
   return (

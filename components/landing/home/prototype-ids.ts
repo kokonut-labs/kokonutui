@@ -4,9 +4,9 @@
  * one thing changes per page; the rest is the homepage as it is.
  */
 export const PROTOTYPES = [
-  { id: "stream", label: "Stream", kind: "Arrival" },
-  { id: "rise", label: "Rise", kind: "Arrival" },
-  { id: "roll", label: "Roll", kind: "Arrival" },
+  { id: "settle", label: "Settle", kind: "Arrival" },
+  { id: "focus", label: "Focus", kind: "Arrival" },
+  { id: "wipe", label: "Wipe", kind: "Arrival" },
   { id: "deck", label: "Deck", kind: "Showcase" },
   { id: "grid", label: "Grid", kind: "Showcase" },
   { id: "stage", label: "Stage", kind: "Showcase" },

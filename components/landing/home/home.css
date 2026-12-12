@@ -65,106 +65,50 @@
   }
 }
 
-/* Arrival prototypes (/prototypes). The homepage uses .home-enter above. */
+/* Arrival prototypes (/prototypes). Each restyles every .home-enter in the
+   hero, so the words, buttons and live parts share one motion. All three
+   are done in under 300ms. */
 
-/* Stream: the headline writes itself word by word, like a model's reply.
-   Each word sharpens out of a blur 45ms after the last; a caret rides in
-   with the final word, blinks twice and goes. */
-@keyframes home-word {
+/* Settle: everything in one beat, no cascade. A 4px rise, 220ms. */
+@keyframes home-settle {
   from {
     opacity: 0;
-    filter: blur(8px);
-    transform: translateY(0.1em);
+    transform: translateY(4px);
   }
 }
 
-.home-word {
-  position: relative;
-  display: inline-block;
-  animation: home-word 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  animation-delay: calc(var(--i, 0) * 45ms);
+[data-arrival="settle"] .home-enter {
+  animation: home-settle 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
-@keyframes home-caret {
-  0% {
-    opacity: 0;
-  }
-  5% {
-    opacity: 1;
-  }
-  35% {
-    opacity: 0;
-  }
-  55% {
-    opacity: 1;
-  }
-  85%,
-  100% {
-    opacity: 0;
-  }
-}
-
-.home-caret {
-  position: absolute;
-  top: 0.1em;
-  left: calc(100% + 0.08em);
-  width: 0.055em;
-  height: 0.78em;
-  background: currentColor;
-  animation: home-caret 1300ms step-end both;
-  animation-delay: calc(var(--i, 0) * 45ms);
-}
-
-/* Rise: each line lifts out of its own mask, the second one beat behind.
-   Nothing fades: the mask does the revealing. */
-@keyframes home-rise {
-  from {
-    transform: translateY(105%);
-  }
-}
-
-.home-rise {
-  animation: home-rise 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i, 0) * 90ms);
-}
-
-/* With Rise, the two side parts are dealt out from behind the composer. */
-@keyframes home-deal {
+/* Focus: nothing moves. The headline comes into focus, the rest follows
+   it 40ms later. */
+@keyframes home-focus {
   from {
     opacity: 0;
-    transform: translateX(var(--deal-x)) scale(0.94);
+    filter: blur(6px);
   }
 }
 
-.home-deal-left,
-.home-deal-right {
-  animation: home-deal 620ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  animation-delay: calc(80ms + var(--enter-delay, 0ms));
+[data-arrival="focus"] .home-enter {
+  animation: home-focus 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(min(var(--enter-index, 0), 1) * 40ms);
 }
 
-.home-deal-left {
-  --deal-x: 140px;
-}
-
-.home-deal-right {
-  --deal-x: -140px;
-}
-
-/* Roll: every letter turns over into place, like a flap display, 14ms
-   apart, so the line reads left to right as it settles. */
-@keyframes home-roll {
+/* Wipe: one sweep uncovers the headline left to right; the rest fades in
+   under it. */
+@keyframes home-wipe {
   from {
-    opacity: 0;
-    transform: perspective(500px) rotateX(-85deg);
+    clip-path: inset(0 100% 0 0);
   }
 }
 
-.home-roll {
-  display: inline-block;
-  transform-origin: 50% 50% -0.32em;
-  backface-visibility: hidden;
-  animation: home-roll 560ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  animation-delay: calc(var(--i, 0) * 14ms);
+[data-arrival="wipe"] .home-enter {
+  animation: home-fade 180ms ease-out 120ms both;
+}
+
+[data-arrival="wipe"] h1.home-enter {
+  animation: home-wipe 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 /* A part that swaps in on a stage comes through a short blur. */
@@ -193,17 +137,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-word,
-  .home-rise,
-  .home-roll,
-  .home-deal-left,
-  .home-deal-right,
+  [data-arrival] .home-enter,
+  [data-arrival] h1.home-enter,
   .home-swap {
     animation: home-fade 150ms ease-out both;
-  }
-
-  .home-caret {
-    display: none;
   }
 
   .home-open {

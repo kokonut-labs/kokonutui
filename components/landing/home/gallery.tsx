@@ -107,20 +107,12 @@ if (typeof window !== "undefined") {
   }
 }
 
-/** How the headline arrives. Prototypes only; the homepage uses the default. */
-export type Arrival = "stream" | "rise" | "roll";
-
 /**
- * When the rest of the hero may start, per arrival: `text` delays the copy
- * and buttons behind the headline, `parts` (ms since the page started
- * loading) keeps the live parts from landing before the words have.
+ * How the hero arrives (prototypes; the homepage keeps the default). Each
+ * one restyles `.home-enter` under the hero, so the copy, buttons and live
+ * parts all take it: see home.css.
  */
-const PACE: Record<Arrival | "default", { text: number; parts: number }> = {
-  default: { text: 0, parts: 0 },
-  stream: { text: 330, parts: 650 },
-  rise: { text: 220, parts: 560 },
-  roll: { text: 380, parts: 760 },
-};
+export type Arrival = "settle" | "focus" | "wipe";
 
 /** What a prototype hero row gets: the parts, and a way to name one in the dock. */
 export interface HeroRowProps {
@@ -139,7 +131,6 @@ export function Gallery({
   /** Replaces the composer and its two sides (prototypes). */
   heroRow?: (props: HeroRowProps) => ReactNode;
 }) {
-  const pace = PACE[arrival ?? "default"];
   const byName = new Map(parts.map((p) => [p.name, p]));
   const pick: PickPart = (name) => {
     const part = byName.get(name);
@@ -176,7 +167,6 @@ export function Gallery({
           center={
             <Exhibit
               hints
-              notBefore={pace.parts}
               note
               onPoint={() => setActive(EXHIBIT)}
               order={0}
@@ -184,24 +174,17 @@ export function Gallery({
               room={191}
             />
           }
-          row={heroRow?.({ pick, point: setActive, notBefore: pace.parts })}
-          sides={sides.map((side, i) => (
+          row={heroRow?.({ pick, point: setActive, notBefore: 0 })}
+          sides={sides.map((side) => (
             <Exhibit
               className="w-[280px]"
-              entrance={
-                arrival === "rise"
-                  ? ["home-deal-left", "home-deal-right"][i]
-                  : undefined
-              }
               key={side.name}
-              notBefore={pace.parts}
               onPoint={() => setActive(side.name)}
               order={1}
               part={side.part}
               room={side.room}
             />
           ))}
-          textDelay={pace.text}
         />
 
         <section aria-label="Live components" className="pt-28 md:pt-40">
@@ -237,24 +220,32 @@ function Hero({
   sides,
   row,
   arrival,
-  textDelay,
 }: {
   center: ReactNode;
   sides: ReactNode[];
   row?: ReactNode;
   arrival?: Arrival;
-  textDelay: number;
 }) {
   const [left, right] = sides;
   return (
     <section
       aria-label="Kokonut UI"
       className="flex flex-col items-center pt-14 text-center md:pt-16"
+      data-arrival={arrival}
     >
-      <Headline arrival={arrival} />
+      <h1
+        className={cn(
+          "home-enter text-balance font-semibold text-[clamp(40px,9vw,84px)] leading-[0.95] tracking-[-0.055em]",
+          INK
+        )}
+        style={enter(0)}
+      >
+        UI and AI components <br className="hidden sm:block" />
+        that feel right.
+      </h1>
       <p
         className="home-enter mt-6 max-w-[560px] text-pretty text-[17px] leading-[1.5] tracking-[-0.01em] sm:text-[19px]"
-        style={enter(1, textDelay)}
+        style={enter(1)}
       >
         <span className={INK}>
           Open-source React components for AI chat and the app around it.
@@ -269,11 +260,8 @@ function Hero({
           .
         </span>
       </p>
-      <AgentMarks delay={textDelay} />
-      <div
-        className="home-enter mt-7 flex justify-center"
-        style={enter(2, textDelay)}
-      >
+      <AgentMarks />
+      <div className="home-enter mt-7 flex justify-center" style={enter(2)}>
         <PushActions />
       </div>
       {row ? (
@@ -289,125 +277,9 @@ function Hero({
       <KeptFreeBy
         className="home-enter mt-20 md:mt-24"
         placement="kept-free-by"
-        style={enter(5, textDelay)}
+        style={enter(5)}
       />
     </section>
-  );
-}
-
-const LINES = ["UI and AI components", "that feel right."];
-const TITLE = LINES.join(" ");
-const H1 = cn(
-  "text-balance font-semibold text-[clamp(40px,9vw,84px)] leading-[0.95] tracking-[-0.055em]",
-  INK
-);
-
-/**
- * The headline, and the three ways it can arrive (prototypes): `stream`
- * writes it word by word like a model's reply, `rise` lifts each line out
- * of its own mask, `roll` turns each letter over like a flap display.
- */
-function Headline({ arrival }: { arrival?: Arrival }) {
-  if (arrival === "stream") {
-    const words = LINES.map((line) => line.split(" "));
-    const last = words.flat().length - 1;
-    let i = 0;
-    return (
-      <h1 aria-label={TITLE} className={H1}>
-        {words.map((line, l) => (
-          <span key={line.join(" ")}>
-            {line.map((word, w) => {
-              const index = i++;
-              return (
-                <span key={word}>
-                  <span
-                    aria-hidden
-                    className="home-word"
-                    style={{ "--i": index } as CSSProperties}
-                  >
-                    {word}
-                    {index === last ? (
-                      <span
-                        className="home-caret"
-                        style={{ "--i": index } as CSSProperties}
-                      />
-                    ) : null}
-                  </span>
-                  {w < line.length - 1 ? " " : null}
-                </span>
-              );
-            })}
-            {l === 0 ? (
-              <>
-                {" "}
-                <br className="hidden sm:block" />
-              </>
-            ) : null}
-          </span>
-        ))}
-      </h1>
-    );
-  }
-  if (arrival === "rise") {
-    return (
-      <h1 aria-label={TITLE} className={H1}>
-        {LINES.map((line, l) => (
-          // The mask: a little room under the line so descenders aren't cut.
-          <span
-            aria-hidden
-            className="-mb-[0.12em] block overflow-hidden pb-[0.12em]"
-            key={line}
-          >
-            <span
-              className="home-rise block"
-              style={{ "--i": l } as CSSProperties}
-            >
-              {line}
-            </span>
-          </span>
-        ))}
-      </h1>
-    );
-  }
-  if (arrival === "roll") {
-    let i = 0;
-    return (
-      <h1 aria-label={TITLE} className={H1}>
-        {LINES.map((line, l) => (
-          <span aria-hidden key={line}>
-            {line.split(" ").map((word, w, all) => (
-              <span key={word}>
-                <span className="inline-block whitespace-nowrap">
-                  {[...word].map((char, c) => (
-                    <span
-                      className="home-roll"
-                      // biome-ignore lint/suspicious/noArrayIndexKey: a letter's place in its word is its identity
-                      key={c}
-                      style={{ "--i": i++ } as CSSProperties}
-                    >
-                      {char}
-                    </span>
-                  ))}
-                </span>
-                {w < all.length - 1 ? " " : null}
-              </span>
-            ))}
-            {l === 0 ? (
-              <>
-                {" "}
-                <br className="hidden sm:block" />
-              </>
-            ) : null}
-          </span>
-        ))}
-      </h1>
-    );
-  }
-  return (
-    <h1 className={cn("home-enter", H1)} style={enter(0)}>
-      UI and AI components <br className="hidden sm:block" />
-      that feel right.
-    </h1>
   );
 }
 
@@ -442,12 +314,12 @@ const AGENTS = [
  * at, a mark gets a soft round backing and its name rises in beneath it:
  * 150ms, from 2px below, so the row stays still until you ask.
  */
-function AgentMarks({ delay }: { delay: number }) {
+function AgentMarks() {
   return (
     <ul
       aria-label="Works with"
       className="home-enter mt-6 flex items-center justify-center gap-1"
-      style={enter(1, delay)}
+      style={enter(1)}
     >
       {AGENTS.map(({ name, Mark, tone }) => (
         <li key={name}>
@@ -487,7 +359,6 @@ export function Exhibit({
   room,
   order,
   notBefore = 0,
-  entrance = "home-enter",
   hints = false,
   note = false,
   className,
@@ -500,8 +371,6 @@ export function Exhibit({
   order: number;
   /** Ms since the page started loading before which it doesn't enter. */
   notBefore?: number;
-  /** The class that plays its entrance. */
-  entrance?: string;
   /** Key caps under it that press down with the keys you type in it. */
   hints?: boolean;
   /** A small drawn note above it, saying it's live. */
@@ -518,7 +387,7 @@ export function Exhibit({
     <figure
       className={cn(
         "relative text-left",
-        landed ? entrance : "opacity-0",
+        landed ? "home-enter" : "opacity-0",
         className
       )}
       ref={figure}
