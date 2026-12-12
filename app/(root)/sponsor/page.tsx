@@ -34,8 +34,8 @@ const MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Sponsoring
  * down. Nov 12 to Dec 11, 2026: 53,087 visitors, 767,511 page views.
  */
 const TRAFFIC = {
-  visitors: "53K",
-  pageviews: "767K",
+  visitors: "50K+",
+  pageviews: "750K+",
 };
 
 const FACTS = [
