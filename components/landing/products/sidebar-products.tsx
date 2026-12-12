@@ -15,7 +15,7 @@ import { OUR_PRODUCTS, PRO_RED } from "@/lib/our-products";
 import { cn } from "@/lib/utils";
 
 /**
- * Proposal C. The foot of the docs sidebar, where the Pro card was: a short
+ * The foot of the docs sidebar, where the Pro card was: a short
  * "More from us" list with a row per product, drawn like catalog cells
  * (hairlines, square corners). It sits beside every component page, which is
  * where most visits are.

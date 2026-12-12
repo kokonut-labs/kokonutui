@@ -3,7 +3,7 @@
 import { PlusIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import {
   EASE_COLORS,
   FOCUS,
@@ -24,12 +24,18 @@ const NAME = cn(
 );
 
 /**
- * Proposal A. A "powered by" line at the end of the homepage, above the
- * footer: the maker's other products by their own marks, then an open slot
- * for a sponsor. One caption under the row says why it's there, and turns
- * into the pitch of whichever product you point at, in place.
+ * A "powered by" line in the homepage hero, under its buttons: the maker's
+ * other products by their own marks, then an open slot for a sponsor. One
+ * caption under the row says why it's there, and turns into the pitch of
+ * whichever product you point at, in place.
  */
-export function KeptFreeBy() {
+export function KeptFreeBy({
+  className,
+  style,
+}: {
+  className?: string;
+  style?: CSSProperties;
+}) {
   const [pointed, setPointed] = useState<string | null>(null);
   const lines = [
     { key: "default", text: DEFAULT_LINE },
@@ -41,8 +47,9 @@ export function KeptFreeBy() {
   return (
     <section
       aria-label="Kept free by"
-      className="flex flex-col items-center pt-32 text-center md:pt-40"
+      className={cn("flex flex-col items-center text-center", className)}
       data-nosnippet
+      style={style}
     >
       <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-9">
         <span className={cn("text-[15px]", SOFT)}>Kept free by</span>

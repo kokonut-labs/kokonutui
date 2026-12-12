@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import GithubIcon from "@/components/icons/github-icon";
 import XIcon from "@/components/icons/x-icon";
-import { ProductsMenu } from "@/components/landing/products/products-menu";
 import { siteConfig } from "@/config/site";
 import { PRO_TEMPLATES_PAGE } from "@/lib/pro-templates";
 import { ThemeToggle } from "@/lib/theme-toggle";
@@ -114,7 +113,6 @@ export function Header() {
                   >
                     Templates
                   </Link>
-                  <ProductsMenu />
                 </nav>
               </div>
 
