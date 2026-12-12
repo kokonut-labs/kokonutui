@@ -14,6 +14,7 @@ import {
   searchCatalog,
 } from "@/lib/mcp/catalog";
 import { getSkillsExtension, SKILL_NAME } from "@/lib/mcp/skill";
+import { REGISTRY_ALIASES } from "@/registry/aliases";
 // The listing in the MCP Registry. Its version and icons are the server's.
 import listing from "@/server.json";
 
@@ -41,7 +42,9 @@ const pascalCase = (name: string) =>
 const summaryLine = (component: CatalogComponent) =>
   `- ${component.name} (${component.categoryTitle}): ${component.title}. ${component.description}`;
 
-async function describeComponent(name: string, includeSource: boolean) {
+async function describeComponent(requested: string, includeSource: boolean) {
+  // An old name answers with the component it was renamed to.
+  const name = REGISTRY_ALIASES[requested] ?? requested;
   const item = getRegistryItem(name);
   if (!item) {
     const close = searchCatalog(name.replaceAll("-", " ")).slice(0, 5);
@@ -71,6 +74,12 @@ async function describeComponent(name: string, includeSource: boolean) {
   const parts = [
     `# ${docs?.title ?? name} (\`${name}\`)`,
     "",
+    ...(name === requested
+      ? []
+      : [
+          `\`${requested}\` was renamed to \`${name}\`. Install it under the new name.`,
+          "",
+        ]),
     docs?.description ?? item.description ?? "",
     "",
     docs ? `Docs and live demo: ${docs.url} (as Markdown: ${docs.url}.md)` : "",

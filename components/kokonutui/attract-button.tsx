@@ -2,7 +2,7 @@
 
 /**
  * @author: @dorianbaffier
- * @description: Attract Button
+ * @description: Magnet Button
  * @version: 2.0.0
  * @date: 2026-10-16
  * @license: MIT

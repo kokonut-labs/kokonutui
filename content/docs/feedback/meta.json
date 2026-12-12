@@ -6,6 +6,7 @@
     "save-status",
     "empty-state",
     "helpful-rating",
-    "stacked-empty-state"
+    "stacked-empty-state",
+    "loader"
   ]
 }

@@ -13,7 +13,7 @@
 import { type HTMLAttributes, type RefObject, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
-interface SwooshTextProps
+interface ExtrudedTextProps
   extends Omit<HTMLAttributes<HTMLElement>, "children"> {
   text?: string;
   /** Element to render, e.g. "h1" for a heading. */
@@ -422,7 +422,7 @@ function useExtrusion(
   }, [rootRef, text, depth, step]);
 }
 
-export default function SwooshText({
+export default function ExtrudedText({
   text = "Extruded",
   as: Tag = "div",
   depth = 12,
@@ -431,7 +431,7 @@ export default function SwooshText({
   className,
   style,
   ...props
-}: SwooshTextProps) {
+}: ExtrudedTextProps) {
   const rootRef = useRef<HTMLElement | null>(null);
   const layers = Math.round(Math.min(16, Math.max(6, depth)));
   const step = length / layers;

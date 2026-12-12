@@ -5,6 +5,7 @@ import { glob } from "glob";
 import type { z } from "zod";
 import type { registryItemFileSchema } from "@/registry/schema";
 import { PRO_PEEKS } from "../lib/pro-peeks";
+import { REGISTRY_ALIASES } from "../registry/aliases";
 import { registry } from "../registry/index";
 import { buildPlugin } from "./build-plugin";
 
@@ -443,6 +444,7 @@ const removeStaleItems = async () => {
   const kept = new Set([
     "registry.json",
     ...registry.map((entry) => `${entry.name}.json`),
+    ...Object.keys(REGISTRY_ALIASES).map((name) => `${name}.json`),
   ]);
   const existing = await glob("*.json", {
     cwd: path.join(REGISTRY_BASE_PATH, PUBLIC_FOLDER_BASE_PATH),
@@ -454,6 +456,46 @@ const removeStaleItems = async () => {
         `  ${colors.yellow}${symbols.dot}${colors.reset} Removed ${colors.cyan}${file}${colors.reset} (no longer in the registry)`
       );
     }
+  }
+};
+
+/**
+ * Writes each old name as a copy of the item it was renamed to. Its main file
+ * lands under the old file name, so a re-run of an old `shadcn add` updates
+ * the file a project already imports instead of adding a second one.
+ */
+const writeAliases = async () => {
+  for (const [oldName, newName] of Object.entries(REGISTRY_ALIASES)) {
+    if (registry.some((entry) => entry.name === oldName)) {
+      throw new Error(`Alias ${oldName} is also a registry item`);
+    }
+    const target = path.join(
+      REGISTRY_BASE_PATH,
+      PUBLIC_FOLDER_BASE_PATH,
+      `${newName}.json`
+    );
+    const item = JSON.parse(await fs.readFile(target, "utf-8"));
+    const files = item.files.map((file: { target?: string }) => ({
+      ...file,
+      target: file.target?.replace(`/${newName}.`, `/${oldName}.`),
+    }));
+    await writeFileRecursive(
+      `${PUBLIC_FOLDER_BASE_PATH}/${oldName}.json`,
+      JSON.stringify(
+        {
+          ...item,
+          name: oldName,
+          description:
+            `Renamed to ${newName}. ${item.description ?? ""}`.trim(),
+          files,
+        },
+        null,
+        2
+      )
+    );
+    console.log(
+      `  ${colors.yellow}${symbols.dot}${colors.reset} Alias ${colors.cyan}${oldName}${colors.reset} -> ${newName}`
+    );
   }
 };
 
@@ -487,6 +529,7 @@ const main = async () => {
     }
   }
 
+  await writeAliases();
   await removeStaleItems();
 
   printDivider();

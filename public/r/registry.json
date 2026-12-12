@@ -851,13 +851,13 @@
       ]
     },
     {
-      "name": "swoosh-text",
+      "name": "extruded-text",
       "type": "registry:component",
       "title": "Extruded Text",
       "description": "Zinc 3D extruded text lit by your pointer, with letters that press in like keycaps.",
       "files": [
         {
-          "path": "components/kokonutui/swoosh-text.tsx",
+          "path": "components/kokonutui/extruded-text.tsx",
           "type": "registry:component"
         }
       ]
@@ -934,7 +934,7 @@
       ]
     },
     {
-      "name": "liquid-glass-card",
+      "name": "now-playing",
       "type": "registry:component",
       "title": "Now Playing",
       "description": "Music card with a spinning disc you can grab and turn to scrub, built with React and Tailwind CSS.",
@@ -948,7 +948,7 @@
       ],
       "files": [
         {
-          "path": "components/kokonutui/liquid-glass-card.tsx",
+          "path": "components/kokonutui/now-playing.tsx",
           "type": "registry:component"
         }
       ]

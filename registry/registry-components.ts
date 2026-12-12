@@ -635,11 +635,11 @@ export const component: Registry = [
     ],
   },
   {
-    name: "swoosh-text",
+    name: "extruded-text",
     type: "registry:component",
     files: [
       {
-        path: "components/kokonutui/swoosh-text.tsx",
+        path: "components/kokonutui/extruded-text.tsx",
         type: "registry:component",
       },
     ],
@@ -700,13 +700,13 @@ export const component: Registry = [
     ],
   },
   {
-    name: "liquid-glass-card",
+    name: "now-playing",
     type: "registry:component",
     dependencies: ["class-variance-authority", "lucide-react"],
     registryDependencies: ["card", "button"],
     files: [
       {
-        path: "components/kokonutui/liquid-glass-card.tsx",
+        path: "components/kokonutui/now-playing.tsx",
         type: "registry:component",
       },
     ],

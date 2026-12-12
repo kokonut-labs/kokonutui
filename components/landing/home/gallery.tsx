@@ -48,7 +48,7 @@ const EXHIBIT = "ai-composer";
  * playing card and a voice input, each at its own size.
  */
 const SIDES = [
-  { name: "liquid-glass-card", room: 264 },
+  { name: "now-playing", room: 264 },
   { name: "ai-voice", room: 200 },
 ];
 

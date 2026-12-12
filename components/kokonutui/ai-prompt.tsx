@@ -2,7 +2,7 @@
 
 /**
  * @author: @kokonutui
- * @description: AI Prompt Input
+ * @description: AI Input Selector
  * @version: 2.0.0
  * @date: 2026-10-15
  * @license: MIT

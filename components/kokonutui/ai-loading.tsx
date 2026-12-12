@@ -2,7 +2,7 @@
 
 /**
  * @author: @kokonutui
- * @description: AI Loading State
+ * @description: AI State Loading
  * @version: 2.0.0
  * @date: 2026-10-14
  * @license: MIT

@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 const REGISTRY_URL = "https://kokonutui.com/r";
 
 export default function V0Button({
-  name = "liquid-glass-card",
+  name = "now-playing",
   url = `${REGISTRY_URL}/${name}.json`,
   className,
   ...props
