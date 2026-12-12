@@ -39,4 +39,10 @@ Allow: /
 User-Agent: Google-Extended
 Allow: /
 
+User-Agent: Meta-WebIndexer
+Allow: /
+
+User-Agent: Meta-ExternalAgent
+Allow: /
+
 Sitemap: https://kokonutui.com/sitemap.xml
