@@ -33,9 +33,6 @@ const PRO_COMPONENT_COUNT = "150+";
 /** Pro in one line, for the Pro card beside the docs. */
 export const PRO_TAGLINE = `${PRO_COMPONENT_COUNT} components and templates for AI products`;
 
-/** The one-line pitch on the banner above the header and under the sidebar. */
-export const PRO_PITCH = `${PRO_TAGLINE}, works with Claude Code, Cursor and more`;
-
 /** Categories counted from Pro's docs on 2026-10-17, templates on 2026-10-23. */
 export const PRO_STATS = [
   { value: PRO_COMPONENT_COUNT, label: "components" },

@@ -13,6 +13,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { KeptFreeBy } from "@/components/landing/products/kept-free-by";
 import { cn } from "@/lib/utils";
 import { CopyIconSwap, useCopy } from "./client";
 import { installCommand } from "./data";
@@ -229,6 +230,11 @@ function Hero({ center, sides }: { center: ReactNode; sides: ReactNode[] }) {
           {right}
         </div>
       </div>
+      <KeptFreeBy
+        className="home-enter mt-20 md:mt-24"
+        placement="kept-free-by"
+        style={enter(5)}
+      />
     </section>
   );
 }

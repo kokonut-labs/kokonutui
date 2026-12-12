@@ -62,8 +62,8 @@ export function trackCopy(text?: string) {
 }
 
 /**
- * Report a followed link when it leads to Pro, the GitHub repo, an app that
- * uses a component, or an AI tool from the Open in menu. Any other link is
+ * Report a followed link when it leads to Pro, Postrippl, the GitHub repo, an
+ * app that uses a component, or an AI tool from the Open in menu. Any other link is
  * left alone.
  */
 export function trackLink(href: string) {
@@ -90,6 +90,13 @@ export function trackLink(href: string) {
     track("Used in click", {
       app: host,
       component: url.searchParams.get("utm_content") ?? "unknown",
+    });
+    return;
+  }
+  if (host === "postrippl.com") {
+    // The maker's other app, from the row above the header.
+    track("Postrippl click", {
+      placement: url.searchParams.get("utm_medium") ?? "unknown",
     });
     return;
   }
