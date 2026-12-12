@@ -16,6 +16,16 @@ import {
 import { DitherField } from "@/components/landing/products/dither-field";
 import { DitherNumber } from "@/components/landing/products/dither-number";
 import { KeptFreeBy } from "@/components/landing/products/kept-free-by";
+import {
+  BOOK_URL,
+  FACTS,
+  FIT,
+  INCLUDED,
+  MAILTO,
+  PRICE,
+  TRAFFIC_SOURCE,
+} from "@/components/landing/sponsor/data";
+import { PLACES } from "@/components/landing/sponsor/sketches";
 import { CONTACT_EMAIL } from "@/components/layout/legal-page";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
@@ -27,128 +37,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/sponsor" },
 };
 
-/** Per month. A placeholder until a price is set. */
-const PRICE = "$400";
-
-const MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Sponsoring Kokonut UI")}`;
-
-/**
- * The Stripe Payment Link for the slot. Until there is one, "Book the slot"
- * opens an email instead.
- */
-const CHECKOUT_URL: string | null = null;
-const BOOK_URL = CHECKOUT_URL ?? MAILTO;
-
-/**
- * kokonutui.com over the last 30 days, from Vercel Web Analytics, rounded
- * down. Nov 12 to Dec 11, 2026: 53,087 visitors, 767,511 page views.
- * Stars: 2,477 on 2026-12-12.
- */
-const FACTS = [
-  { value: "50K+", label: "visitors a month" },
-  { value: "750K+", label: "page views a month" },
-  { value: "100+", label: "component pages carry the line" },
-  { value: "2.4K+", label: "stars on GitHub" },
-];
-
-const INCLUDED = [
-  "Your mark and name in the line, beside Kokonut UI Pro and Postrippl",
-  "Your one-line pitch, shown in place when someone points at your logo",
-  "A link with your own UTM tags, so you can count what it sends",
-  "Month to month. Stop whenever you like",
-];
-
 const PRIMARY = cn(
   "flex h-11 items-center justify-between gap-6 bg-black px-4 font-medium text-[14px] text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200",
   EASE_COLORS,
   FOCUS
 );
-
-/** Placeholder ink for the drawn pages: headlines, text, sidebar rows. */
-const SKETCH = "bg-black/[0.09] dark:bg-white/[0.12]";
-
-/** The sponsor line in miniature: label, two marks, the open slot. */
-function SketchLine({ className }: { className?: string }) {
-  return (
-    <div className={cn("flex items-center gap-1.5", className)}>
-      <span className={cn("h-1 w-5", SKETCH)} />
-      <span className="size-1.5 bg-[#3BB44B]" />
-      <span className="h-1 w-5 bg-black/70 dark:bg-white/80" />
-      <span className="size-1.5 bg-[#1D9BF0]" />
-      <span className="h-1 w-5 bg-black/70 dark:bg-white/80" />
-      <span className="size-1.5 border border-black/60 border-dashed dark:border-white/70" />
-    </div>
-  );
-}
-
-/** A demo box in the drawn pages, shaded the way the page above is. */
-function SketchDemo({ className }: { className?: string }) {
-  return (
-    <span
-      className={cn("relative block overflow-hidden border", LINE, className)}
-    >
-      <DitherField
-        className="text-black/[0.14] dark:text-white/[0.14]"
-        shape="fade"
-      />
-    </span>
-  );
-}
-
-/** The homepage, drawn: headline, the three demos, the line under them. */
-function HomeSketch() {
-  return (
-    <div className="flex h-full flex-col gap-2.5 px-6 pt-6 pb-5">
-      <span className={cn("h-2.5 w-3/5", SKETCH)} />
-      <span className={cn("h-2.5 w-2/5", SKETCH)} />
-      <div className="mt-2 grid flex-1 grid-cols-3 gap-2">
-        <SketchDemo />
-        <SketchDemo />
-        <SketchDemo />
-      </div>
-      <SketchLine className="mt-2 justify-center" />
-    </div>
-  );
-}
-
-/** A component page, drawn: sidebar, title, demo, text, the line at the end. */
-function DocsSketch() {
-  return (
-    <div className="grid h-full grid-cols-[1fr_3fr] gap-4 px-6 pt-6 pb-5">
-      <div className="flex flex-col gap-2">
-        {[70, 55, 80, 45, 65, 50].map((width) => (
-          <span
-            className={cn("h-1", SKETCH)}
-            key={width}
-            style={{ width: `${width}%` }}
-          />
-        ))}
-      </div>
-      <div className="flex flex-col gap-2">
-        <span className={cn("h-2.5 w-1/2", SKETCH)} />
-        <SketchDemo className="mt-1 flex-1" />
-        <span className={cn("h-1 w-full", SKETCH)} />
-        <span className={cn("h-1 w-4/5", SKETCH)} />
-        <div className={cn("mt-2 border-t pt-2.5", LINE)}>
-          <SketchLine />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const PLACES = [
-  {
-    name: "Homepage",
-    where: "Under the hero, the first thing after the demos",
-    Sketch: HomeSketch,
-  },
-  {
-    name: "Every component page",
-    where: "At the end, where readers finish and copy the code",
-    Sketch: DocsSketch,
-  },
-];
 
 /**
  * What "Your logo" in the sponsor line opens: the line itself, live, the
@@ -250,9 +143,7 @@ export default function SponsorPage() {
             </li>
           ))}
         </ul>
-        <p className={cn("mt-3", META)}>
-          Vercel Web Analytics, Nov 12 to Dec 11, 2026, rounded down.
-        </p>
+        <p className={cn("mt-3", META)}>{TRAFFIC_SOURCE}</p>
       </section>
 
       <section className="mt-20">
@@ -303,10 +194,7 @@ export default function SponsorPage() {
               </li>
             ))}
           </ul>
-          <p className={cn("mt-6 text-[14px] leading-relaxed", SOFT)}>
-            It fits tools people building React and AI apps would use anyway:
-            hosting, databases, auth, email, AI APIs. No crypto or gambling.
-          </p>
+          <p className={cn("mt-6 text-[14px] leading-relaxed", SOFT)}>{FIT}</p>
         </div>
 
         <aside className={cn("flex flex-col self-start border", LINE)}>
