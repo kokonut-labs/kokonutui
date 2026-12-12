@@ -2,28 +2,7 @@
    so they take a little longer than UI motion, on the site's strong
    ease-out. None of them blocks a click. */
 
-/* A: the red block wipes down from under the header. */
-@keyframes sponsor-wipe {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-}
-
-.sponsor-wipe {
-  animation: sponsor-wipe 560ms cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-
-/* C: the rate card prints top to bottom, then the stamp lands on it. */
-@keyframes sponsor-print {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-}
-
-.sponsor-print {
-  animation: sponsor-print 760ms cubic-bezier(0.33, 1, 0.68, 1) 120ms both;
-}
-
+/* C: the stamp lands on the ticket once it has fed out. */
 @keyframes sponsor-stamp {
   from {
     opacity: 0;
@@ -32,7 +11,7 @@
 }
 
 .sponsor-stamp {
-  animation: sponsor-stamp 200ms cubic-bezier(0.23, 1, 0.32, 1) 880ms both;
+  animation: sponsor-stamp 200ms cubic-bezier(0.23, 1, 0.32, 1) 1150ms both;
 }
 
 /* B: the caret in the slot while a name is typed into it. */
@@ -47,11 +26,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sponsor-wipe,
-  .sponsor-print {
-    animation: none;
-  }
-
   .sponsor-stamp {
     animation: home-fade 150ms ease-out 200ms both;
   }
@@ -61,12 +35,29 @@
   }
 }
 
-/* C: the rate card's torn edges, top and bottom, cut with a mask. */
-.sponsor-ticket {
-  --tooth: 10px;
+/* C: the ticket feeds down out of the printer's slot. */
+@keyframes sponsor-feed {
+  from {
+    translate: 0 -100%;
+  }
+}
+
+.sponsor-feed {
+  animation: sponsor-feed 1100ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+}
+
+/* C: the notches either side of the ticket's perforation. */
+.sponsor-perf {
+  --notch: 11px;
   mask:
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top
-    / var(--tooth) 51% repeat-x,
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)
-    bottom / var(--tooth) 51% repeat-x;
+    radial-gradient(circle var(--notch) at 0 50%, #0000 98%, #000) left / 51%
+    100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 50%, #0000 98%, #000) right /
+    51% 100% no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sponsor-feed {
+    animation: home-fade 150ms ease-out both;
+  }
 }

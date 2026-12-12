@@ -18,7 +18,8 @@ function SketchLine({ className }: { className?: string }) {
       <span className="size-1.5 bg-[#1D9BF0]" />
       <span className={MARK} />
       <span className="size-1.5 bg-[#FF2D55]" />
-      <span className="h-1 w-5 bg-[#FF2D55]" />
+      {/* Grows when its card is pointed at: this is where you'd be. */}
+      <span className="h-1 w-5 origin-left bg-[#FF2D55] transition-[scale] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-x-[1.8]" />
     </div>
   );
 }
