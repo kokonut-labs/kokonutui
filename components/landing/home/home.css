@@ -50,16 +50,163 @@
 .live-note-line {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
-  animation: live-note-draw 700ms cubic-bezier(0.65, 0, 0.35, 1) 300ms both;
+  animation: live-note-draw 700ms cubic-bezier(0.65, 0, 0.35, 1)
+    calc(300ms + var(--note-delay, 0ms)) both;
 }
 
 .live-note-text {
-  animation: home-fade 400ms ease-out 700ms both;
+  animation: home-fade 400ms ease-out calc(700ms + var(--note-delay, 0ms)) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .live-note-line,
   .live-note-text {
+    animation: none;
+  }
+}
+
+/* Arrival prototypes (/prototypes). The homepage uses .home-enter above. */
+
+/* Stream: the headline writes itself word by word, like a model's reply.
+   Each word sharpens out of a blur 45ms after the last; a caret rides in
+   with the final word, blinks twice and goes. */
+@keyframes home-word {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(0.1em);
+  }
+}
+
+.home-word {
+  position: relative;
+  display: inline-block;
+  animation: home-word 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@keyframes home-caret {
+  0% {
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  85%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.home-caret {
+  position: absolute;
+  top: 0.1em;
+  left: calc(100% + 0.08em);
+  width: 0.055em;
+  height: 0.78em;
+  background: currentColor;
+  animation: home-caret 1300ms step-end both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+/* Rise: each line lifts out of its own mask, the second one beat behind.
+   Nothing fades: the mask does the revealing. */
+@keyframes home-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+.home-rise {
+  animation: home-rise 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+/* With Rise, the two side parts are dealt out from behind the composer. */
+@keyframes home-deal {
+  from {
+    opacity: 0;
+    transform: translateX(var(--deal-x)) scale(0.94);
+  }
+}
+
+.home-deal-left,
+.home-deal-right {
+  animation: home-deal 620ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(80ms + var(--enter-delay, 0ms));
+}
+
+.home-deal-left {
+  --deal-x: 140px;
+}
+
+.home-deal-right {
+  --deal-x: -140px;
+}
+
+/* Roll: every letter turns over into place, like a flap display, 14ms
+   apart, so the line reads left to right as it settles. */
+@keyframes home-roll {
+  from {
+    opacity: 0;
+    transform: perspective(500px) rotateX(-85deg);
+  }
+}
+
+.home-roll {
+  display: inline-block;
+  transform-origin: 50% 50% -0.32em;
+  backface-visibility: hidden;
+  animation: home-roll 560ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(var(--i, 0) * 14ms);
+}
+
+/* A part that swaps in on a stage comes through a short blur. */
+@keyframes home-swap {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+.home-swap {
+  animation: home-swap 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* The Grid showcase's frame opens from its middle once the words land. It
+   holds no clip once open, so the composer's menu can leave the cell. */
+@keyframes home-open {
+  from {
+    clip-path: inset(0 50% 0 50%);
+  }
+}
+
+.home-open {
+  animation: home-open 640ms cubic-bezier(0.77, 0, 0.175, 1) backwards;
+  animation-delay: var(--open-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-word,
+  .home-rise,
+  .home-roll,
+  .home-deal-left,
+  .home-deal-right,
+  .home-swap {
+    animation: home-fade 150ms ease-out both;
+  }
+
+  .home-caret {
+    display: none;
+  }
+
+  .home-open {
     animation: none;
   }
 }
