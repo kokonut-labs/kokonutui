@@ -11,6 +11,7 @@ import {
   META,
   SOFT,
 } from "@/components/landing/home/styles";
+import { DitherField } from "@/components/landing/products/dither-field";
 import { KeptFreeBy } from "@/components/landing/products/kept-free-by";
 import { CONTACT_EMAIL } from "@/components/layout/legal-page";
 import { siteConfig } from "@/config/site";
@@ -28,14 +29,21 @@ const PRICE = "$400";
 
 const MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Sponsoring Kokonut UI")}`;
 
+/**
+ * kokonutui.com over the last 30 days, from Vercel Web Analytics. Filled in
+ * by hand; null shows a dash until it is.
+ */
+const TRAFFIC: { visitors: string | null; pageviews: string | null } = {
+  visitors: null,
+  pageviews: null,
+};
+
 const FACTS = [
+  { value: TRAFFIC.visitors ?? "—", label: "visitors a month" },
+  { value: TRAFFIC.pageviews ?? "—", label: "page views a month" },
   { value: "100+", label: "component pages carry the line" },
   // Rounded down; 2.5K on 2026-12-01.
   { value: "2.5K+", label: "stars on GitHub" },
-  {
-    value: "CLI + MCP",
-    label: "people install from the terminal and their agent",
-  },
 ];
 
 const INCLUDED = [
@@ -73,8 +81,14 @@ export default function SponsorPage() {
       </p>
 
       <figure className={cn("mt-12 border", LINE)}>
-        <div className={cn("px-5 py-12 sm:py-14", CELL)}>
-          <KeptFreeBy placement="sponsor-page" />
+        <div
+          className={cn(
+            "relative flex min-h-[300px] items-center justify-center overflow-hidden px-5 py-14",
+            CELL
+          )}
+        >
+          <DitherField className="text-black/25 dark:text-white/20" />
+          <KeptFreeBy className="relative" placement="sponsor-page" />
         </div>
         <figcaption className={cn("border-t px-4 py-2.5", LINE, META)}>
           The line, live. Point at a logo to see its pitch.
@@ -83,7 +97,7 @@ export default function SponsorPage() {
 
       <ul
         className={cn(
-          "mt-10 grid grid-cols-1 border sm:grid-cols-3",
+          "mt-10 grid grid-cols-2 border md:grid-cols-4",
           GRID,
           LINE
         )}
@@ -136,7 +150,13 @@ export default function SponsorPage() {
         </div>
 
         <aside className={cn("flex flex-col self-start border", LINE)}>
-          <div className={cn("flex flex-col gap-1 px-4 pt-4 pb-5", CELL)}>
+          <div className={cn("relative h-14 overflow-hidden", CELL)}>
+            <DitherField
+              className="text-black/25 dark:text-white/20"
+              shape="fade"
+            />
+          </div>
+          <div className={cn("flex flex-col gap-1 px-4 pt-2 pb-5", CELL)}>
             <span className={META}>One slot</span>
             <span
               className={cn(
