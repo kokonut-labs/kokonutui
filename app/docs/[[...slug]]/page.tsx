@@ -9,7 +9,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCategories } from "@/components/landing/home/get-categories";
 import { getParts } from "@/components/landing/home/parts";
-import { LEAF, META, MONO } from "@/components/landing/home/styles";
+import { LEAF, LINE, META, MONO } from "@/components/landing/home/styles";
+import { KeptFreeBy } from "@/components/landing/products/kept-free-by";
 import TocProBanner from "@/components/landing/toc-pro-banner";
 import { CategoryIndex } from "@/components/mdx/category-index";
 import { Release } from "@/components/mdx/changelog-release";
@@ -89,6 +90,20 @@ async function DocsPreviewClient(props: PreviewProps) {
 
 function ogImagePath(slug: string[] = []) {
   return ["/docs-og", ...slug, "image.png"].join("/");
+}
+
+/** The sponsor line, closing every component page. */
+function SponsorLine({ shown }: { shown: boolean }) {
+  if (!shown) {
+    return null;
+  }
+  return (
+    <KeptFreeBy
+      align="start"
+      className={cn("not-prose mt-16 border-t pt-8", LINE)}
+      placement="docs-end"
+    />
+  );
 }
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
@@ -270,6 +285,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
             part={part}
           />
         ) : null}
+        <SponsorLine shown={[part, proCategory].some(Boolean)} />
       </DocsBody>
     </DocsPage>
   );

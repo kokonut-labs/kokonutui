@@ -230,7 +230,11 @@ function Hero({ center, sides }: { center: ReactNode; sides: ReactNode[] }) {
           {right}
         </div>
       </div>
-      <KeptFreeBy className="home-enter mt-20 md:mt-24" style={enter(5)} />
+      <KeptFreeBy
+        className="home-enter mt-20 md:mt-24"
+        placement="kept-free-by"
+        style={enter(5)}
+      />
     </section>
   );
 }
