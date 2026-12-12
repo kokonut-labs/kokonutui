@@ -212,7 +212,6 @@ function Hero({ center, sides }: { center: ReactNode; sides: ReactNode[] }) {
       <div className="home-enter mt-7 flex justify-center" style={enter(2)}>
         <PushActions />
       </div>
-      <KeptFreeBy className="home-enter mt-10" style={enter(3)} />
       {/* Below lg the sides stay hidden, so they never load on phones. */}
       <div className="mt-14 grid w-full grid-cols-1 items-end justify-items-center gap-14 md:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,576px)_minmax(0,1fr)] xl:gap-16">
         <div
@@ -231,6 +230,7 @@ function Hero({ center, sides }: { center: ReactNode; sides: ReactNode[] }) {
           {right}
         </div>
       </div>
+      <KeptFreeBy className="home-enter mt-20 md:mt-24" style={enter(5)} />
     </section>
   );
 }

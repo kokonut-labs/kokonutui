@@ -18,13 +18,13 @@ const SPONSOR_LINE = "Put your product here. Message me on X.";
 const SPONSOR_URL = "https://x.com/dorianbaffier";
 
 const NAME = cn(
-  "flex items-center gap-2.5 rounded-sm font-medium text-[15px] text-black/75 tracking-[-0.01em] hover:text-black dark:text-white/75 dark:hover:text-white",
+  "flex items-center gap-2 rounded-sm font-medium text-[13.5px] text-black/70 tracking-[-0.01em] hover:text-black dark:text-white/70 dark:hover:text-white",
   EASE_COLORS,
   FOCUS
 );
 
 /**
- * A "powered by" line in the homepage hero, under its buttons: the maker's
+ * A small "powered by" line closing the homepage hero, under its demos: the maker's
  * other products by their own marks, then an open slot for a sponsor. One
  * caption under the row says why it's there, and turns into the pitch of
  * whichever product you point at, in place.
@@ -51,9 +51,9 @@ export function KeptFreeBy({
       data-nosnippet
       style={style}
     >
-      <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-9">
-        <span className={cn("text-[15px]", SOFT)}>Kept free by</span>
-        <ul className="flex flex-wrap items-center justify-center gap-x-9 gap-y-4">
+      <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-7">
+        <span className={cn("text-[13px]", SOFT)}>Kept free by</span>
+        <ul className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3">
           {OUR_PRODUCTS.map((product) => (
             <li key={product.name}>
               <Link
@@ -68,14 +68,14 @@ export function KeptFreeBy({
               >
                 <Image
                   alt=""
-                  className="size-5"
-                  height={20}
+                  className="size-4"
+                  height={16}
                   src={product.mark}
-                  width={20}
+                  width={16}
                 />
                 {product.name}
                 {product.code ? (
-                  <span className={cn(MONO, "text-[11.5px]", PRO_RED)}>
+                  <span className={cn(MONO, "text-[10.5px]", PRO_RED)}>
                     {product.code}
                   </span>
                 ) : null}
@@ -95,9 +95,9 @@ export function KeptFreeBy({
             >
               <span
                 aria-hidden
-                className="flex size-5 items-center justify-center rounded-[5px] border border-current border-dashed"
+                className="flex size-4 items-center justify-center rounded-[4px] border border-current border-dashed"
               >
-                <PlusIcon className="size-3" />
+                <PlusIcon className="size-2.5" />
               </span>
               Your logo
             </Link>
@@ -105,7 +105,7 @@ export function KeptFreeBy({
         </ul>
       </div>
       {/* Every line sits in the same cell, so a swap never moves the page. */}
-      <p className="mt-5 grid text-[13.5px]">
+      <p className="mt-3 grid text-[12.5px]">
         {lines.map((line) => (
           <span
             aria-hidden={line.key !== shown}
