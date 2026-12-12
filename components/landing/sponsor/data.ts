@@ -6,11 +6,11 @@ export const PRICE = "$400";
 export const MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Sponsoring Kokonut UI")}`;
 
 /**
- * The Stripe Payment Link for the slot. Until there is one, "Book the slot"
- * opens an email instead.
+ * The Stripe Payment Link for the seat ($400 a month, one booking at a time).
+ * After paying, the buyer gets an email from kokonutui.pro with a link to
+ * fill in their line.
  */
-const CHECKOUT_URL: string | null = null;
-export const BOOK_URL = CHECKOUT_URL ?? MAILTO;
+export const BOOK_URL = "https://buy.stripe.com/3cIaEYdZC8i891ZdUSbEA0d";
 
 /**
  * kokonutui.com over the last 30 days, from Vercel Web Analytics, rounded
