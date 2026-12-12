@@ -23,6 +23,8 @@ export interface LiveEntry {
   Component: LazyExoticComponent<ComponentType>;
   /** One line telling people what to do with it. */
   hint: string;
+  /** Starts fetching its code now, so it's there by the time it renders. */
+  preload: () => void;
 }
 
 function live<M extends { default: unknown }>(
@@ -30,10 +32,18 @@ function live<M extends { default: unknown }>(
   render: (mod: M) => ReactNode,
   hint: string
 ): LiveEntry {
+  let loading: Promise<M> | undefined;
+  const get = () => {
+    loading ??= load();
+    return loading;
+  };
   return {
     hint,
+    preload: () => {
+      get().catch(() => undefined);
+    },
     Component: lazy(async () => {
-      const mod = await load();
+      const mod = await get();
       return { default: () => render(mod) };
     }),
   };

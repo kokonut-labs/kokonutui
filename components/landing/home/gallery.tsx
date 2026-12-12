@@ -10,6 +10,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -93,6 +94,18 @@ const SWAP: Transition = { duration: 0.18, ease: [0.23, 1, 0.32, 1] };
 
 type PickPart = (name: string) => Part | undefined;
 
+// The hero's parts start loading with the page instead of after it has
+// hydrated, so they're ready about when the headline lands. The sides only
+// show from lg up, so phones never fetch them.
+if (typeof window !== "undefined") {
+  LIVE[EXHIBIT]?.preload();
+  if (window.matchMedia("(min-width: 1024px)").matches) {
+    for (const side of SIDES) {
+      LIVE[side.name]?.preload();
+    }
+  }
+}
+
 export function Gallery({ parts }: { parts: Part[] }) {
   const byName = new Map(parts.map((p) => [p.name, p]));
   const pick: PickPart = (name) => {
@@ -131,6 +144,7 @@ export function Gallery({ parts }: { parts: Part[] }) {
               hints
               note
               onPoint={() => setActive(EXHIBIT)}
+              order={0}
               part={exhibit}
               room={191}
             />
@@ -140,6 +154,7 @@ export function Gallery({ parts }: { parts: Part[] }) {
               className="w-[280px]"
               key={side.name}
               onPoint={() => setActive(side.name)}
+              order={1}
               part={side.part}
               room={side.room}
             />
@@ -214,21 +229,9 @@ function Hero({ center, sides }: { center: ReactNode; sides: ReactNode[] }) {
       </div>
       {/* Below lg the sides stay hidden, so they never load on phones. */}
       <div className="mt-14 grid w-full grid-cols-1 items-end justify-items-center gap-14 md:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,576px)_minmax(0,1fr)] xl:gap-16">
-        <div
-          className="home-enter hidden justify-self-end lg:block"
-          style={enter(4)}
-        >
-          {left}
-        </div>
-        <div className="home-enter w-full max-w-[576px]" style={enter(3)}>
-          {center}
-        </div>
-        <div
-          className="home-enter hidden justify-self-start lg:block"
-          style={enter(4)}
-        >
-          {right}
-        </div>
+        <div className="hidden justify-self-end lg:block">{left}</div>
+        <div className="w-full max-w-[576px]">{center}</div>
+        <div className="hidden justify-self-start lg:block">{right}</div>
       </div>
       <KeptFreeBy
         className="home-enter mt-20 md:mt-24"
@@ -305,21 +308,25 @@ function AgentMarks() {
  * A part in the hero, at full size and outside a Fit box: the composer's @
  * menu opens above it, and a clipped box would cut the menu off. Like the
  * wall's parts it mounts after hydration (a lazy part rendered on the server
- * didn't match the client); the room it keeps means nothing moves when it
- * lands.
+ * didn't match the client). It holds its room the whole time, so nothing
+ * below moves, and the figure only enters once the part is there: the part
+ * and its caption arrive together instead of a caption under a gap.
  */
 function Exhibit({
   part,
   onPoint,
   room,
+  order,
   hints = false,
   note = false,
   className,
 }: {
   part: Part;
   onPoint: () => void;
-  /** Height (px) held until the part has loaded. */
+  /** Height (px) the part takes, held before and while it loads. */
   room: number;
+  /** Its step in the hero's entrance, once loaded. */
+  order: number;
   /** Key caps under it that press down with the keys you type in it. */
   hints?: boolean;
   /** A small drawn note above it, saying it's live. */
@@ -330,21 +337,28 @@ function Exhibit({
   const { Component: Demo } = LIVE[part.name];
   const figure = useRef<HTMLElement>(null);
   const pressed = usePressedKey(figure, hints);
+  const [landed, setLanded] = useState(false);
   return (
     <figure
-      className={cn("relative text-left", className)}
+      className={cn(
+        "relative text-left",
+        landed ? "home-enter" : "opacity-0",
+        className
+      )}
       ref={figure}
+      style={enter(order)}
       {...pointHandlers(onPoint)}
     >
-      {note ? <LiveNote /> : null}
+      {note && landed ? <LiveNote /> : null}
       <div
         className="relative z-10 flex items-center justify-center"
         ref={ref}
-        style={near ? undefined : { minHeight: room }}
+        style={{ minHeight: room }}
       >
         {near ? (
           <Suspense fallback={null}>
             <Demo />
+            <OnLanded onLanded={() => setLanded(true)} />
           </Suspense>
         ) : null}
       </div>
@@ -354,6 +368,15 @@ function Exhibit({
       />
     </figure>
   );
+}
+
+/** Renders nothing; tells its parent once its Suspense boundary has resolved. */
+function OnLanded({ onLanded }: { onLanded: () => void }) {
+  const done = useRef(onLanded);
+  useLayoutEffect(() => {
+    done.current();
+  }, []);
+  return null;
 }
 
 /**
@@ -424,8 +447,9 @@ function usePressedKey(scope: RefObject<HTMLElement | null>, on: boolean) {
 
 /**
  * A hand-drawn arrow and three words above the composer's corner, the kind
- * of note you'd leave on a shared doc. The line draws itself once, after the
- * page has landed; with reduced motion it's simply there.
+ * of note you'd leave on a shared doc. It mounts with the composer and the
+ * line draws itself once the composer has landed; with reduced motion it's
+ * simply there.
  */
 function LiveNote() {
   return (
