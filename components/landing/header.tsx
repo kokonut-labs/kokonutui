@@ -1,3 +1,4 @@
+import { ArrowUpRightIcon } from "lucide-react";
 import { cacheLife, cacheTag } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,7 +8,9 @@ import XIcon from "@/components/icons/x-icon";
 import { siteConfig } from "@/config/site";
 import { PRO_TEMPLATES_PAGE } from "@/lib/pro-templates";
 import { ThemeToggle } from "@/lib/theme-toggle";
-import { HeaderPro } from "./header-pro";
+
+const PRO_URL =
+  "https://kokonutui.pro/?utm_source=kokonutui.com&utm_medium=header&utm_content=nav";
 
 function formatNumber(value: number) {
   return Intl.NumberFormat("en", {
@@ -64,7 +67,6 @@ export function Header() {
     <header className="sticky top-0 right-0 left-0 z-50">
       <div className="w-full bg-white dark:bg-black">
         <div className="flex w-full flex-col items-center justify-center">
-          <HeaderPro />
           <div className="relative flex w-full items-center justify-between px-6 py-3.5">
             <div className="relative z-10 mx-auto flex w-full max-w-[1400px] items-center justify-between gap-2">
               <div className="flex items-center gap-3 sm:gap-6">
@@ -115,6 +117,18 @@ export function Header() {
                   >
                     Templates
                   </Link>
+                  <Link
+                    className="ml-1 flex items-center gap-1 rounded-lg bg-[#FF2D55]/[0.08] px-3 py-1 font-medium text-[#FF2D55] text-[15px] tracking-tighter transition-colors duration-200 hover:bg-[#FF2D55]/[0.15] dark:bg-[#FF2D55]/[0.12] dark:hover:bg-[#FF2D55]/[0.2]"
+                    href={PRO_URL}
+                    rel="noopener"
+                    target="_blank"
+                  >
+                    Pro
+                    <ArrowUpRightIcon
+                      aria-hidden
+                      className="size-3.5 opacity-70"
+                    />
+                  </Link>
                 </nav>
               </div>
 
@@ -163,6 +177,14 @@ export function Header() {
                   href={PRO_TEMPLATES_PAGE}
                 >
                   Templates
+                </Link>
+                <Link
+                  className="rounded-md px-2.5 py-1.5 font-medium text-[#FF2D55] text-sm transition-colors hover:bg-[#FF2D55]/[0.08]"
+                  href={PRO_URL}
+                  rel="noopener"
+                  target="_blank"
+                >
+                  Pro
                 </Link>
                 <ThemeToggle />
               </nav>

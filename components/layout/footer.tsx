@@ -212,6 +212,12 @@ export function Footer() {
               >
                 Terms
               </Link>
+              <Link
+                className="hover:text-black dark:hover:text-white"
+                href="/sponsor"
+              >
+                Sponsor
+              </Link>
               <span>React, Tailwind CSS, Motion, shadcn/ui</span>
             </p>
           </div>

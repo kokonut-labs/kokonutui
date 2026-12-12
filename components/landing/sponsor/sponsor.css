@@ -1,0 +1,16 @@
+/* The caret in the sponsor slot while "Your product" is typed into it. */
+@keyframes sponsor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.sponsor-caret {
+  animation: sponsor-blink 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sponsor-caret {
+    animation: none;
+  }
+}
