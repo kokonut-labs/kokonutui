@@ -18,12 +18,12 @@ export function Placements({ className }: { className?: string }) {
     >
       {PLACES.map(({ name, where, Sketch }) => (
         <li className={cn("group flex flex-col", CELL)} key={name}>
-          <div aria-hidden className="h-[200px]">
+          <div aria-hidden className="h-[150px]">
             <Sketch />
           </div>
-          <div className={cn("border-t px-5 py-4", LINE)}>
-            <p className={cn("font-medium text-[15px]", INK)}>{name}</p>
-            <p className={cn("mt-0.5 text-[14px] leading-snug", SOFT)}>
+          <div className={cn("border-t px-4 py-3", LINE)}>
+            <p className={cn("font-medium text-[13.5px]", INK)}>{name}</p>
+            <p className={cn("mt-0.5 text-[12.5px] leading-snug", SOFT)}>
               {where}
             </p>
           </div>

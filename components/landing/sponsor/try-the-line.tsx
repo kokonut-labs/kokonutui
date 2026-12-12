@@ -12,7 +12,7 @@ import {
   MONO,
   SOFT,
 } from "@/components/landing/home/styles";
-import { BOOK_URL, PRICE } from "@/components/landing/sponsor/data";
+import { BOOK_URL } from "@/components/landing/sponsor/data";
 import { OUR_PRODUCTS, PRO_RED } from "@/lib/our-products";
 import { cn } from "@/lib/utils";
 
@@ -30,11 +30,11 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const GLIDE = { duration: 0.28, ease: EASE_OUT };
 
 const FIELD = cn(
-  "h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-black/35 dark:placeholder:text-white/35",
+  "h-full min-w-0 flex-1 bg-transparent text-[13.5px] outline-none placeholder:text-black/35 dark:placeholder:text-white/35",
   INK
 );
 const CELL_FIELD = cn(
-  "flex h-14 items-center gap-3 px-4 focus-within:bg-black/[0.02] sm:h-full dark:focus-within:bg-white/[0.03]",
+  "flex h-11 items-center gap-2.5 px-3.5 focus-within:bg-black/[0.02] sm:h-full dark:focus-within:bg-white/[0.03]",
   EASE_COLORS
 );
 
@@ -43,16 +43,16 @@ function SlotMark({ name }: { name: string }) {
   return name ? (
     <span
       aria-hidden
-      className="flex size-6 shrink-0 items-center justify-center bg-[#FF2D55] font-semibold text-[13px] text-white"
+      className="flex size-4 shrink-0 items-center justify-center rounded-[4px] bg-[#FF2D55] font-semibold text-[9.5px] text-white"
     >
       {name.trim().charAt(0).toUpperCase()}
     </span>
   ) : (
     <span
       aria-hidden
-      className="flex size-6 shrink-0 items-center justify-center border border-[#FF2D55] border-dashed text-[#FF2D55]"
+      className="flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-[#FF2D55] border-dashed text-[#FF2D55]"
     >
-      <PlusIcon className="size-3" />
+      <PlusIcon className="size-2.5" />
     </span>
   );
 }
@@ -74,7 +74,7 @@ function Entry({
 }) {
   return (
     <span
-      className="relative flex items-center gap-2.5 px-3.5 py-2.5"
+      className="relative flex items-center px-2.5 py-1.5"
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") {
           onPoint(id);
@@ -84,12 +84,12 @@ function Entry({
       {pointed === id ? (
         <motion.span
           aria-hidden
-          className="absolute inset-0 bg-black/[0.045] dark:bg-white/[0.07]"
+          className="absolute inset-0 bg-black/[0.05] dark:bg-white/[0.08]"
           layoutId="sponsor-tile"
           transition={GLIDE}
         />
       ) : null}
-      <span className="relative flex items-center gap-2.5">{children}</span>
+      <span className="relative flex items-center gap-2">{children}</span>
     </span>
   );
 }
@@ -100,15 +100,15 @@ function Caption({ text }: { text: string }) {
   const swap = reduced
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
     : {
-        initial: { opacity: 0, y: 6, filter: "blur(3px)" },
+        initial: { opacity: 0, y: 4, filter: "blur(2px)" },
         animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-        exit: { opacity: 0, y: -6, filter: "blur(3px)" },
+        exit: { opacity: 0, y: -4, filter: "blur(2px)" },
       };
   return (
-    <div className="mt-6 flex min-h-6 w-full justify-center">
+    <div className="mt-3 flex min-h-5 w-full justify-center">
       <AnimatePresence initial={false} mode="popLayout">
         <motion.p
-          className={cn("text-center text-[15px]", SOFT)}
+          className={cn("text-center text-[12.5px]", SOFT)}
           key={text}
           transition={{ duration: 0.2, ease: EASE_OUT }}
           {...swap}
@@ -170,12 +170,12 @@ export function TryTheLine() {
 
   return (
     <div className={cn("border bg-white dark:bg-black", LINE)}>
-      <div className="flex min-h-[260px] flex-col items-center justify-center px-5 py-14">
+      <div className="flex min-h-[176px] flex-col items-center justify-center px-4 py-10">
         <div
-          className="flex flex-wrap items-center justify-center gap-x-1 gap-y-2"
+          className="flex flex-wrap items-center justify-center gap-x-0.5 gap-y-1"
           onPointerLeave={() => setPointed(null)}
         >
-          <span className={cn("px-3 text-[17px]", SOFT)}>Kept free by</span>
+          <span className={cn("pr-1.5 text-[13px]", SOFT)}>Kept free by</span>
           {OUR_PRODUCTS.map((product) => (
             <Entry
               id={product.name}
@@ -185,21 +185,21 @@ export function TryTheLine() {
             >
               <Image
                 alt=""
-                className="size-6"
-                height={24}
+                className="size-4"
+                height={16}
                 src={product.mark}
-                width={24}
+                width={16}
               />
               <span
                 className={cn(
-                  "font-medium text-[19px] tracking-[-0.02em]",
+                  "font-medium text-[13.5px] tracking-[-0.01em]",
                   INK
                 )}
               >
                 {product.name}
               </span>
               {product.code ? (
-                <span className={cn(MONO, "text-[12px]", PRO_RED)}>
+                <span className={cn(MONO, "text-[10.5px]", PRO_RED)}>
                   {product.code}
                 </span>
               ) : null}
@@ -207,12 +207,12 @@ export function TryTheLine() {
           ))}
           <Entry id={YOURS} onPoint={setPointed} pointed={pointed}>
             <SlotMark name={slotName} />
-            <span className="font-medium text-[#FF2D55] text-[19px] tracking-[-0.02em]">
+            <span className="font-medium text-[#FF2D55] text-[13.5px] tracking-[-0.01em]">
               {slotName}
               {typing ? (
                 <span
                   aria-hidden
-                  className="sponsor-caret ml-0.5 inline-block h-[1.05em] w-[2px] translate-y-[0.17em] bg-[#FF2D55]"
+                  className="sponsor-caret ml-px inline-block h-[1.1em] w-px translate-y-[0.2em] bg-[#FF2D55]"
                 />
               ) : null}
             </span>
@@ -223,7 +223,7 @@ export function TryTheLine() {
 
       <form
         className={cn(
-          "flex flex-col border-t sm:h-14 sm:flex-row sm:items-center",
+          "flex flex-col border-t sm:h-11 sm:flex-row sm:items-center",
           LINE
         )}
         onSubmit={(event) => {
@@ -264,27 +264,24 @@ export function TryTheLine() {
             value={pitch}
           />
         </label>
-        <div className="p-2 sm:pl-0">
+        <div className="p-1.5 sm:pl-0">
           <button
             className={cn(
-              "flex h-10 w-full items-center justify-between gap-4 bg-[#FF2D55] pr-2 pl-4 font-medium text-[14px] text-white hover:bg-[#E6264B] sm:w-auto",
+              "flex h-8 w-full items-center justify-between gap-3 whitespace-nowrap bg-[#FF2D55] pr-1.5 pl-3 font-medium text-[13px] text-white hover:bg-[#E6264B] sm:w-auto",
               EASE_COLORS,
               FOCUS_INSET
             )}
             type="submit"
           >
             Book it
-            <span className="flex items-center gap-2">
-              <span className="font-normal text-white/75">{PRICE} / month</span>
-              <kbd
-                className={cn(
-                  MONO,
-                  "flex h-6 min-w-6 items-center justify-center bg-white/20 px-1.5 text-[12px]"
-                )}
-              >
-                ↵
-              </kbd>
-            </span>
+            <kbd
+              className={cn(
+                MONO,
+                "flex h-5 min-w-5 items-center justify-center bg-white/20 px-1 text-[11px]"
+              )}
+            >
+              ↵
+            </kbd>
           </button>
         </div>
       </form>

@@ -12,9 +12,6 @@ export const MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Spo
 const CHECKOUT_URL: string | null = null;
 export const BOOK_URL = CHECKOUT_URL ?? MAILTO;
 
-/** The red of the old Pro banner, the brand's loud colour. */
-export const RED = "#FF2D55";
-
 /**
  * kokonutui.com over the last 30 days, from Vercel Web Analytics, rounded
  * down. Nov 12 to Dec 11, 2026: 53,087 visitors, 767,511 page views.

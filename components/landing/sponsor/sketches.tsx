@@ -39,15 +39,15 @@ function SketchDemo({ className }: { className?: string }) {
 /** The homepage, drawn: headline, the three demos, the line under them. */
 export function HomeSketch() {
   return (
-    <div className="flex h-full flex-col gap-2.5 px-6 pt-6 pb-5">
-      <span className={cn("h-2.5 w-3/5", SKETCH)} />
-      <span className={cn("h-2.5 w-2/5", SKETCH)} />
-      <div className="mt-2 grid flex-1 grid-cols-3 gap-2">
+    <div className="flex h-full flex-col gap-2 px-5 pt-5 pb-4">
+      <span className={cn("h-2 w-3/5", SKETCH)} />
+      <span className={cn("h-2 w-2/5", SKETCH)} />
+      <div className="mt-1.5 grid flex-1 grid-cols-3 gap-1.5">
         <SketchDemo />
         <SketchDemo />
         <SketchDemo />
       </div>
-      <SketchLine className="mt-2 justify-center" />
+      <SketchLine className="mt-1.5 justify-center" />
     </div>
   );
 }
@@ -55,7 +55,7 @@ export function HomeSketch() {
 /** A component page, drawn: sidebar, title, demo, text, the line at the end. */
 export function DocsSketch() {
   return (
-    <div className="grid h-full grid-cols-[1fr_3fr] gap-4 px-6 pt-6 pb-5">
+    <div className="grid h-full grid-cols-[1fr_3fr] gap-4 px-5 pt-5 pb-4">
       <div className="flex flex-col gap-2">
         {[70, 55, 80, 45, 65, 50].map((width) => (
           <span
