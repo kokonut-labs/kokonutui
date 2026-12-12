@@ -3,7 +3,6 @@ import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import type { Metadata } from "next";
 import { getParts } from "@/components/landing/home/parts";
 import { LEAF, MONO } from "@/components/landing/home/styles";
-import { SidebarProducts } from "@/components/landing/products/sidebar-products";
 import { isRecentlyUpdatedPage } from "@/lib/changelog";
 import { isProPeekUrl } from "@/lib/pro-peeks";
 import { PRO_SHOWCASE_PAGE } from "@/lib/pro-showcase";
@@ -130,7 +129,6 @@ export default function Layout({ children }: LayoutProps<"/docs">) {
       {...baseOptions()}
       // Rows keep Next's default prefetch: the ones on screen are fetched in
       // the background (about 20, 10 KB each), so a click doesn't wait.
-      sidebar={{ footer: <SidebarProducts /> }}
       tree={withCodes(source.getPageTree())}
     >
       {children}

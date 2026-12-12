@@ -1,3 +1,4 @@
+import { ArrowUpRightIcon } from "lucide-react";
 import { cacheLife, cacheTag } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,6 +8,9 @@ import XIcon from "@/components/icons/x-icon";
 import { siteConfig } from "@/config/site";
 import { PRO_TEMPLATES_PAGE } from "@/lib/pro-templates";
 import { ThemeToggle } from "@/lib/theme-toggle";
+
+const PRO_URL =
+  "https://kokonutui.pro/?utm_source=kokonutui.com&utm_medium=header&utm_content=nav";
 
 function formatNumber(value: number) {
   return Intl.NumberFormat("en", {
@@ -113,6 +117,18 @@ export function Header() {
                   >
                     Templates
                   </Link>
+                  <Link
+                    className="flex items-center gap-1.5 rounded-lg px-3 py-1 font-medium text-[15px] text-black/80 tracking-tighter transition-colors duration-200 hover:bg-black/5 dark:text-white/80 dark:hover:bg-white/5"
+                    href={PRO_URL}
+                    rel="noopener"
+                    target="_blank"
+                  >
+                    Pro
+                    <ArrowUpRightIcon
+                      aria-hidden
+                      className="size-3.5 text-black/40 dark:text-white/40"
+                    />
+                  </Link>
                 </nav>
               </div>
 
@@ -161,6 +177,14 @@ export function Header() {
                   href={PRO_TEMPLATES_PAGE}
                 >
                   Templates
+                </Link>
+                <Link
+                  className="rounded-md border border-transparent px-2.5 py-1.5 text-sm text-zinc-600 transition-colors hover:border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-800 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+                  href={PRO_URL}
+                  rel="noopener"
+                  target="_blank"
+                >
+                  Pro
                 </Link>
                 <ThemeToggle />
               </nav>
