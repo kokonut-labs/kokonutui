@@ -1,5 +1,3 @@
-import { PRO_TAGLINE } from "@/lib/pro-showcase";
-
 /**
  * The other things the maker of Kokonut UI sells, for every place the site
  * names them. Links carry where they sit in utm_medium, so the Pro and
@@ -19,14 +17,14 @@ export const OUR_PRODUCTS: OurProduct[] = [
   {
     name: "Kokonut UI",
     code: "PRO",
-    pitch: PRO_TAGLINE,
+    pitch: "Premium AI & UI components for your product",
     mark: "/logo.svg",
     url: (placement) =>
       `https://kokonutui.pro/?utm_source=kokonutui.com&utm_medium=${placement}&utm_content=more-from-us`,
   },
   {
     name: "Postrippl",
-    pitch: "Post to 10 platforms from Claude, ChatGPT or Cursor",
+    pitch: "Post to social media from Claude, ChatGPT or any AI agent",
     mark: "/used-in/postrippl-icon.svg",
     url: (placement) =>
       `https://postrippl.com/?utm_source=kokonutui&utm_medium=${placement}&utm_content=more-from-us`,

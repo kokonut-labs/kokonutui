@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { type ReactNode, useEffect, useState } from "react";
 import {
@@ -11,6 +10,10 @@ import {
   MONO,
   SOFT,
 } from "@/components/landing/home/styles";
+import {
+  LineCaption,
+  LineTile,
+} from "@/components/landing/products/line-motion";
 import { BOOK_URL } from "@/components/landing/sponsor/data";
 import { OpenSeatMark } from "@/components/landing/sponsor/open-seat-mark";
 import { OUR_PRODUCTS, PRO_RED } from "@/lib/our-products";
@@ -24,10 +27,6 @@ const PITCH_HINT = "Your one-line pitch, shown when someone points here.";
 const TYPE_MS = 55;
 const TYPE_DELAY_MS = 700;
 const YOURS = "yours";
-
-/** The site's strong ease-out, for the glide and the caption swap. */
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-const GLIDE = { duration: 0.28, ease: EASE_OUT };
 
 const FIELD = cn(
   "h-full min-w-0 flex-1 bg-transparent text-[13.5px] outline-none placeholder:text-black/35 dark:placeholder:text-white/35",
@@ -76,42 +75,9 @@ function Entry({
         }
       }}
     >
-      {pointed === id ? (
-        <motion.span
-          aria-hidden
-          className="absolute inset-0 bg-black/[0.05] dark:bg-white/[0.08]"
-          layoutId="sponsor-tile"
-          transition={GLIDE}
-        />
-      ) : null}
+      <LineTile active={pointed === id} group="sponsor" />
       <span className="relative flex items-center gap-2">{children}</span>
     </span>
-  );
-}
-
-/** The caption under the line, swapped in place with a short blur. */
-function Caption({ text }: { text: string }) {
-  const reduced = useReducedMotion();
-  const swap = reduced
-    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
-    : {
-        initial: { opacity: 0, y: 4, filter: "blur(2px)" },
-        animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-        exit: { opacity: 0, y: -4, filter: "blur(2px)" },
-      };
-  return (
-    <div className="mt-3 flex min-h-5 w-full justify-center">
-      <AnimatePresence initial={false} mode="popLayout">
-        <motion.p
-          className={cn("text-center text-[12.5px]", SOFT)}
-          key={text}
-          transition={{ duration: 0.2, ease: EASE_OUT }}
-          {...swap}
-        >
-          {text}
-        </motion.p>
-      </AnimatePresence>
-    </div>
   );
 }
 
@@ -194,7 +160,9 @@ export function TryTheLine() {
                 {product.name}
               </span>
               {product.code ? (
-                <span className={cn(MONO, "text-[10.5px]", PRO_RED)}>
+                <span
+                  className={cn(MONO, "translate-y-px text-[10.5px]", PRO_RED)}
+                >
                   {product.code}
                 </span>
               ) : null}
@@ -213,7 +181,11 @@ export function TryTheLine() {
             </span>
           </Entry>
         </div>
-        <Caption text={caption} />
+        <LineCaption
+          className="mt-3 w-full"
+          lines={[DEFAULT_LINE, caption]}
+          text={caption}
+        />
       </div>
 
       <form
