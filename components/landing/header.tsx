@@ -118,7 +118,7 @@ export function Header() {
                     Templates
                   </Link>
                   <Link
-                    className="flex items-center gap-1.5 rounded-lg px-3 py-1 font-medium text-[15px] text-black/80 tracking-tighter transition-colors duration-200 hover:bg-black/5 dark:text-white/80 dark:hover:bg-white/5"
+                    className="ml-1 flex items-center gap-1 rounded-lg bg-[#FF2D55]/[0.08] px-3 py-1 font-medium text-[#FF2D55] text-[15px] tracking-tighter transition-colors duration-200 hover:bg-[#FF2D55]/[0.15] dark:bg-[#FF2D55]/[0.12] dark:hover:bg-[#FF2D55]/[0.2]"
                     href={PRO_URL}
                     rel="noopener"
                     target="_blank"
@@ -126,7 +126,7 @@ export function Header() {
                     Pro
                     <ArrowUpRightIcon
                       aria-hidden
-                      className="size-3.5 text-black/40 dark:text-white/40"
+                      className="size-3.5 opacity-70"
                     />
                   </Link>
                 </nav>
@@ -179,7 +179,7 @@ export function Header() {
                   Templates
                 </Link>
                 <Link
-                  className="rounded-md border border-transparent px-2.5 py-1.5 text-sm text-zinc-600 transition-colors hover:border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-800 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+                  className="rounded-md px-2.5 py-1.5 font-medium text-[#FF2D55] text-sm transition-colors hover:bg-[#FF2D55]/[0.08]"
                   href={PRO_URL}
                   rel="noopener"
                   target="_blank"

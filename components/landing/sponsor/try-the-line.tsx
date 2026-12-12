@@ -1,6 +1,5 @@
 "use client";
 
-import { PlusIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { type ReactNode, useEffect, useState } from "react";
@@ -13,6 +12,7 @@ import {
   SOFT,
 } from "@/components/landing/home/styles";
 import { BOOK_URL } from "@/components/landing/sponsor/data";
+import { OpenSeatMark } from "@/components/landing/sponsor/open-seat-mark";
 import { OUR_PRODUCTS, PRO_RED } from "@/lib/our-products";
 import { cn } from "@/lib/utils";
 
@@ -48,12 +48,7 @@ function SlotMark({ name }: { name: string }) {
       {name.trim().charAt(0).toUpperCase()}
     </span>
   ) : (
-    <span
-      aria-hidden
-      className="flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-[#FF2D55] border-dashed text-[#FF2D55]"
-    >
-      <PlusIcon className="size-2.5" />
-    </span>
+    <OpenSeatMark />
   );
 }
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { PlusIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { type CSSProperties, useState } from "react";
@@ -10,11 +9,13 @@ import {
   MONO,
   SOFT,
 } from "@/components/landing/home/styles";
+import { PRICE } from "@/components/landing/sponsor/data";
+import { OpenSeatMark } from "@/components/landing/sponsor/open-seat-mark";
 import { OUR_PRODUCTS, PRO_RED } from "@/lib/our-products";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_LINE = "What these earn keeps Kokonut UI free and open source.";
-const SPONSOR_LINE = "Put your product here, beside every component.";
+const SPONSOR_LINE = `${PRICE} a month, beside every component.`;
 
 const NAME = cn(
   "flex items-center gap-2 rounded-sm font-medium text-[13.5px] text-black/70 tracking-[-0.01em] hover:text-black dark:text-white/70 dark:hover:text-white",
@@ -24,7 +25,7 @@ const NAME = cn(
 
 /**
  * A small "powered by" line: the maker's other products by their own marks,
- * then an open slot for a sponsor. It closes the homepage hero, centred, and
+ * then one open seat for a sponsor. It closes the homepage hero, centred, and
  * the end of every component page, aligned left with the page. One caption
  * under the row says why it's there, and turns into the pitch of whichever
  * product you point at, in place.
@@ -111,13 +112,7 @@ export function KeptFreeBy({
               onPointerEnter={() => setPointed("sponsor")}
               onPointerLeave={() => setPointed(null)}
             >
-              <span
-                aria-hidden
-                className="flex size-4 items-center justify-center rounded-[4px] border border-current border-dashed"
-              >
-                <PlusIcon className="size-2.5" />
-              </span>
-              Your logo
+              <OpenSeatMark />1 seat open
             </Link>
           </li>
         </ul>

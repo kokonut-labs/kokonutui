@@ -53,7 +53,7 @@ export default function SponsorPage() {
   return (
     <div className="mx-auto w-full max-w-[680px] px-5 pt-16 pb-28 sm:px-8 md:pt-24">
       <p className={cn("home-enter", META)} style={enter(0)}>
-        Sponsor · one slot open
+        Sponsor · 1 seat open
       </p>
       <h1
         className={cn(
