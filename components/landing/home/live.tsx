@@ -155,8 +155,8 @@ export const LIVE: Record<string, LiveEntry> = {
     ({ default: C }) => <C />,
     "Drag the water level"
   ),
-  "liquid-glass-card": live(
-    () => import("@/components/kokonutui/liquid-glass-card"),
+  "now-playing": live(
+    () => import("@/components/kokonutui/now-playing"),
     ({ default: C }) => <C />,
     "Play, pause, or scrub the track"
   ),

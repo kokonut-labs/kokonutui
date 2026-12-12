@@ -2,7 +2,7 @@
 
 /**
  * @author: @dorianbaffier
- * @description: Timezone Planner
+ * @description: Time Zone Planner
  * @version: 1.0.0
  * @date: 2026-10-21
  * @license: MIT

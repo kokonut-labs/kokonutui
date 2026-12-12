@@ -435,7 +435,7 @@ export const RELEASES: Release[] = [
         note: "Rebuilt as Momentum Rail: drag with momentum and cover-flow depth from scroll.",
       },
       {
-        name: "liquid-glass-card",
+        name: "now-playing",
         pr: 67,
         note: "Rebuilt as Now Playing: a spinning disc you turn to scrub the track.",
       },
@@ -455,7 +455,7 @@ export const RELEASES: Release[] = [
         note: "Rebuilt as Signal Text: flat text with sliced band glitches, on idle, hover or change.",
       },
       {
-        name: "swoosh-text",
+        name: "extruded-text",
         pr: 67,
         note: "Rebuilt as Extruded Text: 3D letters lit by the cursor that sink like keycaps.",
       },

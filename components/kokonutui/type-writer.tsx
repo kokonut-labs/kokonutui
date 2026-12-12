@@ -2,7 +2,7 @@
 
 /**
  * @author: @dorianbaffier
- * @description: Typewriter
+ * @description: Typing Text
  * @version: 1.1.0
  * @date: 2026-10-14
  * @license: MIT

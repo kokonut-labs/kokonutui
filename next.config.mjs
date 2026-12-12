@@ -176,9 +176,23 @@ const nextConfig = {
         destination: "/docs/cards/card-stack",
         permanent: true,
       },
+      // Renamed to match what they render. The old install names still
+      // work through REGISTRY_ALIASES in registry/aliases.ts.
+      ...[
+        ["/docs/cards/liquid-glass-card", "/docs/cards/now-playing"],
+        ["/docs/texts/swoosh-text", "/docs/texts/extruded-text"],
+        ["/docs/inputs/loader", "/docs/feedback/loader"],
+      ].flatMap(([source, destination]) => [
+        { source, destination, permanent: true },
+        {
+          source: `${source}.md`,
+          destination: `${destination}.md`,
+          permanent: true,
+        },
+      ]),
       {
         source: "/docs/components/liquid-glass-card",
-        destination: "/docs/cards/liquid-glass-card",
+        destination: "/docs/cards/now-playing",
         permanent: true,
       },
       {
@@ -276,7 +290,7 @@ const nextConfig = {
       },
       {
         source: "/docs/components/loader",
-        destination: "/docs/inputs/loader",
+        destination: "/docs/feedback/loader",
         permanent: true,
       },
       // slide-text-button moved from components to buttons
@@ -382,7 +396,7 @@ const nextConfig = {
       },
       {
         source: "/docs/components/swoosh-text",
-        destination: "/docs/texts/swoosh-text",
+        destination: "/docs/texts/extruded-text",
         permanent: true,
       },
       {
