@@ -160,7 +160,9 @@ export function TryTheLine() {
                 {product.name}
               </span>
               {product.code ? (
-                <span className={cn(MONO, "text-[10.5px]", PRO_RED)}>
+                <span
+                  className={cn(MONO, "translate-y-px text-[10.5px]", PRO_RED)}
+                >
                   {product.code}
                 </span>
               ) : null}

@@ -13,13 +13,13 @@ import {
   LineCaption,
   LineTile,
 } from "@/components/landing/products/line-motion";
-import { PRICE } from "@/components/landing/sponsor/data";
 import { OpenSeatMark } from "@/components/landing/sponsor/open-seat-mark";
 import { OUR_PRODUCTS, PRO_RED } from "@/lib/our-products";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_LINE = "What these earn keeps Kokonut UI free and open source.";
-const SPONSOR_LINE = `${PRICE} a month, beside every component.`;
+const SPONSOR_LINE =
+  "Your product and its description, beside every component.";
 
 const NAME = cn(
   "relative flex items-center gap-2 rounded-md px-2.5 py-1.5 font-medium text-[13.5px] text-black/70 tracking-[-0.01em] hover:text-black dark:text-white/70 dark:hover:text-white",
@@ -133,7 +133,13 @@ export function KeptFreeBy({
                 />
                 {product.name}
                 {product.code ? (
-                  <span className={cn(MONO, "text-[10.5px]", PRO_RED)}>
+                  <span
+                    className={cn(
+                      MONO,
+                      "translate-y-px text-[10.5px]",
+                      PRO_RED
+                    )}
+                  >
                     {product.code}
                   </span>
                 ) : null}
