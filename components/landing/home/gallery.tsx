@@ -5,7 +5,6 @@ import { ArrowUpRightIcon } from "lucide-react";
 import { MotionConfig, motion, type Transition } from "motion/react";
 import Link from "next/link";
 import {
-  type CSSProperties,
   type ReactNode,
   type RefObject,
   Suspense,
@@ -93,7 +92,7 @@ const GLIDE: Transition = { type: "spring", duration: 0.38, bounce: 0 };
 // width springs to fit it, so the change reads as one label morphing.
 const SWAP: Transition = { duration: 0.18, ease: [0.23, 1, 0.32, 1] };
 
-export type PickPart = (name: string) => Part | undefined;
+type PickPart = (name: string) => Part | undefined;
 
 // The hero's parts start loading with the page instead of after it has
 // hydrated, so they're ready about when the headline lands. The sides only
@@ -108,17 +107,18 @@ if (typeof window !== "undefined") {
 }
 
 /**
- * How the hero arrives (prototypes; the homepage keeps the default). Each
- * one restyles `.home-enter` under the hero, so the copy, buttons and live
- * parts all take it: see home.css.
+ * How the hero arrives (prototypes; the homepage keeps the default). The
+ * words land as they do now; each one adds one small detail after:
+ * `fullstop` drops the headline's full stop down to the composer as the
+ * focus dot, `keys` has the push keys and the composer's key caps press
+ * themselves once, `dock` raises the install dock as the composer lands.
  */
-export type Arrival = "settle" | "focus" | "wipe";
+export type Arrival = "fullstop" | "keys" | "dock";
 
 /** What a prototype hero row gets: the parts, and a way to name one in the dock. */
 export interface HeroRowProps {
   pick: PickPart;
   point: (name: string) => void;
-  notBefore: number;
 }
 
 export function Gallery({
@@ -153,7 +153,20 @@ export function Gallery({
   // stays clean, and the dock starts on the composer.
   const [active, setActive] = useState("");
   const activePart = byName.get(active) ?? exhibit;
-  const dockShown = useDockShown();
+  const [stopDropped, setStopDropped] = useState(false);
+  const [dockIntro, setDockIntro] = useState(false);
+  const dockShown = useDockShown(dockIntro);
+  const onExhibitLanded = () => {
+    if (arrival === "fullstop") {
+      window.setTimeout(() => {
+        setStopDropped(true);
+        setActive(EXHIBIT);
+      }, 420);
+    } else if (arrival === "dock") {
+      window.setTimeout(() => setDockIntro(true), 450);
+    }
+  };
+  const dotOn = (name: string) => arrival === "fullstop" && active === name;
 
   if (!exhibit) {
     return null;
@@ -166,17 +179,21 @@ export function Gallery({
           arrival={arrival}
           center={
             <Exhibit
+              active={dotOn(EXHIBIT)}
+              demoKeys={arrival === "keys"}
               hints
               note
+              onLanded={onExhibitLanded}
               onPoint={() => setActive(EXHIBIT)}
               order={0}
               part={exhibit}
               room={191}
             />
           }
-          row={heroRow?.({ pick, point: setActive, notBefore: 0 })}
+          row={heroRow?.({ pick, point: setActive })}
           sides={sides.map((side) => (
             <Exhibit
+              active={dotOn(side.name)}
               className="w-[280px]"
               key={side.name}
               onPoint={() => setActive(side.name)}
@@ -185,6 +202,7 @@ export function Gallery({
               room={side.room}
             />
           ))}
+          stopDropped={stopDropped}
         />
 
         <section aria-label="Live components" className="pt-28 md:pt-40">
@@ -220,11 +238,13 @@ function Hero({
   sides,
   row,
   arrival,
+  stopDropped,
 }: {
   center: ReactNode;
   sides: ReactNode[];
   row?: ReactNode;
   arrival?: Arrival;
+  stopDropped: boolean;
 }) {
   const [left, right] = sides;
   return (
@@ -241,7 +261,8 @@ function Hero({
         style={enter(0)}
       >
         UI and AI components <br className="hidden sm:block" />
-        that feel right.
+        that feel right
+        <FullStop dropped={stopDropped} dropping={arrival === "fullstop"} />
       </h1>
       <p
         className="home-enter mt-6 max-w-[560px] text-pretty text-[17px] leading-[1.5] tracking-[-0.01em] sm:text-[19px]"
@@ -280,6 +301,32 @@ function Hero({
         style={enter(5)}
       />
     </section>
+  );
+}
+
+/**
+ * The headline's full stop. In the `fullstop` arrival it is the focus dot,
+ * waiting to drop to the composer's name; once it has, the line ends there.
+ */
+function FullStop({
+  dropping,
+  dropped,
+}: {
+  dropping: boolean;
+  dropped: boolean;
+}) {
+  if (!dropping) {
+    return ".";
+  }
+  if (dropped) {
+    return null;
+  }
+  return (
+    <motion.span
+      aria-hidden
+      className="ml-[0.03em] inline-block size-[0.13em] rounded-full bg-current"
+      layoutId="focus-dot"
+    />
   );
 }
 
@@ -358,7 +405,9 @@ export function Exhibit({
   onPoint,
   room,
   order,
-  notBefore = 0,
+  active,
+  onLanded,
+  demoKeys = false,
   hints = false,
   note = false,
   className,
@@ -369,8 +418,12 @@ export function Exhibit({
   room: number;
   /** Its step in the hero's entrance, once loaded. */
   order: number;
-  /** Ms since the page started loading before which it doesn't enter. */
-  notBefore?: number;
+  /** Shows the focus dot beside its name. */
+  active?: boolean;
+  /** Called once its part has loaded. */
+  onLanded?: () => void;
+  /** Presses its key caps once, @ then Enter, after it lands. */
+  demoKeys?: boolean;
   /** Key caps under it that press down with the keys you type in it. */
   hints?: boolean;
   /** A small drawn note above it, saying it's live. */
@@ -380,9 +433,8 @@ export function Exhibit({
   const { ref, near } = useNearViewport<HTMLDivElement>();
   const { Component: Demo } = LIVE[part.name];
   const figure = useRef<HTMLElement>(null);
-  const pressed = usePressedKey(figure, hints);
-  const [wait, setWait] = useState<number | null>(null);
-  const landed = wait !== null;
+  const { pressed, press } = usePressedKey(figure, hints);
+  const [landed, setLanded] = useState(false);
   return (
     <figure
       className={cn(
@@ -391,10 +443,10 @@ export function Exhibit({
         className
       )}
       ref={figure}
-      style={enter(order, wait ?? 0)}
+      style={enter(order)}
       {...pointHandlers(onPoint)}
     >
-      {note && landed ? <LiveNote delay={wait} /> : null}
+      {note && landed ? <LiveNote /> : null}
       <div
         className="relative z-10 flex items-center justify-center"
         ref={ref}
@@ -404,14 +456,20 @@ export function Exhibit({
           <Suspense fallback={null}>
             <Demo />
             <OnLanded
-              onLanded={() =>
-                setWait(Math.max(0, Math.round(notBefore - performance.now())))
-              }
+              onLanded={() => {
+                setLanded(true);
+                onLanded?.();
+                if (demoKeys) {
+                  window.setTimeout(() => press("@"), 700);
+                  window.setTimeout(() => press("Enter"), 1100);
+                }
+              }}
             />
           </Suspense>
         ) : null}
       </div>
       <Caption
+        active={active}
         aside={hints ? <KeyHints pressed={pressed} /> : undefined}
         part={part}
       />
@@ -420,7 +478,7 @@ export function Exhibit({
 }
 
 /** Renders nothing; tells its parent once its Suspense boundary has resolved. */
-export function OnLanded({ onLanded }: { onLanded: () => void }) {
+function OnLanded({ onLanded }: { onLanded: () => void }) {
   const done = useRef(onLanded);
   useLayoutEffect(() => {
     done.current();
@@ -470,6 +528,13 @@ function KeyCap({ children, down }: { children: ReactNode; down: boolean }) {
  */
 function usePressedKey(scope: RefObject<HTMLElement | null>, on: boolean) {
   const [pressed, setPressed] = useState<string | null>(null);
+  const release = useRef<number | undefined>(undefined);
+  /** Presses a cap from code, held a little longer than a typed key. */
+  const press = useCallback((key: string) => {
+    setPressed(key);
+    window.clearTimeout(release.current);
+    release.current = window.setTimeout(() => setPressed(null), 220);
+  }, []);
   useEffect(() => {
     const el = scope.current;
     if (!(el && on)) {
@@ -491,7 +556,7 @@ function usePressedKey(scope: RefObject<HTMLElement | null>, on: boolean) {
       window.clearTimeout(timer);
     };
   }, [scope, on]);
-  return pressed;
+  return { pressed, press };
 }
 
 /**
@@ -500,12 +565,11 @@ function usePressedKey(scope: RefObject<HTMLElement | null>, on: boolean) {
  * line draws itself once the composer has landed; with reduced motion it's
  * simply there.
  */
-function LiveNote({ delay }: { delay: number }) {
+function LiveNote() {
   return (
     <span
       aria-hidden
       className="live-note pointer-events-none absolute -top-12 right-2 hidden items-start gap-1 text-[13px] text-black/50 lg:flex dark:text-white/50"
-      style={{ "--note-delay": `${delay}ms` } as CSSProperties}
     >
       <svg
         aria-hidden="true"
@@ -538,12 +602,13 @@ function PushActions() {
   const mod = useModKey();
   return (
     <div className="flex flex-wrap items-center justify-center gap-3 pb-1">
-      <Link className={cn(PUSH, PUSH_INK)} href="/docs">
+      <Link className={cn(PUSH, PUSH_INK)} data-push="ink" href="/docs">
         Browse components
       </Link>
       {/* data-search-intent: pointing at it starts loading the search code. */}
       <button
         className={cn(PUSH, PUSH_SOFT, "gap-3 pr-3.5")}
+        data-push="soft"
         data-search-intent
         onClick={() => setOpenSearch(true)}
         type="button"
@@ -684,7 +749,7 @@ function Tile({
   );
 }
 
-export function Caption({
+function Caption({
   part,
   active,
   aside,
@@ -857,12 +922,12 @@ function Dock({ part, shown }: { part: Part; shown: boolean }) {
  * The dock waits until the page has moved past the headline, and leaves
  * before the closing section, which has its own ways in.
  */
-function useDockShown() {
+function useDockShown(intro = false) {
   const [shown, setShown] = useState(false);
   useEffect(() => {
     const update = () => {
       const closing = document.getElementById("closing");
-      const pastHero = window.scrollY > 160;
+      const pastHero = intro || window.scrollY > 160;
       const closingTop =
         closing?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
       setShown(pastHero && closingTop > window.innerHeight * 0.85);
@@ -874,7 +939,7 @@ function useDockShown() {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [intro]);
   return shown;
 }
 

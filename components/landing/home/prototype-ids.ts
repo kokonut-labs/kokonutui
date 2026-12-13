@@ -4,12 +4,12 @@
  * one thing changes per page; the rest is the homepage as it is.
  */
 export const PROTOTYPES = [
-  { id: "settle", label: "Settle", kind: "Arrival" },
-  { id: "focus", label: "Focus", kind: "Arrival" },
-  { id: "wipe", label: "Wipe", kind: "Arrival" },
-  { id: "deck", label: "Deck", kind: "Showcase" },
-  { id: "grid", label: "Grid", kind: "Showcase" },
-  { id: "stage", label: "Stage", kind: "Showcase" },
+  { id: "fullstop", label: "Full stop", kind: "Arrival" },
+  { id: "keys", label: "Keys", kind: "Arrival" },
+  { id: "dock", label: "Dock", kind: "Arrival" },
+  { id: "thread", label: "Thread", kind: "Showcase" },
+  { id: "shelf", label: "Shelf", kind: "Showcase" },
+  { id: "pair", label: "Pair", kind: "Showcase" },
 ] as const;
 
 export type PrototypeId = (typeof PROTOTYPES)[number]["id"];

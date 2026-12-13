@@ -50,12 +50,11 @@
 .live-note-line {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
-  animation: live-note-draw 700ms cubic-bezier(0.65, 0, 0.35, 1)
-    calc(300ms + var(--note-delay, 0ms)) both;
+  animation: live-note-draw 700ms cubic-bezier(0.65, 0, 0.35, 1) 300ms both;
 }
 
 .live-note-text {
-  animation: home-fade 400ms ease-out calc(700ms + var(--note-delay, 0ms)) both;
+  animation: home-fade 400ms ease-out 700ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -65,85 +64,63 @@
   }
 }
 
-/* Arrival prototypes (/prototypes). Each restyles every .home-enter in the
-   hero, so the words, buttons and live parts share one motion. All three
-   are done in under 300ms. */
-
-/* Settle: everything in one beat, no cascade. A 4px rise, 220ms. */
-@keyframes home-settle {
+/* Arrival prototypes (/prototypes). "keys": the two push keys arrive
+   pressed and come up once the buttons have faded in, Browse first. */
+@keyframes push-up-ink {
   from {
-    opacity: 0;
-    transform: translateY(4px);
+    translate: 0 4px;
+    box-shadow:
+      0 1px 0 0 #0a0a0a,
+      0 3px 6px -3px rgb(0 0 0 / 0.35);
   }
 }
 
-[data-arrival="settle"] .home-enter {
-  animation: home-settle 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-
-/* Focus: nothing moves. The headline comes into focus, the rest follows
-   it 40ms later. */
-@keyframes home-focus {
+@keyframes push-up-ink-dark {
   from {
-    opacity: 0;
-    filter: blur(6px);
+    translate: 0 4px;
+    box-shadow:
+      0 1px 0 0 #a3a3a3,
+      0 3px 6px -3px rgb(0 0 0 / 0.6);
   }
 }
 
-[data-arrival="focus"] .home-enter {
-  animation: home-focus 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  animation-delay: calc(min(var(--enter-index, 0), 1) * 40ms);
-}
-
-/* Wipe: one sweep uncovers the headline left to right; the rest fades in
-   under it. */
-@keyframes home-wipe {
+@keyframes push-up-soft {
   from {
-    clip-path: inset(0 100% 0 0);
+    translate: 0 4px;
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.1),
+      0 1px 0 0 #d4d4d4;
   }
 }
 
-[data-arrival="wipe"] .home-enter {
-  animation: home-fade 180ms ease-out 120ms both;
-}
-
-[data-arrival="wipe"] h1.home-enter {
-  animation: home-wipe 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-
-/* A part that swaps in on a stage comes through a short blur. */
-@keyframes home-swap {
+@keyframes push-up-soft-dark {
   from {
-    opacity: 0;
-    filter: blur(4px);
+    translate: 0 4px;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.08),
+      0 1px 0 0 #262626;
   }
 }
 
-.home-swap {
-  animation: home-swap 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+[data-arrival="keys"] [data-push] {
+  animation: push-up-ink 200ms cubic-bezier(0.23, 1, 0.32, 1) 440ms backwards;
 }
 
-/* The Grid showcase's frame opens from its middle once the words land. It
-   holds no clip once open, so the composer's menu can leave the cell. */
-@keyframes home-open {
-  from {
-    clip-path: inset(0 50% 0 50%);
-  }
+[data-arrival="keys"] [data-push="soft"] {
+  animation-name: push-up-soft;
+  animation-delay: 520ms;
 }
 
-.home-open {
-  animation: home-open 640ms cubic-bezier(0.77, 0, 0.175, 1) backwards;
-  animation-delay: var(--open-delay, 0ms);
+.dark [data-arrival="keys"] [data-push="ink"] {
+  animation-name: push-up-ink-dark;
+}
+
+.dark [data-arrival="keys"] [data-push="soft"] {
+  animation-name: push-up-soft-dark;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-arrival] .home-enter,
-  [data-arrival] h1.home-enter,
-  .home-swap {
-    animation: home-fade 150ms ease-out both;
-  }
-
-  .home-open {
+  [data-arrival="keys"] [data-push] {
     animation: none;
   }
 }
