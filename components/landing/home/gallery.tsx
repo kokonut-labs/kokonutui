@@ -27,14 +27,8 @@ import {
   GrokMark,
   OpenAIMark,
 } from "./logos";
-import type { NewsId } from "./news-ids";
 import type { Part } from "./parts";
-import {
-  NewsDockBody,
-  NewsLine,
-  NewsSection,
-  type PluginId,
-} from "./plugin-news";
+import { type PluginId, PluginNews } from "./plugin-news";
 import { ProSection } from "./pro-section";
 import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
 
@@ -115,14 +109,7 @@ if (typeof window !== "undefined") {
   }
 }
 
-export function Gallery({
-  parts,
-  news,
-}: {
-  parts: Part[];
-  /** Which prototype of the plugin news to show, if any. */
-  news?: NewsId;
-}) {
+export function Gallery({ parts }: { parts: Part[] }) {
   const byName = new Map(parts.map((p) => [p.name, p]));
   const pick: PickPart = (name) => {
     const part = byName.get(name);
@@ -145,8 +132,7 @@ export function Gallery({
   // stays clean, and the dock starts on the composer.
   const [active, setActive] = useState("");
   const activePart = byName.get(active) ?? exhibit;
-  // In the dock prototype, the dock is up from the start and opens on the news.
-  const dockShown = useDockShown(news === "dock");
+  const dockShown = useDockShown();
 
   if (!exhibit) {
     return null;
@@ -155,18 +141,11 @@ export function Gallery({
   return (
     <MotionConfig reducedMotion="user">
       <div className="mx-auto w-full max-w-[1320px] px-5 pb-24 sm:px-8">
-        <Hero news={news}>
+        <Hero>
           <Shelf items={shelf} onPoint={setActive} />
         </Hero>
 
-        {news === "section" ? <NewsSection /> : null}
-
-        <section
-          aria-label="Live components"
-          className={cn(
-            news === "section" ? "pt-24 md:pt-32" : "pt-28 md:pt-40"
-          )}
-        >
+        <section aria-label="Live components" className="pt-28 md:pt-40">
           <p
             className={cn(
               "mx-auto mb-14 max-w-[520px] text-center text-[15px] md:mb-20",
@@ -187,13 +166,7 @@ export function Gallery({
         <Closing categories={categories} />
         <ProSection />
       </div>
-      {activePart ? (
-        <Dock
-          news={news === "dock" && !active}
-          part={activePart}
-          shown={dockShown}
-        />
-      ) : null}
+      {activePart ? <Dock part={activePart} shown={dockShown} /> : null}
     </MotionConfig>
   );
 }
@@ -253,7 +226,7 @@ function Shelf({
   );
 }
 
-function Hero({ children, news }: { children: ReactNode; news?: NewsId }) {
+function Hero({ children }: { children: ReactNode }) {
   const [lit, setLit] = useState<PluginId | null>(null);
   return (
     <section
@@ -288,7 +261,7 @@ function Hero({ children, news }: { children: ReactNode; news?: NewsId }) {
         </span>
       </p>
       <AgentMarks lit={lit} />
-      {news === "line" ? <NewsLine onLight={setLit} /> : null}
+      <PluginNews onLight={setLit} />
       <div className="home-enter mt-7 flex justify-center" style={enter(2)}>
         <PushActions />
       </div>
@@ -326,6 +299,7 @@ const AGENTS: {
   name: string;
   Mark: typeof ClaudeMark;
   tone: string;
+  /** Its plugin, when the news line under the row names it. */
   plugin?: PluginId;
 }[] = [
   {
@@ -346,7 +320,7 @@ const AGENTS: {
  * at, a mark gets a soft round backing and its name rises in beneath it:
  * 150ms, from 2px below, so the row stays still until you ask.
  */
-function AgentMarks({ lit }: { lit?: PluginId | null }) {
+function AgentMarks({ lit }: { lit: PluginId | null }) {
   return (
     <ul
       aria-label="Works with"
@@ -359,9 +333,7 @@ function AgentMarks({ lit }: { lit?: PluginId | null }) {
             aria-label={`${name}: set up Kokonut UI`}
             className={cn(
               "group relative flex size-9 items-center justify-center rounded-full transition-colors duration-150 ease-out hover:bg-black/[0.05] dark:hover:bg-white/[0.08]",
-              plugin &&
-                plugin === lit &&
-                "bg-black/[0.05] dark:bg-white/[0.08]",
+              plugin === lit && "bg-black/[0.05] dark:bg-white/[0.08]",
               FOCUS
             )}
             href="/docs/agents"
@@ -777,16 +749,7 @@ function pointHandlers(onPoint: () => void) {
  * The one place that says what the part in focus is and how to get it. Its
  * width springs to the new name; the text swaps through a short blur.
  */
-function Dock({
-  part,
-  shown,
-  news = false,
-}: {
-  part: Part;
-  shown: boolean;
-  /** Open on the plugin news instead of the part. */
-  news?: boolean;
-}) {
+function Dock({ part, shown }: { part: Part; shown: boolean }) {
   const { copied, copy } = useCopy();
   const command = installCommand(part.name);
   const hint = LIVE[part.name]?.hint;
@@ -809,95 +772,74 @@ function Dock({
         style={{ borderRadius: 999 }}
         transition={GLIDE}
       >
-        {news ? (
-          <motion.div
+        <motion.div
+          className="flex min-w-0 items-baseline gap-2.5 pr-2"
+          layout="position"
+          transition={GLIDE}
+        >
+          <motion.span
             animate={{ opacity: 1, filter: "blur(0px)" }}
-            className="flex items-center gap-1"
+            className="flex min-w-0 items-baseline gap-2.5 whitespace-nowrap"
             initial={{ opacity: 0, filter: "blur(4px)" }}
-            key="news"
-            layout="position"
+            key={part.name}
             transition={SWAP}
           >
-            <NewsDockBody />
-          </motion.div>
-        ) : (
-          <>
-            <motion.div
-              className="flex min-w-0 items-baseline gap-2.5 pr-2"
-              layout="position"
-              transition={GLIDE}
+            <span
+              className={cn("font-medium text-[14px] tracking-[-0.01em]", INK)}
             >
-              <motion.span
-                animate={{ opacity: 1, filter: "blur(0px)" }}
-                className="flex min-w-0 items-baseline gap-2.5 whitespace-nowrap"
-                initial={{ opacity: 0, filter: "blur(4px)" }}
-                key={part.name}
-                transition={SWAP}
+              {part.title}
+            </span>
+            {hint ? (
+              <span
+                className={cn("hidden truncate text-[13px] md:inline", SOFT)}
               >
-                <span
-                  className={cn(
-                    "font-medium text-[14px] tracking-[-0.01em]",
-                    INK
-                  )}
-                >
-                  {part.title}
-                </span>
-                {hint ? (
-                  <span
-                    className={cn(
-                      "hidden truncate text-[13px] md:inline",
-                      SOFT
-                    )}
-                  >
-                    {hint}
-                  </span>
-                ) : null}
-              </motion.span>
-            </motion.div>
-
-            <motion.button
-              aria-label={`Copy ${command}`}
-              className={cn(
-                "flex h-9 shrink-0 items-center gap-2.5 rounded-full bg-black/[0.04] px-3.5 text-[12.5px] text-black/70 hover:bg-black/[0.07] hover:text-black dark:bg-white/[0.06] dark:text-white/70 dark:hover:bg-white/[0.1] dark:hover:text-white",
-                EASE_COLORS,
-                FOCUS
-              )}
-              layout="position"
-              onClick={() => copy(command, part.title)}
-              transition={GLIDE}
-              type="button"
-            >
-              <span className="home-mono hidden lg:inline">
-                npx shadcn@latest add{" "}
-                <motion.span
-                  animate={{ opacity: 1, filter: "blur(0px)" }}
-                  className="inline-block"
-                  initial={{ opacity: 0, filter: "blur(4px)" }}
-                  key={part.name}
-                  transition={SWAP}
-                >
-                  @kokonutui/{part.name}
-                </motion.span>
+                {hint}
               </span>
-              <span className="lg:hidden">Install</span>
-              <CopyIconSwap copied={copied} />
-            </motion.button>
+            ) : null}
+          </motion.span>
+        </motion.div>
 
-            <motion.span layout="position" transition={GLIDE}>
-              <Link
-                aria-label={`${part.title} docs`}
-                className={cn(
-                  "flex size-9 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-black/80 dark:bg-white dark:text-black dark:hover:bg-white/85",
-                  EASE_COLORS,
-                  FOCUS
-                )}
-                href={part.url}
-              >
-                <ArrowUpRightIcon aria-hidden className="size-4" />
-              </Link>
+        <motion.button
+          aria-label={`Copy ${command}`}
+          className={cn(
+            "flex h-9 shrink-0 items-center gap-2.5 rounded-full bg-black/[0.04] px-3.5 text-[12.5px] text-black/70 hover:bg-black/[0.07] hover:text-black dark:bg-white/[0.06] dark:text-white/70 dark:hover:bg-white/[0.1] dark:hover:text-white",
+            EASE_COLORS,
+            FOCUS
+          )}
+          layout="position"
+          onClick={() => copy(command, part.title)}
+          transition={GLIDE}
+          type="button"
+        >
+          <span className="home-mono hidden lg:inline">
+            npx shadcn@latest add{" "}
+            <motion.span
+              animate={{ opacity: 1, filter: "blur(0px)" }}
+              className="inline-block"
+              initial={{ opacity: 0, filter: "blur(4px)" }}
+              key={part.name}
+              transition={SWAP}
+            >
+              @kokonutui/{part.name}
             </motion.span>
-          </>
-        )}
+          </span>
+          <span className="lg:hidden">Install</span>
+          <CopyIconSwap copied={copied} />
+        </motion.button>
+
+        <motion.span layout="position" transition={GLIDE}>
+          <Link
+            aria-label={`${part.title} docs`}
+            className={cn(
+              "flex size-9 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-black/80 dark:bg-white dark:text-black dark:hover:bg-white/85",
+              EASE_COLORS,
+              FOCUS
+            )}
+            href={part.url}
+          >
+            <ArrowUpRightIcon aria-hidden className="size-4" />
+          </Link>
+        </motion.span>
       </motion.div>
     </div>
   );
@@ -907,21 +849,12 @@ function Dock({
  * The dock waits until the page has moved past the headline, and leaves
  * before the closing section, which has its own ways in.
  */
-function useDockShown(early = false) {
+function useDockShown() {
   const [shown, setShown] = useState(false);
-  // Early, the dock rises once the hero has landed instead of on scroll.
-  const [landed, setLanded] = useState(!early);
-  useEffect(() => {
-    if (!early) {
-      return;
-    }
-    const timer = window.setTimeout(() => setLanded(true), 1100);
-    return () => window.clearTimeout(timer);
-  }, [early]);
   useEffect(() => {
     const update = () => {
       const closing = document.getElementById("closing");
-      const pastHero = early || window.scrollY > 160;
+      const pastHero = window.scrollY > 160;
       const closingTop =
         closing?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
       setShown(pastHero && closingTop > window.innerHeight * 0.85);
@@ -933,8 +866,8 @@ function useDockShown(early = false) {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [early]);
-  return shown && landed;
+  }, []);
+  return shown;
 }
 
 /* Closing -------------------------------------------------------------- */
