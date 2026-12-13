@@ -218,10 +218,10 @@ export const AGENT_ENDPOINTS = [
 // where the app installs from one, else a command, else a file or the URL.
 export const KOKONUT_MCP_URL = `${siteConfig.url}/mcp`;
 
-const CHATGPT_PLUGIN_URL =
+export const CHATGPT_PLUGIN_URL =
   "https://chatgpt.com/plugins/plugin_asdk_app_6b1576763e508191a4a5c6b1f6af6879";
 
-const CLAUDE_DIRECTORY_URL =
+export const CLAUDE_DIRECTORY_URL =
   "https://claude.ai/plugins/id/plugin_01LCnXTMXb4iAFR2ik4T6mVm";
 
 export type KokonutMcpInstall =

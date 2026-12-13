@@ -28,6 +28,7 @@ import {
   OpenAIMark,
 } from "./logos";
 import type { Part } from "./parts";
+import { type PluginId, PluginNews } from "./plugin-news";
 import { ProSection } from "./pro-section";
 import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
 
@@ -226,6 +227,7 @@ function Shelf({
 }
 
 function Hero({ children }: { children: ReactNode }) {
+  const [lit, setLit] = useState<PluginId | null>(null);
   return (
     <section
       aria-label="Kokonut UI"
@@ -258,18 +260,20 @@ function Hero({ children }: { children: ReactNode }) {
           .
         </span>
       </p>
-      <AgentMarks />
+      <AgentMarks lit={lit} />
+      <PluginNews onLight={setLit} />
       <div className="home-enter mt-7 flex justify-center" style={enter(2)}>
         <PushActions />
       </div>
+      {/* Above the shelf, so it's seen without scrolling. */}
+      <KeptFreeBy
+        className="home-enter mt-9"
+        placement="kept-free-by"
+        style={enter(3)}
+      />
       <div className="mt-14 flex w-full justify-center md:mt-10">
         {children}
       </div>
-      <KeptFreeBy
-        className="home-enter mt-20 md:mt-24"
-        placement="kept-free-by"
-        style={enter(5)}
-      />
     </section>
   );
 }
@@ -291,10 +295,21 @@ function InlineLink({ href, children }: { href: string; children: ReactNode }) {
 
 /** The agents people ask for components from, as their own marks (SVGL), in their own colours. */
 const MONO = "text-neutral-900 dark:text-white";
-const AGENTS = [
-  { name: "Claude Code", Mark: ClaudeMark, tone: "text-[#D97757]" },
+const AGENTS: {
+  name: string;
+  Mark: typeof ClaudeMark;
+  tone: string;
+  /** Its plugin, when the news line under the row names it. */
+  plugin?: PluginId;
+}[] = [
+  {
+    name: "Claude Code",
+    Mark: ClaudeMark,
+    tone: "text-[#D97757]",
+    plugin: "claude",
+  },
   { name: "Codex", Mark: CodexMark, tone: MONO },
-  { name: "ChatGPT", Mark: OpenAIMark, tone: MONO },
+  { name: "ChatGPT", Mark: OpenAIMark, tone: MONO, plugin: "chatgpt" },
   { name: "Cursor", Mark: CursorMark, tone: MONO },
   { name: "Grok Build", Mark: GrokMark, tone: MONO },
   { name: "Gemini", Mark: GeminiColorMark, tone: "" },
@@ -305,19 +320,20 @@ const AGENTS = [
  * at, a mark gets a soft round backing and its name rises in beneath it:
  * 150ms, from 2px below, so the row stays still until you ask.
  */
-function AgentMarks() {
+function AgentMarks({ lit }: { lit: PluginId | null }) {
   return (
     <ul
       aria-label="Works with"
       className="home-enter mt-6 flex items-center justify-center gap-1"
       style={enter(1)}
     >
-      {AGENTS.map(({ name, Mark, tone }) => (
+      {AGENTS.map(({ name, Mark, tone, plugin }) => (
         <li key={name}>
           <Link
             aria-label={`${name}: set up Kokonut UI`}
             className={cn(
               "group relative flex size-9 items-center justify-center rounded-full transition-colors duration-150 ease-out hover:bg-black/[0.05] dark:hover:bg-white/[0.08]",
+              plugin === lit && "bg-black/[0.05] dark:bg-white/[0.08]",
               FOCUS
             )}
             href="/docs/agents"
