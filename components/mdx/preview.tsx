@@ -1,6 +1,6 @@
 import { type ReactNode, Suspense } from "react";
 import Loader from "@/components/kokonutui/loader";
-import { CELL, LINE, META } from "@/components/landing/home/styles";
+import { CELL, LINE } from "@/components/landing/home/styles";
 import { cn } from "@/lib/utils";
 import { InstallBar } from "./install-bar";
 
@@ -32,8 +32,7 @@ const PRE_PATH = "@kokonutui";
 
 /**
  * A component page's plate, drawn like the homepage's: one hairline frame
- * with the install row on top, then the packages it brings, then the live
- * demo.
+ * with the install bar on top, then the live demo.
  */
 export function Preview({
   children,
@@ -46,28 +45,20 @@ export function Preview({
   actions,
 }: PreviewProps) {
   const name = link.split("/").at(-1) ?? link;
-  let spec: string | undefined;
-  if (part) {
-    spec = part.dependencies.length
-      ? part.dependencies.join(", ")
-      : "no extra packages";
-  }
 
   return (
     <figure
       className={cn("not-prose my-6 w-full border", LINE, CELL, className)}
     >
       <InstallBar
+        dependencies={part?.dependencies}
         name={name}
         prePath={PRE_PATH}
         showSource={!isBlock}
         source={part?.source}
       />
-      {spec || actions ? (
-        <div className="flex items-baseline justify-between gap-4 px-4 pt-3.5">
-          <span className={cn(META, "truncate")}>{spec}</span>
-          {actions}
-        </div>
+      {actions ? (
+        <div className="flex justify-end px-4 pt-3.5">{actions}</div>
       ) : null}
       {useIframe ? (
         <div className="relative h-[100dvh] w-full overflow-hidden">
