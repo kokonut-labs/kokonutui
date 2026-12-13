@@ -250,7 +250,7 @@ function Hero({ children }: { children: ReactNode }) {
         </span>{" "}
         <span className={SOFT}>
           Add one with the <InlineLink href="/docs">CLI</InlineLink>,{" "}
-          <InlineLink href="/docs/agents#connect-your-editor">MCP</InlineLink>{" "}
+          <InlineLink href="/docs/agents#kokonut-ui-mcp-server">MCP</InlineLink>{" "}
           or{" "}
           <InlineLink href="/docs/agents#ask-your-agent">
             ask your agent

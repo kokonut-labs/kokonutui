@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRightIcon } from "lucide-react";
-import { type ReactNode, type SVGProps, useState } from "react";
+import type { ReactNode, SVGProps } from "react";
 import { CopyIconSwap, useCopy } from "@/components/landing/home/client";
 import {
   ClaudeMark,
@@ -16,20 +16,12 @@ import {
   CELL,
   EASE_COLORS,
   FOCUS_INSET,
-  GRID,
   INK,
-  LINE,
   META,
   MONO,
   SOFT,
 } from "@/components/landing/home/styles";
-import {
-  CopyFile,
-  CopyRow,
-  Picker,
-  Plate,
-  TAB_SELECTED,
-} from "@/components/mdx/plate";
+import { Plate } from "@/components/mdx/plate";
 import {
   KOKONUT_MCP_CLIENTS,
   KOKONUT_MCP_URL,
@@ -59,11 +51,9 @@ function Mark({ id, className }: { id: KokonutMcpClient; className?: string }) {
 }
 
 const HOVER = "hover:bg-black/[0.02] dark:hover:bg-white/[0.03]";
-const ARROW =
-  "text-black/40 group-hover:text-black dark:text-white/40 dark:group-hover:text-white";
 
 /** The server URL, for any app not listed. The whole row copies. */
-function UrlRow({ label = "Server URL" }: { label?: string }) {
+function UrlRow({ label }: { label: string }) {
   const { copied, copy } = useCopy();
   return (
     <button
@@ -97,110 +87,6 @@ function UrlRow({ label = "Server URL" }: { label?: string }) {
     </button>
   );
 }
-
-/** A link out, the whole row clickable. */
-function LinkRow({ href, label }: { href: string; label: string }) {
-  const external = href.startsWith("http");
-  return (
-    <a
-      className={cn(
-        "group flex items-center justify-between gap-4 px-4 py-3 font-medium text-[14px]",
-        CELL,
-        INK,
-        HOVER,
-        EASE_COLORS,
-        FOCUS_INSET
-      )}
-      href={href}
-      rel={external ? "noreferrer" : undefined}
-      target={external ? "_blank" : undefined}
-    >
-      {label}
-      <ArrowUpRightIcon aria-hidden className={cn("size-3.5", ARROW)} />
-    </a>
-  );
-}
-
-/** The one thing to do in this app: a link, a command or a file. */
-function Install({ client }: { client: Client }) {
-  const { install } = client;
-  if (install.kind === "link") {
-    return <LinkRow href={install.href} label={install.label} />;
-  }
-  if (install.kind === "command") {
-    return <CopyRow value={install.command} />;
-  }
-  return <CopyFile content={install.content} file={install.file} />;
-}
-
-function Note({ children }: { children: ReactNode }) {
-  return (
-    <p className={cn("px-4 py-3 text-[13.5px] leading-relaxed", SOFT, CELL)}>
-      {children}
-    </p>
-  );
-}
-
-// A. Pick your app, get one action.
-
-/** App tabs with their marks, four a row (two on phones). */
-function AppTabs({
-  value,
-  onChange,
-}: {
-  value: KokonutMcpClient;
-  onChange: (id: KokonutMcpClient) => void;
-}) {
-  return (
-    <fieldset
-      className={cn("m-0 grid grid-cols-2 border-0 p-0 sm:grid-cols-4", GRID)}
-    >
-      <legend className="sr-only">Your app</legend>
-      {KOKONUT_MCP_CLIENTS.map((client) => {
-        const selected = client.id === value;
-        return (
-          <button
-            aria-pressed={selected}
-            className={cn(
-              "flex h-11 items-center gap-2.5 px-3.5 text-left text-[13.5px]",
-              CELL,
-              selected
-                ? TAB_SELECTED
-                : cn(
-                    "text-black/60 hover:text-black dark:text-white/60 dark:hover:text-white",
-                    HOVER
-                  ),
-              EASE_COLORS,
-              FOCUS_INSET
-            )}
-            key={client.id}
-            onClick={() => onChange(client.id)}
-            type="button"
-          >
-            <Mark className="size-4" id={client.id} />
-            {client.label}
-          </button>
-        );
-      })}
-    </fieldset>
-  );
-}
-
-function TabsProposal() {
-  const [id, setId] = useState<KokonutMcpClient>("claude");
-  const client =
-    KOKONUT_MCP_CLIENTS.find((c) => c.id === id) ?? KOKONUT_MCP_CLIENTS[0];
-  return (
-    <Plate>
-      <AppTabs onChange={setId} value={id} />
-      <Install client={client} />
-      <Note>{client.note}</Note>
-      <UrlRow label="Other apps" />
-    </Plate>
-  );
-}
-
-// B. Every app on one list, one row each.
 
 /** What the row says it will do, on the right. */
 const ROW_ACTION = {
@@ -294,7 +180,12 @@ function ListRow({ client }: { client: Client }) {
   );
 }
 
-function ListProposal() {
+/**
+ * Kokonut UI's MCP server, one row per app: a link where the app installs
+ * from one, else the command or the config file to copy. The last row is the
+ * bare URL, for any app not listed.
+ */
+export function KokonutMcp() {
   return (
     <Plate>
       {KOKONUT_MCP_CLIENTS.map((client) => (
@@ -302,176 +193,5 @@ function ListProposal() {
       ))}
       <UrlRow label="Any other app" />
     </Plate>
-  );
-}
-
-// C. Grouped by effort: a click, a command, or the URL.
-
-const ONE_CLICK = KOKONUT_MCP_CLIENTS.filter(
-  (c) => c.install.kind === "link" && c.id !== "chatgpt"
-);
-const ONE_COMMAND = KOKONUT_MCP_CLIENTS.filter(
-  (c) => c.install.kind === "command"
-);
-
-function Group({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className={cn("grid grid-cols-1", GRID)}>
-      <p className={cn(META, "px-4 pt-3.5 pb-2", CELL)}>{title}</p>
-      {children}
-    </div>
-  );
-}
-
-function EffortProposal() {
-  const [command, setCommand] = useState<KokonutMcpClient>("claude-code");
-  const picked = ONE_COMMAND.find((c) => c.id === command) ?? ONE_COMMAND[0];
-  const chatgpt = KOKONUT_MCP_CLIENTS.find((c) => c.id === "chatgpt");
-  const windsurf = KOKONUT_MCP_CLIENTS.find((c) => c.id === "windsurf");
-  return (
-    <Plate>
-      <Group title="One click">
-        <div className={cn("grid grid-cols-1 sm:grid-cols-3", GRID)}>
-          {ONE_CLICK.map((client) =>
-            client.install.kind === "link" ? (
-              <a
-                className={cn(
-                  "group flex items-center justify-between gap-3 px-4 py-4",
-                  CELL,
-                  HOVER,
-                  EASE_COLORS,
-                  FOCUS_INSET
-                )}
-                href={client.install.href}
-                key={client.id}
-                rel={
-                  client.install.href.startsWith("http")
-                    ? "noreferrer"
-                    : undefined
-                }
-                target={
-                  client.install.href.startsWith("http") ? "_blank" : undefined
-                }
-              >
-                <span
-                  className={cn(
-                    "flex items-center gap-2.5 font-medium text-[14px]",
-                    INK
-                  )}
-                >
-                  <Mark className="size-5" id={client.id} />
-                  {client.label}
-                </span>
-                <ArrowUpRightIcon
-                  aria-hidden
-                  className={cn("size-3.5", ARROW)}
-                />
-              </a>
-            ) : null
-          )}
-        </div>
-      </Group>
-      <Group title="One command">
-        <Picker
-          label="Your agent"
-          onChange={setCommand}
-          options={ONE_COMMAND.map((c) => ({
-            id: c.id,
-            label: (
-              <>
-                <Mark className="size-3.5" id={c.id} />
-                <span className="font-sans text-[13px]">{c.label}</span>
-              </>
-            ),
-          }))}
-          value={picked.id}
-        />
-        {picked.install.kind === "command" ? (
-          <CopyRow value={picked.install.command} />
-        ) : null}
-      </Group>
-      <Group title="Paste the URL">
-        <UrlRow />
-        {chatgpt ? (
-          <a
-            className={cn(
-              "group flex items-start justify-between gap-4 px-4 py-3",
-              CELL,
-              HOVER,
-              EASE_COLORS,
-              FOCUS_INSET
-            )}
-            href={
-              chatgpt.install.kind === "link" ? chatgpt.install.href : undefined
-            }
-            rel="noreferrer"
-            target="_blank"
-          >
-            <span className="flex items-start gap-2.5">
-              <Mark className="mt-0.5 size-4" id="chatgpt" />
-              <span className="flex flex-col gap-0.5">
-                <span className={cn("text-[14px]", INK)}>ChatGPT</span>
-                <span className={cn("text-[13.5px] leading-relaxed", SOFT)}>
-                  {chatgpt.note}
-                </span>
-              </span>
-            </span>
-            <ArrowUpRightIcon
-              aria-hidden
-              className={cn("mt-1 size-3.5 shrink-0", ARROW)}
-            />
-          </a>
-        ) : null}
-        {windsurf?.install.kind === "file" ? (
-          <CopyFile
-            content={windsurf.install.content}
-            file={
-              <>
-                <Mark className="size-3.5" id="windsurf" />
-                <span className="font-sans text-[13px] text-black dark:text-white">
-                  Windsurf
-                </span>
-                {windsurf.install.file}
-              </>
-            }
-          />
-        ) : null}
-      </Group>
-    </Plate>
-  );
-}
-
-// Prototype only: the three layouts behind one switch, to compare on the
-// page. The one picked stays and the switch goes.
-
-const PROPOSALS = [
-  { id: "a", label: "A · Tabs", View: TabsProposal },
-  { id: "b", label: "B · List", View: ListProposal },
-  { id: "c", label: "C · By effort", View: EffortProposal },
-] as const;
-
-type ProposalId = (typeof PROPOSALS)[number]["id"];
-
-export function KokonutMcp() {
-  const [proposal, setProposal] = useState<ProposalId>("a");
-  const { View } = PROPOSALS.find((p) => p.id === proposal) ?? PROPOSALS[0];
-  return (
-    <>
-      <div
-        className={cn(
-          "not-prose mt-6 -mb-3 flex w-fit items-stretch border border-dashed",
-          LINE
-        )}
-      >
-        <span className={cn(META, "flex items-center px-3")}>Proposal</span>
-        <Picker
-          label="Proposal"
-          onChange={setProposal}
-          options={PROPOSALS}
-          value={proposal}
-        />
-      </div>
-      <View />
-    </>
   );
 }
