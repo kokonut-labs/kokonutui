@@ -25,7 +25,7 @@ import {
   Note,
   SetupChoice,
 } from "@/components/mdx/docs-blocks";
-import { KokonutMcp } from "@/components/mdx/kokonut-mcp";
+import { AgentsLink, KokonutMcp } from "@/components/mdx/kokonut-mcp";
 import { Preview, type PreviewProps } from "@/components/mdx/preview";
 import { PreviewClient } from "@/components/mdx/preview-client";
 import PreviewTemplate from "@/components/mdx/preview-template";
@@ -258,6 +258,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
             a: createRelativeLink(source, page),
             pre: DocsPre,
             AgentEndpoints,
+            AgentsLink,
             AgentPrompts,
             AgentRules,
             CategoryIndex,

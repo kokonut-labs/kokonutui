@@ -30,6 +30,7 @@ const llmsOptions: LLMsOptions = {
     "Note",
     "McpSetup",
     "KokonutMcp",
+    "AgentsLink",
     "AgentRules",
     "AgentPrompts",
     "AgentEndpoints",

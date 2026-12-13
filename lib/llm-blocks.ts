@@ -94,6 +94,9 @@ const kokonutMcp: Renderer = () =>
     "",
   ].join("\n");
 
+const agentsLink: Renderer = () =>
+  `To install with your agent (Claude, ChatGPT, Cursor, VS Code, Codex and more), connect the Kokonut UI MCP server: ${siteConfig.url}/docs/agents\n`;
+
 const agentRules: Renderer = () =>
   MCP_CLIENTS.map(({ id, label }) => {
     const rules = AGENT_RULES[id];
@@ -210,6 +213,7 @@ export const BLOCK_RENDERERS: Record<string, Renderer> = {
   Note: note,
   McpSetup: mcpSetup,
   KokonutMcp: kokonutMcp,
+  AgentsLink: agentsLink,
   AgentRules: agentRules,
   AgentPrompts: agentPrompts,
   AgentEndpoints: agentEndpoints,

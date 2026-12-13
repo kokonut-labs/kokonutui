@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRightIcon } from "lucide-react";
+import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 import type { ReactNode, SVGProps } from "react";
 import { CopyIconSwap, useCopy } from "@/components/landing/home/client";
 import {
@@ -192,6 +192,52 @@ export function KokonutMcp() {
         <ListRow client={client} key={client.id} />
       ))}
       <UrlRow label="Any other app" />
+    </Plate>
+  );
+}
+
+/** The apps shown on the link to the Agents page, one of each brand. */
+const LINK_MARKS: KokonutMcpClient[] = [
+  "claude",
+  "chatgpt",
+  "cursor",
+  "vscode",
+  "windsurf",
+  "gemini",
+];
+
+/** A row on the Installation page that sends agent users to the Agents page. */
+export function AgentsLink() {
+  return (
+    <Plate>
+      <a
+        className={cn(
+          "group flex items-center justify-between gap-4 px-4 py-3.5",
+          CELL,
+          HOVER,
+          EASE_COLORS,
+          FOCUS_INSET
+        )}
+        href="/docs/agents"
+      >
+        <span className="flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
+          <span aria-hidden className="flex items-center gap-2">
+            {LINK_MARKS.map((id) => (
+              <Mark className="size-4" id={id} key={id} />
+            ))}
+          </span>
+          <span className="text-[14px] leading-snug">
+            <span className={cn("font-medium", INK)}>
+              Install with your agent
+            </span>
+            <span className={SOFT}> in Claude, ChatGPT, Cursor and more</span>
+          </span>
+        </span>
+        <ArrowRightIcon
+          aria-hidden
+          className="size-4 shrink-0 text-black/40 group-hover:text-black dark:text-white/40 dark:group-hover:text-white"
+        />
+      </a>
     </Plate>
   );
 }
