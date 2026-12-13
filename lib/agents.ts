@@ -213,3 +213,106 @@ export const AGENT_ENDPOINTS = [
       "One component's registry item, the file the CLI and the MCP server install from.",
   },
 ] as const;
+
+// Kokonut UI's own MCP server, and the one way to add it in each app: a link
+// where the app installs from one, else a command, else a file or the URL.
+export const KOKONUT_MCP_URL = `${siteConfig.url}/mcp`;
+
+const CLAUDE_DIRECTORY_URL =
+  "https://claude.ai/plugins/id/plugin_01LCnXTMXb4iAFR2ik4T6mVm";
+
+export type KokonutMcpInstall =
+  | { kind: "link"; label: string; href: string }
+  | { kind: "command"; command: string }
+  | { kind: "file"; file: string; content: string };
+
+export const KOKONUT_MCP_CLIENTS = [
+  {
+    id: "claude",
+    label: "Claude",
+    install: {
+      kind: "link",
+      label: "Add to Claude",
+      href: CLAUDE_DIRECTORY_URL,
+    },
+    note: "Web, desktop and mobile, with the skill included.",
+  },
+  {
+    id: "claude-code",
+    label: "Claude Code",
+    install: {
+      kind: "command",
+      command: `claude mcp add --transport http kokonutui ${KOKONUT_MCP_URL}`,
+    },
+    note: "Run it in your project, then /mcp to check it is connected.",
+  },
+  {
+    id: "cursor",
+    label: "Cursor",
+    install: {
+      kind: "link",
+      label: "Add to Cursor",
+      href: `cursor://anysphere.cursor-deeplink/mcp/install?name=kokonutui&config=${btoa(JSON.stringify({ url: KOKONUT_MCP_URL }))}`,
+    },
+    note: "Cursor opens and asks you to confirm.",
+  },
+  {
+    id: "vscode",
+    label: "VS Code",
+    install: {
+      kind: "link",
+      label: "Add to VS Code",
+      href: `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: "kokonutui", type: "http", url: KOKONUT_MCP_URL }))}`,
+    },
+    note: "VS Code opens and asks you to confirm.",
+  },
+  {
+    id: "chatgpt",
+    label: "ChatGPT",
+    install: {
+      kind: "link",
+      label: "Open ChatGPT Plugins",
+      href: "https://chatgpt.com/plugins",
+    },
+    note: "Click +, Add custom MCP server, paste the URL, no auth.",
+  },
+  {
+    id: "codex",
+    label: "Codex",
+    install: {
+      kind: "command",
+      command: `codex mcp add kokonutui --url ${KOKONUT_MCP_URL}`,
+    },
+    note: "Saved to ~/.codex/config.toml, so every project gets it.",
+  },
+  {
+    id: "windsurf",
+    label: "Windsurf",
+    install: {
+      kind: "file",
+      file: "~/.codeium/windsurf/mcp_config.json",
+      content: `{
+  "mcpServers": {
+    "kokonutui": { "serverUrl": "${KOKONUT_MCP_URL}" }
+  }
+}`,
+    },
+    note: "Then refresh the server list in Windsurf's MCP settings.",
+  },
+  {
+    id: "gemini",
+    label: "Gemini CLI",
+    install: {
+      kind: "command",
+      command: `gemini mcp add --transport http kokonutui ${KOKONUT_MCP_URL}`,
+    },
+    note: "Run it in your project, then /mcp to check it is connected.",
+  },
+] as const satisfies readonly {
+  id: string;
+  label: string;
+  install: KokonutMcpInstall;
+  note: string;
+}[];
+
+export type KokonutMcpClient = (typeof KOKONUT_MCP_CLIENTS)[number]["id"];
