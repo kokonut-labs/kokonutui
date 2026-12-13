@@ -16,7 +16,7 @@ const SLASHES = /^\/|\/$/g;
 const OPEN_IN: Record<string, string> = {
   "claude.ai": "Claude",
   "chatgpt.com": "ChatGPT",
-  "cursor.com": "Cursor",
+  "grok.com": "Grok",
   "v0.dev": "v0",
 };
 
@@ -63,7 +63,7 @@ export function trackCopy(text?: string) {
 
 /**
  * Report a followed link when it leads to Pro, Postrippl, the GitHub repo, an
- * app that uses a component, or an AI tool from the Open in menu. Any other link is
+ * app that uses a component, or an AI tool from the Open in row. Any other link is
  * left alone.
  */
 export function trackLink(href: string) {
