@@ -154,8 +154,11 @@ export function McpSetup() {
  */
 export function SetupChoice({
   manual = "#add-the-registry",
+  steps = "Two commands and one line in components.json.",
 }: {
   manual?: string;
+  /** What the steps below come to, in one line. */
+  steps?: string;
 }) {
   const { copied, copy } = useCopy();
   return (
@@ -217,7 +220,7 @@ export function SetupChoice({
             Follow the steps
           </span>
           <span className={cn("text-[14px] leading-relaxed", SOFT)}>
-            Two commands and one line in components.json.
+            {steps}
           </span>
         </span>
         <ArrowDownIcon
