@@ -197,8 +197,7 @@ export function setupSteps({
   const steps = [
     `The project needs React 19, Tailwind CSS v4 and the \`@/\` import alias. If any is missing, follow ${docs} up to \`shadcn init\`.${newApp ? ` No app yet? This creates one with all three:\n${indent(newApp)}` : ""}`,
     `If the project has no components.json, run:\n${indent(run("shadcn@latest init"))}`,
-    `Add the registry to components.json, keeping any registries already there:\n   "registries": { "@kokonutui": "${siteConfig.url}/r/{name}.json" }`,
-    `Install the cn helper the components use:\n${indent(run(`shadcn@latest add ${siteConfig.url}/r/utils.json`))}`,
+    `Install the cn helper the components use. This also adds the @kokonutui registry to components.json, because shadcn finds it in its registry directory:\n${indent(run("shadcn@latest add @kokonutui/utils"))}\n   If shadcn says @kokonutui is unknown, add it to components.json yourself, keeping any registries already there, and run the command again:\n   "registries": { "@kokonutui": "${siteConfig.url}/r/{name}.json" }`,
     ...(connectMcp
       ? [
           `Connect the Kokonut UI MCP server (${KOKONUT_MCP_URL}, Streamable HTTP, no authentication) to the client you are running in. It searches the components and ships a skill for installing them. In Claude Code:

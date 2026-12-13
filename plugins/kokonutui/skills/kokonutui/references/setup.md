@@ -6,11 +6,11 @@ Kokonut UI (https://kokonutui.com) is a shadcn/ui component registry. You are an
    npx shadcn@latest init -t <next|vite|react-router|astro|start>
 2. If the project has no components.json, run:
    npx shadcn@latest init
-3. Add the registry to components.json, keeping any registries already there:
+3. Install the cn helper the components use. This also adds the @kokonutui registry to components.json, because shadcn finds it in its registry directory:
+   npx shadcn@latest add @kokonutui/utils
+   If shadcn says @kokonutui is unknown, add it to components.json yourself, keeping any registries already there, and run the command again:
    "registries": { "@kokonutui": "https://kokonutui.com/r/{name}.json" }
-4. Install the cn helper the components use:
-   npx shadcn@latest add https://kokonutui.com/r/utils.json
-5. Add the rules below to the project's agent instructions file: CLAUDE.md, AGENTS.md, .cursor/rules/kokonutui.mdc or .github/copilot-instructions.md, whichever the project already uses. Create AGENTS.md if there is none.
+4. Add the rules below to the project's agent instructions file: CLAUDE.md, AGENTS.md, .cursor/rules/kokonutui.mdc or .github/copilot-instructions.md, whichever the project already uses. Create AGENTS.md if there is none.
 
    # Kokonut UI
 
