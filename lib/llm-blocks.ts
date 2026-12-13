@@ -5,6 +5,8 @@ import {
   AGENT_ENDPOINTS,
   AGENT_PROMPTS,
   AGENT_RULES,
+  KOKONUT_MCP_CLIENTS,
+  KOKONUT_MCP_URL,
   MCP_CLIENTS,
   MCP_SETUP,
   mcpInit,
@@ -68,6 +70,32 @@ const mcpSetup: Renderer = () =>
       "",
     ].join("\n");
   }).join("\n");
+
+const installLine = ({
+  install,
+}: (typeof KOKONUT_MCP_CLIENTS)[number]): string => {
+  if (install.kind === "link") {
+    return `[${install.label}](${install.href})`;
+  }
+  if (install.kind === "command") {
+    return `\`${install.command}\``;
+  }
+  return `add to \`${install.file}\`: \`${install.content.replace(/\s+/g, " ")}\``;
+};
+
+const kokonutMcp: Renderer = () =>
+  [
+    `Server URL: \`${KOKONUT_MCP_URL}\` (Streamable HTTP, no authentication). Any app that takes a remote MCP server URL works.`,
+    "",
+    ...KOKONUT_MCP_CLIENTS.map(
+      (client) =>
+        `- **${client.label}**: ${installLine(client)}. ${client.note}`
+    ),
+    "",
+  ].join("\n");
+
+const agentsLink: Renderer = () =>
+  `To install with your agent (Claude, ChatGPT, Cursor, VS Code, Codex and more), connect the Kokonut UI MCP server: ${siteConfig.url}/docs/agents\n`;
 
 const agentRules: Renderer = () =>
   MCP_CLIENTS.map(({ id, label }) => {
@@ -184,6 +212,8 @@ export const BLOCK_RENDERERS: Record<string, Renderer> = {
   Command: command,
   Note: note,
   McpSetup: mcpSetup,
+  KokonutMcp: kokonutMcp,
+  AgentsLink: agentsLink,
   AgentRules: agentRules,
   AgentPrompts: agentPrompts,
   AgentEndpoints: agentEndpoints,
