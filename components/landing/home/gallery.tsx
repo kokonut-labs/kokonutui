@@ -32,26 +32,28 @@ import { ProSection } from "./pro-section";
 import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
 
 /**
- * A calmer homepage: one headline, one live part under it, then a quiet
- * gallery of live parts with no chrome on them. Only two things on the page
- * move on their own: a focus frame that glides to the part you point at, and
- * a dock at the bottom that names it and holds its install command. Every
+ * A calmer homepage: one headline, a short thread of live parts under it,
+ * then a quiet gallery of live parts with no chrome on them. Only two things
+ * on the page move on their own: a focus dot that glides to the part you
+ * point at, and a dock at the bottom that names it and holds its install command. Every
  * label, code and copy button the catalog puts on each part lives there
  * instead, once.
  */
 
-/** The part under the headline. AI leads. */
-const EXHIBIT = "ai-composer";
-
 /**
- * Two smaller parts either side of it on wide screens, so the first screen
- * already shows there's more without asking for more attention: a now
- * playing card and a voice input, each at its own size.
+ * Under the headline, one column reads like an agent thread: the tools it
+ * ran, the words it weighed, then the composer to answer it. AI leads, and
+ * the composer, the one you can type in, comes last. `room` is the height
+ * (px) that shows each part at its own size.
  */
-const SIDES = [
-  { name: "now-playing", room: 264 },
-  { name: "ai-voice", room: 200 },
+const THREAD = [
+  { name: "ai-tool-calls", room: 220 },
+  { name: "ai-token-alternatives", room: 270 },
+  { name: "ai-composer", room: 191 },
 ];
+
+/** The part the dock names before you point at anything. */
+const EXHIBIT = "ai-composer";
 
 /**
  * The gallery as three columns, AI and UI taking turns down each one. `room`
@@ -62,13 +64,13 @@ const COLUMNS: { name: string; room: number }[][] = [
   [
     { name: "ai-checkout", room: 440 },
     { name: "spending-ring", room: 430 },
-    { name: "ai-token-alternatives", room: 270 },
-    { name: "smooth-tab", room: 280 },
     { name: "ai-schedule", room: 480 },
+    { name: "now-playing", room: 264 },
+    { name: "smooth-tab", room: 280 },
   ],
   [
     { name: "receipt-printer", room: 490 },
-    { name: "ai-tool-calls", room: 220 },
+    { name: "ai-voice", room: 200 },
     { name: "metric-card", room: 470 },
     { name: "ai-handoff", room: 260 },
     { name: "liquid-slider", room: 370 },
@@ -95,42 +97,14 @@ const SWAP: Transition = { duration: 0.18, ease: [0.23, 1, 0.32, 1] };
 type PickPart = (name: string) => Part | undefined;
 
 // The hero's parts start loading with the page instead of after it has
-// hydrated, so they're ready about when the headline lands. The sides only
-// show from lg up, so phones never fetch them.
+// hydrated, so they're ready about when the headline lands.
 if (typeof window !== "undefined") {
-  LIVE[EXHIBIT]?.preload();
-  if (window.matchMedia("(min-width: 1024px)").matches) {
-    for (const side of SIDES) {
-      LIVE[side.name]?.preload();
-    }
+  for (const item of THREAD) {
+    LIVE[item.name]?.preload();
   }
 }
 
-/**
- * How the hero arrives (prototypes; the homepage keeps the default). The
- * words land as they do now; each one adds one small detail after:
- * `fullstop` drops the headline's full stop down to the composer as the
- * focus dot, `keys` has the push keys and the composer's key caps press
- * themselves once, `dock` raises the install dock as the composer lands.
- */
-export type Arrival = "fullstop" | "keys" | "dock";
-
-/** What a prototype hero row gets: the parts, and a way to name one in the dock. */
-export interface HeroRowProps {
-  pick: PickPart;
-  point: (name: string) => void;
-}
-
-export function Gallery({
-  parts,
-  arrival,
-  heroRow,
-}: {
-  parts: Part[];
-  arrival?: Arrival;
-  /** Replaces the composer and its two sides (prototypes). */
-  heroRow?: (props: HeroRowProps) => ReactNode;
-}) {
+export function Gallery({ parts }: { parts: Part[] }) {
   const byName = new Map(parts.map((p) => [p.name, p]));
   const pick: PickPart = (name) => {
     const part = byName.get(name);
@@ -143,9 +117,9 @@ export function Gallery({
       return part ? [{ ...item, part }] : [];
     })
   );
-  const sides = SIDES.flatMap((side) => {
-    const part = pick(side.name);
-    return part ? [{ ...side, part }] : [];
+  const thread = THREAD.flatMap((item) => {
+    const part = pick(item.name);
+    return part ? [{ ...item, part }] : [];
   });
   const categories = categoriesOf(parts);
 
@@ -153,20 +127,7 @@ export function Gallery({
   // stays clean, and the dock starts on the composer.
   const [active, setActive] = useState("");
   const activePart = byName.get(active) ?? exhibit;
-  const [stopDropped, setStopDropped] = useState(false);
-  const [dockIntro, setDockIntro] = useState(false);
-  const dockShown = useDockShown(dockIntro);
-  const onExhibitLanded = () => {
-    if (arrival === "fullstop") {
-      window.setTimeout(() => {
-        setStopDropped(true);
-        setActive(EXHIBIT);
-      }, 420);
-    } else if (arrival === "dock") {
-      window.setTimeout(() => setDockIntro(true), 450);
-    }
-  };
-  const dotOn = (name: string) => arrival === "fullstop" && active === name;
+  const dockShown = useDockShown();
 
   if (!exhibit) {
     return null;
@@ -175,35 +136,19 @@ export function Gallery({
   return (
     <MotionConfig reducedMotion="user">
       <div className="mx-auto w-full max-w-[1320px] px-5 pb-24 sm:px-8">
-        <Hero
-          arrival={arrival}
-          center={
+        <Hero>
+          {thread.map((item, i) => (
             <Exhibit
-              active={dotOn(EXHIBIT)}
-              demoKeys={arrival === "keys"}
-              hints
-              note
-              onLanded={onExhibitLanded}
-              onPoint={() => setActive(EXHIBIT)}
-              order={0}
-              part={exhibit}
-              room={191}
-            />
-          }
-          row={heroRow?.({ pick, point: setActive })}
-          sides={sides.map((side) => (
-            <Exhibit
-              active={dotOn(side.name)}
-              className="w-[280px]"
-              key={side.name}
-              onPoint={() => setActive(side.name)}
-              order={1}
-              part={side.part}
-              room={side.room}
+              hints={item.name === EXHIBIT}
+              key={item.name}
+              note={item.name === EXHIBIT}
+              onPoint={() => setActive(item.name)}
+              order={i}
+              part={item.part}
+              room={item.room}
             />
           ))}
-          stopDropped={stopDropped}
-        />
+        </Hero>
 
         <section aria-label="Live components" className="pt-28 md:pt-40">
           <p
@@ -233,25 +178,11 @@ export function Gallery({
 
 /* Hero ----------------------------------------------------------------- */
 
-function Hero({
-  center,
-  sides,
-  row,
-  arrival,
-  stopDropped,
-}: {
-  center: ReactNode;
-  sides: ReactNode[];
-  row?: ReactNode;
-  arrival?: Arrival;
-  stopDropped: boolean;
-}) {
-  const [left, right] = sides;
+function Hero({ children }: { children: ReactNode }) {
   return (
     <section
       aria-label="Kokonut UI"
       className="flex flex-col items-center pt-14 text-center md:pt-16"
-      data-arrival={arrival}
     >
       <h1
         className={cn(
@@ -261,8 +192,7 @@ function Hero({
         style={enter(0)}
       >
         UI and AI components <br className="hidden sm:block" />
-        that feel right
-        <FullStop dropped={stopDropped} dropping={arrival === "fullstop"} />
+        that feel right.
       </h1>
       <p
         className="home-enter mt-6 max-w-[560px] text-pretty text-[17px] leading-[1.5] tracking-[-0.01em] sm:text-[19px]"
@@ -285,48 +215,16 @@ function Hero({
       <div className="home-enter mt-7 flex justify-center" style={enter(2)}>
         <PushActions />
       </div>
-      {row ? (
-        <div className="mt-14 flex w-full justify-center md:mt-10">{row}</div>
-      ) : (
-        // Below lg the sides stay hidden, so they never load on phones.
-        <div className="mt-14 grid w-full grid-cols-1 items-end justify-items-center gap-14 md:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,576px)_minmax(0,1fr)] xl:gap-16">
-          <div className="hidden justify-self-end lg:block">{left}</div>
-          <div className="w-full max-w-[576px]">{center}</div>
-          <div className="hidden justify-self-start lg:block">{right}</div>
-        </div>
-      )}
+      {/* gap-14 leaves room for the note that sits above the composer. */}
+      <div className="mt-14 flex w-full max-w-[576px] flex-col gap-14 md:mt-10">
+        {children}
+      </div>
       <KeptFreeBy
         className="home-enter mt-20 md:mt-24"
         placement="kept-free-by"
         style={enter(5)}
       />
     </section>
-  );
-}
-
-/**
- * The headline's full stop. In the `fullstop` arrival it is the focus dot,
- * waiting to drop to the composer's name; once it has, the line ends there.
- */
-function FullStop({
-  dropping,
-  dropped,
-}: {
-  dropping: boolean;
-  dropped: boolean;
-}) {
-  if (!dropping) {
-    return ".";
-  }
-  if (dropped) {
-    return null;
-  }
-  return (
-    <motion.span
-      aria-hidden
-      className="ml-[0.03em] inline-block size-[0.13em] rounded-full bg-current"
-      layoutId="focus-dot"
-    />
   );
 }
 
@@ -400,17 +298,13 @@ function AgentMarks() {
  * below moves, and the figure only enters once the part is there: the part
  * and its caption arrive together instead of a caption under a gap.
  */
-export function Exhibit({
+function Exhibit({
   part,
   onPoint,
   room,
   order,
-  active,
-  onLanded,
-  demoKeys = false,
   hints = false,
   note = false,
-  className,
 }: {
   part: Part;
   onPoint: () => void;
@@ -418,30 +312,19 @@ export function Exhibit({
   room: number;
   /** Its step in the hero's entrance, once loaded. */
   order: number;
-  /** Shows the focus dot beside its name. */
-  active?: boolean;
-  /** Called once its part has loaded. */
-  onLanded?: () => void;
-  /** Presses its key caps once, @ then Enter, after it lands. */
-  demoKeys?: boolean;
   /** Key caps under it that press down with the keys you type in it. */
   hints?: boolean;
   /** A small drawn note above it, saying it's live. */
   note?: boolean;
-  className?: string;
 }) {
   const { ref, near } = useNearViewport<HTMLDivElement>();
   const { Component: Demo } = LIVE[part.name];
   const figure = useRef<HTMLElement>(null);
-  const { pressed, press } = usePressedKey(figure, hints);
+  const pressed = usePressedKey(figure, hints);
   const [landed, setLanded] = useState(false);
   return (
     <figure
-      className={cn(
-        "relative text-left",
-        landed ? "home-enter" : "opacity-0",
-        className
-      )}
+      className={cn("relative text-left", landed ? "home-enter" : "opacity-0")}
       ref={figure}
       style={enter(order)}
       {...pointHandlers(onPoint)}
@@ -455,21 +338,11 @@ export function Exhibit({
         {near ? (
           <Suspense fallback={null}>
             <Demo />
-            <OnLanded
-              onLanded={() => {
-                setLanded(true);
-                onLanded?.();
-                if (demoKeys) {
-                  window.setTimeout(() => press("@"), 700);
-                  window.setTimeout(() => press("Enter"), 1100);
-                }
-              }}
-            />
+            <OnLanded onLanded={() => setLanded(true)} />
           </Suspense>
         ) : null}
       </div>
       <Caption
-        active={active}
         aside={hints ? <KeyHints pressed={pressed} /> : undefined}
         part={part}
       />
@@ -528,13 +401,6 @@ function KeyCap({ children, down }: { children: ReactNode; down: boolean }) {
  */
 function usePressedKey(scope: RefObject<HTMLElement | null>, on: boolean) {
   const [pressed, setPressed] = useState<string | null>(null);
-  const release = useRef<number | undefined>(undefined);
-  /** Presses a cap from code, held a little longer than a typed key. */
-  const press = useCallback((key: string) => {
-    setPressed(key);
-    window.clearTimeout(release.current);
-    release.current = window.setTimeout(() => setPressed(null), 220);
-  }, []);
   useEffect(() => {
     const el = scope.current;
     if (!(el && on)) {
@@ -556,7 +422,7 @@ function usePressedKey(scope: RefObject<HTMLElement | null>, on: boolean) {
       window.clearTimeout(timer);
     };
   }, [scope, on]);
-  return { pressed, press };
+  return pressed;
 }
 
 /**
@@ -602,13 +468,12 @@ function PushActions() {
   const mod = useModKey();
   return (
     <div className="flex flex-wrap items-center justify-center gap-3 pb-1">
-      <Link className={cn(PUSH, PUSH_INK)} data-push="ink" href="/docs">
+      <Link className={cn(PUSH, PUSH_INK)} href="/docs">
         Browse components
       </Link>
       {/* data-search-intent: pointing at it starts loading the search code. */}
       <button
         className={cn(PUSH, PUSH_SOFT, "gap-3 pr-3.5")}
-        data-push="soft"
         data-search-intent
         onClick={() => setOpenSearch(true)}
         type="button"
@@ -922,12 +787,12 @@ function Dock({ part, shown }: { part: Part; shown: boolean }) {
  * The dock waits until the page has moved past the headline, and leaves
  * before the closing section, which has its own ways in.
  */
-function useDockShown(intro = false) {
+function useDockShown() {
   const [shown, setShown] = useState(false);
   useEffect(() => {
     const update = () => {
       const closing = document.getElementById("closing");
-      const pastHero = intro || window.scrollY > 160;
+      const pastHero = window.scrollY > 160;
       const closingTop =
         closing?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
       setShown(pastHero && closingTop > window.innerHeight * 0.85);
@@ -939,7 +804,7 @@ function useDockShown(intro = false) {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [intro]);
+  }, []);
   return shown;
 }
 
