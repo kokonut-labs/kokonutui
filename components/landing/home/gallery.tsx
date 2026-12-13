@@ -32,25 +32,31 @@ import { ProSection } from "./pro-section";
 import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
 
 /**
- * A calmer homepage: one headline, one live part under it, then a quiet
- * gallery of live parts with no chrome on them. Only two things on the page
- * move on their own: a focus frame that glides to the part you point at, and
- * a dock at the bottom that names it and holds its install command. Every
- * label, code and copy button the catalog puts on each part lives there
- * instead, once.
+ * A calmer homepage: one headline, a shelf of live parts under it, then a
+ * quiet gallery of live parts with no chrome on them. Only two things on the
+ * page move on their own: a focus dot that glides to the part you point at,
+ * and a dock at the bottom that names it and holds its install command.
+ * Every label, code and copy button the catalog puts on each part lives
+ * there instead, once.
  */
 
-/** The part under the headline. AI leads. */
+/** The part under the headline, and the one the dock names first. */
 const EXHIBIT = "ai-composer";
 
 /**
- * Two smaller parts either side of it on wide screens, so the first screen
- * already shows there's more without asking for more attention: a now
- * playing card and a voice input, each at its own size.
+ * Under the headline, one row of live parts across the whole width: the
+ * composer in the middle and more either side, running off the edges of the
+ * screen. `room` is the height (px) that shows a part at its own size, and
+ * `width` the column it gets.
  */
-const SIDES = [
-  { name: "now-playing", room: 264 },
-  { name: "ai-voice", room: 200 },
+const SHELF = [
+  { name: "ai-loading", room: 180, width: 360 },
+  { name: "smooth-tab", room: 280, width: 340 },
+  { name: "now-playing", room: 264, width: 280 },
+  { name: EXHIBIT, room: 191, width: 576 },
+  { name: "ai-voice", room: 200, width: 280 },
+  { name: "ai-tool-calls", room: 220, width: 360 },
+  { name: "ai-token-alternatives", room: 270, width: 360 },
 ];
 
 /**
@@ -95,14 +101,10 @@ const SWAP: Transition = { duration: 0.18, ease: [0.23, 1, 0.32, 1] };
 type PickPart = (name: string) => Part | undefined;
 
 // The hero's parts start loading with the page instead of after it has
-// hydrated, so they're ready about when the headline lands. The sides only
-// show from lg up, so phones never fetch them.
+// hydrated, so they're ready about when the headline lands.
 if (typeof window !== "undefined") {
-  LIVE[EXHIBIT]?.preload();
-  if (window.matchMedia("(min-width: 1024px)").matches) {
-    for (const side of SIDES) {
-      LIVE[side.name]?.preload();
-    }
+  for (const item of SHELF) {
+    LIVE[item.name]?.preload();
   }
 }
 
@@ -119,9 +121,9 @@ export function Gallery({ parts }: { parts: Part[] }) {
       return part ? [{ ...item, part }] : [];
     })
   );
-  const sides = SIDES.flatMap((side) => {
-    const part = pick(side.name);
-    return part ? [{ ...side, part }] : [];
+  const shelf = SHELF.flatMap((item) => {
+    const part = pick(item.name);
+    return part ? [{ ...item, part }] : [];
   });
   const categories = categoriesOf(parts);
 
@@ -138,28 +140,9 @@ export function Gallery({ parts }: { parts: Part[] }) {
   return (
     <MotionConfig reducedMotion="user">
       <div className="mx-auto w-full max-w-[1320px] px-5 pb-24 sm:px-8">
-        <Hero
-          center={
-            <Exhibit
-              hints
-              note
-              onPoint={() => setActive(EXHIBIT)}
-              order={0}
-              part={exhibit}
-              room={191}
-            />
-          }
-          sides={sides.map((side) => (
-            <Exhibit
-              className="w-[280px]"
-              key={side.name}
-              onPoint={() => setActive(side.name)}
-              order={1}
-              part={side.part}
-              room={side.room}
-            />
-          ))}
-        />
+        <Hero>
+          <Shelf items={shelf} onPoint={setActive} />
+        </Hero>
 
         <section aria-label="Live components" className="pt-28 md:pt-40">
           <p
@@ -189,8 +172,60 @@ export function Gallery({ parts }: { parts: Part[] }) {
 
 /* Hero ----------------------------------------------------------------- */
 
-function Hero({ center, sides }: { center: ReactNode; sides: ReactNode[] }) {
-  const [left, right] = sides;
+/**
+ * The shelf scrolls sideways (wheel, trackpad or swipe) and opens on the
+ * composer. Its parts land from the middle out.
+ */
+function Shelf({
+  items,
+  onPoint,
+}: {
+  items: { name: string; room: number; width: number; part: Part }[];
+  onPoint: (name: string) => void;
+}) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const middle = useRef<HTMLDivElement>(null);
+  const center = items.findIndex((item) => item.name === EXHIBIT);
+  useLayoutEffect(() => {
+    const row = scroller.current;
+    const item = middle.current;
+    if (row && item) {
+      const a = row.getBoundingClientRect();
+      const b = item.getBoundingClientRect();
+      row.scrollLeft += b.left + b.width / 2 - (a.left + a.width / 2);
+    }
+  }, []);
+  return (
+    <div className="w-screen shrink-0">
+      {/* Room above the row for the composer's @ menu and its note, which a
+          scrolling box would otherwise clip; the room lets clicks through. */}
+      <div
+        className="pointer-events-none -mt-[260px] flex snap-x snap-mandatory items-end gap-16 overflow-x-auto px-[12vw] pt-[260px] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        ref={scroller}
+      >
+        {items.map((item, i) => (
+          <div
+            className="pointer-events-auto shrink-0 snap-center"
+            key={item.name}
+            ref={i === center ? middle : undefined}
+            style={{ width: `min(${item.width}px, 88vw)` }}
+          >
+            <Exhibit
+              hints={i === center}
+              note={i === center}
+              onPoint={() => onPoint(item.name)}
+              order={Math.abs(i - center)}
+              part={item.part}
+              room={item.room}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Hero({ children }: { children: ReactNode }) {
   return (
     <section
       aria-label="Kokonut UI"
@@ -227,11 +262,8 @@ function Hero({ center, sides }: { center: ReactNode; sides: ReactNode[] }) {
       <div className="home-enter mt-7 flex justify-center" style={enter(2)}>
         <PushActions />
       </div>
-      {/* Below lg the sides stay hidden, so they never load on phones. */}
-      <div className="mt-14 grid w-full grid-cols-1 items-end justify-items-center gap-14 md:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,576px)_minmax(0,1fr)] xl:gap-16">
-        <div className="hidden justify-self-end lg:block">{left}</div>
-        <div className="w-full max-w-[576px]">{center}</div>
-        <div className="hidden justify-self-start lg:block">{right}</div>
+      <div className="mt-14 flex w-full justify-center md:mt-10">
+        {children}
       </div>
       <KeptFreeBy
         className="home-enter mt-20 md:mt-24"
@@ -319,7 +351,6 @@ function Exhibit({
   order,
   hints = false,
   note = false,
-  className,
 }: {
   part: Part;
   onPoint: () => void;
@@ -331,7 +362,6 @@ function Exhibit({
   hints?: boolean;
   /** A small drawn note above it, saying it's live. */
   note?: boolean;
-  className?: string;
 }) {
   const { ref, near } = useNearViewport<HTMLDivElement>();
   const { Component: Demo } = LIVE[part.name];
@@ -340,11 +370,7 @@ function Exhibit({
   const [landed, setLanded] = useState(false);
   return (
     <figure
-      className={cn(
-        "relative text-left",
-        landed ? "home-enter" : "opacity-0",
-        className
-      )}
+      className={cn("relative text-left", landed ? "home-enter" : "opacity-0")}
       ref={figure}
       style={enter(order)}
       {...pointHandlers(onPoint)}
