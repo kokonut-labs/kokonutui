@@ -32,28 +32,32 @@ import { ProSection } from "./pro-section";
 import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
 
 /**
- * A calmer homepage: one headline, a short thread of live parts under it,
- * then a quiet gallery of live parts with no chrome on them. Only two things
- * on the page move on their own: a focus dot that glides to the part you
- * point at, and a dock at the bottom that names it and holds its install command. Every
- * label, code and copy button the catalog puts on each part lives there
- * instead, once.
+ * A calmer homepage: one headline, a shelf of live parts under it, then a
+ * quiet gallery of live parts with no chrome on them. Only two things on the
+ * page move on their own: a focus dot that glides to the part you point at,
+ * and a dock at the bottom that names it and holds its install command.
+ * Every label, code and copy button the catalog puts on each part lives
+ * there instead, once.
  */
+
+/** The part under the headline, and the one the dock names first. */
+const EXHIBIT = "ai-composer";
 
 /**
- * Under the headline, one column reads like an agent thread: the tools it
- * ran, the words it weighed, then the composer to answer it. AI leads, and
- * the composer, the one you can type in, comes last. `room` is the height
- * (px) that shows each part at its own size.
+ * Under the headline, one row of live parts across the whole width: the
+ * composer in the middle and more either side, running off the edges of the
+ * screen. `room` is the height (px) that shows a part at its own size, and
+ * `width` the column it gets.
  */
-const THREAD = [
-  { name: "ai-tool-calls", room: 220 },
-  { name: "ai-token-alternatives", room: 270 },
-  { name: "ai-composer", room: 191 },
+const SHELF = [
+  { name: "ai-loading", room: 180, width: 360 },
+  { name: "smooth-tab", room: 280, width: 340 },
+  { name: "now-playing", room: 264, width: 280 },
+  { name: EXHIBIT, room: 191, width: 576 },
+  { name: "ai-voice", room: 200, width: 280 },
+  { name: "ai-tool-calls", room: 220, width: 360 },
+  { name: "ai-token-alternatives", room: 270, width: 360 },
 ];
-
-/** The part the dock names before you point at anything. */
-const EXHIBIT = "ai-composer";
 
 /**
  * The gallery as three columns, AI and UI taking turns down each one. `room`
@@ -64,13 +68,13 @@ const COLUMNS: { name: string; room: number }[][] = [
   [
     { name: "ai-checkout", room: 440 },
     { name: "spending-ring", room: 430 },
-    { name: "ai-schedule", room: 480 },
-    { name: "now-playing", room: 264 },
+    { name: "ai-token-alternatives", room: 270 },
     { name: "smooth-tab", room: 280 },
+    { name: "ai-schedule", room: 480 },
   ],
   [
     { name: "receipt-printer", room: 490 },
-    { name: "ai-voice", room: 200 },
+    { name: "ai-tool-calls", room: 220 },
     { name: "metric-card", room: 470 },
     { name: "ai-handoff", room: 260 },
     { name: "liquid-slider", room: 370 },
@@ -99,7 +103,7 @@ type PickPart = (name: string) => Part | undefined;
 // The hero's parts start loading with the page instead of after it has
 // hydrated, so they're ready about when the headline lands.
 if (typeof window !== "undefined") {
-  for (const item of THREAD) {
+  for (const item of SHELF) {
     LIVE[item.name]?.preload();
   }
 }
@@ -117,7 +121,7 @@ export function Gallery({ parts }: { parts: Part[] }) {
       return part ? [{ ...item, part }] : [];
     })
   );
-  const thread = THREAD.flatMap((item) => {
+  const shelf = SHELF.flatMap((item) => {
     const part = pick(item.name);
     return part ? [{ ...item, part }] : [];
   });
@@ -137,17 +141,7 @@ export function Gallery({ parts }: { parts: Part[] }) {
     <MotionConfig reducedMotion="user">
       <div className="mx-auto w-full max-w-[1320px] px-5 pb-24 sm:px-8">
         <Hero>
-          {thread.map((item, i) => (
-            <Exhibit
-              hints={item.name === EXHIBIT}
-              key={item.name}
-              note={item.name === EXHIBIT}
-              onPoint={() => setActive(item.name)}
-              order={i}
-              part={item.part}
-              room={item.room}
-            />
-          ))}
+          <Shelf items={shelf} onPoint={setActive} />
         </Hero>
 
         <section aria-label="Live components" className="pt-28 md:pt-40">
@@ -177,6 +171,59 @@ export function Gallery({ parts }: { parts: Part[] }) {
 }
 
 /* Hero ----------------------------------------------------------------- */
+
+/**
+ * The shelf scrolls sideways (wheel, trackpad or swipe) and opens on the
+ * composer. Its parts land from the middle out.
+ */
+function Shelf({
+  items,
+  onPoint,
+}: {
+  items: { name: string; room: number; width: number; part: Part }[];
+  onPoint: (name: string) => void;
+}) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const middle = useRef<HTMLDivElement>(null);
+  const center = items.findIndex((item) => item.name === EXHIBIT);
+  useLayoutEffect(() => {
+    const row = scroller.current;
+    const item = middle.current;
+    if (row && item) {
+      const a = row.getBoundingClientRect();
+      const b = item.getBoundingClientRect();
+      row.scrollLeft += b.left + b.width / 2 - (a.left + a.width / 2);
+    }
+  }, []);
+  return (
+    <div className="w-screen shrink-0">
+      {/* Room above the row for the composer's @ menu and its note, which a
+          scrolling box would otherwise clip; the room lets clicks through. */}
+      <div
+        className="pointer-events-none -mt-[260px] flex snap-x snap-mandatory items-end gap-16 overflow-x-auto px-[12vw] pt-[260px] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        ref={scroller}
+      >
+        {items.map((item, i) => (
+          <div
+            className="pointer-events-auto shrink-0 snap-center"
+            key={item.name}
+            ref={i === center ? middle : undefined}
+            style={{ width: `min(${item.width}px, 88vw)` }}
+          >
+            <Exhibit
+              hints={i === center}
+              note={i === center}
+              onPoint={() => onPoint(item.name)}
+              order={Math.abs(i - center)}
+              part={item.part}
+              room={item.room}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function Hero({ children }: { children: ReactNode }) {
   return (
@@ -215,8 +262,7 @@ function Hero({ children }: { children: ReactNode }) {
       <div className="home-enter mt-7 flex justify-center" style={enter(2)}>
         <PushActions />
       </div>
-      {/* gap-14 leaves room for the note that sits above the composer. */}
-      <div className="mt-14 flex w-full max-w-[576px] flex-col gap-14 md:mt-10">
+      <div className="mt-14 flex w-full justify-center md:mt-10">
         {children}
       </div>
       <KeptFreeBy
