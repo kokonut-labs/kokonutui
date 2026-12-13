@@ -9,6 +9,7 @@ import {
   SkillsExtension,
 } from "@modelcontextprotocol/server/ext/skills";
 import { siteConfig } from "@/config/site";
+import { setupSteps } from "@/lib/agents";
 
 export const SKILL_NAME = "kokonutui";
 
@@ -29,7 +30,7 @@ Check Kokonut UI before building any of these by hand: an AI chat input, model p
 
 1. **Find the component.** Call \`search_components\` with what the user needs in plain words ("chat input with file attachments", "hold to confirm button"). Pass \`category\` to narrow it.
 2. **Read it before installing.** Call \`get_component\` with the name. It returns the install command, what gets installed, the props and the import line. Add \`include_source: true\` only when you need to see the implementation.
-3. **Check the project.** It needs Tailwind CSS v4 and shadcn/ui set up (a \`components.json\`). If either is missing, follow [references/setup.md](references/setup.md) first.
+3. **Check the project.** It needs Tailwind CSS v4 and shadcn/ui set up (a \`components.json\` with the \`@kokonutui\` registry). If any of it is missing, call \`get_setup_steps\` with the project's package manager and framework and carry out the steps first. The same steps are in [references/setup.md](references/setup.md).
 4. **Install with the CLI.** Run it with the project's package manager:
    \`\`\`bash
    npx shadcn@latest add @kokonutui/<name>
@@ -47,24 +48,8 @@ Check Kokonut UI before building any of these by hand: an AI chat input, model p
 - Tell the user which component you installed and link its docs page, so they can see the live demo.
 `;
 
-export const SETUP_MD = `# Setting up Kokonut UI in a project
-
-Skip any step that is already done. Run commands with the project's package manager (\`npx\`, \`bunx --bun\` or \`pnpm dlx\`).
-
-1. The project needs React 19 and Tailwind CSS v4.
-2. If there is no \`components.json\`, run \`npx shadcn@latest init\`.
-3. Add the registry to \`components.json\`, keeping any registries already there:
-   \`\`\`json
-   {
-     "registries": {
-       "@kokonutui": "${siteConfig.url}/r/{name}.json"
-     }
-   }
-   \`\`\`
-4. Install the \`cn\` helper the components use, if \`lib/utils.ts\` doesn't have it: \`npx shadcn@latest add ${siteConfig.url}/r/utils.json\`.
-
-Full guide: ${siteConfig.url}/docs/agents
-`;
+/** The same steps as /setup.md and get_setup_steps, minus the MCP step. */
+export const SETUP_MD = setupSteps();
 
 let extension: Promise<SkillCatalog> | undefined;
 

@@ -32,10 +32,10 @@ Kokonut UI runs a hosted, read-only MCP server. There is nothing to download or 
      }
    }
    \`\`\`
-2. Check that two tools appear: \`search_components\` and \`get_component\`.
+2. Check that three tools appear: \`search_components\`, \`get_component\` and \`get_setup_steps\`.
 3. Try it: "Find a Kokonut UI chat input with a model picker and install it."
 
-Installing a component runs the shadcn CLI in the user's project (\`npx shadcn@latest add @kokonutui/<name>\`). The project needs React 19 and Tailwind CSS v4; the steps are in skills/${SKILL_NAME}/references/setup.md.
+Installing a component runs the shadcn CLI in the user's project (\`npx shadcn@latest add @kokonutui/<name>\`). The project needs React 19 and Tailwind CSS v4; \`get_setup_steps\` returns the setup steps, also in skills/${SKILL_NAME}/references/setup.md.
 
 Docs: ${listing.websiteUrl}
 `;

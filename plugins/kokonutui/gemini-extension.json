@@ -1,7 +1,7 @@
 {
   "name": "kokonutui",
-  "version": "1.1.0",
-  "description": "Search 100+ React components for AI chat and apps, and get the shadcn install command and props.",
+  "version": "1.2.0",
+  "description": "Find 100+ React components for AI chat and apps, set up a project, and get shadcn install commands.",
   "mcpServers": {
     "kokonutui": {
       "httpUrl": "https://kokonutui.com/mcp"
