@@ -292,14 +292,15 @@ function Hero({ children, news }: { children: ReactNode; news?: NewsId }) {
       <div className="home-enter mt-7 flex justify-center" style={enter(2)}>
         <PushActions />
       </div>
+      {/* Above the shelf, so it's seen without scrolling. */}
+      <KeptFreeBy
+        className="home-enter mt-9"
+        placement="kept-free-by"
+        style={enter(3)}
+      />
       <div className="mt-14 flex w-full justify-center md:mt-10">
         {children}
       </div>
-      <KeptFreeBy
-        className="home-enter mt-20 md:mt-24"
-        placement="kept-free-by"
-        style={enter(5)}
-      />
     </section>
   );
 }
