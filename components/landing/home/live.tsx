@@ -130,6 +130,21 @@ export const LIVE: Record<string, LiveEntry> = {
     ({ default: C }) => <C className="w-full max-w-[360px]" />,
     "Pick a time, then book it"
   ),
+  "ai-connect": live(
+    () => import("@/components/kokonutui/ai-connect"),
+    ({ default: C }) => <C />,
+    "Connect GitHub and the call picks up"
+  ),
+  "ai-code-run": live(
+    () => import("@/components/kokonutui/ai-code-run"),
+    ({ default: C }) => <C />,
+    "Watch it run, then run it again"
+  ),
+  "ai-attachment": live(
+    () => import("@/components/kokonutui/ai-attachment"),
+    ({ default: C }) => <C />,
+    "Point at a citation to light its page"
+  ),
   "ai-send": live(
     () => import("@/components/kokonutui/ai-send"),
     ({ default: C }) => <C className="w-full max-w-[360px]" />,
@@ -225,6 +240,16 @@ export function LiveFallback() {
   );
 }
 
+const ALIGN = {
+  center: "items-center",
+  start: "items-start",
+} as const;
+
+const ORIGIN = {
+  center: "center",
+  start: "top center",
+} as const;
+
 /**
  * Centers a live component in a fixed box and scales it down (never up) when
  * it's taller or wider than the box, so every component fits its frame at
@@ -234,9 +259,12 @@ export function LiveFallback() {
 export function Fit({
   children,
   className,
+  align = "center",
 }: {
   children: ReactNode;
   className?: string;
+  /** Where the part sits in the box's height, and the edge it scales from. */
+  align?: "center" | "start";
 }) {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -284,7 +312,8 @@ export function Fit({
   return (
     <div
       className={cn(
-        "absolute inset-0 flex items-center justify-center overflow-hidden",
+        "absolute inset-0 flex justify-center overflow-hidden",
+        ALIGN[align],
         className
       )}
       onClickCapture={stayOnPage}
@@ -293,7 +322,11 @@ export function Fit({
       <div
         className="flex w-full shrink-0 justify-center"
         ref={inner}
-        style={scale < 1 ? { transform: `scale(${scale})` } : undefined}
+        style={
+          scale < 1
+            ? { transform: `scale(${scale})`, transformOrigin: ORIGIN[align] }
+            : undefined
+        }
       >
         {children}
       </div>

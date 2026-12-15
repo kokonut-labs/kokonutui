@@ -61,33 +61,78 @@ const SHELF = [
 ];
 
 /**
- * The gallery as three columns, AI and UI taking turns down each one. `room`
- * is the height (px) that shows a part at its own size, so nothing shifts as
- * the parts load. Narrower screens read it row by row.
+ * Two walls under the shelf, split the way the headline is: AI first, each
+ * part a turn in a chat, then UI. Three curated columns each; `room` is the
+ * height (px) that shows a part at its own size (for a chat part, its
+ * card's), so nothing shifts as the parts load. Narrower screens read them
+ * row by row. Parts the shelf already shows aren't repeated here.
  */
-const COLUMNS: { name: string; room: number }[][] = [
-  [
-    { name: "ai-checkout", room: 440 },
-    { name: "spending-ring", room: 430 },
-    { name: "ai-token-alternatives", room: 270 },
-    { name: "smooth-tab", room: 280 },
-    { name: "ai-schedule", room: 480 },
-  ],
-  [
-    { name: "receipt-printer", room: 490 },
-    { name: "ai-tool-calls", room: 220 },
-    { name: "metric-card", room: 470 },
-    { name: "ai-handoff", room: 260 },
-    { name: "liquid-slider", room: 370 },
-  ],
-  [
-    { name: "ai-order-status", room: 400 },
-    { name: "boarding-pass", room: 350 },
-    { name: "ai-loading", room: 180 },
-    { name: "stay-picker", room: 500 },
-    { name: "uptime-card", room: 370 },
-  ],
+const WALLS: Wall[] = [
+  {
+    id: "ai",
+    title: "AI Components",
+    columns: [
+      [
+        { name: "ai-connect", room: 488 },
+        { name: "ai-checkout", room: 492 },
+        { name: "ai-attachment", room: 424 },
+      ],
+      [
+        { name: "ai-code-run", room: 672 },
+        { name: "ai-send", room: 544 },
+      ],
+      [
+        { name: "ai-schedule", room: 524 },
+        { name: "ai-handoff", room: 440 },
+        { name: "ai-order-status", room: 520 },
+      ],
+    ],
+  },
+  {
+    id: "ui",
+    title: "UI Components",
+    columns: [
+      [
+        { name: "spending-ring", room: 430 },
+        { name: "liquid-slider", room: 370 },
+        { name: "uptime-card", room: 370 },
+      ],
+      [
+        { name: "receipt-printer", room: 490 },
+        { name: "amount-pad", room: 420 },
+        { name: "slide-to-confirm", room: 160 },
+      ],
+      [
+        { name: "boarding-pass", room: 350 },
+        { name: "stay-picker", room: 500 },
+        { name: "metric-card", room: 470 },
+      ],
+    ],
+  },
 ];
+
+interface Wall {
+  id: string;
+  title: string;
+  columns: { name: string; room: number }[][];
+}
+
+/**
+ * Parts drawn as a turn in a conversation (a user bubble, then the reply).
+ * Each sits in a thin card, so it reads as a slice of a chat.
+ */
+const IN_CHAT = new Set([
+  "ai-attachment",
+  "ai-checkout",
+  "ai-code-run",
+  "ai-connect",
+  "ai-handoff",
+  "ai-order-status",
+  "ai-schedule",
+  "ai-send",
+  "ai-token-alternatives",
+  "ai-tool-calls",
+]);
 
 /** Space a caption and the gap under it take, for balancing columns. */
 const CAPTION_AND_GAP = 112;
@@ -116,12 +161,15 @@ export function Gallery({ parts }: { parts: Part[] }) {
     return part && LIVE[name] ? part : undefined;
   };
   const exhibit = pick(EXHIBIT);
-  const columns = COLUMNS.map((column) =>
-    column.flatMap((item) => {
-      const part = pick(item.name);
-      return part ? [{ ...item, part }] : [];
-    })
-  );
+  const walls = WALLS.map((wall) => ({
+    ...wall,
+    columns: wall.columns.map((column) =>
+      column.flatMap((item) => {
+        const part = pick(item.name);
+        return part ? [{ ...item, part }] : [];
+      })
+    ),
+  }));
   const shelf = SHELF.flatMap((item) => {
     const part = pick(item.name);
     return part ? [{ ...item, part }] : [];
@@ -145,29 +193,70 @@ export function Gallery({ parts }: { parts: Part[] }) {
           <Shelf items={shelf} onPoint={setActive} />
         </Hero>
 
-        <section aria-label="Live components" className="pt-28 md:pt-40">
-          <p
-            className={cn(
-              "mx-auto mb-14 max-w-[520px] text-center text-[15px] md:mb-20",
-              SOFT
-            )}
+        {walls.map((wall) => (
+          <section
+            aria-labelledby={`${wall.id}-title`}
+            className="pt-28 md:pt-40"
+            key={wall.id}
           >
-            <span className="[@media(hover:none)]:hidden">
-              Everything below is live. Point at one to see what it is.
-            </span>
-            <span className="hidden [@media(hover:none)]:inline">
-              Everything below is live. The one in the middle is named at the
-              bottom.
-            </span>
-          </p>
-          <Wall active={active} columns={columns} onPoint={setActive} />
-        </section>
+            <h2
+              className={cn(
+                "mb-14 text-balance text-center font-semibold text-[clamp(28px,4vw,40px)] leading-[1.05] tracking-[-0.045em] md:mb-20",
+                INK
+              )}
+              id={`${wall.id}-title`}
+            >
+              {wall.title}
+            </h2>
+            <WallGrid
+              active={active}
+              columns={wall.columns}
+              onPoint={setActive}
+            />
+          </section>
+        ))}
 
         <Closing categories={categories} />
         <ProSection />
       </div>
       {activePart ? <Dock part={activePart} shown={dockShown} /> : null}
     </MotionConfig>
+  );
+}
+
+/**
+ * A slice of a conversation: the part (a user bubble and the reply under it)
+ * in a thin card, so it reads as something that lives inside a chat. The
+ * card is the part's box itself, never scaled, so its 1px edge stays crisp;
+ * only the turn inside scales down (Fit) when the column is narrower than
+ * it. The turn is laid out at one width everywhere and fills the card from
+ * the top, like a thread, so nothing moves while the reply plays out. Depth
+ * comes from a ring and a soft shadow, not a border; dark mode keeps only
+ * the ring.
+ */
+function ChatCard({
+  children,
+  height,
+}: {
+  children: ReactNode;
+  /** The card's height (px), the same before and after the reply plays. */
+  height: number;
+}) {
+  return (
+    <div
+      className={cn(
+        "relative mx-auto w-full max-w-[380px] overflow-hidden rounded-3xl bg-white text-left",
+        "shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_3px_rgb(0_0_0/0.04),0_6px_16px_-8px_rgb(0_0_0/0.06)]",
+        "dark:bg-neutral-950 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)]"
+      )}
+      style={{ height }}
+    >
+      <Fit align="start" className="p-5">
+        <div className="flex w-[340px] shrink-0 flex-col items-center">
+          {children}
+        </div>
+      </Fit>
+    </div>
   );
 }
 
@@ -212,6 +301,7 @@ function Shelf({
             style={{ width: `min(${item.width}px, 88vw)` }}
           >
             <Exhibit
+              card={IN_CHAT.has(item.name)}
               hints={i === center}
               note={i === center}
               onPoint={() => onPoint(item.name)}
@@ -367,8 +457,11 @@ function Exhibit({
   order,
   hints = false,
   note = false,
+  card = false,
 }: {
   part: Part;
+  /** Sit it in a thin chat card as tall as its room. */
+  card?: boolean;
   onPoint: () => void;
   /** Height (px) the part takes, held before and while it loads. */
   room: number;
@@ -399,7 +492,13 @@ function Exhibit({
       >
         {near ? (
           <Suspense fallback={null}>
-            <Demo />
+            {card ? (
+              <ChatCard height={room}>
+                <Demo />
+              </ChatCard>
+            ) : (
+              <Demo />
+            )}
             <OnLanded onLanded={() => setLanded(true)} />
           </Suspense>
         ) : null}
@@ -605,7 +704,7 @@ interface WallItem {
  * Three columns as curated on wide screens. Narrower, the parts are read row
  * by row and poured shortest-column-first into two columns, or one.
  */
-function Wall({
+function WallGrid({
   columns: curated,
   active,
   onPoint,
@@ -631,6 +730,7 @@ function Wall({
           {column.map((item) => (
             <Tile
               active={active === item.name}
+              card={IN_CHAT.has(item.name)}
               key={item.name}
               onPoint={() => onPoint(item.name)}
               part={item.part}
@@ -648,11 +748,13 @@ function Tile({
   room,
   active,
   onPoint,
+  card,
 }: {
   part: Part;
   room: number;
   active: boolean;
   onPoint: () => void;
+  card: boolean;
 }) {
   const { ref, near } = useNearViewport<HTMLDivElement>();
   const { Component: Demo } = LIVE[part.name];
@@ -663,7 +765,14 @@ function Tile({
       {...pointHandlers(onPoint)}
     >
       <div className="relative" ref={ref} style={{ height: room }}>
-        {near ? (
+        {near && card ? (
+          <ChatCard height={room}>
+            <Suspense fallback={<LiveFallback />}>
+              <Demo />
+            </Suspense>
+          </ChatCard>
+        ) : null}
+        {near && !card ? (
           <Fit>
             <Suspense fallback={<LiveFallback />}>
               <Demo />
