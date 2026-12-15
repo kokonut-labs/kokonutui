@@ -69,6 +69,11 @@ function loadPalette() {
 loadPalette().catch(() => {
   // Retried when the dialog opens.
 });
+// An empty search downloads and loads the full index, so the first keystroke
+// searches it right away instead of waiting on the download.
+Promise.resolve(client.search("")).catch(() => {
+  // Retried on the first keystroke.
+});
 
 function usePalette() {
   const [data, setData] = useState<PaletteData>();

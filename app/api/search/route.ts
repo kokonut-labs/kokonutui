@@ -7,6 +7,9 @@ import { source } from "@/lib/source";
 export const { staticGET: GET } = createFromSource(source, {
   // https://docs.orama.com/docs/orama-js/supported-languages
   language: "english",
+  // Results come back in relevance order and nothing sorts by a field, so
+  // the sort index (about a third of the file) is dead weight.
+  sort: { enabled: false },
   async buildIndex(page) {
     const { title, description, keywords } = page.data;
     const structuredData = await page.data.structuredData();
@@ -24,12 +27,15 @@ export const { staticGET: GET } = createFromSource(source, {
         ),
         // Component pages have almost no prose, so frontmatter keywords
         // ("glow", "cta", …) are indexed as an extra content record.
-        contents: keywords?.length
-          ? [
-              ...structuredData.contents,
-              { heading: undefined, content: keywords.join(", ") },
-            ]
-          : structuredData.contents,
+        contents: [
+          // Demo elements (`<Demo(...) />`) carry no words anyone searches.
+          ...structuredData.contents.filter(
+            (block) => !block.content.trimStart().startsWith("<")
+          ),
+          ...(keywords?.length
+            ? [{ heading: undefined, content: keywords.join(", ") }]
+            : []),
+        ],
       },
     };
   },
