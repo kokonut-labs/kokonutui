@@ -1,14 +1,12 @@
 "use client";
 
 import { useSearchContext } from "fumadocs-ui/contexts/search";
-import { ArrowUpRightIcon } from "lucide-react";
-import { MotionConfig, motion, type Transition } from "motion/react";
+import { MotionConfig } from "motion/react";
 import Link from "next/link";
 import {
   type ReactNode,
   type RefObject,
   Suspense,
-  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -16,8 +14,6 @@ import {
 } from "react";
 import { KeptFreeBy } from "@/components/landing/products/kept-free-by";
 import { cn } from "@/lib/utils";
-import { CopyIconSwap, useCopy } from "./client";
-import { installCommand } from "./data";
 import { Fit, LIVE, LiveFallback, useNearViewport } from "./live";
 import {
   ClaudeMark,
@@ -33,15 +29,12 @@ import { ProSection } from "./pro-section";
 import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
 
 /**
- * A calmer homepage: one headline, a shelf of live parts under it, then a
- * quiet gallery of live parts with no chrome on them. Only two things on the
- * page move on their own: a focus dot that glides to the part you point at,
- * and a dock at the bottom that names it and holds its install command.
- * Every label, code and copy button the catalog puts on each part lives
- * there instead, once.
+ * A calmer homepage: one headline, a shelf of live parts under it, then two
+ * quiet walls of live parts with no chrome on them, just a name under each
+ * that links to its page. Nothing on the page moves on its own.
  */
 
-/** The part under the headline, and the one the dock names first. */
+/** The part in the middle of the shelf, under the headline. */
 const EXHIBIT = "ai-composer";
 
 /**
@@ -137,13 +130,6 @@ const IN_CHAT = new Set([
 /** Space a caption and the gap under it take, for balancing columns. */
 const CAPTION_AND_GAP = 112;
 
-// One spring for everything that travels: the focus dot and the dock's
-// width. No bounce: it's a pointer, it should arrive, not wobble.
-const GLIDE: Transition = { type: "spring", duration: 0.38, bounce: 0 };
-// Text that swaps in the dock comes in through a 4px blur while the dock's
-// width springs to fit it, so the change reads as one label morphing.
-const SWAP: Transition = { duration: 0.18, ease: [0.23, 1, 0.32, 1] };
-
 type PickPart = (name: string) => Part | undefined;
 
 // The hero's parts start loading with the page instead of after it has
@@ -176,12 +162,6 @@ export function Gallery({ parts }: { parts: Part[] }) {
   });
   const categories = categoriesOf(parts);
 
-  // Nothing is framed until you point at a part in the gallery: the hero
-  // stays clean, and the dock starts on the composer.
-  const [active, setActive] = useState("");
-  const activePart = byName.get(active) ?? exhibit;
-  const dockShown = useDockShown();
-
   if (!exhibit) {
     return null;
   }
@@ -190,7 +170,7 @@ export function Gallery({ parts }: { parts: Part[] }) {
     <MotionConfig reducedMotion="user">
       <div className="mx-auto w-full max-w-[1320px] px-5 pb-24 sm:px-8">
         <Hero>
-          <Shelf items={shelf} onPoint={setActive} />
+          <Shelf items={shelf} />
         </Hero>
 
         {walls.map((wall) => (
@@ -208,18 +188,13 @@ export function Gallery({ parts }: { parts: Part[] }) {
             >
               {wall.title}
             </h2>
-            <WallGrid
-              active={active}
-              columns={wall.columns}
-              onPoint={setActive}
-            />
+            <WallGrid columns={wall.columns} />
           </section>
         ))}
 
         <Closing categories={categories} />
         <ProSection />
       </div>
-      {activePart ? <Dock part={activePart} shown={dockShown} /> : null}
     </MotionConfig>
   );
 }
@@ -268,10 +243,8 @@ function ChatCard({
  */
 function Shelf({
   items,
-  onPoint,
 }: {
   items: { name: string; room: number; width: number; part: Part }[];
-  onPoint: (name: string) => void;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const middle = useRef<HTMLDivElement>(null);
@@ -304,7 +277,6 @@ function Shelf({
               card={IN_CHAT.has(item.name)}
               hints={i === center}
               note={i === center}
-              onPoint={() => onPoint(item.name)}
               order={Math.abs(i - center)}
               part={item.part}
               room={item.room}
@@ -452,7 +424,6 @@ function AgentMarks({ lit }: { lit: PluginId | null }) {
  */
 function Exhibit({
   part,
-  onPoint,
   room,
   order,
   hints = false,
@@ -462,7 +433,6 @@ function Exhibit({
   part: Part;
   /** Sit it in a thin chat card as tall as its room. */
   card?: boolean;
-  onPoint: () => void;
   /** Height (px) the part takes, held before and while it loads. */
   room: number;
   /** Its step in the hero's entrance, once loaded. */
@@ -482,7 +452,6 @@ function Exhibit({
       className={cn("relative text-left", landed ? "home-enter" : "opacity-0")}
       ref={figure}
       style={enter(order)}
-      {...pointHandlers(onPoint)}
     >
       {note && landed ? <LiveNote /> : null}
       <div
@@ -704,19 +673,10 @@ interface WallItem {
  * Three columns as curated on wide screens. Narrower, the parts are read row
  * by row and poured shortest-column-first into two columns, or one.
  */
-function WallGrid({
-  columns: curated,
-  active,
-  onPoint,
-}: {
-  columns: WallItem[][];
-  active: string;
-  onPoint: (name: string) => void;
-}) {
+function WallGrid({ columns: curated }: { columns: WallItem[][] }) {
   const count = useColumnCount();
   const columns =
     count === curated.length ? curated : balance(byRows(curated), count);
-  useMiddleFocus(onPoint, count);
 
   return (
     <div
@@ -729,10 +689,8 @@ function WallGrid({
         <div className="flex flex-col gap-y-16 md:gap-y-[72px]" key={i}>
           {column.map((item) => (
             <Tile
-              active={active === item.name}
               card={IN_CHAT.has(item.name)}
               key={item.name}
-              onPoint={() => onPoint(item.name)}
               part={item.part}
               room={item.room}
             />
@@ -746,24 +704,16 @@ function WallGrid({
 function Tile({
   part,
   room,
-  active,
-  onPoint,
   card,
 }: {
   part: Part;
   room: number;
-  active: boolean;
-  onPoint: () => void;
   card: boolean;
 }) {
   const { ref, near } = useNearViewport<HTMLDivElement>();
   const { Component: Demo } = LIVE[part.name];
   return (
-    <figure
-      className="relative"
-      data-tile={part.name}
-      {...pointHandlers(onPoint)}
-    >
+    <figure className="relative">
       <div className="relative" ref={ref} style={{ height: room }}>
         {near && card ? (
           <ChatCard height={room}>
@@ -780,38 +730,31 @@ function Tile({
           </Fit>
         ) : null}
       </div>
-      <Caption active={active} part={part} />
+      <Caption part={part} />
     </figure>
   );
 }
 
 function Caption({
   part,
-  active,
   aside,
 }: {
   part: Part;
-  active?: boolean;
   /** Shown on the right in place of the category. */
   aside?: ReactNode;
 }) {
   return (
     <figcaption className="mt-5 flex items-baseline justify-between gap-3 text-[14px]">
-      <span className="relative">
-        {active ? <FocusDot /> : null}
-        <Link
-          className={cn(
-            "font-medium tracking-[-0.01em]",
-            active ? INK : "text-black/70 dark:text-white/70",
-            "hover:text-black dark:hover:text-white",
-            EASE_COLORS,
-            FOCUS
-          )}
-          href={part.url}
-        >
-          {part.title}
-        </Link>
-      </span>
+      <Link
+        className={cn(
+          "font-medium text-black/70 tracking-[-0.01em] hover:text-black dark:text-white/70 dark:hover:text-white",
+          EASE_COLORS,
+          FOCUS
+        )}
+        href={part.url}
+      >
+        {part.title}
+      </Link>
       {aside ?? (
         <span className="text-[13px] text-black/45 dark:text-white/45">
           {part.categorySlug === "ai" ? "AI" : part.category}
@@ -821,164 +764,6 @@ function Caption({
   );
 }
 
-/**
- * The mark beside the name of the part in focus. There is only ever one, so
- * with a shared layoutId it glides from name to name as focus moves.
- */
-function FocusDot() {
-  return (
-    <motion.span
-      aria-hidden
-      className="absolute top-[calc(50%-3px)] -left-3.5 size-1.5 rounded-full bg-black dark:bg-white"
-      layoutId="focus-dot"
-      transition={GLIDE}
-    />
-  );
-}
-
-/**
- * Mouse focus follows the pointer; a tap or keyboard focus inside a part
- * moves it too. Touch screens get the middle of the screen instead, below.
- */
-function pointHandlers(onPoint: () => void) {
-  return {
-    onPointerEnter: (e: { pointerType: string }) => {
-      if (e.pointerType === "mouse") {
-        onPoint();
-      }
-    },
-    onPointerDown: onPoint,
-    onFocus: onPoint,
-  };
-}
-
-/* Dock ----------------------------------------------------------------- */
-
-/**
- * The one place that says what the part in focus is and how to get it. Its
- * width springs to the new name; the text swaps through a short blur.
- */
-function Dock({ part, shown }: { part: Part; shown: boolean }) {
-  const { copied, copy } = useCopy();
-  const command = installCommand(part.name);
-  const hint = LIVE[part.name]?.hint;
-
-  return (
-    <div
-      className={cn(
-        "pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 sm:bottom-6",
-        "transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity",
-        shown ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-      )}
-    >
-      <motion.div
-        className={cn(
-          "flex max-w-full items-center gap-1 overflow-hidden bg-white/95 p-1.5 pl-4 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.25)] ring-1 ring-black/[0.09] backdrop-blur-md dark:bg-neutral-900/95 dark:shadow-none dark:ring-white/[0.12]",
-          shown ? "pointer-events-auto" : "pointer-events-none"
-        )}
-        inert={!shown}
-        layout
-        style={{ borderRadius: 999 }}
-        transition={GLIDE}
-      >
-        <motion.div
-          className="flex min-w-0 items-baseline gap-2.5 pr-2"
-          layout="position"
-          transition={GLIDE}
-        >
-          <motion.span
-            animate={{ opacity: 1, filter: "blur(0px)" }}
-            className="flex min-w-0 items-baseline gap-2.5 whitespace-nowrap"
-            initial={{ opacity: 0, filter: "blur(4px)" }}
-            key={part.name}
-            transition={SWAP}
-          >
-            <span
-              className={cn("font-medium text-[14px] tracking-[-0.01em]", INK)}
-            >
-              {part.title}
-            </span>
-            {hint ? (
-              <span
-                className={cn("hidden truncate text-[13px] md:inline", SOFT)}
-              >
-                {hint}
-              </span>
-            ) : null}
-          </motion.span>
-        </motion.div>
-
-        <motion.button
-          aria-label={`Copy ${command}`}
-          className={cn(
-            "flex h-9 shrink-0 items-center gap-2.5 rounded-full bg-black/[0.04] px-3.5 text-[12.5px] text-black/70 hover:bg-black/[0.07] hover:text-black dark:bg-white/[0.06] dark:text-white/70 dark:hover:bg-white/[0.1] dark:hover:text-white",
-            EASE_COLORS,
-            FOCUS
-          )}
-          layout="position"
-          onClick={() => copy(command, part.title)}
-          transition={GLIDE}
-          type="button"
-        >
-          <span className="home-mono hidden lg:inline">
-            npx shadcn@latest add{" "}
-            <motion.span
-              animate={{ opacity: 1, filter: "blur(0px)" }}
-              className="inline-block"
-              initial={{ opacity: 0, filter: "blur(4px)" }}
-              key={part.name}
-              transition={SWAP}
-            >
-              @kokonutui/{part.name}
-            </motion.span>
-          </span>
-          <span className="lg:hidden">Install</span>
-          <CopyIconSwap copied={copied} />
-        </motion.button>
-
-        <motion.span layout="position" transition={GLIDE}>
-          <Link
-            aria-label={`${part.title} docs`}
-            className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-black/80 dark:bg-white dark:text-black dark:hover:bg-white/85",
-              EASE_COLORS,
-              FOCUS
-            )}
-            href={part.url}
-          >
-            <ArrowUpRightIcon aria-hidden className="size-4" />
-          </Link>
-        </motion.span>
-      </motion.div>
-    </div>
-  );
-}
-
-/**
- * The dock waits until the page has moved past the headline, and leaves
- * before the closing section, which has its own ways in.
- */
-function useDockShown() {
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    const update = () => {
-      const closing = document.getElementById("closing");
-      const pastHero = window.scrollY > 160;
-      const closingTop =
-        closing?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
-      setShown(pastHero && closingTop > window.innerHeight * 0.85);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
-  return shown;
-}
-
 /* Closing -------------------------------------------------------------- */
 
 function Closing({ categories }: { categories: CategoryLink[] }) {
@@ -986,7 +771,6 @@ function Closing({ categories }: { categories: CategoryLink[] }) {
     <section
       aria-labelledby="closing-title"
       className="flex flex-col items-center pt-36 text-center md:pt-48"
-      id="closing"
     >
       <h2
         className={cn(
@@ -1091,35 +875,4 @@ function useColumnCount() {
     };
   }, []);
   return count;
-}
-
-/**
- * On touch screens there is no pointer to follow, so the part crossing the
- * middle of the screen takes focus as you scroll.
- */
-function useMiddleFocus(onPoint: (name: string) => void, count: number) {
-  const latest = useRef(onPoint);
-  latest.current = onPoint;
-  // The tiles remount when the column count changes, so observe them again.
-  const observe = useCallback((_count: number) => {
-    if (!window.matchMedia("(hover: none)").matches) {
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const name = (entry.target as HTMLElement).dataset.tile;
-          if (entry.isIntersecting && name) {
-            latest.current(name);
-          }
-        }
-      },
-      { rootMargin: "-48% 0px -48% 0px" }
-    );
-    for (const tile of document.querySelectorAll("[data-tile]")) {
-      observer.observe(tile);
-    }
-    return () => observer.disconnect();
-  }, []);
-  useEffect(() => observe(count), [observe, count]);
 }
