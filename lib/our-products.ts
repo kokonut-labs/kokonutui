@@ -17,7 +17,7 @@ export const OUR_PRODUCTS: OurProduct[] = [
   {
     name: "Kokonut UI",
     code: "PRO",
-    pitch: "Premium AI & UI components for your product",
+    pitch: "The UI library your agent builds apps with",
     mark: "/logo.svg",
     url: (placement) =>
       `https://kokonutui.pro/?utm_source=kokonutui.com&utm_medium=${placement}&utm_content=more-from-us`,

@@ -76,9 +76,9 @@ export function ProSection() {
             SOFT
           )}
         >
-          The paid half of the catalog: heroes, app screens, pricing, AI parts
-          and full website templates, on the same stack and installed the same
-          way.
+          The UI library your agent builds apps with. AI and UI components for
+          voice, chat, evals, boards and charts, plus app pages and full
+          templates for AI products and SaaS.
         </p>
       </div>
       <div className={cn("grid grid-cols-1 border", GRID, LINE)}>
