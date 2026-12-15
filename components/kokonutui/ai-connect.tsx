@@ -761,7 +761,10 @@ function AutoHeight({
       initial={false}
       transition={{ duration: 0.3, ease: EASE_DRAWER }}
     >
-      <div ref={innerRef}>{children}</div>
+      {/* flow-root keeps a last child's bottom margin inside the measured height. */}
+      <div className="flow-root" ref={innerRef}>
+        {children}
+      </div>
     </motion.div>
   );
 }
