@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 
 const FEATURES = [
   PRO_TAGLINE,
-  "Works with Claude Code, Cursor and more",
+  "Works with any agent: Claude, ChatGPT, Cursor",
   "One command installation with shadcn/cli",
 ] as const;
 

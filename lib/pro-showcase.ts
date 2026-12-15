@@ -30,8 +30,8 @@ export const PRO_SHOWCASE_PAGE = "/docs/pro";
  */
 const PRO_COMPONENT_COUNT = "150+";
 
-/** Pro in one line, for the Pro card beside the docs. */
-export const PRO_TAGLINE = `${PRO_COMPONENT_COUNT} components and templates for AI products`;
+/** Pro in one line, for the Pro card beside the docs. Follows the Pro homepage. */
+export const PRO_TAGLINE = `${PRO_COMPONENT_COUNT} AI and UI components, app pages and templates`;
 
 /** Categories counted from Pro's docs on 2026-10-17, templates on 2026-10-23. */
 export const PRO_STATS = [
