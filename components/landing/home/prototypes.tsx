@@ -177,8 +177,7 @@ const LAYOUTS: Record<PrototypeId, GalleryLayout> = {
     sections: [
       {
         id: "ai",
-        title: "AI, inside the chat.",
-        lead: "Each one is a turn in a conversation: the ask, then a reply that does the work.",
+        title: "AI Components",
         columns: [
           col("ai-connect", "ai-checkout", "ai-attachment"),
           col("ai-code-run", "ai-send"),
@@ -187,8 +186,7 @@ const LAYOUTS: Record<PrototypeId, GalleryLayout> = {
       },
       {
         id: "ui",
-        title: "UI, for the app around it.",
-        lead: "Cards, inputs and controls, live. Point at one to see what it is.",
+        title: "UI Components",
         columns: [
           col("spending-ring", "liquid-slider", "uptime-card"),
           col("receipt-printer", "amount-pad", "slide-to-confirm"),
