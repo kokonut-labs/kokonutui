@@ -181,7 +181,7 @@ const LAYOUTS: Record<PrototypeId, GalleryLayout> = {
         lead: "Each one is a turn in a conversation: the ask, then a reply that does the work.",
         columns: [
           col("ai-connect", "ai-checkout", "ai-attachment"),
-          col("ai-code-run", "ai-tool-calls", "ai-send"),
+          col("ai-code-run", "ai-send"),
           col("ai-schedule", "ai-handoff", "ai-order-status"),
         ],
       },
@@ -190,9 +190,9 @@ const LAYOUTS: Record<PrototypeId, GalleryLayout> = {
         title: "UI, for the app around it.",
         lead: "Cards, inputs and controls, live. Point at one to see what it is.",
         columns: [
-          col("receipt-printer", "liquid-slider", "uptime-card"),
-          col("spending-ring", "amount-pad", "slide-to-confirm", "metric-card"),
-          col("boarding-pass", "stay-picker", "smooth-tab"),
+          col("spending-ring", "liquid-slider", "uptime-card"),
+          col("receipt-printer", "amount-pad", "slide-to-confirm"),
+          col("boarding-pass", "stay-picker", "metric-card"),
         ],
       },
     ],
