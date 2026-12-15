@@ -130,6 +130,21 @@ export const LIVE: Record<string, LiveEntry> = {
     ({ default: C }) => <C className="w-full max-w-[360px]" />,
     "Pick a time, then book it"
   ),
+  "ai-connect": live(
+    () => import("@/components/kokonutui/ai-connect"),
+    ({ default: C }) => <C />,
+    "Connect GitHub and the call picks up"
+  ),
+  "ai-code-run": live(
+    () => import("@/components/kokonutui/ai-code-run"),
+    ({ default: C }) => <C />,
+    "Watch it run, then run it again"
+  ),
+  "ai-attachment": live(
+    () => import("@/components/kokonutui/ai-attachment"),
+    ({ default: C }) => <C />,
+    "Point at a citation to light its page"
+  ),
   "ai-send": live(
     () => import("@/components/kokonutui/ai-send"),
     ({ default: C }) => <C className="w-full max-w-[360px]" />,
