@@ -220,9 +220,10 @@ export function getTree(variant: Variant): {
     };
   }
 
-  // C: one list of categories. A shared category ends on a single row that
-  // counts its Pro parts; kinds only Pro has sit together at the bottom.
-  const sharedFolders = shared.map(
+  // C: one list of categories. Pro parts are ordinary rows after the free
+  // ones, marked only by a small lock; kinds only Pro has are categories
+  // like any other, open in the same list.
+  const folders = [...shared, ...proOnly].map(
     (category): PageTree.Folder => ({
       type: "folder",
       name: category.title,
@@ -230,37 +231,14 @@ export function getTree(variant: Variant): {
       index: page(category.title, categoryUrl(variant, category.slug)),
       children: [
         ...freeRows(category),
-        ...(category.pro.length > 0
-          ? [
-              page(
-                `${category.pro.length} more in Pro`,
-                `${categoryUrl(variant, category.slug)}#pro`,
-                "more"
-              ),
-            ]
-          : []),
+        ...category.pro.map((part) =>
+          page(part.title, proUrl(variant, part.name), "lock")
+        ),
       ],
-    })
-  );
-  const proFolders = proOnly.map(
-    (category): PageTree.Folder => ({
-      type: "folder",
-      name: category.title,
-      defaultOpen: false,
-      index: page(category.title, categoryUrl(variant, category.slug)),
-      children: category.pro.map((part) =>
-        page(part.title, proUrl(variant, part.name))
-      ),
     })
   );
   return {
     name: "Library",
-    children: [
-      ...intro,
-      ...sharedFolders,
-      { type: "separator", name: "Only in Pro" },
-      ...proFolders,
-      page("Templates", "/docs/templates"),
-    ],
+    children: [...intro, ...folders, page("Templates", "/docs/templates")],
   };
 }

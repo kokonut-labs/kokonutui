@@ -1,5 +1,6 @@
 import type * as PageTree from "fumadocs-core/page-tree";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
+import { LockIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
@@ -27,7 +28,7 @@ function tagged(name: ReactNode, tag: string, className: string) {
   );
 }
 
-/** Draws each row's tag: PRO in red, or a quiet arrow for "more in Pro". */
+/** Draws each row's tag: PRO in red, or a quiet lock. */
 function drawTags(nodes: PageTree.Node[]): PageTree.Node[] {
   return nodes.map((node) => {
     if (node.type === "folder") {
@@ -37,13 +38,16 @@ function drawTags(nodes: PageTree.Node[]): PageTree.Node[] {
       return node;
     }
     const { tag, ...rest } = node as PageTree.Item & { tag: string };
-    if (tag === "more") {
+    if (tag === "lock") {
       return {
         ...rest,
         name: (
-          <span className={cn("flex items-baseline gap-1.5", PRO_RED)}>
-            {rest.name}
-            <span aria-hidden>→</span>
+          <span className="flex w-full min-w-0 items-center justify-between gap-2">
+            <span className="min-w-0 truncate">{rest.name}</span>
+            <LockIcon
+              aria-label="Pro"
+              className="size-3 shrink-0 text-black/35 dark:text-white/35"
+            />
           </span>
         ),
       };

@@ -30,6 +30,10 @@ const FADE = {
   WebkitMaskImage: "linear-gradient(to bottom, #000 60%, transparent 98%)",
 };
 
+/** Widths and indents of the placeholder lines in the locked code panel. */
+const CODE_LINES = [34, 52, 0, 46, 61, 38, 55, 29, 44, 23];
+const CODE_INDENT = [0, 0, 0, 0, 4, 8, 8, 4, 4, 0];
+
 /** Prototype only: no checkout from a preview. */
 const GET_PRO = "#get-pro";
 
@@ -224,16 +228,30 @@ export function ProPage({
       <figure className={cn("not-prose border", LINE, CELL)}>
         <div
           className={cn(
-            "flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3",
+            "flex h-10 items-center justify-between gap-4 border-b px-3.5",
             LINE
           )}
         >
-          <code className={cn(MONO, "truncate text-[12.5px]", INK)}>
+          <span
+            className={cn(
+              MONO,
+              "truncate text-[12px] text-black/55 dark:text-white/50"
+            )}
+          >
             npx shadcn@latest add @kokonutui-pro/{part.name}
-          </code>
-          <span className={cn(MONO, "text-[11px]", PRO_RED)}>Pro key</span>
+          </span>
+          <span
+            className={cn(
+              MONO,
+              "inline-flex shrink-0 items-center gap-1.5 text-[11.5px]",
+              PRO_RED
+            )}
+          >
+            <LockIcon aria-hidden className="size-3" />
+            PRO
+          </span>
         </div>
-        <div className="p-2 md:p-4">
+        <div className="relative p-2 md:p-4">
           <div style={FADE}>
             <Image
               alt={`${part.title}, a Kokonut UI Pro component`}
@@ -252,33 +270,74 @@ export function ProPage({
               width={1000}
             />
           </div>
+          <span className="mt-2 flex justify-center md:absolute md:inset-x-0 md:bottom-8 md:mt-0">
+            <a
+              className={cn(
+                MONO,
+                "inline-flex h-7 items-center gap-1.5 rounded-full bg-white px-3 text-[11.5px] text-black/65 ring-1 ring-black/[0.08] hover:bg-black hover:text-white dark:bg-[#1a1a1a] dark:text-white/65 dark:ring-white/[0.12] dark:hover:bg-white dark:hover:text-black",
+                EASE_COLORS
+              )}
+              href={GET_PRO}
+            >
+              <LockIcon aria-hidden className="size-3" />
+              Live demo with Pro
+            </a>
+          </span>
         </div>
+      </figure>
+
+      <section className={cn("not-prose border", LINE, CELL)}>
         <div
           className={cn(
-            "flex flex-wrap items-center justify-center gap-3 border-t px-4 py-4",
+            "flex h-10 items-center justify-between gap-4 border-b px-3.5",
             LINE
           )}
         >
+          <span className={cn(MONO, "truncate text-[12px]", SOFT)}>
+            components/kokonutui-pro/{part.name}.tsx
+          </span>
           <span className={cn(META, "inline-flex items-center gap-1.5")}>
             <LockIcon aria-hidden className="size-3" />
-            Live demo in Pro
+            Copy
           </span>
-          <ProLink />
-          <a
-            className={cn(
-              "text-[12.5px] underline-offset-4 hover:underline",
-              SOFT
-            )}
-            href="#sign-in"
-          >
-            Sign in
-          </a>
         </div>
-      </figure>
-      <p className={cn("text-[13px]", SOFT)}>
-        Signed-in members see the live demo here and copy the source, on the
-        same page.
-      </p>
+        <div
+          aria-hidden
+          className="flex flex-col gap-2.5 px-4 pt-5 pb-2 opacity-60"
+          style={FADE}
+        >
+          {CODE_LINES.map((width, i) => (
+            <span
+              className="h-2.5 rounded-sm bg-black/[0.07] dark:bg-white/[0.09]"
+              // biome-ignore lint/suspicious/noArrayIndexKey: fixed placeholder lines
+              key={i}
+              style={{ width: `${width}%`, marginLeft: `${CODE_INDENT[i]}%` }}
+            />
+          ))}
+        </div>
+        <div
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-3 border-t px-3.5 py-3",
+            LINE
+          )}
+        >
+          <span className={cn("text-[13px]", SOFT)}>
+            The source, props and live demo come with Pro.
+          </span>
+          <span className="flex items-center gap-3">
+            <a
+              className={cn(
+                "text-[12.5px] underline-offset-4 hover:underline",
+                SOFT
+              )}
+              href="#sign-in"
+            >
+              Sign in
+            </a>
+            <ProLink />
+          </span>
+        </div>
+      </section>
 
       {siblings.length > 0 ? (
         <section className="not-prose">
