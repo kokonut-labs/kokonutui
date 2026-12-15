@@ -240,6 +240,18 @@ export function LiveFallback() {
   );
 }
 
+const ALIGN = {
+  center: "items-center",
+  start: "items-start",
+  end: "items-end",
+} as const;
+
+const ORIGIN = {
+  center: "center",
+  start: "top center",
+  end: "bottom center",
+} as const;
+
 /**
  * Centers a live component in a fixed box and scales it down (never up) when
  * it's taller or wider than the box, so every component fits its frame at
@@ -249,9 +261,15 @@ export function LiveFallback() {
 export function Fit({
   children,
   className,
+  align = "center",
+  widthOnly = false,
 }: {
   children: ReactNode;
   className?: string;
+  /** Where the part sits in the box's height, and the edge it scales from. */
+  align?: "center" | "start" | "end";
+  /** Scale only to fit the width; a taller part runs past the box instead. */
+  widthOnly?: boolean;
 }) {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -285,7 +303,7 @@ export function Fit({
       const next = Math.min(
         1,
         availableWidth / width,
-        availableHeight / height
+        widthOnly ? 1 : availableHeight / height
       );
       setScale(Math.floor(next * 100) / 100);
     };
@@ -294,12 +312,13 @@ export function Fit({
     observer.observe(box);
     observer.observe(content);
     return () => observer.disconnect();
-  }, []);
+  }, [widthOnly]);
 
   return (
     <div
       className={cn(
-        "absolute inset-0 flex items-center justify-center overflow-hidden",
+        "absolute inset-0 flex justify-center overflow-hidden",
+        ALIGN[align],
         className
       )}
       onClickCapture={stayOnPage}
@@ -308,7 +327,11 @@ export function Fit({
       <div
         className="flex w-full shrink-0 justify-center"
         ref={inner}
-        style={scale < 1 ? { transform: `scale(${scale})` } : undefined}
+        style={
+          scale < 1
+            ? { transform: `scale(${scale})`, transformOrigin: ORIGIN[align] }
+            : undefined
+        }
       >
         {children}
       </div>

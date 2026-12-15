@@ -285,14 +285,14 @@ function WallHeading({ title, lead }: { title: string; lead?: string }) {
 /**
  * A slice of a conversation: the part (a user bubble and the reply under it)
  * in a thin card, so it reads as something that lives inside a chat. The
- * card holds its height from the start and the turn fills it from the top,
- * like a thread, so nothing around it moves while the reply plays out. Its
- * width is fixed too, so the turn wraps the same everywhere and a narrow
- * screen scales the whole card down (Fit) instead of reflowing it.
- * Depth comes from a ring and a soft shadow, not a border; dark mode keeps
- * only the ring.
+ * card is the part's box itself, never scaled, so its 1px edge stays crisp;
+ * only the turn inside scales down (Fit) when the column is narrower than
+ * it. The turn is laid out at one width everywhere and fills the card from
+ * the top, like a thread, so nothing moves while the reply plays out. Depth
+ * comes from a ring and a soft shadow, not a border; dark mode keeps only
+ * the ring.
  */
-export function ChatCard({
+function ChatCard({
   children,
   height,
   latest = false,
@@ -300,30 +300,36 @@ export function ChatCard({
   children: ReactNode;
   /** The card's height (px), the same before and after the reply plays. */
   height: number;
-  /** Hold the end of the turn in view instead of its start. */
+  /**
+   * Hold the end of the turn in view, the way a chat window does, and let
+   * its start run off the top under a short fade.
+   */
   latest?: boolean;
 }) {
   return (
     <div
       className={cn(
-        "w-[380px] shrink-0 overflow-hidden rounded-3xl bg-white text-left",
+        "relative mx-auto w-full max-w-[380px] overflow-hidden rounded-3xl bg-white text-left",
         "shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_3px_rgb(0_0_0/0.04),0_6px_16px_-8px_rgb(0_0_0/0.06)]",
-        "dark:bg-neutral-950 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.09)]"
+        "dark:bg-neutral-950 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)]"
       )}
       data-chat-card
       style={{ height }}
     >
       {/* The fade sits on the turn, not the card, so the card's edge stays whole. */}
-      <div
+      <Fit
+        align={latest ? "end" : "start"}
         className={cn(
-          "flex h-full flex-col items-center px-5",
-          latest
-            ? "justify-end pb-5 [mask-image:linear-gradient(to_bottom,transparent,black_56px)]"
-            : "pt-5"
+          "p-5",
+          latest &&
+            "[mask-image:linear-gradient(to_bottom,transparent,black_56px)]"
         )}
+        widthOnly={latest}
       >
-        {children}
-      </div>
+        <div className="flex w-[340px] shrink-0 flex-col items-center">
+          {children}
+        </div>
+      </Fit>
     </div>
   );
 }
@@ -567,13 +573,9 @@ function Exhibit({
         {near ? (
           <Suspense fallback={null}>
             {card ? (
-              <div className="relative w-full" style={{ height: room }}>
-                <Fit>
-                  <ChatCard height={room} latest={latest}>
-                    <Demo />
-                  </ChatCard>
-                </Fit>
-              </div>
+              <ChatCard height={room} latest={latest}>
+                <Demo />
+              </ChatCard>
             ) : (
               <Demo />
             )}
@@ -845,16 +847,17 @@ function Tile({
       {...pointHandlers(onPoint)}
     >
       <div className="relative" ref={ref} style={{ height: room }}>
-        {near ? (
+        {near && card ? (
+          <ChatCard height={room}>
+            <Suspense fallback={<LiveFallback />}>
+              <Demo />
+            </Suspense>
+          </ChatCard>
+        ) : null}
+        {near && !card ? (
           <Fit>
             <Suspense fallback={<LiveFallback />}>
-              {card ? (
-                <ChatCard height={room}>
-                  <Demo />
-                </ChatCard>
-              ) : (
-                <Demo />
-              )}
+              <Demo />
             </Suspense>
           </Fit>
         ) : null}
