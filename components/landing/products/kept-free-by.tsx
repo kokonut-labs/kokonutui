@@ -17,9 +17,8 @@ import { OpenSeatMark } from "@/components/landing/sponsor/open-seat-mark";
 import { OUR_PRODUCTS, PRO_RED } from "@/lib/our-products";
 import { cn } from "@/lib/utils";
 
-export const DEFAULT_LINE =
-  "What these earn keeps Kokonut UI free and open source.";
-export const SPONSOR_LINE =
+const DEFAULT_LINE = "What these earn keeps Kokonut UI free and open source.";
+const SPONSOR_LINE =
   "Your product and its description, beside every component.";
 
 const NAME = cn(
