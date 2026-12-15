@@ -243,13 +243,11 @@ export function LiveFallback() {
 const ALIGN = {
   center: "items-center",
   start: "items-start",
-  end: "items-end",
 } as const;
 
 const ORIGIN = {
   center: "center",
   start: "top center",
-  end: "bottom center",
 } as const;
 
 /**
@@ -262,14 +260,11 @@ export function Fit({
   children,
   className,
   align = "center",
-  widthOnly = false,
 }: {
   children: ReactNode;
   className?: string;
   /** Where the part sits in the box's height, and the edge it scales from. */
-  align?: "center" | "start" | "end";
-  /** Scale only to fit the width; a taller part runs past the box instead. */
-  widthOnly?: boolean;
+  align?: "center" | "start";
 }) {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -303,7 +298,7 @@ export function Fit({
       const next = Math.min(
         1,
         availableWidth / width,
-        widthOnly ? 1 : availableHeight / height
+        availableHeight / height
       );
       setScale(Math.floor(next * 100) / 100);
     };
@@ -312,7 +307,7 @@ export function Fit({
     observer.observe(box);
     observer.observe(content);
     return () => observer.disconnect();
-  }, [widthOnly]);
+  }, []);
 
   return (
     <div
