@@ -1,0 +1,26 @@
+name: IndexNow
+
+# Tells Bing, and the engines that share IndexNow with it (ChatGPT search
+# reads Bing's index), that the site's pages changed, after each production
+# deploy. The key is public by design: IndexNow checks that
+# https://kokonutui.com/07c5883c9ea9dedcb481e2fc65db7658.txt serves it.
+
+on:
+    deployment_status:
+
+jobs:
+    ping:
+        if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+        runs-on: ubuntu-latest
+        permissions: {}
+        env:
+            HOST: kokonutui.com
+            KEY: 07c5883c9ea9dedcb481e2fc65db7658
+        steps:
+            - name: Submit every URL in the sitemap
+              run: |
+                  urls=$(curl -fsSL "https://$HOST/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed -e 's/<loc>//' -e 's#</loc>##' | jq -R . | jq -sc .)
+                  jq -n --arg host "$HOST" --arg key "$KEY" --argjson urls "$urls" \
+                      '{host: $host, key: $key, keyLocation: "https://\($host)/\($key).txt", urlList: $urls}' \
+                      | curl -fsS -X POST "https://api.indexnow.org/indexnow" \
+                          -H "Content-Type: application/json; charset=utf-8" --data-binary @- -w "IndexNow answered %{http_code}\n"

@@ -11,7 +11,8 @@ export const { staticGET: GET } = createFromSource(source, {
   // the sort index (about a third of the file) is dead weight.
   sort: { enabled: false },
   async buildIndex(page) {
-    const { title, description, keywords } = page.data;
+    const { title, description, keywords = [], aka = [] } = page.data;
+    const terms = [...aka, ...keywords];
     const structuredData = await page.data.structuredData();
 
     return {
@@ -25,15 +26,15 @@ export const { staticGET: GET } = createFromSource(source, {
         headings: structuredData.headings.filter((heading) =>
           heading.content.trim()
         ),
-        // Component pages have almost no prose, so frontmatter keywords
-        // ("glow", "cta", …) are indexed as an extra content record.
+        // Component pages have almost no prose, so the search names and
+        // keywords ("glow", "cta", …) are indexed as an extra content record.
         contents: [
           // Demo elements (`<Demo(...) />`) carry no words anyone searches.
           ...structuredData.contents.filter(
             (block) => !block.content.trimStart().startsWith("<")
           ),
-          ...(keywords?.length
-            ? [{ heading: undefined, content: keywords.join(", ") }]
+          ...(terms.length
+            ? [{ heading: undefined, content: terms.join(", ") }]
             : []),
         ],
       },
