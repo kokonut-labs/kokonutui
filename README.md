@@ -94,7 +94,7 @@ Claude Code, Cursor, VS Code and Codex can search and install Kokonut UI compone
 
 ## Choosing a library
 
-How Kokonut UI compares, written by us and kept honest about where the others fit better: [vs AI Elements](https://kokonutui.com/docs/kokonut-ui-vs-ai-elements), [vs Aceternity UI](https://kokonutui.com/docs/kokonut-ui-vs-aceternity-ui), [vs React Bits](https://kokonutui.com/docs/kokonut-ui-vs-react-bits), [best AI chat UI libraries in 2026](https://kokonutui.com/docs/best-ai-chat-ui-libraries) and [shadcn/ui alternatives for AI apps](https://kokonutui.com/docs/shadcn-ui-alternatives). Facts about the project and Pro are on [one page](https://kokonutui.com/brand-facts).
+How Kokonut UI compares, written by us and kept honest about where the others fit better: [vs AI Elements](https://kokonutui.com/compare/kokonut-ui-vs-ai-elements), [vs Aceternity UI](https://kokonutui.com/compare/kokonut-ui-vs-aceternity-ui), [vs React Bits](https://kokonutui.com/compare/kokonut-ui-vs-react-bits), [best AI chat UI libraries in 2026](https://kokonutui.com/compare/best-ai-chat-ui-libraries) and [shadcn/ui alternatives for AI apps](https://kokonutui.com/compare/shadcn-ui-alternatives). Facts about the project and Pro are on [one page](https://kokonutui.com/brand-facts).
 
 ## Contributing
 

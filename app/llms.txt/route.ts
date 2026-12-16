@@ -1,7 +1,7 @@
 import type { Node } from "fumadocs-core/page-tree";
 import { siteConfig } from "@/config/site";
 import { GUIDES } from "@/lib/guides";
-import { source } from "@/lib/source";
+import { compareSource, source } from "@/lib/source";
 
 /**
  * Emits an llms.txt index (https://llmstxt.org).
@@ -13,6 +13,7 @@ import { source } from "@/lib/source";
  */
 const ABSOLUTE_URL_REGEX = /^https?:\/\//;
 const DOCS_PREFIX_REGEX = /^\/docs\/?/;
+const COMPARE_PREFIX_REGEX = /^\/compare\/?/;
 
 function toMarkdownUrl(url: string): string {
   return `${siteConfig.url}${url}.md`;
@@ -62,6 +63,28 @@ function renderNode(node: Node, lines: string[]): void {
   );
 }
 
+/** A guide's line: docs guides link their Markdown, the rest their page. */
+function guideLine(href: string, label: string): string {
+  if (href.startsWith("/docs/")) {
+    const page = source.getPage(href.replace(DOCS_PREFIX_REGEX, "").split("/"));
+    if (page) {
+      return `- [${page.data.title}](${toMarkdownUrl(href)}): ${page.data.description}`;
+    }
+  }
+  if (href.startsWith("/compare/")) {
+    const page = compareSource.getPage([
+      href.replace(COMPARE_PREFIX_REGEX, ""),
+    ]);
+    if (page) {
+      return `- [${page.data.title}](${siteConfig.url}${href}): ${page.data.description}`;
+    }
+  }
+  if (href === "/brand-facts") {
+    return `- [${label}](${siteConfig.url}${href}): Facts about Kokonut UI and Pro, also at ${siteConfig.url}/.well-known/brand-facts.json`;
+  }
+  return `- [${label}](${siteConfig.url}${href})`;
+}
+
 export function GET() {
   const tree = source.getPageTree();
   const lines: string[] = [
@@ -85,14 +108,7 @@ export function GET() {
   // Guides live outside the sidebar, so the tree above doesn't reach them.
   lines.push("", "## Guides and comparisons", "");
   for (const guide of GUIDES) {
-    const page = guide.href.startsWith("/docs/")
-      ? source.getPage(guide.href.replace(DOCS_PREFIX_REGEX, "").split("/"))
-      : undefined;
-    lines.push(
-      page
-        ? `- [${page.data.title}](${toMarkdownUrl(guide.href)}): ${page.data.description}`
-        : `- [${guide.label}](${siteConfig.url}${guide.href}): Facts about Kokonut UI and Pro, also at ${siteConfig.url}/.well-known/brand-facts.json`
-    );
+    lines.push(guideLine(guide.href, guide.label));
   }
 
   lines.push(

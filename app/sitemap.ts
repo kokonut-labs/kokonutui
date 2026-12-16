@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
-import { source } from "@/lib/source";
+import { compareSource, source } from "@/lib/source";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteConfig.url;
@@ -37,5 +37,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: page.url === "/docs" ? 0.9 : 0.7,
   }));
 
-  return [...home, ...docsUrls];
+  // Comparisons live under the homepage layout, outside the docs source.
+  const compareUrls: MetadataRoute.Sitemap = [
+    { url: `${baseUrl}/compare`, changeFrequency: "monthly", priority: 0.6 },
+    ...compareSource.getPages().map((page) => ({
+      url: `${baseUrl}${page.url}`,
+      lastModified: page.data.lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+  ];
+
+  return [...home, ...docsUrls, ...compareUrls];
 }
