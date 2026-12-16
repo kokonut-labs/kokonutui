@@ -7,7 +7,7 @@
       "name": "ai-prompt",
       "type": "registry:component",
       "title": "AI Input Selector",
-      "description": "AI chat input with a model menu, a separate Effort control, file chips you can drop or paste, a / command menu, and Stop while replying.",
+      "description": "An AI chat input with a model menu, a separate Effort control, file chips you can drop or paste, a / command menu, and Stop while replying.",
       "dependencies": [
         "lucide-react",
         "motion",
@@ -45,7 +45,7 @@
       "name": "card-flip",
       "type": "registry:component",
       "title": "Flick Card",
-      "description": "A two-sided card you spin with a drag or a flick, with thickness, light and a floor shadow that follow the angle.",
+      "description": "A 3D flip card you spin with a drag or a flick, with thickness, light and a floor shadow that follow the angle.",
       "files": [
         {
           "path": "components/kokonutui/card-flip.tsx",
@@ -57,7 +57,7 @@
       "name": "smooth-drawer",
       "type": "registry:component",
       "title": "Smooth Drawer",
-      "description": "Checkout bottom sheet on Vaul snap points, peeking at the total and dragging up for details.",
+      "description": "A checkout bottom sheet on Vaul snap points, peeking at the total and dragging up for details.",
       "dependencies": [
         "lucide-react",
         "motion",
@@ -90,7 +90,7 @@
       "name": "shape-hero",
       "type": "registry:component",
       "title": "Shape Hero",
-      "description": "A landing hero where shapes drop in, pile up under the headline and can be grabbed and thrown.",
+      "description": "A landing page hero section where shapes drop in, pile up under the headline and can be grabbed and thrown.",
       "files": [
         {
           "path": "components/kokonutui/shape-hero.tsx",
@@ -117,7 +117,7 @@
       "name": "carousel-cards",
       "type": "registry:component",
       "title": "Momentum Rail",
-      "description": "A card rail you flick with momentum, snapping on a spring, with scroll-driven cover-flow depth and parallax.",
+      "description": "A card carousel you flick with momentum, snapping on a spring, with scroll-driven cover-flow depth and parallax.",
       "dependencies": [
         "lucide-react"
       ],
@@ -228,7 +228,7 @@
       "name": "dot-field",
       "type": "registry:component",
       "title": "Dot Field",
-      "description": "A halftone dot membrane that ripples behind a swipe and rings out from a click, built with React and Canvas.",
+      "description": "An interactive dot background. The halftone dot membrane ripples behind a swipe and rings out from a click, built with React and Canvas.",
       "dependencies": [],
       "files": [
         {
@@ -241,7 +241,7 @@
       "name": "flow-field",
       "type": "registry:component",
       "title": "Wind",
-      "description": "Streamlines that part around the cursor, swirl in its wake and scatter on click, built with React and Canvas.",
+      "description": "A flow field background. Streamlines part around the cursor, swirl in its wake and scatter on click, built with React and Canvas.",
       "dependencies": [],
       "files": [
         {
@@ -254,7 +254,7 @@
       "name": "topo-background",
       "type": "registry:component",
       "title": "Topo Background",
-      "description": "A living contour map that drifts, rises under the cursor and ripples on click, built with React and Canvas.",
+      "description": "A topographic contour map background that drifts, rises under the cursor and ripples on click, built with React and Canvas.",
       "dependencies": [],
       "files": [
         {
@@ -311,7 +311,7 @@
       "name": "smooth-tab",
       "type": "registry:component",
       "title": "Swipe Tabs",
-      "description": "Tabs with a swipeable panel, a drag-tracked indicator and spring physics.",
+      "description": "Animated tabs with a swipeable panel, a drag-tracked indicator and spring physics.",
       "dependencies": [
         "motion",
         "lucide-react"
@@ -359,7 +359,7 @@
       "name": "detent-dial",
       "type": "registry:component",
       "title": "Detent Dial",
-      "description": "Rotary knob that clicks from notch to notch and coasts when flicked, built with React and Motion.",
+      "description": "A rotary knob input that clicks from notch to notch and coasts when flicked, built with React and Motion.",
       "dependencies": [
         "motion"
       ],
@@ -400,7 +400,7 @@
       "name": "switch-button",
       "type": "registry:component",
       "title": "Switch Button",
-      "description": "Light and dark theme toggle whose sun folds into a moon while the new theme spreads from the button as a circle.",
+      "description": "A light and dark mode theme toggle whose sun folds into a moon while the new theme spreads from the button as a circle.",
       "dependencies": [],
       "registryDependencies": [],
       "files": [
@@ -453,7 +453,7 @@
       "name": "bento-grid",
       "type": "registry:component",
       "title": "Widget Grid",
-      "description": "Dashboard widgets you lift, drag and resize on a 6-column grid, with spring physics and full keyboard support.",
+      "description": "A draggable bento grid of dashboard widgets you lift, move and resize on 6 columns, with spring physics and full keyboard support.",
       "dependencies": [
         "lucide-react",
         "motion"
@@ -487,7 +487,7 @@
       "name": "attract-button",
       "type": "registry:component",
       "title": "Magnet Button",
-      "description": "A call-to-action button wrapped in a field of iron filings that align to its magnetic field and lean toward your cursor.",
+      "description": "A magnetic call-to-action button wrapped in a field of iron filings that align to its field and lean toward your cursor.",
       "dependencies": [
         "lucide-react"
       ],
@@ -533,7 +533,7 @@
       "name": "toolbar",
       "type": "registry:component",
       "title": "Tool Dock",
-      "description": "An editor tool dock with a sliding selection plate, shortcut tooltips and flyouts that you can throw to any edge.",
+      "description": "A floating editor toolbar like Figma's, with a sliding selection plate, shortcut tooltips and flyouts, that you can throw to any edge.",
       "dependencies": [
         "lucide-react",
         "motion"
@@ -549,7 +549,7 @@
       "name": "ai-loading",
       "type": "registry:component",
       "title": "AI State Loading",
-      "description": "Agent progress as a list of steps with a live log, elapsed time and a summary when done.",
+      "description": "AI agent progress as a list of steps with a live log, elapsed time and a summary when done.",
       "dependencies": [
         "lucide-react",
         "motion"
@@ -644,7 +644,7 @@
       "name": "card-stack",
       "type": "registry:component",
       "title": "Throw Deck",
-      "description": "A pile of image cards you drag, flick off the top and send under the deck, with arrow keys and a details view.",
+      "description": "A swipeable card stack. Drag or flick the top card off and it goes under the deck, with arrow keys and a details view.",
       "dependencies": [
         "lucide-react",
         "motion"
@@ -675,7 +675,7 @@
       "name": "liquid-gauge",
       "type": "registry:component",
       "title": "Liquid Gauge",
-      "description": "A usage meter filled with liquid that sloshes, ripples and bubbles, built with React and a wave simulation.",
+      "description": "A liquid progress gauge for usage meters. The liquid sloshes, ripples and bubbles, built with React and a wave simulation.",
       "files": [
         {
           "path": "components/kokonutui/liquid-gauge.tsx",
@@ -738,7 +738,7 @@
       "name": "spending-ring",
       "type": "registry:component",
       "title": "Spending Ring",
-      "description": "A spending breakdown you spin like a dial; flick the ring and it settles with a category under the marker.",
+      "description": "A spending breakdown donut chart you spin like a dial. Flick the ring and it settles with a category under the marker.",
       "files": [
         {
           "path": "components/kokonutui/spending-ring.tsx",
@@ -778,7 +778,7 @@
       "name": "clip-trimmer",
       "type": "registry:component",
       "title": "Clip Trimmer",
-      "description": "A video trim timeline with a filmstrip, handles that snap to whole seconds and a playhead that loops the kept range.",
+      "description": "A video trimmer timeline with a filmstrip, handles that snap to whole seconds and a playhead that loops the kept range.",
       "dependencies": [
         "lucide-react"
       ],
@@ -839,7 +839,7 @@
       "name": "type-writer",
       "type": "registry:component",
       "title": "Typing Text",
-      "description": "Typewriter text that makes the odd typo and corrects it, erases by selecting, and blinks its caret only when idle, built with React and Motion.",
+      "description": "A typewriter effect that makes the odd typo and corrects it, erases by selecting, and blinks its caret only when idle, built with React and Motion.",
       "dependencies": [
         "motion"
       ],
@@ -866,7 +866,7 @@
       "name": "scroll-index",
       "type": "registry:component",
       "title": "Scroll Index",
-      "description": "A section rail for long pages, with a tick per heading that you can hover, click or drag to scrub, built with React.",
+      "description": "A table of contents rail for long pages, with a tick per heading that you can hover, click or drag to scrub, built with React.",
       "dependencies": [],
       "files": [
         {
@@ -917,7 +917,7 @@
       "name": "particle-button",
       "type": "registry:component",
       "title": "Particle Button",
-      "description": "A status button for async actions, with a spinner, a drawn check and a particle burst on success.",
+      "description": "A loading button for async actions, with a spinner, a drawn check and a particle burst on success.",
       "dependencies": [
         "class-variance-authority",
         "lucide-react",
@@ -937,7 +937,7 @@
       "name": "now-playing",
       "type": "registry:component",
       "title": "Now Playing",
-      "description": "Music card with a spinning disc you can grab and turn to scrub, built with React and Tailwind CSS.",
+      "description": "A music player card with a spinning disc you can grab and turn to scrub, built with React and Tailwind CSS.",
       "dependencies": [
         "class-variance-authority",
         "lucide-react"
@@ -957,7 +957,7 @@
       "name": "profile-dropdown",
       "type": "registry:component",
       "title": "Account Menu",
-      "description": "An account card that morphs into its own menu, with account switching, status, theme and hold-to-sign-out.",
+      "description": "A profile dropdown. The account card morphs into its own menu, with account switching, status, theme and hold-to-sign-out.",
       "dependencies": [
         "lucide-react",
         "motion"
@@ -997,7 +997,7 @@
       "name": "morphic-navbar",
       "type": "registry:component",
       "title": "Split Nav",
-      "description": "Navigation bar that splits around the active link, with drag-to-scrub, flick projection and an optional compact fold.",
+      "description": "An animated navbar that splits around the active link, with drag-to-scrub, flick projection and an optional compact fold.",
       "dependencies": [
         "motion"
       ],
@@ -1012,7 +1012,7 @@
       "name": "status-island",
       "type": "registry:component",
       "title": "Status Island",
-      "description": "A pill that reports background work, reshaping as tasks change and opening into a list of everything in flight.",
+      "description": "A Dynamic Island style pill that reports background work, reshaping as tasks change and opening into a list of everything in flight.",
       "dependencies": [
         "motion"
       ],
@@ -1042,7 +1042,7 @@
       "name": "lightbox-grid",
       "type": "registry:component",
       "title": "Lightbox Grid",
-      "description": "A photo grid whose thumbnails grow into a full view and fly back to their slot when you drag them down.",
+      "description": "A photo gallery grid whose thumbnails open into a lightbox and fly back to their slot when you drag them down.",
       "dependencies": [
         "motion"
       ],
@@ -1130,7 +1130,7 @@
       "name": "page-flip",
       "type": "registry:component",
       "title": "Page Flip",
-      "description": "A book you turn by the corner. Drag a page over the spine or tap to turn it.",
+      "description": "A page flip book you turn by the corner. Drag a page over the spine or tap to turn it.",
       "dependencies": [
         "motion"
       ],
@@ -1161,7 +1161,7 @@
       "name": "ai-chat",
       "type": "registry:component",
       "title": "AI Chat",
-      "description": "A chat thread that keeps your place. Your message moves to the top and the reply streams into the space below it, a pill brings you back when you scroll away, and every reply has Copy, rating and Retry.",
+      "description": "An AI chat interface that keeps your place. Your message moves to the top and the reply streams into the space below it, a pill brings you back when you scroll away, and every reply has Copy, rating and Retry.",
       "dependencies": [
         "lucide-react",
         "motion"
@@ -1755,7 +1755,7 @@
       "name": "amount-pad",
       "type": "registry:component",
       "title": "Amount Pad",
-      "description": "A keypad for sending money. Digits spring into place, commas slide them along, and the amount shrinks to fit as it grows.",
+      "description": "A numeric keypad for sending money. Digits spring into place, commas slide them along, and the amount shrinks to fit as it grows.",
       "dependencies": [
         "lucide-react",
         "motion"
@@ -1819,7 +1819,7 @@
       "name": "card-field",
       "type": "registry:component",
       "title": "Card Field",
-      "description": "A one-row card input for checkout. The number groups the way the brand prints it, then slides to its last four to make room for expiry and CVC.",
+      "description": "A one-row credit card input for checkout. The number groups the way the brand prints it, then slides to its last four to make room for expiry and CVC.",
       "dependencies": [
         "lucide-react",
         "motion"
@@ -1851,7 +1851,7 @@
       "name": "slot-picker",
       "type": "registry:component",
       "title": "Slot Picker",
-      "description": "Book a meeting on a day rail. Drag a meeting into a free gap; it hops over existing bookings, resizes in place and shows the host's local time.",
+      "description": "A time slot picker for booking meetings on a day rail. Drag a meeting into a free gap; it hops over existing bookings, resizes in place and shows the host's local time.",
       "dependencies": [
         "lucide-react",
         "motion"
@@ -1944,7 +1944,7 @@
       "name": "promise-toast",
       "type": "registry:component",
       "title": "Promise Toast",
-      "description": "A toast that follows a task: the ring spins while it works, closes into a check or a warning when it lands, and offers Undo or Retry. Toasts stack, fan out on hover and swipe away.",
+      "description": "A toast notification that follows a task: the ring spins while it works, closes into a check or a warning when it lands, and offers Undo or Retry. Toasts stack, fan out on hover and swipe away.",
       "dependencies": [
         "lucide-react",
         "motion"
