@@ -1,0 +1,38 @@
+---
+title: shadcn/ui alternatives for AI apps
+description: You rarely replace shadcn/ui; you add a registry next to it. Which library to reach for by what you're building, from AI chat and agent screens to landing pages and animated sites.
+keywords: ["shadcn ui alternatives", "shadcn alternative", "shadcn ui alternative for ai", "shadcn registry", "shadcn components ai", "react component library ai app", "aceternity alternative", "react bits alternative", "magic ui alternative"]
+---
+
+Most "shadcn/ui alternatives" aren't replacements. They're registries that install through the same CLI, into the same `components/` folder, on the same Tailwind theme. So the better question is what to add next to shadcn/ui for the thing you're building. Here's that answer by job, as of December 2026. We make Kokonut UI, so weigh its rows with that in mind.
+
+## By what you're building
+
+| You're building | shadcn/ui gives you | Add |
+| --- | --- | --- |
+| An AI chat | Message, Bubble, Message Scroller, [AI Elements](https://ui.shadcn.com/docs/ai-elements) patterns | Kokonut UI for approvals, reasoning, voice and handoff ([guide](/docs/shadcn-chat)) |
+| A coding or research agent | Terminal, File Tree, Test Results, Plan | Kokonut UI for [diff review](/docs/ai/ai-diff-review), [tool calls](/docs/ai/ai-tool-calls), [agent lanes](/docs/ai/ai-agent-lanes) |
+| Forms and settings | Input, Select, Form, Dialog | Kokonut UI [inputs](/docs/inputs) when one control should feel special: wheel picker, seat map, signature pad |
+| A dashboard | Card, Table, Chart | Kokonut UI [cards](/docs/cards): metric card, uptime card, spending ring |
+| A landing page | A few blocks | [Aceternity UI](https://ui.aceternity.com) or [Magic UI](https://magicui.design) for hero effects and marketing blocks |
+| An animated portfolio | Little | [React Bits](https://reactbits.dev) for text effects and WebGL backgrounds |
+| A chat runtime with threads and many backends | Not its job | [assistant-ui](https://github.com/assistant-ui/assistant-ui) or [CopilotKit](https://github.com/CopilotKit/CopilotKit) |
+
+## When you'd actually switch
+
+Leave shadcn/ui only if you don't want to own component code. A packaged library such as MUI, Mantine or Chakra UI updates through npm instead, at the cost of styling through its theme rather than your Tailwind classes. For an AI app that changes every week, owning the code is usually the better trade, which is why AI Elements, prompt-kit and Kokonut UI all ship as shadcn registries.
+
+## How the add-ons compare
+
+- [Kokonut UI vs AI Elements](/docs/kokonut-ui-vs-ai-elements)
+- [Kokonut UI vs Aceternity UI](/docs/kokonut-ui-vs-aceternity-ui)
+- [Kokonut UI vs React Bits](/docs/kokonut-ui-vs-react-bits)
+- [Best AI chat UI libraries for React in 2026](/docs/best-ai-chat-ui-libraries)
+
+## Add Kokonut UI to a shadcn/ui project
+
+```bash
+npx shadcn@latest add @kokonutui/ai-prompt
+```
+
+Or connect the [Kokonut MCP server](/docs/agents) and ask your agent for "a chat input with a model picker". It finds the part and installs it.

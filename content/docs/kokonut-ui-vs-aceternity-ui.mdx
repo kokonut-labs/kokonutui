@@ -1,0 +1,49 @@
+---
+title: Kokonut UI vs Aceternity UI
+description: Aceternity UI is built for striking landing pages. Kokonut UI is built for the app behind them, with 40+ AI chat and agent components. How the free libraries and the paid plans compare.
+keywords: ["aceternity ui", "aceternity ui alternative", "aceternity alternative", "kokonut ui vs aceternity", "aceternity vs kokonut", "aceternity ui pro", "react landing page components", "ai chat components"]
+---
+
+import AIDiffReview from "@/components/kokonutui/ai-diff-review";
+
+Both are free React and Tailwind CSS libraries with Motion animations that install with the shadcn CLI. They aim at different screens. [Aceternity UI](https://ui.aceternity.com) is made for landing pages: hero effects, animated backgrounds, cards and full marketing templates. Kokonut UI is made for the product people sign in to, with the most room given to AI chat and agent interfaces.
+
+<Preview link="ai-diff-review">
+    <AIDiffReview />
+</Preview>
+
+## At a glance
+
+| | Aceternity UI | Kokonut UI |
+| --- | --- | --- |
+| Built for | Landing pages and marketing sites | AI chat, agents and app screens |
+| Free components | 100+ | 130+, 40+ of them for AI apps |
+| Stack | React, Next.js, Tailwind CSS, Motion | React, Next.js, Tailwind CSS v4, Motion |
+| How you add it | shadcn CLI, MCP | shadcn CLI, the [Kokonut MCP server](/docs/agents), the ChatGPT and Claude plugin |
+| Paid plan | All-Access: $199 lifetime, $169 for one year, Team $1,590 for 10 people | [Pro](https://kokonutui.pro/?utm_source=kokonutui.com&utm_medium=compare): $159 lifetime, Team $499 for 10 people |
+| In the paid plan | 200+ blocks, 15+ templates, 5 landing pages | 330+ components, 90 page sections, 20 app pages, 7 templates |
+
+Prices as listed on each site's pricing page in December 2026. Kokonut's PRO25 code takes 25% off at checkout.
+
+## Pick Aceternity UI when
+
+- The page you're building is a marketing site and the hero has to stop the scroll.
+- You want a complete landing page template and will change the words.
+- You want effects such as spotlights, beams and 3D cards ready to drop in.
+
+## Pick Kokonut UI when
+
+- You're building the app itself: a chat, an agent console, a settings page, a dashboard.
+- You need what an agent interface needs and a landing kit doesn't: [tool approvals](/docs/ai/ai-tool-approval), [diff review](/docs/ai/ai-diff-review), [reasoning](/docs/ai/ai-reasoning), [citations](/docs/ai/ai-citations), [handoff to a person](/docs/ai/ai-handoff).
+- You want your agent to find and install parts itself through the [MCP server](/docs/agents) or the ChatGPT and Claude plugin.
+- You want inputs, cards and buttons with one considered interaction each rather than a visual effect.
+
+## Use both
+
+A common split is Aceternity for the marketing site and Kokonut for the app. Both are shadcn registries, so they install into the same `components/` folder and read the same Tailwind theme.
+
+```bash
+npx shadcn@latest add @kokonutui/ai-prompt @kokonutui/ai-tool-calls
+```
+
+Start with the [AI chat UI guide](/docs/ai-chat-ui) to see which part goes where.

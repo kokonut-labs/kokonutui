@@ -1,0 +1,51 @@
+---
+title: Kokonut UI vs AI Elements
+description: AI Elements gives you the plumbing of an AI chat on shadcn/ui. Kokonut UI gives you the crafted, animated parts around it. What each covers, when to pick one, and how to use both.
+keywords: ["ai elements", "ai elements alternative", "vercel ai elements", "shadcn ai elements", "ai sdk elements", "ai chat components", "kokonut ui vs ai elements", "react ai components"]
+---
+
+import AIToolApproval from "@/components/kokonutui/ai-tool-approval";
+
+[AI Elements](https://ui.shadcn.com/docs/ai-elements) started at Vercel as a component registry for the AI SDK and now lives in shadcn/ui as patterns you copy into your project. It covers the plumbing of a chat: messages, the prompt input, reasoning, tools and sources. Kokonut UI covers the parts people see and touch around that plumbing, each with its own motion and detail. Most apps use both.
+
+<Preview link="ai-tool-approval">
+    <AIToolApproval />
+</Preview>
+
+## At a glance
+
+| | AI Elements | Kokonut UI |
+| --- | --- | --- |
+| What it is | Patterns built from shadcn/ui components | 130+ components, 40+ of them for AI apps |
+| Made by | shadcn/ui (formerly Vercel's AI SDK team) | Dorian Baffier |
+| How you add it | Copy the pattern's code, or ask your agent | `npx shadcn@latest add @kokonutui/<name>`, the [Kokonut MCP server](/docs/agents), or the ChatGPT and Claude plugin |
+| Look | Plain shadcn/ui, styled by your theme | Finished design with Motion animations, light and dark |
+| AI SDK | Built around `useChat` and its message parts | Props shaped like `useChat`; several parts take AI SDK states as they are |
+| Price | Free | Free, MIT. Optional [Pro](https://kokonutui.pro/?utm_source=kokonutui.com&utm_medium=compare) for more |
+
+## Where they overlap
+
+Both have a prompt input, a model selector, reasoning, sources, inline citations, a plan, a task list, a queue, a context meter, a confirmation step for tools, a checkpoint, a file tree, a terminal, test results and a stack trace. AI Elements' versions are neutral and match the rest of your shadcn/ui app. Kokonut's are opinionated: [AI Reasoning](/docs/ai/ai-reasoning) streams its thoughts and folds itself away, [AI Plan](/docs/ai/ai-plan) checks steps off without shifting the layout, [AI Tool Approval](/docs/ai/ai-tool-approval) asks for a press and hold before anything destructive, and [AI Input Selector](/docs/ai/ai-prompt) sends on Enter and turns into Stop.
+
+## What Kokonut UI adds
+
+- [AI Diff Review](/docs/ai/ai-diff-review): accept or reject a coding agent's edits file by file.
+- [AI Handoff](/docs/ai/ai-handoff): pass the conversation to a person.
+- [AI Redact](/docs/ai/ai-redact): mask names, cards and keys before the prompt leaves.
+- [AI Voice](/docs/ai/ai-voice): record, play back, then send. AI Elements dropped its audio player in the move.
+- [AI Memory](/docs/ai/ai-memory): facts the assistant saves about the user, which they can edit or forget.
+- [AI Composer](/docs/ai/ai-composer): type @ to pull files, docs and chats into the message, and watch each one get read.
+
+## Which to pick
+
+Pick **AI Elements** when you want the thread, messages and tool rendering to look exactly like the rest of a shadcn/ui app, and you'll design the details yourself.
+
+Pick **Kokonut UI** when you want the moments around the chat (approvals, diffs, voice, handoff, loading) finished and animated today.
+
+Use **both** for most products. They're both shadcn registries, so they install into the same `components/` folder and share your Tailwind theme. The [shadcn chat guide](/docs/shadcn-chat) shows a thread built from shadcn's messages with Kokonut parts inside them, and the [AI SDK guide](/docs/ai-sdk) wires them to `useChat`.
+
+```bash
+npx shadcn@latest add @kokonutui/ai-tool-approval @kokonutui/ai-diff-review
+```
+
+If you still use the older `npx ai-elements` registry, its code keeps working. Kokonut UI components sit next to it the same way.

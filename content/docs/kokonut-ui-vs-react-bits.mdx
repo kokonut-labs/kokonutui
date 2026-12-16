@@ -1,0 +1,49 @@
+---
+title: Kokonut UI vs React Bits
+description: React Bits is a large free set of animated text, backgrounds and effects for memorable websites. Kokonut UI is built for apps, with 40+ AI chat and agent components. How they compare and when to use each.
+keywords: ["react bits", "react bits alternative", "reactbits", "react bits pro", "kokonut ui vs react bits", "react bits vs kokonut", "animated react components", "ai chat components"]
+---
+
+import AIReasoning from "@/components/kokonutui/ai-reasoning";
+
+[React Bits](https://reactbits.dev) is a free library of animated React components: text animations, backgrounds, cursor and scroll effects, and small interactive pieces, each available in JavaScript or TypeScript with plain CSS or Tailwind. Kokonut UI is also free and animated, but it's built for the screens of an app, and above all for AI chat and agent interfaces.
+
+<Preview link="ai-reasoning">
+    <AIReasoning />
+</Preview>
+
+## At a glance
+
+| | React Bits | Kokonut UI |
+| --- | --- | --- |
+| Built for | Memorable websites: hero text, backgrounds, effects | AI chat, agents and app screens |
+| Free components | 230+ | 130+, 40+ of them for AI apps |
+| Variants | JavaScript or TypeScript, CSS or Tailwind | TypeScript and Tailwind CSS v4 |
+| Animation | GSAP, Motion, three.js, OGL depending on the piece | Motion |
+| How you add it | shadcn CLI, jsrepo, MCP | shadcn CLI, the [Kokonut MCP server](/docs/agents), the ChatGPT and Claude plugin |
+| Other frameworks | Vue, Svelte and Solid ports | React only |
+| Paid plan | React Bits Pro: three lifetime tiers, $129 to $349 | [Pro](https://kokonutui.pro/?utm_source=kokonutui.com&utm_medium=compare): $159 lifetime, Team $499 for 10 people |
+
+Counts and prices as listed on each site in December 2026.
+
+## Pick React Bits when
+
+- You want a headline that splits, scrambles or shines, or a WebGL background behind it.
+- Your project is plain CSS or JavaScript, or you work in Vue, Svelte or Solid.
+- You're making a portfolio, a launch page or anything where the effect is the point.
+
+## Pick Kokonut UI when
+
+- You're building an AI product: [a prompt box](/docs/ai/ai-prompt), [streamed reasoning](/docs/ai/ai-reasoning), [tool calls](/docs/ai/ai-tool-calls) and [approvals](/docs/ai/ai-tool-approval), [sources](/docs/ai/ai-sources), [a plan](/docs/ai/ai-plan) the agent works through.
+- You need app parts with one crafted interaction each: [a wheel picker](/docs/inputs/wheel-picker), [slide to confirm](/docs/buttons/slide-to-confirm), [a seat map](/docs/inputs/seat-map), [a metric card](/docs/cards/metric-card).
+- You want an agent to find and install parts for you through the [MCP server](/docs/agents).
+
+## Use both
+
+React Bits for the hero text and background on the landing page, Kokonut for the app behind the sign-in. Both install through the shadcn CLI into the same project.
+
+```bash
+npx shadcn@latest add @kokonutui/ai-reasoning @kokonutui/ai-sources
+```
+
+If you want animated text inside the app too, Kokonut has a smaller [text](/docs/texts) set, such as [Split Flap Text](/docs/texts/split-flap-text) and [Marker Text](/docs/texts/marker-text).

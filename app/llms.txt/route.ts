@@ -1,5 +1,6 @@
 import type { Node } from "fumadocs-core/page-tree";
 import { siteConfig } from "@/config/site";
+import { GUIDES } from "@/lib/guides";
 import { source } from "@/lib/source";
 
 /**
@@ -79,6 +80,19 @@ export function GET() {
 
   for (const child of tree.children) {
     renderNode(child, lines);
+  }
+
+  // Guides live outside the sidebar, so the tree above doesn't reach them.
+  lines.push("", "## Guides and comparisons", "");
+  for (const guide of GUIDES) {
+    const page = guide.href.startsWith("/docs/")
+      ? source.getPage(guide.href.replace(DOCS_PREFIX_REGEX, "").split("/"))
+      : undefined;
+    lines.push(
+      page
+        ? `- [${page.data.title}](${toMarkdownUrl(guide.href)}): ${page.data.description}`
+        : `- [${guide.label}](${siteConfig.url}${guide.href}): Facts about Kokonut UI and Pro, also at ${siteConfig.url}/.well-known/brand-facts.json`
+    );
   }
 
   lines.push(
