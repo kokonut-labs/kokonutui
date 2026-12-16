@@ -26,3 +26,39 @@ export function searchName(title: string, aka?: string[]) {
   }
   return `${titleCase(term)} (${title})`;
 }
+
+// Search engines want 120 to 160 characters of description; Bing flags
+// anything shorter. Short page descriptions get the longest of these that
+// still fits, so the page itself keeps its one-line description.
+const MIN_DESCRIPTION = 120;
+const MAX_DESCRIPTION = 160;
+const TAILS = {
+  component: [
+    "A free, open-source React component for Tailwind CSS. Install it with the shadcn CLI.",
+    "Free and open-source, for React and Tailwind CSS.",
+    "Free, open-source React component.",
+  ],
+  pro: [
+    "A React and Tailwind CSS component, installed with the shadcn CLI.",
+    "For React and Tailwind CSS.",
+  ],
+  page: [
+    "Kokonut UI is a free, open-source React and Tailwind CSS component library.",
+    "Free, open-source React and Tailwind CSS components.",
+    "Free and open source.",
+  ],
+};
+
+/** The meta description: the page's own, lengthened when search engines would call it too short. */
+export function metaDescription(
+  description: string | undefined,
+  kind: keyof typeof TAILS
+) {
+  if (!description || description.length >= MIN_DESCRIPTION) {
+    return description;
+  }
+  const tail = TAILS[kind].find(
+    (text) => description.length + 1 + text.length <= MAX_DESCRIPTION
+  );
+  return tail ? `${description} ${tail}` : description;
+}

@@ -43,7 +43,7 @@ import {
 } from "@/lib/changelog";
 import { readComponentSource } from "@/lib/get-llm-text";
 import { isProPeekUrl } from "@/lib/pro-peeks";
-import { searchName } from "@/lib/search-name";
+import { metaDescription, searchName } from "@/lib/search-name";
 import { source } from "@/lib/source";
 import { usedInFor } from "@/lib/used-in";
 import { cn } from "@/lib/utils";
@@ -328,16 +328,23 @@ export async function generateMetadata(props: {
   } else if (isCategory) {
     title = `${page.data.title} for React and Tailwind CSS`;
   }
+  let kind: "component" | "pro" | "page" = "page";
+  if (isProPeekUrl(page.url)) {
+    kind = "pro";
+  } else if (isComponent) {
+    kind = "component";
+  }
+  const description = metaDescription(page.data.description, kind);
 
   return {
     title,
-    description: page.data.description,
+    description,
     alternates: {
       canonical: `${siteConfig.url}${page.url}`,
     },
     openGraph: {
       title: `${page.data.title} | ${siteConfig.name}`,
-      description: page.data.description,
+      description,
       url: page.url,
       siteName: siteConfig.name,
       type: "article",
@@ -348,7 +355,7 @@ export async function generateMetadata(props: {
       card: "summary_large_image",
       creator: "@dorianbaffier",
       title: `${page.data.title} | ${siteConfig.name}`,
-      description: page.data.description,
+      description,
       images: [ogImage],
     },
   };
