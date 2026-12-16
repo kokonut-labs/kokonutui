@@ -43,6 +43,7 @@ import {
 } from "@/lib/changelog";
 import { readComponentSource } from "@/lib/get-llm-text";
 import { isProPeekUrl } from "@/lib/pro-peeks";
+import { searchName } from "@/lib/search-name";
 import { source } from "@/lib/source";
 import { usedInFor } from "@/lib/used-in";
 import { cn } from "@/lib/utils";
@@ -283,6 +284,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
         ) : null}
         {part ? (
           <ComponentGuide
+            aka={page.data.aka}
             docsPath={page.path}
             hasUsage={toc.some((item) => item.url === "#usage")}
             part={part}
@@ -322,7 +324,7 @@ export async function generateMetadata(props: {
   );
   let title = page.data.title;
   if (isComponent) {
-    title = `${page.data.title} - React Component`;
+    title = `${searchName(page.data.title, page.data.aka)} - React Component`;
   } else if (isCategory) {
     title = `${page.data.title} for React and Tailwind CSS`;
   }

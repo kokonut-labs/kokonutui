@@ -64,7 +64,7 @@ export function getCatalog(): CatalogComponent[] {
       name,
       title: page.data.title,
       description: page.data.description ?? "",
-      keywords: page.data.keywords ?? [],
+      keywords: [...(page.data.aka ?? []), ...(page.data.keywords ?? [])],
       category,
       categoryTitle: titleOf(category),
       url: `${siteConfig.url}${page.url}`,

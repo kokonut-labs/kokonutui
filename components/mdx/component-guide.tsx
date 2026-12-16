@@ -275,10 +275,13 @@ function ApiTables({ api }: { api: ComponentApi }) {
  */
 export async function ComponentGuide({
   part,
+  aka = [],
   docsPath,
   hasUsage,
 }: {
   part: Part;
+  /** What people call it when they search, the commonest first. */
+  aka?: string[];
   docsPath: string;
   /** The page writes its own Usage section, so this one steps aside. */
   hasUsage: boolean;
@@ -293,11 +296,17 @@ export async function ComponentGuide({
     <>
       <h2 id="installation">Installation</h2>
       <p>
-        {part.title} is a free, open-source React component in the Kokonut UI{" "}
+        {part.title} is a free, open-source{" "}
+        {aka[0] ? `${aka[0]} for React, in` : "React component in"} the Kokonut
+        UI{" "}
         <Link href={`/docs/${part.categorySlug}`}>
           {part.category} collection
         </Link>
-        . Add it with the shadcn CLI, which copies the source into{" "}
+        .
+        {aka.length > 1 ? (
+          <> It also goes by {joined(aka.slice(1), (term) => term)}.</>
+        ) : null}{" "}
+        Add it with the shadcn CLI, which copies the source into{" "}
         <code>components/kokonutui/{part.name}.tsx</code>, so the code is yours
         to change.
       </p>

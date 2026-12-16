@@ -57,6 +57,12 @@ const docs = defineDocs({
        * almost no prose, so title + description alone miss these terms.
        */
       keywords: z.array(z.string()).optional(),
+      /**
+       * What people call the component when they search or prompt for it
+       * ("swipeable card stack" for Throw Deck). The first leads the page
+       * title; all of them read in the install paragraph and feed search.
+       */
+      aka: z.array(z.string()).optional(),
     }),
   },
 });
