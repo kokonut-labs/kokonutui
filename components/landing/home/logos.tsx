@@ -1,7 +1,7 @@
 import type { SVGProps } from "react";
 
-// Agent and editor marks (the MCP picker, the homepage's agent row), from SVGL. Single-colour marks are drawn
-// in currentColor so each one can take its brand colour; Gemini's is multicolour, so it has its own mark.
+// Agent and editor marks (the MCP picker, the homepage), from SVGL. Drawn in currentColor so each one can
+// take its brand colour.
 
 type MarkProps = SVGProps<SVGSVGElement>;
 
@@ -76,99 +76,6 @@ export function GrokMark(props: MarkProps) {
   );
 }
 
-/**
- * Gemini in its own colours (SVGL): the four-point star filled with blurred
- * blue, yellow, red and green. The ids are fixed because the homepage draws it once.
- */
-export function GeminiColorMark(props: MarkProps) {
-  return (
-    <svg aria-hidden="true" fill="none" viewBox="0 0 296 298" {...props}>
-      <mask
-        height="298"
-        id="gemini-star"
-        maskUnits="userSpaceOnUse"
-        style={{ maskType: "alpha" }}
-        width="296"
-        x="0"
-        y="0"
-      >
-        <path
-          d="M141.201 4.886c2.282-6.17 11.042-6.071 13.184.148l5.985 17.37a184.004 184.004 0 0 0 111.257 113.049l19.304 6.997c6.143 2.227 6.156 10.91.02 13.155l-19.35 7.082a184.001 184.001 0 0 0-109.495 109.385l-7.573 20.629c-2.241 6.105-10.869 6.121-13.133.025l-7.908-21.296a184 184 0 0 0-109.02-108.658l-19.698-7.239c-6.102-2.243-6.118-10.867-.025-13.132l20.083-7.467A183.998 183.998 0 0 0 133.291 26.28l7.91-21.394Z"
-          fill="#3186FF"
-        />
-      </mask>
-      <g mask="url(#gemini-star)">
-        <ellipse
-          cx="163"
-          cy="149"
-          fill="#3689FF"
-          filter="url(#gemini-blur-s)"
-          rx="196"
-          ry="159"
-        />
-        <ellipse
-          cx="33.5"
-          cy="142.5"
-          fill="#F6C013"
-          filter="url(#gemini-blur)"
-          rx="68.5"
-          ry="72.5"
-        />
-        <ellipse
-          cx="19.5"
-          cy="148.5"
-          fill="#F6C013"
-          filter="url(#gemini-blur)"
-          rx="68.5"
-          ry="72.5"
-        />
-        <path
-          d="M194 10.5C172 82.5 65.5 134.333 22.5 135L144-66l50 76.5Z"
-          fill="#FA4340"
-          filter="url(#gemini-blur)"
-        />
-        <path
-          d="M190.5-12.5C168.5 59.5 62 111.333 19 112L140.5-89l50 76.5Z"
-          fill="#FA4340"
-          filter="url(#gemini-blur)"
-        />
-        <path
-          d="M194.5 279.5C172.5 207.5 66 155.667 23 155l121.5 201 50-76.5Z"
-          fill="#14BB69"
-          filter="url(#gemini-blur)"
-        />
-        <path
-          d="M196.5 320.5C174.5 248.5 68 196.667 25 196l121.5 201 50-76.5Z"
-          fill="#14BB69"
-          filter="url(#gemini-blur)"
-        />
-      </g>
-      <defs>
-        <filter
-          filterUnits="userSpaceOnUse"
-          height="390"
-          id="gemini-blur-s"
-          width="464"
-          x="-69"
-          y="-46"
-        >
-          <feGaussianBlur stdDeviation="18" />
-        </filter>
-        <filter
-          filterUnits="userSpaceOnUse"
-          height="560"
-          id="gemini-blur"
-          width="560"
-          x="-140"
-          y="-160"
-        >
-          <feGaussianBlur stdDeviation="32" />
-        </filter>
-      </defs>
-    </svg>
-  );
-}
-
 /** Windsurf's wave (Simple Icons), in currentColor. */
 export function WindsurfMark(props: MarkProps) {
   return (
@@ -178,10 +85,7 @@ export function WindsurfMark(props: MarkProps) {
   );
 }
 
-/**
- * Gemini's star in one colour (Simple Icons), for places that draw it more
- * than once; the homepage keeps the multicolour one.
- */
+/** Gemini's star in one colour (Simple Icons). */
 export function GeminiMark(props: MarkProps) {
   return (
     <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24" {...props}>

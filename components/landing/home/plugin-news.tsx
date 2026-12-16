@@ -6,10 +6,7 @@ import { cn } from "@/lib/utils";
 import { ClaudeMark, OpenAIMark } from "./logos";
 import { EASE_COLORS, enter, FOCUS, INK, LEAF, SOFT } from "./styles";
 
-export type PluginId = "chatgpt" | "claude";
-
 interface Plugin {
-  id: PluginId;
   name: string;
   /** Where it's listed, in that app's own words. */
   place: string;
@@ -19,7 +16,6 @@ interface Plugin {
 }
 
 const CHATGPT: Plugin = {
-  id: "chatgpt",
   name: "ChatGPT",
   place: "ChatGPT plugins",
   href: CHATGPT_PLUGIN_URL,
@@ -28,7 +24,6 @@ const CHATGPT: Plugin = {
 };
 
 const CLAUDE: Plugin = {
-  id: "claude",
   name: "Claude",
   place: "Claude Directory",
   href: CLAUDE_DIRECTORY_URL,
@@ -37,16 +32,10 @@ const CLAUDE: Plugin = {
 };
 
 /**
- * One sentence in the hero, between the agent marks and the buttons: Kokonut
- * UI is listed in ChatGPT's plugins and the Claude Directory. Pointing at a
- * name lights the same mark in the row above, so the line and the row read
- * as one thing.
+ * One sentence in the hero, between the pitch and the buttons: Kokonut UI is
+ * listed in ChatGPT's plugins and the Claude Directory.
  */
-export function PluginNews({
-  onLight,
-}: {
-  onLight: (id: PluginId | null) => void;
-}) {
+export function PluginNews() {
   return (
     <p
       className={cn(
@@ -56,20 +45,13 @@ export function PluginNews({
       style={enter(2)}
     >
       <span className={cn("mr-2 font-medium", LEAF)}>New</span>
-      Kokonut UI is now a plugin in{" "}
-      <PluginLink onLight={onLight} plugin={CHATGPT} /> and{" "}
-      <PluginLink onLight={onLight} plugin={CLAUDE} />
+      Kokonut UI is now a plugin in <PluginLink plugin={CHATGPT} /> and{" "}
+      <PluginLink plugin={CLAUDE} />
     </p>
   );
 }
 
-function PluginLink({
-  plugin,
-  onLight,
-}: {
-  plugin: Plugin;
-  onLight: (id: PluginId | null) => void;
-}) {
+function PluginLink({ plugin }: { plugin: Plugin }) {
   const { Mark } = plugin;
   return (
     <a
@@ -81,10 +63,6 @@ function PluginLink({
         FOCUS
       )}
       href={plugin.href}
-      onBlur={() => onLight(null)}
-      onFocus={() => onLight(plugin.id)}
-      onPointerEnter={() => onLight(plugin.id)}
-      onPointerLeave={() => onLight(null)}
       rel="noopener"
       target="_blank"
     >
