@@ -67,6 +67,26 @@ const docs = defineDocs({
   },
 });
 
+/**
+ * Comparison and "best of" pages. They answer a search rather than document
+ * a component, so they live at /compare under the homepage layout instead
+ * of in the docs.
+ */
+const compare = defineDocs({
+  dir: "content/compare",
+  docs: {
+    lastModified: true,
+    schema: pageSchema.extend({
+      keywords: z.array(z.string()).optional(),
+    }),
+  },
+});
+
+export const compareSource = loader({
+  baseUrl: "/compare",
+  source: compare.toFumadocsSource(),
+});
+
 export const source = loader({
   baseUrl: "/docs",
   source: docs.toFumadocsSource(),

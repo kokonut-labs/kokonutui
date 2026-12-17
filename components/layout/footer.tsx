@@ -5,6 +5,7 @@ import { HoverLink } from "@/components/hover-link";
 import { getCategories } from "@/components/landing/home/get-categories";
 import { CELL, GRID, INK, LINE, META } from "@/components/landing/home/styles";
 import { siteConfig } from "@/config/site";
+import { GUIDES } from "@/lib/guides";
 import { PRO_SHOWCASE_PAGE } from "@/lib/pro-showcase";
 import { PRO_TEMPLATES_PAGE } from "@/lib/pro-templates";
 import { cn } from "@/lib/utils";
@@ -63,6 +64,10 @@ function getColumns(): FooterColumn[] {
         { label: "Changelog", href: "/docs/changelog" },
         { label: "llms.txt", href: "/llms.txt" },
       ],
+    },
+    {
+      title: "Guides",
+      links: GUIDES.map((guide) => ({ ...guide })),
     },
     {
       title: "Kokonut UI Pro",
@@ -146,14 +151,11 @@ export function Footer() {
 
           <nav
             aria-label="Footer"
-            className={cn("grid grid-cols-2 lg:grid-cols-5", GRID)}
+            className={cn("grid grid-cols-2 lg:grid-cols-6", GRID)}
           >
             {columns.map((column) => (
               <div
-                className={cn(
-                  "flex flex-col gap-3 p-5 last:col-span-2 sm:p-6 lg:last:col-span-1",
-                  CELL
-                )}
+                className={cn("flex flex-col gap-3 p-5 sm:p-6", CELL)}
                 key={column.title}
               >
                 <h2 className={META}>{column.title}</h2>

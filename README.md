@@ -76,6 +76,26 @@ Claude Code, Cursor, VS Code and Codex can search and install Kokonut UI compone
 
 [Kokonut UI Pro](https://kokonutui.pro/?utm_source=github&utm_medium=readme&utm_content=pro-section) is the UI library your agent builds apps with: AI and UI components, app pages and full Next.js [templates](https://kokonutui.com/docs/templates) for AI products and SaaS. Pro components install through the same shadcn CLI.
 
+- 330+ components, 60 of them for AI apps, 90 page sections, 20 app pages and 7 website templates
+- One payment, every future release. No subscription. A Team plan covers 10 people
+- Bought by 1,000+ founders, designers and developers
+
+<a href="https://kokonutui.pro/?utm_source=github&utm_medium=readme&utm_content=pro-button">Get Kokonut UI Pro</a> · <a href="https://kokonutui.com/docs/pro?utm_source=github&utm_medium=readme&utm_content=pro-browse">Browse Pro components</a>
+
+## What people say
+
+> if you use @shadcn ui for your apps, you're gonna love these 7 ui libraries: kokonutui.com
+>
+> [Rexan Wong](https://x.com/rexan_wong)
+
+> Super cool background paths by @dorianbaffier's, check out https://kokonutui.com
+>
+> [Rajiv S](https://x.com/rjv_im)
+
+## Choosing a library
+
+How Kokonut UI compares, written by us and kept honest about where the others fit better: [vs AI Elements](https://kokonutui.com/compare/kokonut-ui-vs-ai-elements), [vs Aceternity UI](https://kokonutui.com/compare/kokonut-ui-vs-aceternity-ui), [vs React Bits](https://kokonutui.com/compare/kokonut-ui-vs-react-bits), [best AI chat UI libraries in 2026](https://kokonutui.com/compare/best-ai-chat-ui-libraries) and [shadcn/ui alternatives for AI apps](https://kokonutui.com/compare/shadcn-ui-alternatives). Facts about the project and Pro are on [one page](https://kokonutui.com/brand-facts).
+
 ## Contributing
 
 Issues and pull requests are welcome. To run the site locally:
@@ -92,6 +112,8 @@ Components live in `components/kokonutui/`, their docs in `content/docs/<categor
 ## Sponsor
 
 Thanks to [Vercel](https://vercel.com/oss) for sponsoring this project through the Vercel OSS Program.
+
+**One sponsor seat is open.** Your logo sits in one quiet line under the homepage hero and at the end of every component page, seen by 50K+ developers a month. [See the seat](https://kokonutui.com/sponsor?utm_source=github&utm_medium=readme).
 
 <a href="https://vercel.com/oss">
   <img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge.svg" />
