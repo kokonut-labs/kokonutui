@@ -38,43 +38,68 @@ export function ProTemplates() {
           id={t.slug}
           key={t.slug}
         >
-          <div className={cn("border-b", LINE)}>
-            <TemplateVideo
-              alt={`${t.name}, a Kokonut UI Pro template`}
-              poster={t.poster}
-              src={t.video}
-            />
-          </div>
-          <div className="flex flex-1 flex-col gap-1.5 px-3.5 pt-3 pb-4">
-            <p className="flex items-baseline justify-between gap-3">
-              <span
-                className={cn(
-                  "font-medium text-[15px] tracking-[-0.01em]",
-                  INK
-                )}
-              >
-                {t.name}
-              </span>
-              <span className={META}>
-                {t.category} · ${t.price}
-              </span>
-            </p>
-            <p className={cn("text-[13px] leading-snug", SOFT)}>{t.blurb}</p>
-          </div>
+          {/* The still and its text open the live preview too: it is what
+              the reader points at. The button below stays the keyboard way
+              in, so this one is skipped by Tab. */}
+          <a
+            className={cn(
+              "flex flex-1 flex-col",
+              EASE_COLORS,
+              "hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
+            )}
+            data-preview
+            href={t.previewLink}
+            rel="noopener"
+            tabIndex={-1}
+            target="_blank"
+          >
+            <div className={cn("border-b", LINE)}>
+              <TemplateVideo
+                alt={`${t.name}, a Kokonut UI Pro template`}
+                poster={t.poster}
+                src={t.video}
+              />
+            </div>
+            <div className="flex flex-1 flex-col gap-1.5 px-3.5 pt-3 pb-4">
+              <p className="flex items-baseline justify-between gap-3">
+                <span
+                  className={cn(
+                    "font-medium text-[15px] tracking-[-0.01em] underline-offset-4 group-has-[[data-preview]:hover]:underline",
+                    INK
+                  )}
+                >
+                  {t.name}
+                </span>
+                <span className={META}>
+                  {t.category} · ${t.price}
+                </span>
+              </p>
+              <p className={cn("text-[13px] leading-snug", SOFT)}>{t.blurb}</p>
+            </div>
+          </a>
           <div className={cn("flex border-t", LINE, GRID)}>
             <a
               className={cn(
                 ACTION,
                 CELL,
                 INK,
-                "hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                "group/action hover:bg-black/[0.04] dark:hover:bg-white/[0.06]",
+                // Lit with the card above, so both read as one way in.
+                "group-has-[[data-preview]:hover]:bg-black/[0.04] dark:group-has-[[data-preview]:hover]:bg-white/[0.06]"
               )}
               href={t.previewLink}
               rel="noopener"
               target="_blank"
             >
               Live preview
-              <ArrowUpRight aria-hidden className="size-3.5 opacity-60" />
+              <ArrowUpRight
+                aria-hidden
+                className={cn(
+                  "size-3.5 opacity-60 transition-[translate,opacity] duration-150 ease-out",
+                  "group-hover/action:translate-x-0.5 group-hover/action:-translate-y-0.5 group-hover/action:opacity-100",
+                  "group-has-[[data-preview]:hover]:translate-x-0.5 group-has-[[data-preview]:hover]:-translate-y-0.5 group-has-[[data-preview]:hover]:opacity-100"
+                )}
+              />
             </a>
             <a
               className={cn(
