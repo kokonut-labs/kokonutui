@@ -38,7 +38,7 @@ export function ProTemplates() {
           id={t.slug}
           key={t.slug}
         >
-          {/* The still and its text open the live preview too: it is what
+          {/* The still and its text go to Pro, like Get template: it is what
               the reader points at. The button below stays the keyboard way
               in, so this one is skipped by Tab. */}
           <a
@@ -47,11 +47,9 @@ export function ProTemplates() {
               EASE_COLORS,
               "hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
             )}
-            data-preview
-            href={t.previewLink}
-            rel="noopener"
+            data-card-link
+            href={proTemplateUrl(t.slug)}
             tabIndex={-1}
-            target="_blank"
           >
             <div className={cn("border-b", LINE)}>
               <TemplateVideo
@@ -64,7 +62,7 @@ export function ProTemplates() {
               <p className="flex items-baseline justify-between gap-3">
                 <span
                   className={cn(
-                    "font-medium text-[15px] tracking-[-0.01em] underline-offset-4 group-has-[[data-preview]:hover]:underline",
+                    "font-medium text-[15px] tracking-[-0.01em] underline-offset-4 group-has-[[data-card-link]:hover]:underline",
                     INK
                   )}
                 >
@@ -83,9 +81,7 @@ export function ProTemplates() {
                 ACTION,
                 CELL,
                 INK,
-                "group/action hover:bg-black/[0.04] dark:hover:bg-white/[0.06]",
-                // Lit with the card above, so both read as one way in.
-                "group-has-[[data-preview]:hover]:bg-black/[0.04] dark:group-has-[[data-preview]:hover]:bg-white/[0.06]"
+                "group/action hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
               )}
               href={t.previewLink}
               rel="noopener"
@@ -96,8 +92,7 @@ export function ProTemplates() {
                 aria-hidden
                 className={cn(
                   "size-3.5 opacity-60 transition-[translate,opacity] duration-150 ease-out",
-                  "group-hover/action:translate-x-0.5 group-hover/action:-translate-y-0.5 group-hover/action:opacity-100",
-                  "group-has-[[data-preview]:hover]:translate-x-0.5 group-has-[[data-preview]:hover]:-translate-y-0.5 group-has-[[data-preview]:hover]:opacity-100"
+                  "group-hover/action:translate-x-0.5 group-hover/action:-translate-y-0.5 group-hover/action:opacity-100"
                 )}
               />
             </a>
@@ -105,7 +100,11 @@ export function ProTemplates() {
               className={cn(
                 ACTION,
                 CELL,
-                "text-[#FF2D55] hover:bg-[#FF2D55]/[0.06]"
+                // Solid tints: a see-through one lets the grey grid lines
+                // behind the cell muddy the pink.
+                "text-[#FF2D55] hover:bg-[#fff2f5] dark:hover:bg-[#1a0509]",
+                // Lit with the card above, so both read as one way in.
+                "group-has-[[data-card-link]:hover]:bg-[#fff2f5] dark:group-has-[[data-card-link]:hover]:bg-[#1a0509]"
               )}
               href={proTemplateUrl(t.slug)}
             >
