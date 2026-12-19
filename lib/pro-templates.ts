@@ -29,6 +29,17 @@ export const PRO_TEMPLATE_LIST: ProTemplate[] = [
     previewLink: "https://marlow-template.vercel.app/",
   },
   {
+    slug: "murmur",
+    name: "Murmur",
+    category: "AI apps",
+    blurb:
+      "An AI chat app that runs: streaming answers with thinking, documents that write themselves beside the chat, memory, history and share links, on the AI SDK.",
+    price: 59,
+    video: "https://cdn.kokonutui.pro/templates/murmur/murmur-demo-2.mp4",
+    poster: "/landing/pro-murmur-3.webp",
+    previewLink: "https://murmur-template.vercel.app/",
+  },
+  {
     slug: "fleet",
     name: "Fleet",
     category: "AI agents",
