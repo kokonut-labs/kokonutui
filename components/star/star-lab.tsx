@@ -21,7 +21,7 @@ interface Choice {
   off: boolean;
 }
 
-const STORE = "star-lab-2";
+const STORE = "star-lab-3";
 
 function isDesign(value: unknown): value is Design {
   return DESIGNS.includes(value as Design);

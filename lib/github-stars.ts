@@ -1,29 +1,31 @@
 import { cacheLife, cacheTag } from "next/cache";
 
-/** Throws when GitHub doesn't answer, so a failed call is never the cached one. */
-async function fetchGithubStars(): Promise<number> {
-  "use cache";
-  cacheLife("days");
-  cacheTag("github-stars");
-
-  const res = await fetch(
-    "https://api.github.com/repos/kokonut-labs/kokonutui"
-  );
-  if (!res.ok) {
-    throw new Error(`GitHub answered ${res.status}`);
-  }
-  const data = (await res.json()) as { stargazers_count?: number };
-  if (typeof data.stargazers_count !== "number") {
-    throw new Error("GitHub sent no star count");
-  }
-  return data.stargazers_count;
-}
-
-/** The repo's star count, refreshed daily; null when GitHub doesn't answer. */
-export async function getGithubStars(): Promise<number | null> {
+async function fetchGithubStars(): Promise<number | null> {
   try {
-    return await fetchGithubStars();
+    const res = await fetch(
+      "https://api.github.com/repos/kokonut-labs/kokonutui"
+    );
+    if (!res.ok) {
+      return null;
+    }
+    const data = (await res.json()) as { stargazers_count?: number };
+    return typeof data.stargazers_count === "number"
+      ? data.stargazers_count
+      : null;
   } catch {
     return null;
   }
+}
+
+/**
+ * The repo's star count, refreshed daily; null when GitHub doesn't answer.
+ * A failed call is kept for minutes, not a day: long enough not to spend
+ * GitHub's hourly limit on retries, short enough that the count comes back.
+ */
+export async function getGithubStars(): Promise<number | null> {
+  "use cache";
+  cacheTag("github-stars");
+  const stars = await fetchGithubStars();
+  cacheLife(stars === null ? "minutes" : "days");
+  return stars;
 }

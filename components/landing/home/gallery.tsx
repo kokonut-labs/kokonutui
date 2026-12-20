@@ -1,6 +1,5 @@
 "use client";
 
-import { useSearchContext } from "fumadocs-ui/contexts/search";
 import { MotionConfig } from "motion/react";
 import Link from "next/link";
 import {
@@ -535,93 +534,56 @@ function LiveNote() {
  * Search the light one, with the shortcut that opens it.
  */
 function PushActions({ stars }: { stars?: ReactNode }) {
-  const { setOpenSearch } = useSearchContext();
-  const mod = useModKey();
   return (
     <div className="flex flex-wrap items-center justify-center gap-3 pb-1">
       <Link className={cn(PUSH, PUSH_INK)} href="/docs">
         Browse components
       </Link>
-      {/* PROTOTYPE: the Star button, right after Browse; on a phone it drops
-          under the two keys. The star fills and the count rolls to one more
-          when it's pointed at. */}
-      {/* Hero 1: the outlined pill. */}
+      {/* PROTOTYPE: the Star key, in three wordings. The star fills (and the
+          count, where shown, rolls to one more) when it's pointed at. */}
+      {/* Hero 1: the GitHub mark and the ask spelled out, no count. */}
       <a
-        className={cn(
-          STAR_LINK,
-          "h-11 gap-2.5 rounded-full pr-1.5 pl-4 text-neutral-900 ring-1 ring-black/[0.1] transition-[background-color,box-shadow] duration-150 ease-out hover:bg-neutral-50 hover:ring-black/20 dark:text-neutral-100 dark:ring-white/[0.14] dark:hover:bg-neutral-900 dark:hover:ring-white/25"
-        )}
+        className={cn(PUSH, PUSH_SOFT, STAR_LINK, "gap-2.5 px-5")}
         data-hero-v="1"
         {...STAR_HREF}
       >
         <GithubIcon className="size-[18px]" />
-        {STAR_WORD}
-        <span className="flex h-8 items-center gap-1.5 rounded-full bg-neutral-100 pr-3 pl-2.5 font-normal text-[13px] text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
-          <StarIcon className="size-3.5" />
-          {stars}
-        </span>
+        Star on GitHub
       </a>
-      {/* Hero 2: a push key like its neighbours, the count in a chip. */}
+      {/* Hero 2: the same words behind a star that fills. */}
       <a
-        className={cn(PUSH, PUSH_SOFT, STAR_LINK, "gap-2.5 pr-2 pl-5")}
+        className={cn(PUSH, PUSH_SOFT, STAR_LINK, "gap-2.5 px-5")}
         data-hero-v="2"
         {...STAR_HREF}
       >
+        <StarIcon className="size-[18px]" />
+        Star on GitHub
+      </a>
+      {/* Hero 3: short, with the count in a chip. */}
+      <a
+        className={cn(PUSH, PUSH_SOFT, STAR_LINK, "gap-2.5 pr-2 pl-5")}
+        data-hero-v="3"
+        {...STAR_HREF}
+      >
         <GithubIcon className="size-[18px]" />
-        {STAR_WORD}
+        <span>
+          Star<span className="sr-only"> on GitHub,</span>
+        </span>
         <span className="flex h-7 items-center gap-1.5 rounded-[9px] bg-neutral-100 pr-2.5 pl-2 font-normal text-[12.5px] text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400">
           <StarIcon className="size-3.5" />
           {stars}
         </span>
       </a>
-      {/* Hero 3: a push key split in two by a hairline, like GitHub's own. */}
-      <a
-        className={cn(PUSH, PUSH_SOFT, STAR_LINK, "px-0")}
-        data-hero-v="3"
-        {...STAR_HREF}
-      >
-        <span className="flex items-center gap-2.5 pr-4 pl-5">
-          <GithubIcon className="size-[18px]" />
-          {STAR_WORD}
-        </span>
-        <span
-          aria-hidden
-          className="h-11 w-px bg-black/[0.1] dark:bg-white/[0.1]"
-        />
-        <span className="flex items-center gap-1.5 pr-5 pl-3.5 font-normal text-[14px] text-neutral-600 dark:text-neutral-300">
-          <StarIcon className="size-3.5" />
-          {stars}
-        </span>
-      </a>
-      {/* data-search-intent: pointing at it starts loading the search code. */}
-      <button
-        className={cn(PUSH, PUSH_SOFT, "gap-3 pr-3.5")}
-        data-search-intent
-        onClick={() => setOpenSearch(true)}
-        type="button"
-      >
-        Search
-        <span className="flex items-center gap-1">
-          <kbd className={KBD}>{mod}</kbd>
-          <kbd className={KBD}>K</kbd>
-        </span>
-      </button>
     </div>
   );
 }
 
-const STAR_LINK =
-  "group/star inline-flex select-none items-center font-medium text-[15px] tracking-[-0.01em] max-sm:order-last";
+const STAR_LINK = "group/star";
 const STAR_HREF = {
   href: siteConfig.links.github,
   rel: "noopener noreferrer",
   target: "_blank",
 };
-const STAR_WORD = (
-  <span>
-    Star<span className="sr-only"> on GitHub,</span>
-  </span>
-);
 
 const PUSH = cn(
   "relative inline-flex h-11 select-none items-center justify-center rounded-2xl px-6 font-medium text-[15px] tracking-[-0.01em]",
@@ -650,22 +612,6 @@ const PUSH_SOFT = cn(
   "dark:hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12),0_7px_0_0_#262626]",
   "dark:active:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08),0_1px_0_0_#262626]"
 );
-const KBD =
-  "inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-neutral-100 px-1 font-sans font-normal text-[11px] text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400";
-
-const APPLE = /Mac|iPhone|iPad/;
-
-/** ⌘ on Apple devices, Ctrl elsewhere; Ctrl until mounted. */
-function useModKey() {
-  const [mod, setMod] = useState("Ctrl");
-  useEffect(() => {
-    if (APPLE.test(navigator.platform || navigator.userAgent)) {
-      setMod("⌘");
-    }
-  }, []);
-  return mod;
-}
-
 /* Wall ----------------------------------------------------------------- */
 
 interface WallItem {
