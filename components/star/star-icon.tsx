@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
-/** A five-point star on a 16px grid, shared by the icon and the toast's drawn star. */
-export const STAR_PATH =
+/** A five-point star on a 16px grid. */
+const STAR_PATH =
   "M8 1.9l1.86 3.78 4.17.6-3.02 2.94.72 4.15L8 11.41l-3.73 1.96.72-4.15-3.02-2.94 4.17-.6L8 1.9z";
 
 /**

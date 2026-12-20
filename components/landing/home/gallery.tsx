@@ -13,7 +13,6 @@ import {
 } from "react";
 import GithubIcon from "@/components/icons/github-icon";
 import { KeptFreeBy } from "@/components/landing/products/kept-free-by";
-import { StarIcon } from "@/components/star/star-icon";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { Fit, LIVE, LiveFallback, useNearViewport } from "./live";
@@ -134,14 +133,7 @@ if (typeof window !== "undefined") {
   }
 }
 
-export function Gallery({
-  parts,
-  stars,
-}: {
-  parts: Part[];
-  /** The star count, rendered on the server, for the Star key. */
-  stars?: ReactNode;
-}) {
+export function Gallery({ parts }: { parts: Part[] }) {
   const byName = new Map(parts.map((p) => [p.name, p]));
   const pick: PickPart = (name) => {
     const part = byName.get(name);
@@ -170,7 +162,7 @@ export function Gallery({
   return (
     <MotionConfig reducedMotion="user">
       <div className="mx-auto w-full max-w-[1320px] px-5 pb-24 sm:px-8">
-        <Hero stars={stars}>
+        <Hero>
           <Shelf items={shelf} />
         </Hero>
 
@@ -193,7 +185,7 @@ export function Gallery({
           </section>
         ))}
 
-        <Closing categories={categories} stars={stars} />
+        <Closing categories={categories} />
         <ProSection />
       </div>
     </MotionConfig>
@@ -289,7 +281,7 @@ function Shelf({
   );
 }
 
-function Hero({ children, stars }: { children: ReactNode; stars?: ReactNode }) {
+function Hero({ children }: { children: ReactNode }) {
   return (
     <section
       aria-label="Kokonut UI"
@@ -324,7 +316,7 @@ function Hero({ children, stars }: { children: ReactNode; stars?: ReactNode }) {
       </p>
       <PluginNews />
       <div className="home-enter mt-7 flex justify-center" style={enter(2)}>
-        <PushActions stars={stars} />
+        <PushActions />
       </div>
       {/* Above the shelf, so it's seen without scrolling. */}
       <KeptFreeBy
@@ -533,57 +525,24 @@ function LiveNote() {
  * face sinks into on press (translate, never scale). Browse is the ink key,
  * Search the light one, with the shortcut that opens it.
  */
-function PushActions({ stars }: { stars?: ReactNode }) {
+function PushActions() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-3 pb-1">
       <Link className={cn(PUSH, PUSH_INK)} href="/docs">
         Browse components
       </Link>
-      {/* PROTOTYPE: the Star key, in three wordings. The star fills (and the
-          count, where shown, rolls to one more) when it's pointed at. */}
-      {/* Hero 1: the GitHub mark and the ask spelled out, no count. */}
       <a
-        className={cn(PUSH, PUSH_SOFT, STAR_LINK, "gap-2.5 px-5")}
-        data-hero-v="1"
-        {...STAR_HREF}
+        className={cn(PUSH, PUSH_SOFT, "gap-2.5 px-5")}
+        href={siteConfig.links.github}
+        rel="noopener noreferrer"
+        target="_blank"
       >
         <GithubIcon className="size-[18px]" />
         Star on GitHub
-      </a>
-      {/* Hero 2: the same words behind a star that fills. */}
-      <a
-        className={cn(PUSH, PUSH_SOFT, STAR_LINK, "gap-2.5 px-5")}
-        data-hero-v="2"
-        {...STAR_HREF}
-      >
-        <StarIcon className="size-[18px]" />
-        Star on GitHub
-      </a>
-      {/* Hero 3: short, with the count in a chip. */}
-      <a
-        className={cn(PUSH, PUSH_SOFT, STAR_LINK, "gap-2.5 pr-2 pl-5")}
-        data-hero-v="3"
-        {...STAR_HREF}
-      >
-        <GithubIcon className="size-[18px]" />
-        <span>
-          Star<span className="sr-only"> on GitHub,</span>
-        </span>
-        <span className="flex h-7 items-center gap-1.5 rounded-[9px] bg-neutral-100 pr-2.5 pl-2 font-normal text-[12.5px] text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400">
-          <StarIcon className="size-3.5" />
-          {stars}
-        </span>
       </a>
     </div>
   );
 }
-
-const STAR_LINK = "group/star";
-const STAR_HREF = {
-  href: siteConfig.links.github,
-  rel: "noopener noreferrer",
-  target: "_blank",
-};
 
 const PUSH = cn(
   "relative inline-flex h-11 select-none items-center justify-center rounded-2xl px-6 font-medium text-[15px] tracking-[-0.01em]",
@@ -717,13 +676,7 @@ function Caption({
 
 /* Closing -------------------------------------------------------------- */
 
-function Closing({
-  categories,
-  stars,
-}: {
-  categories: CategoryLink[];
-  stars?: ReactNode;
-}) {
+function Closing({ categories }: { categories: CategoryLink[] }) {
   return (
     <section
       aria-labelledby="closing-title"
@@ -757,7 +710,7 @@ function Closing({
         ))}
       </nav>
       <div className="mt-10">
-        <PushActions stars={stars} />
+        <PushActions />
       </div>
     </section>
   );

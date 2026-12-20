@@ -9,7 +9,6 @@ import { CopyToast } from "@/components/copy-toast";
 import LazySearchDialog, {
   SearchIntent,
 } from "@/components/search-dialog-lazy";
-import { StarLab } from "@/components/star/star-lab";
 import { TrackClicks } from "@/components/track-clicks";
 import { META_THEME_COLORS, siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
@@ -147,8 +146,6 @@ export default function RootLayout({
         </RootProvider>
         <SearchIntent />
         <CopyToast />
-        {/* PROTOTYPE: the switch between the star button designs. */}
-        <StarLab />
         <Analytics />
         <TrackClicks />
         <SpeedInsights />
