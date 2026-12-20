@@ -26,6 +26,10 @@ export async function getGithubStars(): Promise<number | null> {
   "use cache";
   cacheTag("github-stars");
   const stars = await fetchGithubStars();
-  cacheLife(stars === null ? "minutes" : "days");
+  if (stars === null) {
+    cacheLife("minutes");
+  } else {
+    cacheLife("days");
+  }
   return stars;
 }
