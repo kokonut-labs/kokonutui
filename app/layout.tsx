@@ -5,10 +5,13 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { Suspense } from "react";
 import { CopyToast } from "@/components/copy-toast";
 import LazySearchDialog, {
   SearchIntent,
 } from "@/components/search-dialog-lazy";
+import { StarCount } from "@/components/star/star-count";
+import { StarLab } from "@/components/star/star-lab";
 import { TrackClicks } from "@/components/track-clicks";
 import { META_THEME_COLORS, siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
@@ -145,7 +148,16 @@ export default function RootLayout({
           </ThemeProvider>
         </RootProvider>
         <SearchIntent />
-        <CopyToast />
+        {/* PROTOTYPE (star ask B): the count for the toast's ask. */}
+        <CopyToast
+          stars={
+            <Suspense fallback={null}>
+              <StarCount />
+            </Suspense>
+          }
+        />
+        {/* PROTOTYPE: the switch between the star ask options. */}
+        <StarLab />
         <Analytics />
         <TrackClicks />
         <SpeedInsights />

@@ -306,3 +306,11 @@ button {
 [data-vaul-drawer][data-vaul-drawer-direction="bottom"]::after {
   height: 0px !important;
 }
+
+/* PROTOTYPE (star ask): delete with components/star/star-lab.tsx. Each
+   option is hidden until the lab switch turns it on through html[data-star]. */
+html:not([data-star~="a"]) [data-star-variant="a"],
+html:not([data-star~="c"]) [data-star-variant="c"],
+html[data-star~="c"] [data-star-current="c"] {
+  display: none !important;
+}

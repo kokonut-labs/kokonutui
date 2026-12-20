@@ -1,9 +1,13 @@
 import type * as PageTree from "fumadocs-core/page-tree";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { getParts } from "@/components/landing/home/parts";
 import { LEAF, MONO } from "@/components/landing/home/styles";
 import { SidebarKeptFreeBy } from "@/components/landing/products/sidebar-kept-free-by";
+import { StarCount } from "@/components/star/star-count";
+import { StarIcon } from "@/components/star/star-icon";
+import { siteConfig } from "@/config/site";
 import { isRecentlyUpdatedPage } from "@/lib/changelog";
 import { isProPeekUrl } from "@/lib/pro-peeks";
 import { PRO_SHOWCASE_PAGE } from "@/lib/pro-showcase";
@@ -124,13 +128,46 @@ function withCodes(tree: PageTree.Root): PageTree.Root {
   return { ...tree, children: tree.children.map(visit) };
 }
 
+/**
+ * PROTOTYPE (star ask C): the docs never showed the star count. One row at
+ * the foot of the sidebar, above "Kept free by".
+ */
+function SidebarStar() {
+  return (
+    <a
+      className="group/star mt-3 flex h-8 items-center justify-between rounded-lg pr-2.5 pl-2 text-[12px] text-black/70 outline-none ring-1 ring-black/[0.08] transition-[background-color,box-shadow,color] duration-150 ease-out hover:bg-black/[0.03] hover:text-black hover:ring-black/[0.14] focus-visible:ring-2 focus-visible:ring-black/25 dark:text-white/70 dark:ring-white/[0.1] dark:focus-visible:ring-white/35 dark:hover:bg-white/[0.04] dark:hover:text-white dark:hover:ring-white/[0.18]"
+      data-star-variant="c"
+      href={siteConfig.links.github}
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      <span className="flex items-center gap-2">
+        <StarIcon className="size-3.5" />
+        Star on GitHub
+      </span>
+      <Suspense fallback={null}>
+        <StarCount
+          className={cn(MONO, "text-[11px] text-black/55 dark:text-white/50")}
+        />
+      </Suspense>
+    </a>
+  );
+}
+
 export default function Layout({ children }: LayoutProps<"/docs">) {
   return (
     <DocsLayout
       {...baseOptions()}
       // Rows keep Next's default prefetch: the ones on screen are fetched in
       // the background (about 20, 10 KB each), so a click doesn't wait.
-      sidebar={{ footer: <SidebarKeptFreeBy /> }}
+      sidebar={{
+        footer: (
+          <>
+            <SidebarStar />
+            <SidebarKeptFreeBy />
+          </>
+        ),
+      }}
       tree={withCodes(source.getPageTree())}
     >
       {children}

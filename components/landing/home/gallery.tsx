@@ -13,6 +13,8 @@ import {
   useState,
 } from "react";
 import { KeptFreeBy } from "@/components/landing/products/kept-free-by";
+import { StarIcon } from "@/components/star/star-icon";
+import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { Fit, LIVE, LiveFallback, useNearViewport } from "./live";
 import type { Part } from "./parts";
@@ -132,7 +134,14 @@ if (typeof window !== "undefined") {
   }
 }
 
-export function Gallery({ parts }: { parts: Part[] }) {
+export function Gallery({
+  parts,
+  stars,
+}: {
+  parts: Part[];
+  /** The star count, rendered on the server, for the Star key. */
+  stars?: ReactNode;
+}) {
   const byName = new Map(parts.map((p) => [p.name, p]));
   const pick: PickPart = (name) => {
     const part = byName.get(name);
@@ -161,7 +170,7 @@ export function Gallery({ parts }: { parts: Part[] }) {
   return (
     <MotionConfig reducedMotion="user">
       <div className="mx-auto w-full max-w-[1320px] px-5 pb-24 sm:px-8">
-        <Hero>
+        <Hero stars={stars}>
           <Shelf items={shelf} />
         </Hero>
 
@@ -184,7 +193,7 @@ export function Gallery({ parts }: { parts: Part[] }) {
           </section>
         ))}
 
-        <Closing categories={categories} />
+        <Closing categories={categories} stars={stars} />
         <ProSection />
       </div>
     </MotionConfig>
@@ -280,7 +289,7 @@ function Shelf({
   );
 }
 
-function Hero({ children }: { children: ReactNode }) {
+function Hero({ children, stars }: { children: ReactNode; stars?: ReactNode }) {
   return (
     <section
       aria-label="Kokonut UI"
@@ -315,7 +324,7 @@ function Hero({ children }: { children: ReactNode }) {
       </p>
       <PluginNews />
       <div className="home-enter mt-7 flex justify-center" style={enter(2)}>
-        <PushActions />
+        <PushActions stars={stars} />
       </div>
       {/* Above the shelf, so it's seen without scrolling. */}
       <KeptFreeBy
@@ -524,7 +533,7 @@ function LiveNote() {
  * face sinks into on press (translate, never scale). Browse is the ink key,
  * Search the light one, with the shortcut that opens it.
  */
-function PushActions() {
+function PushActions({ stars }: { stars?: ReactNode }) {
   const { setOpenSearch } = useSearchContext();
   const mod = useModKey();
   return (
@@ -545,6 +554,21 @@ function PushActions() {
           <kbd className={KBD}>K</kbd>
         </span>
       </button>
+      {/* PROTOTYPE (star ask A): a third key. The star fills and the count
+          rolls to one more when it's pointed at. */}
+      <a
+        className={cn(PUSH, PUSH_SOFT, "group/star gap-2.5 pr-3.5 pl-5")}
+        data-star-variant="a"
+        href={siteConfig.links.github}
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        <StarIcon />
+        <span>
+          Star<span className="sr-only"> on GitHub,</span>
+        </span>
+        {stars}
+      </a>
     </div>
   );
 }
@@ -697,7 +721,13 @@ function Caption({
 
 /* Closing -------------------------------------------------------------- */
 
-function Closing({ categories }: { categories: CategoryLink[] }) {
+function Closing({
+  categories,
+  stars,
+}: {
+  categories: CategoryLink[];
+  stars?: ReactNode;
+}) {
   return (
     <section
       aria-labelledby="closing-title"
@@ -731,7 +761,7 @@ function Closing({ categories }: { categories: CategoryLink[] }) {
         ))}
       </nav>
       <div className="mt-10">
-        <PushActions />
+        <PushActions stars={stars} />
       </div>
     </section>
   );

@@ -6,12 +6,17 @@ import {
   motion,
   useReducedMotion,
 } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { MONO } from "@/components/landing/home/styles";
+import { STAR_PATH } from "@/components/star/star-icon";
+import { siteConfig } from "@/config/site";
 import { trackCopy } from "@/lib/track";
 import { cn } from "@/lib/utils";
 
 const VISIBLE_MS = 2000;
+// PROTOTYPE (star ask B): with the ask on it, the toast stays long enough to
+// reach, and waits while the ask is pointed at.
+const ASK_VISIBLE_MS = 4500;
 // A copy that takes longer than this shows Copying first, so the click is
 // answered while it waits.
 const PENDING_AFTER_MS = 100;
@@ -24,6 +29,13 @@ interface Copied {
   pending?: boolean;
   /** The write failed; the toast steps aside and the button says so. */
   failed?: boolean;
+  /** PROTOTYPE (star ask B): this toast also asks for a star. */
+  ask?: boolean;
+}
+
+/** PROTOTYPE: option B is on when the lab switch (star-lab.tsx) says so. */
+function asksForStar() {
+  return (document.documentElement.dataset.star ?? "").split(" ").includes("b");
 }
 
 const WORDY = /[\p{L}\p{N}]/u;
@@ -84,6 +96,9 @@ function useLatestCopy() {
   const [copied, setCopied] = useState<Copied | null>(null);
   const timer = useRef<number | null>(null);
   const shown = useRef<Copied | null>(null);
+  /** The ask is pointed at or focused: the clock waits. */
+  const held = useRef(false);
+  const clock = useRef({ hold: () => undefined, release: () => undefined });
 
   useEffect(() => {
     const stop = () => {
@@ -94,15 +109,33 @@ function useLatestCopy() {
     };
     const hide = () => {
       stop();
+      held.current = false;
       shown.current = null;
       setCopied(null);
     };
     const start = () => {
       stop();
-      if (document.hidden || shown.current?.pending) {
+      if (document.hidden || shown.current?.pending || held.current) {
         return;
       }
-      timer.current = window.setTimeout(hide, VISIBLE_MS);
+      timer.current = window.setTimeout(
+        hide,
+        shown.current?.ask ? ASK_VISIBLE_MS : VISIBLE_MS
+      );
+    };
+    clock.current = {
+      hold: () => {
+        held.current = true;
+        stop();
+        return undefined;
+      },
+      release: () => {
+        held.current = false;
+        if (shown.current) {
+          start();
+        }
+        return undefined;
+      },
     };
     const show = (next: Copied) => {
       const current = shown.current;
@@ -116,8 +149,9 @@ function useLatestCopy() {
       if (current && next.id < current.id) {
         return;
       }
-      shown.current = next;
-      setCopied(next);
+      const withAsk = { ...next, ask: !next.pending && asksForStar() };
+      shown.current = withAsk;
+      setCopied(withAsk);
       start();
     };
     const onVisibility = () => {
@@ -139,7 +173,7 @@ function useLatestCopy() {
     };
   }, []);
 
-  return copied;
+  return { copied, clock };
 }
 
 /**
@@ -148,8 +182,8 @@ function useLatestCopy() {
  * swaps the line in place instead of stacking a second one. It never takes
  * the pointer, so nothing under it is blocked.
  */
-export function CopyToast() {
-  const copied = useLatestCopy();
+export function CopyToast({ stars }: { stars?: ReactNode }) {
+  const { copied, clock } = useLatestCopy();
 
   return (
     // Reduced motion keeps the fades and drops the movement.
@@ -162,7 +196,10 @@ export function CopyToast() {
           {copied ? (
             <motion.div
               animate={{ opacity: 1, y: 0 }}
-              className="flex h-11 min-w-0 max-w-full items-center gap-2.5 rounded-full bg-[#0A0A0A] pr-5 pl-2 text-white dark:bg-white dark:text-black"
+              className={cn(
+                "flex h-11 min-w-0 max-w-full items-center gap-2.5 rounded-full bg-[#0A0A0A] pl-2 text-white dark:bg-white dark:text-black",
+                copied.ask ? "pr-1.5" : "pr-5"
+              )}
               exit={{ opacity: 0, y: 4, transition: { duration: 0.14 } }}
               initial={{ opacity: 0, y: 8 }}
               key="pill"
@@ -187,11 +224,83 @@ export function CopyToast() {
                   copied={copied}
                 />
               ) : null}
+              {copied.ask ? (
+                <StarAsk
+                  id={copied.id}
+                  onHold={() => clock.current.hold()}
+                  onRelease={() => clock.current.release()}
+                  stars={stars}
+                />
+              ) : null}
             </motion.div>
           ) : null}
         </AnimatePresence>
       </output>
     </MotionConfig>
+  );
+}
+
+/**
+ * PROTOTYPE (star ask B): the ask at the end of the pill, the one part of the
+ * toast that takes the pointer. It is there on the first frame at its full
+ * width; only the star's outline draws in, just after the check.
+ */
+function StarAsk({
+  id,
+  stars,
+  onHold,
+  onRelease,
+}: {
+  id: number;
+  stars?: ReactNode;
+  onHold: () => void;
+  onRelease: () => void;
+}) {
+  const reduce = useReducedMotion();
+
+  return (
+    <>
+      <span
+        aria-hidden
+        className="h-4 w-px shrink-0 bg-white/15 dark:bg-black/10"
+      />
+      <a
+        className="group/star pointer-events-auto flex h-8 shrink-0 items-center gap-1.5 rounded-full pr-3 pl-2.5 font-medium text-[13px] text-white/85 outline-none transition-colors duration-150 ease-out hover:bg-white/10 hover:text-white focus-visible:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/40 dark:text-black/80 dark:focus-visible:bg-black/[0.06] dark:focus-visible:ring-black/30 dark:hover:bg-black/[0.06] dark:hover:text-black"
+        href={siteConfig.links.github}
+        onBlur={onRelease}
+        onFocus={onHold}
+        onPointerEnter={onHold}
+        onPointerLeave={onRelease}
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        <svg
+          aria-hidden
+          className="size-4 shrink-0 fill-transparent transition-[fill] duration-150 ease-out group-hover/star:fill-current group-focus-visible/star:fill-current"
+          viewBox="0 0 16 16"
+        >
+          <title>Star</title>
+          <motion.path
+            animate={{ pathLength: 1 }}
+            d={STAR_PATH}
+            initial={{ pathLength: reduce ? 1 : 0 }}
+            key={id}
+            stroke="currentColor"
+            strokeLinejoin="round"
+            strokeWidth="1.4"
+            transition={{ delay: 0.2, duration: 0.45, ease: EASE_OUT }}
+          />
+        </svg>
+        <span>
+          Star<span className="max-sm:sr-only"> on GitHub</span>
+        </span>
+        {stars ? (
+          <span className="ml-0.5 text-[12px] text-white/50 max-sm:hidden dark:text-black/45">
+            {stars}
+          </span>
+        ) : null}
+      </a>
+    </>
   );
 }
 

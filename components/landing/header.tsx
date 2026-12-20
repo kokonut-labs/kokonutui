@@ -1,11 +1,13 @@
 import { ArrowUpRightIcon } from "lucide-react";
-import { cacheLife, cacheTag } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import GithubIcon from "@/components/icons/github-icon";
 import XIcon from "@/components/icons/x-icon";
+import { StarCount } from "@/components/star/star-count";
+import { StarIcon } from "@/components/star/star-icon";
 import { siteConfig } from "@/config/site";
+import { getGithubStars } from "@/lib/github-stars";
 import { PRO_TEMPLATES_PAGE } from "@/lib/pro-templates";
 import { ThemeToggle } from "@/lib/theme-toggle";
 
@@ -17,28 +19,6 @@ function formatNumber(value: number) {
     notation: "compact",
     maximumFractionDigits: 1,
   }).format(value);
-}
-
-async function getGithubStars(): Promise<string | null> {
-  "use cache";
-  cacheLife("days");
-  cacheTag("github-stars");
-
-  try {
-    const res = await fetch(
-      "https://api.github.com/repos/kokonut-labs/kokonutui"
-    );
-    if (!res.ok) {
-      return null;
-    }
-    const data = (await res.json()) as { stargazers_count?: number };
-    if (typeof data.stargazers_count !== "number") {
-      return null;
-    }
-    return formatNumber(data.stargazers_count);
-  } catch {
-    return null;
-  }
 }
 
 function StarCountSkeleton() {
@@ -57,7 +37,7 @@ async function GithubStars() {
   }
   return (
     <span className="font-light text-black tracking-tight hover:text-zinc-900 dark:text-white dark:hover:text-zinc-100">
-      {stars}
+      {formatNumber(stars)}
     </span>
   );
 }
@@ -133,8 +113,28 @@ export function Header() {
               </div>
 
               <div className="hidden items-center gap-3 md:flex">
+                {/* PROTOTYPE (star ask C): the count becomes a button that asks. */}
+                <a
+                  className="group/star inline-flex h-8 items-center gap-2 rounded-full pr-1 pl-2.5 font-medium text-[13px] text-neutral-900 ring-1 ring-black/[0.1] transition-[background-color,box-shadow] duration-150 ease-out hover:bg-neutral-50 hover:ring-black/20 dark:text-neutral-100 dark:ring-white/[0.14] dark:hover:bg-neutral-900 dark:hover:ring-white/25"
+                  data-star-variant="c"
+                  href={siteConfig.links.github}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <GithubIcon className="size-4" />
+                  <span>
+                    Star<span className="sr-only"> on GitHub,</span>
+                  </span>
+                  <span className="flex h-6 items-center gap-1.5 rounded-full bg-neutral-100 pr-2.5 pl-2 font-normal text-[12px] text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                    <StarIcon className="size-3.5" />
+                    <Suspense fallback={null}>
+                      <StarCount />
+                    </Suspense>
+                  </span>
+                </a>
                 <Link
                   className="group relative inline-flex items-center gap-2 rounded-md border border-transparent px-3 py-1.5 text-sm text-zinc-600 transition-colors hover:border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-800 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+                  data-star-current="c"
                   href={siteConfig.links.github}
                   rel="noopener noreferrer"
                   target="_blank"
