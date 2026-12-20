@@ -1,104 +1,128 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { announceCopy } from "@/components/copy-toast";
 import { MONO } from "@/components/landing/home/styles";
 import { cn } from "@/lib/utils";
 
 /**
- * PROTOTYPE ONLY: delete with the `data-star` block in globals.css before any
- * of this merges. A small switch between the star ask options, so they can be
- * compared on the real pages. `?star=a|b|c|bc|all|off` sets it from the URL,
- * and it is kept for the tab.
+ * PROTOTYPE ONLY: delete with the `data-hero` block in globals.css before any
+ * of this merges. A small switch between the designs of the hero's Star
+ * button and of the header's right side, so they can be compared on the real
+ * page and mixed. `?hero=1|2|3&header=1|2|3` sets them from the URL, `?star=off`
+ * shows the site as it is today, and the choice is kept for the tab.
  */
-const OPTIONS = [
-  { value: "", label: "Now", title: "The site as it is today" },
-  { value: "a", label: "A", title: "A third key in the hero" },
-  { value: "b", label: "B", title: "An ask in the Copied toast" },
-  {
-    value: "c",
-    label: "C",
-    title: "A Star button in the header and docs sidebar",
-  },
-  { value: "b c", label: "B+C", title: "Toast and always-there button" },
-  { value: "a b c", label: "All", title: "All three at once" },
-] as const;
+const DESIGNS = ["1", "2", "3"] as const;
+type Design = (typeof DESIGNS)[number];
 
-const FROM_URL: Record<string, string> = {
-  off: "",
-  now: "",
-  a: "a",
-  b: "b",
-  c: "c",
-  bc: "b c",
-  all: "a b c",
-};
+interface Choice {
+  hero: Design;
+  head: Design;
+  /** The site as it is today. */
+  off: boolean;
+}
 
-const STORE = "star-lab";
+const STORE = "star-lab-2";
+
+function isDesign(value: unknown): value is Design {
+  return DESIGNS.includes(value as Design);
+}
+
+function stored(): Partial<Choice> {
+  try {
+    return JSON.parse(window.sessionStorage.getItem(STORE) ?? "{}");
+  } catch {
+    return {};
+  }
+}
 
 export function StarLab() {
-  const [value, setValue] = useState<string | null>(null);
+  const [choice, setChoice] = useState<Choice | null>(null);
 
   useEffect(() => {
-    const param = new URLSearchParams(window.location.search).get("star");
-    const fromUrl = param === null ? undefined : FROM_URL[param.toLowerCase()];
-    setValue(fromUrl ?? window.sessionStorage.getItem(STORE) ?? "");
+    const params = new URLSearchParams(window.location.search);
+    const saved = stored();
+    const hero = params.get("hero") ?? saved.hero;
+    const head = params.get("header") ?? saved.head;
+    const off = params.has("star")
+      ? params.get("star") === "off"
+      : !(params.has("hero") || params.has("header")) && saved.off === true;
+    setChoice({
+      hero: isDesign(hero) ? hero : "1",
+      head: isDesign(head) ? head : "1",
+      off,
+    });
   }, []);
 
   useEffect(() => {
-    if (value === null) {
+    if (!choice) {
       return;
     }
-    window.sessionStorage.setItem(STORE, value);
-    if (value) {
-      document.documentElement.dataset.star = value;
+    window.sessionStorage.setItem(STORE, JSON.stringify(choice));
+    const root = document.documentElement;
+    if (choice.off) {
+      root.removeAttribute("data-hero");
+      root.removeAttribute("data-head");
     } else {
-      delete document.documentElement.dataset.star;
+      root.dataset.hero = choice.hero;
+      root.dataset.head = choice.head;
     }
-  }, [value]);
+  }, [choice]);
 
-  if (value === null) {
+  if (!choice) {
     return null;
   }
+
+  const row = (label: string, key: "hero" | "head") => (
+    <div className="flex items-center gap-0.5">
+      <span className="w-[52px] px-2">{label}</span>
+      {DESIGNS.map((design) => {
+        const on = !choice.off && choice[key] === design;
+        return (
+          <button
+            aria-pressed={on}
+            className={cn(SEGMENT, on ? SEGMENT_ON : SEGMENT_OFF)}
+            key={design}
+            onClick={() => setChoice({ ...choice, [key]: design, off: false })}
+            type="button"
+          >
+            {design}
+          </button>
+        );
+      })}
+    </div>
+  );
 
   return (
     <div
       className={cn(
         MONO,
-        "fixed right-3 bottom-20 z-[90] flex items-center gap-0.5 rounded-full bg-white p-1 text-[11px] text-black/60 shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_6px_16px_-6px_rgb(0_0_0/0.25)] sm:bottom-4 dark:bg-neutral-900 dark:text-white/60 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.12)]"
+        "fixed right-3 bottom-3 z-[90] flex items-center gap-1 rounded-2xl bg-white p-1 text-[11px] text-black/60 shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_6px_16px_-6px_rgb(0_0_0/0.25)] dark:bg-neutral-900 dark:text-white/60 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.12)]"
       )}
       data-nosnippet
     >
-      <span className="px-2 max-sm:hidden">Star ask</span>
-      {OPTIONS.map((option) => (
-        <button
-          aria-pressed={value === option.value}
-          className={cn(
-            "h-6 rounded-full px-2 transition-colors duration-150 ease-out",
-            value === option.value
-              ? "bg-black text-white dark:bg-white dark:text-black"
-              : "hover:bg-black/[0.06] hover:text-black dark:hover:bg-white/10 dark:hover:text-white"
-          )}
-          key={option.label}
-          onClick={() => setValue(option.value)}
-          title={option.title}
-          type="button"
-        >
-          {option.label}
-        </button>
-      ))}
-      {value.includes("b") ? (
-        <button
-          className="h-6 rounded-full px-2 text-black underline decoration-black/30 underline-offset-2 hover:decoration-black dark:text-white dark:decoration-white/30 dark:hover:decoration-white"
-          onClick={() =>
-            announceCopy("npx shadcn@latest add @kokonutui/ai-composer")
-          }
-          title="Show the toast without copying anything"
-          type="button"
-        >
-          Try a copy
-        </button>
-      ) : null}
+      <div className="flex flex-col gap-0.5">
+        {row("Hero", "hero")}
+        {row("Header", "head")}
+      </div>
+      <button
+        aria-pressed={choice.off}
+        className={cn(
+          SEGMENT,
+          "h-auto self-stretch",
+          choice.off ? SEGMENT_ON : SEGMENT_OFF
+        )}
+        onClick={() => setChoice({ ...choice, off: !choice.off })}
+        title="The site as it is today"
+        type="button"
+      >
+        Now
+      </button>
     </div>
   );
 }
+
+const SEGMENT =
+  "h-6 min-w-6 rounded-full px-2 transition-colors duration-150 ease-out";
+const SEGMENT_ON = "bg-black text-white dark:bg-white dark:text-black";
+const SEGMENT_OFF =
+  "hover:bg-black/[0.06] hover:text-black dark:hover:bg-white/10 dark:hover:text-white";

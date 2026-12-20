@@ -4,15 +4,19 @@ import Link from "next/link";
 import { Suspense } from "react";
 import GithubIcon from "@/components/icons/github-icon";
 import XIcon from "@/components/icons/x-icon";
-import { StarCount } from "@/components/star/star-count";
-import { StarIcon } from "@/components/star/star-icon";
 import { siteConfig } from "@/config/site";
 import { getGithubStars } from "@/lib/github-stars";
 import { PRO_TEMPLATES_PAGE } from "@/lib/pro-templates";
 import { ThemeToggle } from "@/lib/theme-toggle";
+import { cn } from "@/lib/utils";
 
 const PRO_URL =
   "https://kokonutui.pro/?utm_source=kokonutui.com&utm_medium=header&utm_content=nav";
+/** The Pro button on the right edge; its clicks are counted apart from the nav link's. */
+const PRO_BUTTON_URL =
+  "https://kokonutui.pro/?utm_source=kokonutui.com&utm_medium=header&utm_content=button";
+const ICON_LINK =
+  "inline-flex items-center justify-center rounded-lg text-black transition-colors duration-150 ease-out hover:bg-black/5 dark:text-white dark:hover:bg-white/5";
 
 function formatNumber(value: number) {
   return Intl.NumberFormat("en", {
@@ -99,6 +103,7 @@ export function Header() {
                   </Link>
                   <Link
                     className="ml-1 flex items-center gap-1 rounded-lg bg-[#FF2D55]/[0.08] px-3 py-1 font-medium text-[#FF2D55] text-[15px] tracking-tighter transition-colors duration-200 hover:bg-[#FF2D55]/[0.15] dark:bg-[#FF2D55]/[0.12] dark:hover:bg-[#FF2D55]/[0.2]"
+                    data-star-current
                     href={PRO_URL}
                     rel="noopener"
                     target="_blank"
@@ -112,29 +117,13 @@ export function Header() {
                 </nav>
               </div>
 
-              <div className="hidden items-center gap-3 md:flex">
-                {/* PROTOTYPE (star ask C): the count becomes a button that asks. */}
-                <a
-                  className="group/star inline-flex h-8 items-center gap-2 rounded-full pr-1 pl-2.5 font-medium text-[13px] text-neutral-900 ring-1 ring-black/[0.1] transition-[background-color,box-shadow] duration-150 ease-out hover:bg-neutral-50 hover:ring-black/20 dark:text-neutral-100 dark:ring-white/[0.14] dark:hover:bg-neutral-900 dark:hover:ring-white/25"
-                  data-star-variant="c"
-                  href={siteConfig.links.github}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  <GithubIcon className="size-4" />
-                  <span>
-                    Star<span className="sr-only"> on GitHub,</span>
-                  </span>
-                  <span className="flex h-6 items-center gap-1.5 rounded-full bg-neutral-100 pr-2.5 pl-2 font-normal text-[12px] text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
-                    <StarIcon className="size-3.5" />
-                    <Suspense fallback={null}>
-                      <StarCount />
-                    </Suspense>
-                  </span>
-                </a>
+              {/* PROTOTYPE: today's right side, hidden once a design is on. */}
+              <div
+                className="hidden items-center gap-3 md:flex"
+                data-star-current
+              >
                 <Link
                   className="group relative inline-flex items-center gap-2 rounded-md border border-transparent px-3 py-1.5 text-sm text-zinc-600 transition-colors hover:border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-800 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
-                  data-star-current="c"
                   href={siteConfig.links.github}
                   rel="noopener noreferrer"
                   target="_blank"
@@ -160,6 +149,92 @@ export function Header() {
                   |
                 </span>
                 <ThemeToggle />
+              </div>
+
+              {/* PROTOTYPE, header 1: a plain GitHub mark, and Pro as the
+                  soft red pill it was, moved to the right edge. */}
+              <div
+                className="hidden items-center gap-1.5 md:flex"
+                data-head-v="1"
+              >
+                <a
+                  aria-label="Kokonut UI on GitHub"
+                  className={cn(ICON_LINK, "size-9")}
+                  href={siteConfig.links.github}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <GithubIcon className="size-5" />
+                </a>
+                <ThemeToggle />
+                <a
+                  className="ml-1.5 inline-flex h-8 items-center gap-1 rounded-full bg-[#FF2D55]/[0.08] pr-2.5 pl-3.5 font-medium text-[#FF2D55] text-[14px] tracking-[-0.01em] transition-colors duration-150 ease-out hover:bg-[#FF2D55]/[0.15] dark:bg-[#FF2D55]/[0.12] dark:hover:bg-[#FF2D55]/[0.2]"
+                  href={PRO_BUTTON_URL}
+                  rel="noopener"
+                  target="_blank"
+                >
+                  Pro
+                  <ArrowUpRightIcon
+                    aria-hidden
+                    className="size-3.5 opacity-70"
+                  />
+                </a>
+              </div>
+
+              {/* PROTOTYPE, header 2: GitHub spelled out, and a solid red
+                  Get Pro button. */}
+              <div
+                className="hidden items-center gap-1.5 md:flex"
+                data-head-v="2"
+              >
+                <a
+                  className="inline-flex h-8 items-center gap-2 rounded-lg px-3 font-medium text-[15px] text-black/80 tracking-tighter transition-colors duration-150 ease-out hover:bg-black/5 hover:text-black dark:text-white/80 dark:hover:bg-white/5 dark:hover:text-white"
+                  href={siteConfig.links.github}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <GithubIcon className="size-[18px]" />
+                  GitHub
+                </a>
+                <ThemeToggle />
+                <a
+                  className="ml-1.5 inline-flex h-8 items-center rounded-full bg-[#FF2D55] px-3.5 font-medium text-[14px] text-white tracking-[-0.01em] transition-colors duration-150 ease-out hover:bg-[#E8264C]"
+                  href={PRO_BUTTON_URL}
+                  rel="noopener"
+                  target="_blank"
+                >
+                  Get Pro
+                </a>
+              </div>
+
+              {/* PROTOTYPE, header 3: the GitHub mark in a ringed circle,
+                  and Pro in ink with a red arrow. */}
+              <div
+                className="hidden items-center gap-2 md:flex"
+                data-head-v="3"
+              >
+                <ThemeToggle />
+                <a
+                  aria-label="Kokonut UI on GitHub"
+                  className="inline-flex size-8 items-center justify-center rounded-full text-black ring-1 ring-black/[0.1] transition-[background-color,box-shadow] duration-150 ease-out hover:bg-neutral-50 hover:ring-black/20 dark:text-white dark:ring-white/[0.14] dark:hover:bg-neutral-900 dark:hover:ring-white/25"
+                  href={siteConfig.links.github}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <GithubIcon className="size-4" />
+                </a>
+                <a
+                  className="inline-flex h-8 items-center gap-1 rounded-full bg-neutral-900 pr-2.5 pl-3.5 font-medium text-[14px] text-white tracking-[-0.01em] transition-colors duration-150 ease-out hover:bg-neutral-700 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+                  href={PRO_BUTTON_URL}
+                  rel="noopener"
+                  target="_blank"
+                >
+                  Get Pro
+                  <ArrowUpRightIcon
+                    aria-hidden
+                    className="size-3.5 text-[#FF2D55]"
+                  />
+                </a>
               </div>
 
               <nav

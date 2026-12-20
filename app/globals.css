@@ -307,10 +307,15 @@ button {
   height: 0px !important;
 }
 
-/* PROTOTYPE (star ask): delete with components/star/star-lab.tsx. Each
-   option is hidden until the lab switch turns it on through html[data-star]. */
-html:not([data-star~="a"]) [data-star-variant="a"],
-html:not([data-star~="c"]) [data-star-variant="c"],
-html[data-star~="c"] [data-star-current="c"] {
+/* PROTOTYPE (star button): delete with components/star/star-lab.tsx. Each
+   design is hidden until the lab switch picks it through html[data-hero] and
+   html[data-head]; today's header parts hide once a header design is on. */
+html:not([data-hero="1"]) [data-hero-v="1"],
+html:not([data-hero="2"]) [data-hero-v="2"],
+html:not([data-hero="3"]) [data-hero-v="3"],
+html:not([data-head="1"]) [data-head-v="1"],
+html:not([data-head="2"]) [data-head-v="2"],
+html:not([data-head="3"]) [data-head-v="3"],
+html[data-head] [data-star-current] {
   display: none !important;
 }

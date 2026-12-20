@@ -3,10 +3,6 @@ import { cn } from "@/lib/utils";
 
 const EXACT = new Intl.NumberFormat("en");
 
-/** The grey chip the count sits in on a push key, the size of the ⌘ K keys. */
-export const STAR_CHIP =
-  "h-5 rounded-[5px] bg-neutral-100 px-1.5 font-normal text-[11px] text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400";
-
 interface Cell {
   now: string;
   next?: string;

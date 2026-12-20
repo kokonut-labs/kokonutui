@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
+import GithubIcon from "@/components/icons/github-icon";
 import { KeptFreeBy } from "@/components/landing/products/kept-free-by";
 import { StarIcon } from "@/components/star/star-icon";
 import { siteConfig } from "@/config/site";
@@ -541,6 +542,57 @@ function PushActions({ stars }: { stars?: ReactNode }) {
       <Link className={cn(PUSH, PUSH_INK)} href="/docs">
         Browse components
       </Link>
+      {/* PROTOTYPE: the Star button, right after Browse; on a phone it drops
+          under the two keys. The star fills and the count rolls to one more
+          when it's pointed at. */}
+      {/* Hero 1: the outlined pill. */}
+      <a
+        className={cn(
+          STAR_LINK,
+          "h-11 gap-2.5 rounded-full pr-1.5 pl-4 text-neutral-900 ring-1 ring-black/[0.1] transition-[background-color,box-shadow] duration-150 ease-out hover:bg-neutral-50 hover:ring-black/20 dark:text-neutral-100 dark:ring-white/[0.14] dark:hover:bg-neutral-900 dark:hover:ring-white/25"
+        )}
+        data-hero-v="1"
+        {...STAR_HREF}
+      >
+        <GithubIcon className="size-[18px]" />
+        {STAR_WORD}
+        <span className="flex h-8 items-center gap-1.5 rounded-full bg-neutral-100 pr-3 pl-2.5 font-normal text-[13px] text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+          <StarIcon className="size-3.5" />
+          {stars}
+        </span>
+      </a>
+      {/* Hero 2: a push key like its neighbours, the count in a chip. */}
+      <a
+        className={cn(PUSH, PUSH_SOFT, STAR_LINK, "gap-2.5 pr-2 pl-5")}
+        data-hero-v="2"
+        {...STAR_HREF}
+      >
+        <GithubIcon className="size-[18px]" />
+        {STAR_WORD}
+        <span className="flex h-7 items-center gap-1.5 rounded-[9px] bg-neutral-100 pr-2.5 pl-2 font-normal text-[12.5px] text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400">
+          <StarIcon className="size-3.5" />
+          {stars}
+        </span>
+      </a>
+      {/* Hero 3: a push key split in two by a hairline, like GitHub's own. */}
+      <a
+        className={cn(PUSH, PUSH_SOFT, STAR_LINK, "px-0")}
+        data-hero-v="3"
+        {...STAR_HREF}
+      >
+        <span className="flex items-center gap-2.5 pr-4 pl-5">
+          <GithubIcon className="size-[18px]" />
+          {STAR_WORD}
+        </span>
+        <span
+          aria-hidden
+          className="h-11 w-px bg-black/[0.1] dark:bg-white/[0.1]"
+        />
+        <span className="flex items-center gap-1.5 pr-5 pl-3.5 font-normal text-[14px] text-neutral-600 dark:text-neutral-300">
+          <StarIcon className="size-3.5" />
+          {stars}
+        </span>
+      </a>
       {/* data-search-intent: pointing at it starts loading the search code. */}
       <button
         className={cn(PUSH, PUSH_SOFT, "gap-3 pr-3.5")}
@@ -554,24 +606,22 @@ function PushActions({ stars }: { stars?: ReactNode }) {
           <kbd className={KBD}>K</kbd>
         </span>
       </button>
-      {/* PROTOTYPE (star ask A): a third key. The star fills and the count
-          rolls to one more when it's pointed at. */}
-      <a
-        className={cn(PUSH, PUSH_SOFT, "group/star gap-2.5 pr-3.5 pl-5")}
-        data-star-variant="a"
-        href={siteConfig.links.github}
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        <StarIcon />
-        <span>
-          Star<span className="sr-only"> on GitHub,</span>
-        </span>
-        {stars}
-      </a>
     </div>
   );
 }
+
+const STAR_LINK =
+  "group/star inline-flex select-none items-center font-medium text-[15px] tracking-[-0.01em] max-sm:order-last";
+const STAR_HREF = {
+  href: siteConfig.links.github,
+  rel: "noopener noreferrer",
+  target: "_blank",
+};
+const STAR_WORD = (
+  <span>
+    Star<span className="sr-only"> on GitHub,</span>
+  </span>
+);
 
 const PUSH = cn(
   "relative inline-flex h-11 select-none items-center justify-center rounded-2xl px-6 font-medium text-[15px] tracking-[-0.01em]",
