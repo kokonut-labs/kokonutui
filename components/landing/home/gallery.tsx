@@ -1,6 +1,5 @@
 "use client";
 
-import { useSearchContext } from "fumadocs-ui/contexts/search";
 import { MotionConfig } from "motion/react";
 import Link from "next/link";
 import {
@@ -12,7 +11,9 @@ import {
   useRef,
   useState,
 } from "react";
+import GithubIcon from "@/components/icons/github-icon";
 import { KeptFreeBy } from "@/components/landing/products/kept-free-by";
+import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { Fit, LIVE, LiveFallback, useNearViewport } from "./live";
 import type { Part } from "./parts";
@@ -525,26 +526,20 @@ function LiveNote() {
  * Search the light one, with the shortcut that opens it.
  */
 function PushActions() {
-  const { setOpenSearch } = useSearchContext();
-  const mod = useModKey();
   return (
     <div className="flex flex-wrap items-center justify-center gap-3 pb-1">
       <Link className={cn(PUSH, PUSH_INK)} href="/docs">
         Browse components
       </Link>
-      {/* data-search-intent: pointing at it starts loading the search code. */}
-      <button
-        className={cn(PUSH, PUSH_SOFT, "gap-3 pr-3.5")}
-        data-search-intent
-        onClick={() => setOpenSearch(true)}
-        type="button"
+      <a
+        className={cn(PUSH, PUSH_SOFT, "gap-2.5 px-5")}
+        href={siteConfig.links.github}
+        rel="noopener noreferrer"
+        target="_blank"
       >
-        Search
-        <span className="flex items-center gap-1">
-          <kbd className={KBD}>{mod}</kbd>
-          <kbd className={KBD}>K</kbd>
-        </span>
-      </button>
+        <GithubIcon className="size-[18px]" />
+        Star on GitHub
+      </a>
     </div>
   );
 }
@@ -576,22 +571,6 @@ const PUSH_SOFT = cn(
   "dark:hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12),0_7px_0_0_#262626]",
   "dark:active:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08),0_1px_0_0_#262626]"
 );
-const KBD =
-  "inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-neutral-100 px-1 font-sans font-normal text-[11px] text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400";
-
-const APPLE = /Mac|iPhone|iPad/;
-
-/** ⌘ on Apple devices, Ctrl elsewhere; Ctrl until mounted. */
-function useModKey() {
-  const [mod, setMod] = useState("Ctrl");
-  useEffect(() => {
-    if (APPLE.test(navigator.platform || navigator.userAgent)) {
-      setMod("⌘");
-    }
-  }, []);
-  return mod;
-}
-
 /* Wall ----------------------------------------------------------------- */
 
 interface WallItem {

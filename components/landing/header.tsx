@@ -1,64 +1,107 @@
 import { ArrowUpRightIcon } from "lucide-react";
-import { cacheLife, cacheTag } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import GithubIcon from "@/components/icons/github-icon";
-import XIcon from "@/components/icons/x-icon";
+import { StarCount } from "@/components/star/star-count";
+import { StarIcon } from "@/components/star/star-icon";
 import { siteConfig } from "@/config/site";
 import { PRO_TEMPLATES_PAGE } from "@/lib/pro-templates";
 import { ThemeToggle } from "@/lib/theme-toggle";
+import { cn } from "@/lib/utils";
 
 const PRO_URL =
   "https://kokonutui.pro/?utm_source=kokonutui.com&utm_medium=header&utm_content=nav";
+/** The Get Pro button on the right edge; the phone nav keeps the plain link. */
+const PRO_BUTTON_URL =
+  "https://kokonutui.pro/?utm_source=kokonutui.com&utm_medium=header&utm_content=button";
+/**
+ * The two buttons at the header's right edge share one shape: a pill that
+ * ends in a round key. Pointed at, the pill changes shade and the key
+ * answers (the star fills, the arrow swaps); pressed, the whole pill sinks a
+ * pixel and darkens, so the click is felt. Nothing scales.
+ */
+const KEYED = cn(
+  "inline-flex h-9 shrink-0 select-none items-center gap-2 rounded-full pr-1 pl-3.5 font-medium text-[14px] tracking-[-0.01em]",
+  "transition-[background-color,box-shadow,translate] duration-150 ease-out active:translate-y-px active:duration-75 motion-reduce:active:translate-y-0",
+  "outline-none focus-visible:ring-2 focus-visible:ring-black/25 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-white/35 dark:focus-visible:ring-offset-black"
+);
+const KEY =
+  "relative grid size-7 shrink-0 place-items-center overflow-hidden rounded-full transition-colors duration-150 ease-out";
+const SWAP =
+  "size-3.5 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none";
 
-function formatNumber(value: number) {
-  return Intl.NumberFormat("en", {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value);
-}
-
-async function getGithubStars(): Promise<string | null> {
-  "use cache";
-  cacheLife("days");
-  cacheTag("github-stars");
-
-  try {
-    const res = await fetch(
-      "https://api.github.com/repos/kokonut-labs/kokonutui"
-    );
-    if (!res.ok) {
-      return null;
-    }
-    const data = (await res.json()) as { stargazers_count?: number };
-    if (typeof data.stargazers_count !== "number") {
-      return null;
-    }
-    return formatNumber(data.stargazers_count);
-  } catch {
-    return null;
-  }
-}
-
-function StarCountSkeleton() {
+/** GitHub, with the star count: the white twin of Get Pro. */
+function StarOnGithub() {
   return (
-    <span
-      aria-hidden
-      className="inline-block h-[1em] w-7 animate-pulse rounded bg-zinc-200/70 dark:bg-zinc-800/70"
-    />
+    <a
+      className={cn(
+        KEYED,
+        "group/star bg-white text-neutral-900 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)] hover:bg-neutral-100 hover:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.16)] active:bg-neutral-200 dark:bg-neutral-950 dark:text-neutral-100 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)] dark:active:bg-neutral-700 dark:hover:bg-neutral-800 dark:hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.22)]"
+      )}
+      href={siteConfig.links.github}
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      <GithubIcon className="size-4" />
+      <span>
+        Star<span className="sr-only"> on GitHub,</span>
+      </span>
+      <Suspense fallback={null}>
+        <StarCount className="font-normal text-neutral-500 tabular-nums dark:text-neutral-400" />
+      </Suspense>
+      <span
+        aria-hidden
+        className={cn(
+          KEY,
+          "bg-neutral-100 text-neutral-900 group-hover/star:bg-neutral-900 group-hover/star:text-white dark:bg-neutral-800 dark:text-neutral-100 dark:group-hover/star:bg-white dark:group-hover/star:text-neutral-950"
+        )}
+      >
+        <StarIcon className="size-3.5" />
+      </span>
+    </a>
   );
 }
 
-async function GithubStars() {
-  const stars = await getGithubStars();
-  if (stars === null) {
-    return null;
-  }
+/**
+ * The Pro site's Get Pro button at header size: ink, with a red key at the
+ * end. Pointed at, the pill lightens, the key turns a brighter red, and its
+ * arrow leaves along its own direction while a second one arrives behind
+ * it; pressed, the key goes dark red.
+ */
+function GetPro() {
   return (
-    <span className="font-light text-black tracking-tight hover:text-zinc-900 dark:text-white dark:hover:text-zinc-100">
-      {stars}
-    </span>
+    <a
+      className={cn(
+        KEYED,
+        "group/pro gap-2.5 bg-neutral-900 text-white hover:bg-neutral-700 active:bg-black dark:bg-white dark:text-neutral-950 dark:active:bg-neutral-400 dark:hover:bg-neutral-300"
+      )}
+      href={PRO_BUTTON_URL}
+      rel="noopener"
+      target="_blank"
+    >
+      Get Pro
+      <span
+        aria-hidden
+        className={cn(
+          KEY,
+          "bg-[#FF2D55] text-white group-hover/pro:bg-[#FF4D6D] group-active/pro:bg-[#C81E3E]"
+        )}
+      >
+        <ArrowUpRightIcon
+          className={cn(
+            SWAP,
+            "group-hover/pro:translate-x-6 group-hover/pro:-translate-y-6"
+          )}
+        />
+        <ArrowUpRightIcon
+          className={cn(
+            SWAP,
+            "absolute -translate-x-6 translate-y-6 group-hover/pro:translate-x-0 group-hover/pro:translate-y-0"
+          )}
+        />
+      </span>
+    </a>
   );
 }
 
@@ -117,49 +160,13 @@ export function Header() {
                   >
                     Templates
                   </Link>
-                  <Link
-                    className="ml-1 flex items-center gap-1 rounded-lg bg-[#FF2D55]/[0.08] px-3 py-1 font-medium text-[#FF2D55] text-[15px] tracking-tighter transition-colors duration-200 hover:bg-[#FF2D55]/[0.15] dark:bg-[#FF2D55]/[0.12] dark:hover:bg-[#FF2D55]/[0.2]"
-                    href={PRO_URL}
-                    rel="noopener"
-                    target="_blank"
-                  >
-                    Pro
-                    <ArrowUpRightIcon
-                      aria-hidden
-                      className="size-3.5 opacity-70"
-                    />
-                  </Link>
                 </nav>
               </div>
 
-              <div className="hidden items-center gap-3 md:flex">
-                <Link
-                  className="group relative inline-flex items-center gap-2 rounded-md border border-transparent px-3 py-1.5 text-sm text-zinc-600 transition-colors hover:border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-800 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
-                  href={siteConfig.links.github}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  <div className="relative flex w-full items-center gap-2">
-                    <GithubIcon className="h-4 w-4 text-black dark:text-white" />
-                    <span className="sr-only">GitHub</span>
-                    <Suspense fallback={<StarCountSkeleton />}>
-                      <GithubStars />
-                    </Suspense>
-                  </div>
-                </Link>
-                <Link
-                  aria-label="Kokonut UI on X"
-                  className="group relative inline-flex items-center gap-2 rounded-md border border-transparent px-2 py-2 text-sm text-zinc-600 transition-colors hover:border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-800 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
-                  href="https://x.com/dorianbaffier"
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  <XIcon className="h-4 w-4 text-zinc-600 dark:text-zinc-400" />
-                </Link>
-                <span aria-hidden className="text-zinc-300 dark:text-zinc-700">
-                  |
-                </span>
+              <div className="hidden items-center gap-2 md:flex">
                 <ThemeToggle />
+                <StarOnGithub />
+                <GetPro />
               </div>
 
               <nav
