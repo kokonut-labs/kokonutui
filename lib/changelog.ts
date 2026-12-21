@@ -36,11 +36,11 @@ export const RELEASES: Release[] = [
   {
     date: "2026-12-22",
     added: [
-      { name: "ai-vision", pr: 0 },
-      { name: "ai-sketch", pr: 0 },
-      { name: "ai-translate", pr: 0 },
-      { name: "ai-3d-model", pr: 0 },
-      { name: "ai-music", pr: 0 },
+      { name: "ai-vision", pr: 213 },
+      { name: "ai-sketch", pr: 213 },
+      { name: "ai-translate", pr: 213 },
+      { name: "ai-3d-model", pr: 213 },
+      { name: "ai-music", pr: 213 },
     ],
     improved: [],
   },
