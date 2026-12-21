@@ -74,7 +74,7 @@ function GetPro() {
     <a
       className={cn(
         KEYED,
-        "group/pro gap-2.5 bg-neutral-900 text-white hover:bg-neutral-700 active:bg-black dark:bg-white dark:text-neutral-950 dark:active:bg-neutral-400 dark:hover:bg-neutral-300"
+        "group/pro h-10 gap-3 bg-neutral-900 pl-4 text-[15px] text-white hover:bg-neutral-700 active:bg-black dark:bg-white dark:text-neutral-950 dark:active:bg-neutral-400 dark:hover:bg-neutral-300"
       )}
       href={PRO_BUTTON_URL}
       rel="noopener"
@@ -85,7 +85,7 @@ function GetPro() {
         aria-hidden
         className={cn(
           KEY,
-          "bg-[#FF2D55] text-white group-hover/pro:bg-[#FF4D6D] group-active/pro:bg-[#C81E3E]"
+          "size-8 bg-[#FF2D55] text-white group-hover/pro:bg-[#FF4D6D] group-active/pro:bg-[#C81E3E]"
         )}
       >
         <ArrowUpRightIcon
@@ -110,9 +110,9 @@ export function Header() {
     <header className="sticky top-0 right-0 left-0 z-50">
       <div className="w-full bg-white dark:bg-black">
         <div className="flex w-full flex-col items-center justify-center">
-          <div className="relative flex w-full items-center justify-between px-6 py-3.5">
-            <div className="relative z-10 mx-auto flex w-full max-w-[1400px] items-center justify-between gap-2">
-              <div className="flex items-center gap-3 sm:gap-6">
+          <div className="relative flex w-full items-center justify-between px-6 py-3.5 lg:px-8">
+            <div className="relative z-10 flex w-full items-center justify-between gap-2">
+              <div className="flex items-center gap-3 sm:gap-8">
                 <Link
                   aria-label="Kokonut UI home"
                   className="flex shrink-0 items-center gap-2"
@@ -123,9 +123,6 @@ export function Header() {
                     Kokonut UI
                   </span>
                 </Link>
-                <span aria-hidden className="text-zinc-300 dark:text-zinc-700">
-                  |
-                </span>
                 <nav
                   aria-label="Main"
                   className="hidden items-center gap-0.5 md:flex"

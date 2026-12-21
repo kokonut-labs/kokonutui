@@ -289,21 +289,22 @@ function Hero({ children }: { children: ReactNode }) {
     >
       <h1
         className={cn(
-          "home-enter text-balance font-semibold text-[clamp(40px,9vw,84px)] leading-[0.95] tracking-[-0.055em]",
+          "home-enter text-balance font-semibold text-[clamp(40px,8vw,72px)] leading-[0.96] tracking-[-0.055em]",
           INK
         )}
         style={enter(0)}
       >
         UI and AI components <br className="hidden sm:block" />
-        that feel right.
+        for building apps.
       </h1>
       <p
         className="home-enter mt-6 max-w-[560px] text-pretty text-[17px] leading-[1.5] tracking-[-0.01em] sm:text-[19px]"
         style={enter(1)}
       >
         <span className={INK}>
-          Open-source React components for AI chat and the app around it.
+          Open-source React components, from buttons to AI chat.
         </span>{" "}
+        <br className="hidden sm:block" />
         <span className={SOFT}>
           Add one with the <InlineLink href="/docs">CLI</InlineLink>,{" "}
           <InlineLink href="/docs/agents#kokonut-ui-mcp-server">MCP</InlineLink>{" "}
