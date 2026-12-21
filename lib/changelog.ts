@@ -36,11 +36,11 @@ export const RELEASES: Release[] = [
   {
     date: "2026-12-22",
     added: [
-      { name: "balloon-text", pr: 213 },
-      { name: "break-glass-button", pr: 213 },
-      { name: "patch-cable", pr: 213 },
-      { name: "crumple-note", pr: 213 },
-      { name: "lenticular-card", pr: 213 },
+      { name: "balloon-text", pr: 214 },
+      { name: "break-glass-button", pr: 214 },
+      { name: "patch-cable", pr: 214 },
+      { name: "crumple-note", pr: 214 },
+      { name: "lenticular-card", pr: 214 },
     ],
     improved: [],
   },
