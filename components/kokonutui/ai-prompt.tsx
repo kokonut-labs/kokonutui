@@ -121,13 +121,13 @@ const DEFAULT_COMMANDS: PromptCommand[] = [
 
 const DEFAULT_MODELS: PromptModel[] = [
   {
-    name: "Claude Opus 5.5",
+    name: "Claude Opus 5.6",
     description: "Most capable, for complex work",
     efforts: ["Low", "Medium", "High", "Max"],
     defaultEffort: "High",
   },
   {
-    name: "Claude Sonnet 5.5",
+    name: "Claude Sonnet 5.6",
     description: "Fast and smart for everyday tasks",
     efforts: ["Low", "Medium", "High", "Max"],
     defaultEffort: "Medium",
@@ -759,7 +759,7 @@ function EffortMenu({
 
 export default function AI_Prompt({
   models = DEFAULT_MODELS,
-  defaultModel = "Claude Opus 5.5",
+  defaultModel = "Claude Opus 5.6",
   placeholder = "Ask anything. Type / for commands",
   headerText = "Claude Fable 5.1 is free this weekend",
   headerAction = "Try it",

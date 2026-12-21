@@ -75,14 +75,14 @@ const MAX: EffortLevel = {
 const DEMO_MODELS: ModelOption[] = [
   {
     id: "opus",
-    name: "Claude Opus 5.5",
+    name: "Claude Opus 5.6",
     description: "Most capable, for complex work",
     efforts: [LOW, MEDIUM, HIGH, MAX],
     defaultEffort: "high",
   },
   {
     id: "sonnet",
-    name: "Claude Sonnet 5.5",
+    name: "Claude Sonnet 5.6",
     description: "Fast and capable for everyday tasks",
     efforts: [LOW, MEDIUM, HIGH],
     defaultEffort: "medium",

@@ -151,7 +151,7 @@ const DEFAULT_TOOLS: SearchTool[] = [
   },
 ];
 
-const DEFAULT_MODELS = ["Opus 5.5", "Sonnet 5.5", "Haiku 5.5"];
+const DEFAULT_MODELS = ["Opus 5.6", "Sonnet 5.6", "Haiku 5.5"];
 
 const DEMO_SOURCES: SearchSource[] = [
   {
@@ -1037,7 +1037,7 @@ export default function AI_Input_Search({
   tools = DEFAULT_TOOLS,
   defaultTool = "browse",
   models = DEFAULT_MODELS,
-  defaultModel = "Sonnet 5.5",
+  defaultModel = "Sonnet 5.6",
   onSearch,
   className,
 }: AIInputSearchProps) {
