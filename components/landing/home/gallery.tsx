@@ -133,7 +133,10 @@ if (typeof window !== "undefined") {
   }
 }
 
-export function Gallery({ parts }: { parts: Part[] }) {
+/** PROTOTYPE (hero lab): which hero layout /prototypes/hero/[id] shows. */
+export type HeroLab = "a" | "b" | "c";
+
+export function Gallery({ parts, lab }: { parts: Part[]; lab?: HeroLab }) {
   const byName = new Map(parts.map((p) => [p.name, p]));
   const pick: PickPart = (name) => {
     const part = byName.get(name);
@@ -162,7 +165,7 @@ export function Gallery({ parts }: { parts: Part[] }) {
   return (
     <MotionConfig reducedMotion="user">
       <div className="mx-auto w-full max-w-[1320px] px-5 pb-24 sm:px-8">
-        <Hero>
+        <Hero lab={lab}>
           <Shelf items={shelf} />
         </Hero>
 
@@ -281,30 +284,52 @@ function Shelf({
   );
 }
 
-function Hero({ children }: { children: ReactNode }) {
+/**
+ * PROTOTYPE (hero lab): A trims the headline to 72px, B to 64px with the
+ * spacing under it tightened so the shelf rises, C sets it on one line on
+ * wide screens with the pitch as two lines under it.
+ */
+const HEADLINE: Record<HeroLab | "now", string> = {
+  now: "text-[clamp(40px,9vw,84px)] leading-[0.95]",
+  a: "text-[clamp(40px,8vw,72px)] leading-[0.96]",
+  b: "text-[clamp(40px,7.4vw,64px)] leading-[0.98]",
+  c: "text-[clamp(40px,7.4vw,64px)] leading-[0.98] lg:whitespace-nowrap lg:text-[clamp(52px,4.6vw,66px)]",
+};
+
+function Hero({ children, lab }: { children: ReactNode; lab?: HeroLab }) {
   return (
     <section
       aria-label="Kokonut UI"
-      className="flex flex-col items-center pt-14 text-center md:pt-16"
+      className={cn(
+        "flex flex-col items-center pt-14 text-center md:pt-16",
+        lab === "b" && "md:pt-12",
+        lab === "c" && "md:pt-14"
+      )}
     >
       <h1
         className={cn(
-          "home-enter text-balance font-semibold text-[clamp(40px,9vw,84px)] leading-[0.95] tracking-[-0.055em]",
+          "home-enter text-balance font-semibold tracking-[-0.055em]",
+          HEADLINE[lab ?? "now"],
           INK
         )}
         style={enter(0)}
       >
-        UI and AI components <br className="hidden sm:block" />
+        UI and AI components{" "}
+        <br className={cn("hidden sm:block", lab === "c" && "lg:hidden")} />
         that feel right.
       </h1>
       <p
-        className="home-enter mt-6 max-w-[560px] text-pretty text-[17px] leading-[1.5] tracking-[-0.01em] sm:text-[19px]"
+        className={cn(
+          "home-enter mt-6 max-w-[560px] text-pretty text-[17px] leading-[1.5] tracking-[-0.01em] sm:text-[19px]",
+          lab === "b" && "mt-5 sm:text-[18px]",
+          lab === "c" && "mt-5 lg:max-w-none"
+        )}
         style={enter(1)}
       >
-        <span className={INK}>
+        <span className={cn(INK, lab === "c" && "lg:block")}>
           Open-source React components for AI chat and the app around it.
         </span>{" "}
-        <span className={SOFT}>
+        <span className={cn(SOFT, lab === "c" && "lg:block")}>
           Add one with the <InlineLink href="/docs">CLI</InlineLink>,{" "}
           <InlineLink href="/docs/agents#kokonut-ui-mcp-server">MCP</InlineLink>{" "}
           or{" "}
@@ -315,16 +340,27 @@ function Hero({ children }: { children: ReactNode }) {
         </span>
       </p>
       <PluginNews />
-      <div className="home-enter mt-7 flex justify-center" style={enter(2)}>
+      <div
+        className={cn(
+          "home-enter mt-7 flex justify-center",
+          lab === "b" && "mt-6"
+        )}
+        style={enter(2)}
+      >
         <PushActions />
       </div>
       {/* Above the shelf, so it's seen without scrolling. */}
       <KeptFreeBy
-        className="home-enter mt-9"
+        className={cn("home-enter mt-9", lab === "b" && "mt-7")}
         placement="kept-free-by"
         style={enter(3)}
       />
-      <div className="mt-14 flex w-full justify-center md:mt-10">
+      <div
+        className={cn(
+          "mt-14 flex w-full justify-center md:mt-10",
+          lab === "b" && "md:mt-6"
+        )}
+      >
         {children}
       </div>
     </section>
