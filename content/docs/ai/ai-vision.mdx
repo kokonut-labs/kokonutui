@@ -1,0 +1,82 @@
+---
+title: AI Vision
+description: A photo the model answers from. It traces what it sees, then each thing lifts out of the photo as a cut-out and lands inside the sentence that mentions it.
+keywords: ["vision", "image input", "object detection", "segmentation", "photo", "multimodal", "cut-out", "image chat", "ai sdk"]
+aka: ["image understanding", "photo analysis", "object cut-outs"]
+icon: ScanSearch
+full: false
+---
+
+import AIVision from "@/components/kokonutui/ai-vision";
+
+<PreviewClient link="ai-vision">
+    <AIVision />
+</PreviewClient>
+
+Point at a cut-out in the answer and it lights up in the photo. Point at the photo and the sentence answers.
+
+## Usage
+
+With no props the demo plays once. Pass the photo, what your model found and its reply, and drive the steps with `status`. Write the reply with an object's id in braces wherever it should appear.
+
+```tsx
+import AIVision from "@/components/kokonutui/ai-vision";
+
+<AIVision
+  height={900}
+  objects={[
+    { id: "eggs", label: "eggs", box: [560, 200, 230, 160], detail: "Two, large." },
+    { id: "avocado", label: "avocado", path: "M92 230C120 190 180 184 214 226…Z" },
+  ]}
+  prompt="What can I cook with this?"
+  reply="Crack both {eggs} into the pan and finish with {avocado}."
+  src="/fridge.jpg"
+  status="done"
+  width={1200}
+/>;
+```
+
+`path` is an outline in the photo's own pixels, from a segmentation model. If your model only returns boxes, pass `box` and the cut-out is a rounded crop.
+
+## With the AI SDK
+
+Ask for the objects and the reply in one structured answer:
+
+```ts
+import { generateText, Output } from "ai";
+import { z } from "zod";
+
+export async function POST(request: Request) {
+  const { image, question } = await request.json();
+  const { output } = await generateText({
+    model: "anthropic/claude-sonnet-5.6",
+    output: Output.object({
+      schema: z.object({
+        objects: z.array(
+          z.object({
+            id: z.string(),
+            label: z.string(),
+            box: z
+              .array(z.number())
+              .length(4)
+              .describe("x, y, width, height in pixels"),
+          })
+        ),
+        reply: z.string().describe("Mention objects as {id}"),
+      }),
+    }),
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "text", text: question },
+          { type: "file", mediaType: "image", data: image },
+        ],
+      },
+    ],
+  });
+  return Response.json(output);
+}
+```
+
+Set `status` to `"looking"` while you wait, `"answering"` when the reply is in, and `"done"` at the end. `onPick` tells you which object was tapped, so you can ask about it.

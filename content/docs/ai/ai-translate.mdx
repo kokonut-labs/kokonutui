@@ -1,0 +1,73 @@
+---
+title: AI Translate
+description: A translation you can follow. Each part of the sentence flies along a coloured thread to its place in the other language and changes into it on the way.
+keywords: ["translate", "translation", "language", "localization", "i18n", "word alignment", "language learning", "multilingual"]
+aka: ["translation card", "translator", "word alignment"]
+icon: Languages
+full: false
+---
+
+import AITranslate from "@/components/kokonutui/ai-translate";
+
+<PreviewClient link="ai-translate">
+    <AITranslate />
+</PreviewClient>
+
+Pick another language and the words fly again. Point at a word to see where it came from and how to say it.
+
+## Usage
+
+Cut the sentence into parts and give each translated part the index it came `from`. Parts are listed in the order the other language reads them.
+
+```tsx
+import AITranslate from "@/components/kokonutui/ai-translate";
+
+<AITranslate
+  source={["I", "drink", "coffee"]}
+  translations={[
+    {
+      id: "ko",
+      label: "한국어",
+      note: "The verb goes last.",
+      parts: [
+        { text: "저는", from: 0, say: "jeoneun" },
+        { text: "커피를", from: 2, say: "keopireul" },
+        { text: "마셔요", from: 1, say: "masyeoyo" },
+      ],
+    },
+  ]}
+/>;
+```
+
+Pass `joiner: ""` for languages written without spaces, such as Japanese. `say` and `note` are optional.
+
+## With the AI SDK
+
+A model can do the cutting and the matching in one structured answer:
+
+```ts
+import { generateText, Output } from "ai";
+import { z } from "zod";
+
+export async function translate(text: string, language: string) {
+  const { output } = await generateText({
+    model: "anthropic/claude-sonnet-5.6",
+    output: Output.object({
+      schema: z.object({
+        source: z.array(z.string()),
+        parts: z.array(
+          z.object({
+            text: z.string(),
+            from: z.number().describe("Index in source"),
+            say: z.string().optional(),
+          })
+        ),
+      }),
+    }),
+    prompt: `Cut this into 3 to 6 parts that translate together, then translate it to ${language}: ${text}`,
+  });
+  return output;
+}
+```
+
+To translate on demand, leave `parts` out of a language. Picking it calls `onValueChange` and shows a waiting state until you pass its parts.
