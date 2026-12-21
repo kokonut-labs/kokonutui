@@ -58,7 +58,7 @@ import { z } from "zod";
 export async function POST(req: Request) {
   const { text, memories } = await req.json();
   const { object } = await generateObject({
-    model: anthropic("claude-sonnet-5-5"),
+    model: anthropic("claude-sonnet-5-6"),
     schema: z.object({
       reply: z.string(),
       memory: z

@@ -164,9 +164,9 @@ const DEFAULT_SOURCES: ComposerSource[] = [
 ];
 
 const DEFAULT_MODELS: ComposerModel[] = [
-  { name: "Claude Opus 5.5", description: "Most capable, for complex work" },
+  { name: "Claude Opus 5.6", description: "Most capable, for complex work" },
   {
-    name: "Claude Sonnet 5.5",
+    name: "Claude Sonnet 5.6",
     description: "Fast and smart for everyday work",
   },
   { name: "Claude Haiku 5.5", description: "Fastest, for quick answers" },
@@ -1260,7 +1260,7 @@ const FAILED = "Didn't go through. Press ↵ to try again";
 export default function AIComposer({
   sources = DEFAULT_SOURCES,
   models = DEFAULT_MODELS,
-  defaultModel = "Claude Opus 5.5",
+  defaultModel = "Claude Opus 5.6",
   defaultValue = DEFAULT_VALUE,
   placeholder = "Ask anything. Type @ to add context",
   onSubmit,
