@@ -1158,6 +1158,87 @@
       ]
     },
     {
+      "name": "ai-vision",
+      "type": "registry:component",
+      "title": "AI Vision",
+      "description": "A photo the model answers from. It traces what it sees, then each thing lifts out of the photo as a cut-out and lands inside the sentence that mentions it.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/ai-vision.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ai-sketch",
+      "type": "registry:component",
+      "title": "AI Sketch",
+      "description": "A canvas that understands rough drawings. Boxes, circles, diamonds and arrows snap into clean shapes as you lift the pen, ready to send to a model as data.",
+      "dependencies": [
+        "lucide-react",
+        "motion",
+        "perfect-freehand"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/ai-sketch.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ai-translate",
+      "type": "registry:component",
+      "title": "AI Translate",
+      "description": "A translation you can follow. Each part of the sentence flies along a coloured thread to its place in the other language and changes into it on the way.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/ai-translate.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ai-3d-model",
+      "type": "registry:component",
+      "title": "AI 3D Model",
+      "description": "A prompt becomes an object you can turn in your hand. A cloud of points settles into a vase, follow-ups reshape and glaze it, and it downloads ready for a 3D printer.",
+      "dependencies": [
+        "lucide-react",
+        "motion",
+        "three"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/ai-3d-model.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ai-music",
+      "type": "registry:component",
+      "title": "AI Music",
+      "description": "A record that is cut while the song generates. The needle cuts the groove turn by turn, then plays it back, and you can spin the disc by hand to scrub.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/ai-music.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "ai-chat",
       "type": "registry:component",
       "title": "AI Chat",
@@ -2016,6 +2097,57 @@
       "files": [
         {
           "path": "components/kokonutui/helpful-rating.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "balloon-text",
+      "type": "registry:component",
+      "title": "Balloon Text",
+      "description": "A word blown up in foil. Letters inflate as you type, dent under your thumb, and drift off when you delete them.",
+      "files": [
+        {
+          "path": "components/kokonutui/balloon-text.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "break-glass-button",
+      "type": "registry:component",
+      "title": "Break Glass Button",
+      "description": "A dangerous action kept behind a pane of glass. Three taps shatter it, and the button works until new glass goes in.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/break-glass-button.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "patch-cable",
+      "type": "registry:component",
+      "title": "Patch Cable",
+      "description": "Connect one app to another by plugging in a cable. It hangs, swings and snaps into the socket like a real one.",
+      "files": [
+        {
+          "path": "components/kokonutui/patch-cable.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "lenticular-card",
+      "type": "registry:component",
+      "title": "Lenticular Card",
+      "description": "A ribbed postcard that holds several pictures at once. Tilt it and one slides into the next.",
+      "files": [
+        {
+          "path": "components/kokonutui/lenticular-card.tsx",
           "type": "registry:component"
         }
       ]
