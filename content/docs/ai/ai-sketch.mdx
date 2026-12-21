@@ -1,0 +1,51 @@
+---
+title: AI Sketch
+description: A canvas that understands rough drawings. Boxes, circles, diamonds and arrows snap into clean shapes as you lift the pen, ready to send to a model as data.
+keywords: ["sketch", "drawing", "canvas", "whiteboard", "diagram", "flowchart", "shape recognition", "handwriting", "sketch to code"]
+aka: ["sketch input", "drawing input", "draw to prompt"]
+icon: PencilRuler
+full: false
+---
+
+import AISketch from "@/components/kokonutui/ai-sketch";
+
+<PreviewClient link="ai-sketch">
+    <AISketch />
+</PreviewClient>
+
+Draw over the demo to start your own. Drag a line from one shape to another to link them, tap a shape to name it, and scribble over something to erase it.
+
+## Usage
+
+The shapes are recognised in the browser as each stroke ends, so nothing waits on a model. `onSend` gives you the drawing as data: the shapes with their names, and which one points to which.
+
+```tsx
+"use client";
+
+import AISketch, { type Sketch } from "@/components/kokonutui/ai-sketch";
+
+export function FlowInput({ onFlow }: { onFlow: (prompt: string) => void }) {
+  const send = ({ shapes, links }: Sketch) =>
+    onFlow(`Build this flow:\n${JSON.stringify({ shapes, links })}`);
+
+  return <AISketch onSend={send} read={() => ({})} />;
+}
+```
+
+Passing `read` turns the demo off. It runs each time the pen rests, and can return names for the shapes and a line to show under the canvas:
+
+```tsx
+<AISketch
+  onSend={build}
+  read={async (sketch) => {
+    const response = await fetch("/api/read-sketch", {
+      method: "POST",
+      body: JSON.stringify(sketch),
+    });
+    // { labels: { s1: "Sign up" }, caption: "A sign-up flow with a paywall" }
+    return response.json();
+  }}
+/>;
+```
+
+Names people type themselves are never replaced. `sendLabel` renames the button and `height` sets the canvas height.

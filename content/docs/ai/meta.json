@@ -1,6 +1,11 @@
 {
   "title": "AI",
   "pages": [
+    "ai-vision",
+    "ai-sketch",
+    "ai-translate",
+    "ai-3d-model",
+    "ai-music",
     "ai-composer",
     "ai-chat",
     "ai-reasoning",

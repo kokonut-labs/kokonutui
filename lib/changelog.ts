@@ -34,6 +34,17 @@ export const NEW_FOR_DAYS = 14;
 
 export const RELEASES: Release[] = [
   {
+    date: "2026-12-22",
+    added: [
+      { name: "ai-vision", pr: 0 },
+      { name: "ai-sketch", pr: 0 },
+      { name: "ai-translate", pr: 0 },
+      { name: "ai-3d-model", pr: 0 },
+      { name: "ai-music", pr: 0 },
+    ],
+    improved: [],
+  },
+  {
     date: "2026-12-07",
     added: [
       { name: "ai-chat", pr: 179 },

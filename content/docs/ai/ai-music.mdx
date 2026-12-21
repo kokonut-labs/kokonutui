@@ -1,0 +1,48 @@
+---
+title: AI Music
+description: A record that is cut while the song generates. The needle cuts the groove turn by turn, then plays it back, and you can spin the disc by hand to scrub.
+keywords: ["music", "song", "audio player", "vinyl", "record", "waveform", "generation", "scrub", "web audio"]
+aka: ["music player", "song generation card", "vinyl player"]
+icon: Disc3
+full: false
+---
+
+import AIMusic from "@/components/kokonutui/ai-music";
+
+<PreviewClient link="ai-music">
+    <AIMusic />
+</PreviewClient>
+
+Press play once it is cut. Drag the disc to go back and forth: the pitch follows your hand. The demo song is made in the browser, so there is no audio file to ship.
+
+## Usage
+
+Set `status` and `progress` while your model works, then pass the finished song as `src`. The groove is level while you wait. Once the song is in, it takes the song's own shape: wide where it is loud, thin where it is quiet.
+
+```tsx
+"use client";
+
+import AIMusic from "@/components/kokonutui/ai-music";
+
+interface Song {
+  title: string;
+  progress: number;
+  url?: string;
+}
+
+export function SongCard({ song }: { song: Song }) {
+  return (
+    <AIMusic
+      color="#2748d8"
+      detail="Bossa nova, 126 bpm"
+      playedColor="#ffffff"
+      progress={song.progress}
+      src={song.url}
+      status={song.url ? "ready" : "generating"}
+      title={song.title}
+    />
+  );
+}
+```
+
+The song is read with `fetch`, so its host must allow cross-origin requests. Nothing plays until someone presses play. The arrow keys move the needle two seconds at a time while the disc has focus.

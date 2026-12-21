@@ -1,0 +1,75 @@
+---
+title: AI 3D Model
+description: A prompt becomes an object you can turn in your hand. A cloud of points settles into a vase, follow-ups reshape and glaze it, and it downloads ready for a 3D printer.
+keywords: ["3d", "three.js", "webgl", "text to 3d", "3d model", "3d print", "stl", "generative", "vase"]
+aka: ["text to 3D", "3D model viewer", "3D generator"]
+icon: Rotate3d
+full: false
+---
+
+import AI3DModel from "@/components/kokonutui/ai-3d-model";
+
+<PreviewClient link="ai-3d-model">
+    <AI3DModel />
+</PreviewClient>
+
+Drag to spin it. Try a chip, or type "a wide bowl", "celadon glaze" or "taller".
+
+## Usage
+
+The object is a small spec: a height, the radius at even steps from foot to rim, and optional ribs, twist and glaze. That is little enough for a language model to write, so you don't need a 3D model or a GPU.
+
+```tsx
+"use client";
+
+import AI3DModel from "@/components/kokonutui/ai-3d-model";
+
+export function Potter() {
+  return (
+    <AI3DModel
+      fileName="tea-bowl"
+      onPrompt={async (prompt, spec) => {
+        const response = await fetch("/api/shape", {
+          method: "POST",
+          body: JSON.stringify({ prompt, spec }),
+        });
+        return response.json();
+      }}
+      prompt="A low bowl for tea"
+      spec={{ height: 8, profile: [3, 5, 6, 6.4], glaze: "#2f6f5e" }}
+      suggestions={["Deeper", "Add ribs"]}
+    />
+  );
+}
+```
+
+Return only what changed and the object moves to its new shape. Keep `status="generating"` and leave `spec` out while the first one is on its way: the points drift until it lands.
+
+## With the AI SDK
+
+```ts
+import { generateText, Output } from "ai";
+import { z } from "zod";
+
+export async function POST(request: Request) {
+  const { prompt, spec } = await request.json();
+  const { output } = await generateText({
+    model: "anthropic/claude-sonnet-5.6",
+    output: Output.object({
+      schema: z.object({
+        height: z.number().describe("Centimetres"),
+        profile: z
+          .array(z.number())
+          .describe("6 to 10 radii in centimetres, foot to rim"),
+        ribs: z.number().optional(),
+        twist: z.number().optional(),
+        glaze: z.string().optional().describe("Hex colour"),
+      }),
+    }),
+    prompt: `Current pot: ${JSON.stringify(spec)}. Change it: ${prompt}`,
+  });
+  return Response.json(output);
+}
+```
+
+three.js loads only when the component scrolls into view. The STL is one closed solid in millimetres, Z up, so a slicer opens it at the right size.
