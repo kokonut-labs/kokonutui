@@ -1469,4 +1469,57 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "balloon-text",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/balloon-text.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "break-glass-button",
+    type: "registry:component",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/kokonutui/break-glass-button.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "patch-cable",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/patch-cable.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "crumple-note",
+    type: "registry:component",
+    dependencies: ["lucide-react", "three"],
+    devDependencies: ["@types/three"],
+    files: [
+      {
+        path: "components/kokonutui/crumple-note.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "lenticular-card",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/lenticular-card.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
