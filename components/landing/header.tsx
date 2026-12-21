@@ -32,27 +32,7 @@ const SWAP =
   "size-3.5 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none";
 
 /** GitHub, with the star count: the white twin of Get Pro. */
-function StarOnGithub({ quiet = false }: { quiet?: boolean }) {
-  if (quiet) {
-    // PROTOTYPE (hero B): GitHub steps back to a plain link so Get Pro is
-    // the only filled button in the header.
-    return (
-      <a
-        className="inline-flex h-9 items-center gap-2 rounded-full px-3 font-medium text-[14px] text-neutral-600 tracking-[-0.01em] outline-none transition-colors duration-150 ease-out hover:bg-black/5 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-black/25 dark:text-neutral-400 dark:focus-visible:ring-white/35 dark:hover:bg-white/5 dark:hover:text-white"
-        href={siteConfig.links.github}
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        <GithubIcon className="size-4" />
-        <span>
-          Star<span className="sr-only"> on GitHub,</span>
-        </span>
-        <Suspense fallback={null}>
-          <StarCount className="font-normal text-neutral-400 tabular-nums dark:text-neutral-500" />
-        </Suspense>
-      </a>
-    );
-  }
+function StarOnGithub() {
   return (
     <a
       className={cn(
@@ -89,15 +69,12 @@ function StarOnGithub({ quiet = false }: { quiet?: boolean }) {
  * arrow leaves along its own direction while a second one arrives behind
  * it; pressed, the key goes dark red.
  */
-function GetPro({ size = "sm" }: { size?: "sm" | "md" | "lg" }) {
+function GetPro() {
   return (
     <a
       className={cn(
         KEYED,
-        // PROTOTYPE (hero A/B/C): a bigger Get Pro.
-        size === "md" && "h-10 gap-3 pl-4 text-[15px]",
-        size === "lg" && "h-11 gap-3 pl-5 text-[15.5px]",
-        "group/pro gap-2.5 bg-neutral-900 text-white hover:bg-neutral-700 active:bg-black dark:bg-white dark:text-neutral-950 dark:active:bg-neutral-400 dark:hover:bg-neutral-300"
+        "group/pro h-10 gap-3 bg-neutral-900 pl-4 text-[15px] text-white hover:bg-neutral-700 active:bg-black dark:bg-white dark:text-neutral-950 dark:active:bg-neutral-400 dark:hover:bg-neutral-300"
       )}
       href={PRO_BUTTON_URL}
       rel="noopener"
@@ -108,9 +85,7 @@ function GetPro({ size = "sm" }: { size?: "sm" | "md" | "lg" }) {
         aria-hidden
         className={cn(
           KEY,
-          size === "md" && "size-8",
-          size === "lg" && "size-9",
-          "bg-[#FF2D55] text-white group-hover/pro:bg-[#FF4D6D] group-active/pro:bg-[#C81E3E]"
+          "size-8 bg-[#FF2D55] text-white group-hover/pro:bg-[#FF4D6D] group-active/pro:bg-[#C81E3E]"
         )}
       >
         <ArrowUpRightIcon
@@ -130,38 +105,14 @@ function GetPro({ size = "sm" }: { size?: "sm" | "md" | "lg" }) {
   );
 }
 
-/**
- * PROTOTYPE (hero lab): `lab` picks one of three header layouts for
- * /prototypes/hero/[id]. All three run the bar edge to edge so the nav sits
- * further left; they differ in how big Get Pro gets and how GitHub sits.
- */
-const PRO_SIZE = { now: "sm", a: "md", b: "lg", c: "md" } as const;
-
-export function Header({ lab }: { lab?: "a" | "b" | "c" }) {
-  const wide = lab !== undefined;
+export function Header() {
   return (
     <header className="sticky top-0 right-0 left-0 z-50">
       <div className="w-full bg-white dark:bg-black">
         <div className="flex w-full flex-col items-center justify-center">
-          <div
-            className={cn(
-              "relative flex w-full items-center justify-between px-6 py-3.5",
-              wide && "lg:px-8",
-              lab === "b" && "md:py-4"
-            )}
-          >
-            <div
-              className={cn(
-                "relative z-10 mx-auto flex w-full max-w-[1400px] items-center justify-between gap-2",
-                wide && "max-w-none"
-              )}
-            >
-              <div
-                className={cn(
-                  "flex items-center gap-3 sm:gap-6",
-                  lab === "a" && "sm:gap-8"
-                )}
-              >
+          <div className="relative flex w-full items-center justify-between px-6 py-3.5 lg:px-8">
+            <div className="relative z-10 flex w-full items-center justify-between gap-2">
+              <div className="flex items-center gap-3 sm:gap-8">
                 <Link
                   aria-label="Kokonut UI home"
                   className="flex shrink-0 items-center gap-2"
@@ -172,14 +123,6 @@ export function Header({ lab }: { lab?: "a" | "b" | "c" }) {
                     Kokonut UI
                   </span>
                 </Link>
-                {lab === "a" ? null : (
-                  <span
-                    aria-hidden
-                    className="text-zinc-300 dark:text-zinc-700"
-                  >
-                    |
-                  </span>
-                )}
                 <nav
                   aria-label="Main"
                   className="hidden items-center gap-0.5 md:flex"
@@ -217,15 +160,10 @@ export function Header({ lab }: { lab?: "a" | "b" | "c" }) {
                 </nav>
               </div>
 
-              <div
-                className={cn(
-                  "hidden items-center gap-2 md:flex",
-                  lab === "b" && "gap-1.5"
-                )}
-              >
+              <div className="hidden items-center gap-2 md:flex">
                 <ThemeToggle />
-                <StarOnGithub quiet={lab === "b"} />
-                <GetPro size={PRO_SIZE[lab ?? "now"]} />
+                <StarOnGithub />
+                <GetPro />
               </div>
 
               <nav
