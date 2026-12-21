@@ -864,6 +864,62 @@ export const component: Registry = [
     ],
   },
   {
+    name: "ai-vision",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-vision.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-sketch",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion", "perfect-freehand"],
+    files: [
+      {
+        path: "components/kokonutui/ai-sketch.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-translate",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-translate.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-3d-model",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion", "three"],
+    devDependencies: ["@types/three"],
+    files: [
+      {
+        path: "components/kokonutui/ai-3d-model.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-music",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-music.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
     name: "ai-chat",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
