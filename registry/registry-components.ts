@@ -1501,18 +1501,6 @@ export const component: Registry = [
     ],
   },
   {
-    name: "crumple-note",
-    type: "registry:component",
-    dependencies: ["lucide-react", "three"],
-    devDependencies: ["@types/three"],
-    files: [
-      {
-        path: "components/kokonutui/crumple-note.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "lenticular-card",
     type: "registry:component",
     files: [
