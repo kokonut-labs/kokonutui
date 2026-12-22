@@ -133,37 +133,106 @@ const indent = (text: string) =>
     .map((line) => (line ? `   ${line}` : line))
     .join("\n");
 
+// Kokonut UI's own MCP server.
+export const KOKONUT_MCP_URL = `${siteConfig.url}/mcp`;
+
 export const SETUP_URL = `${siteConfig.url}/setup.md`;
 
 /** The one line a person gives their agent; the steps live at SETUP_URL. */
 export const SETUP_PROMPT = `Set up Kokonut UI in this project by following ${SETUP_URL}`;
 
+// The frameworks shadcn documents. `docs` is the page under
+// ui.shadcn.com/docs/installation/, `template` the `shadcn init -t` value
+// that creates a new app (Laravel has none).
+export const SETUP_FRAMEWORKS = {
+  next: { label: "Next.js", docs: "next", template: "next" },
+  vite: { label: "Vite", docs: "vite", template: "vite" },
+  "react-router": {
+    label: "React Router",
+    docs: "react-router",
+    template: "react-router",
+  },
+  astro: { label: "Astro", docs: "astro", template: "astro" },
+  "tanstack-start": {
+    label: "TanStack Start",
+    docs: "tanstack",
+    template: "start",
+  },
+  laravel: { label: "Laravel", docs: "laravel", template: undefined },
+  other: { label: "React", docs: "manual", template: undefined },
+} as const;
+
+export type SetupFramework = keyof typeof SETUP_FRAMEWORKS;
+
+const SHADCN_INSTALL_DOCS = "https://ui.shadcn.com/docs/installation";
+
+interface SetupOptions {
+  /** Write commands for this package manager. Unknown: npx, and say so. */
+  packageManager?: PackageManager;
+  framework?: SetupFramework;
+  /** Add the step that connects the MCP server (for /setup.md). */
+  connectMcp?: boolean;
+}
+
+/**
+ * The setup steps an agent carries out, in one place: /setup.md, the MCP
+ * server's get_setup_steps tool and the skill's setup reference.
+ */
+export function setupSteps({
+  packageManager,
+  framework,
+  connectMcp = false,
+}: SetupOptions = {}): string {
+  const run = (command: string) => runWith(packageManager ?? "npm", command);
+  const known = framework ? SETUP_FRAMEWORKS[framework] : undefined;
+  const docs = known
+    ? `${SHADCN_INSTALL_DOCS}/${known.docs}`
+    : SHADCN_INSTALL_DOCS;
+  const templates = Object.values(SETUP_FRAMEWORKS)
+    .flatMap((f) => (f.template ? [f.template] : []))
+    .join("|");
+  const template = known ? known.template : `<${templates}>`;
+  const newApp = template && run(`shadcn@latest init -t ${template}`);
+
+  const steps = [
+    `The project needs React 19, Tailwind CSS v4 and the \`@/\` import alias. If any is missing, follow ${docs} up to \`shadcn init\`.${newApp ? ` No app yet? This creates one with all three:\n${indent(newApp)}` : ""}`,
+    `If the project has no components.json, run:\n${indent(run("shadcn@latest init"))}`,
+    `Install the cn helper the components use. This also adds the @kokonutui registry to components.json, because shadcn finds it in its registry directory:\n${indent(run("shadcn@latest add @kokonutui/utils"))}\n   If shadcn says @kokonutui is unknown, add it to components.json yourself, keeping any registries already there, and run the command again:\n   "registries": { "@kokonutui": "${siteConfig.url}/r/{name}.json" }`,
+    ...(connectMcp
+      ? [
+          `Connect the Kokonut UI MCP server (${KOKONUT_MCP_URL}, Streamable HTTP, no authentication) to the client you are running in. It searches the components and ships a skill for installing them. In Claude Code:
+   claude mcp add --transport http kokonutui ${KOKONUT_MCP_URL}
+   The command or config for every other client is at ${siteConfig.url}/docs/agents.md. If the client can't take a remote server, connect the shadcn MCP server instead:
+   ${run("shadcn@latest mcp init --client <claude|cursor|vscode|codex>")}`,
+        ]
+      : []),
+    `Add the rules below to the project's agent instructions file: CLAUDE.md, AGENTS.md, .cursor/rules/kokonutui.mdc or .github/copilot-instructions.md, whichever the project already uses. Create AGENTS.md if there is none.\n\n${indent(RULES_BODY)}`,
+  ];
+
+  const runner = packageManager
+    ? `Commands below use ${runWith(packageManager, "").trim()}.`
+    : "Run each command with the project's package manager (bunx --bun, pnpm dlx or npx).";
+  const done = connectMcp
+    ? `When you're done, tell the user in a few lines what you changed, whether they need to restart their editor for the MCP server, and suggest one component they could add next (the list is at ${siteConfig.url}/llms.txt).`
+    : `When you're done, tell the user in a few lines what you changed. Then install the component they asked for, if any, with ${run("shadcn@latest add @kokonutui/<name>")} (search_components finds one).`;
+
+  return `# Set up Kokonut UI${known && framework !== "other" ? ` in a ${known.label} project` : ""}
+
+Kokonut UI (${siteConfig.url}) is a shadcn/ui component registry. You are an AI agent setting it up in the user's project. ${runner} Skip any step that is already done: check package.json, components.json and lib/utils.ts first. Don't change unrelated files.
+
+${steps.map((step, i) => `${i + 1}. ${step}`).join("\n")}
+
+${done}
+
+Full guide for people: ${siteConfig.url}/docs/agents
+`;
+}
+
 /**
  * The setup, written for an agent to carry out, served at /setup.md. Editor
  * agnostic: the agent knows which client and package manager it runs with.
  */
-export const SETUP_GUIDE = `# Set up Kokonut UI
-
-Kokonut UI (${siteConfig.url}) is a shadcn/ui component registry. You are an AI agent setting it up in the user's project. Run each command with the project's package manager (bunx, pnpm dlx or npx), skip any step that is already done, and don't change unrelated files.
-
-1. If the project has no components.json, run:
-   npx shadcn@latest init
-2. Add the registry to components.json, keeping any registries already there:
-   "registries": { "@kokonutui": "https://kokonutui.com/r/{name}.json" }
-3. Install the cn helper the components use:
-   npx shadcn@latest add https://kokonutui.com/r/utils.json
-4. Connect the Kokonut UI MCP server (${siteConfig.url}/mcp, Streamable HTTP, no authentication) to the client you are running in. It searches the components and ships a skill for installing them. In Claude Code:
-   claude mcp add --transport http kokonutui ${siteConfig.url}/mcp
-   The command or config for every other client is at ${siteConfig.url}/docs/agents.md. If the client can't take a remote server, connect the shadcn MCP server instead:
-   npx shadcn@latest mcp init --client <claude|cursor|vscode|codex>
-5. Add the rules below to the project's agent instructions file: CLAUDE.md, AGENTS.md, .cursor/rules/kokonutui.mdc or .github/copilot-instructions.md, whichever the project already uses. Create AGENTS.md if there is none.
-
-${indent(RULES_BODY)}
-
-When you're done, tell the user in a few lines what you changed, whether they need to restart their editor for the MCP server, and suggest one component they could add next (the list is at ${siteConfig.url}/llms.txt).
-
-Full guide for people: ${siteConfig.url}/docs/agents
-`;
+export const SETUP_GUIDE = setupSteps({ connectMcp: true });
 
 /** Per component: a prompt that installs it straight from its registry URL. */
 export const componentPrompt = (name: string) =>
@@ -180,7 +249,7 @@ export const AGENT_ENDPOINTS = [
   {
     path: "/mcp",
     description:
-      "The Kokonut UI MCP server (Streamable HTTP): search_components, get_component and the kokonutui skill.",
+      "The Kokonut UI MCP server (Streamable HTTP): search_components, get_component, get_setup_steps and the kokonutui skill.",
   },
   {
     path: "/setup.md",
@@ -214,9 +283,8 @@ export const AGENT_ENDPOINTS = [
   },
 ] as const;
 
-// Kokonut UI's own MCP server, and the one way to add it in each app: a link
-// where the app installs from one, else a command, else a file or the URL.
-export const KOKONUT_MCP_URL = `${siteConfig.url}/mcp`;
+// The one way to add Kokonut UI's own MCP server in each app: a link where
+// the app installs from one, else a command, else a file or the URL.
 
 export const CHATGPT_PLUGIN_URL =
   "https://chatgpt.com/plugins/plugin_asdk_app_6b1576763e508191a4a5c6b1f6af6879";

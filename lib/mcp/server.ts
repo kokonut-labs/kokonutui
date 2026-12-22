@@ -1,9 +1,17 @@
-// The Kokonut UI MCP server: two tools to find and read components, and the
-// `kokonutui` skill that tells the agent how to install and use them.
+// The Kokonut UI MCP server: tools to find and read components and to set a
+// project up for them, and the `kokonutui` skill that tells the agent how to
+// install and use them.
 
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { siteConfig } from "@/config/site";
+import {
+  PACKAGE_MANAGERS,
+  type PackageManager,
+  SETUP_FRAMEWORKS,
+  type SetupFramework,
+  setupSteps,
+} from "@/lib/agents";
 import { apiToMarkdown, getComponentApi } from "@/lib/component-api";
 import { readComponentSource } from "@/lib/get-llm-text";
 import {
@@ -18,11 +26,11 @@ import { REGISTRY_ALIASES } from "@/registry/aliases";
 // The listing in the MCP Registry. Its version and icons are the server's.
 import listing from "@/server.json";
 
-const INSTRUCTIONS = `Kokonut UI is a shadcn/ui registry of 100+ React components (AI chat, buttons, cards, inputs, text effects, backgrounds). Use search_components to find one, get_component to read its install command and props, then install it with \`npx shadcn@latest add @kokonutui/<name>\`. The "${SKILL_NAME}" skill has the full workflow.`;
+const INSTRUCTIONS = `Kokonut UI is a shadcn/ui registry of 100+ React components (AI chat, buttons, cards, inputs, text effects, backgrounds). Use search_components to find one, get_component to read its install command and props, then install it with \`npx shadcn@latest add @kokonutui/<name>\`. If the project has no components.json or no @kokonutui registry yet, call get_setup_steps first. The "${SKILL_NAME}" skill has the full workflow.`;
 
 const DEFAULT_LIMIT = 10;
 
-/** Both tools only read the registry and docs, so every hint is explicit. */
+/** Every tool only reads the registry and docs, so every hint is explicit. */
 const READ_ONLY = {
   readOnlyHint: true,
   destructiveHint: false,
@@ -222,6 +230,42 @@ export async function createKokonutServer(): Promise<McpServer> {
     },
     ({ name, include_source }) =>
       describeComponent(name.trim().toLowerCase(), include_source)
+  );
+
+  server.registerTool(
+    "get_setup_steps",
+    {
+      title: "Get the Kokonut UI setup steps",
+      description:
+        "The steps to set a project up for Kokonut UI before the first install: React 19, Tailwind CSS v4 and the @/ alias, shadcn init, the @kokonutui registry in components.json, the cn helper and a rules file. Returns instructions for you to carry out; it changes nothing itself. Call it when the project has no components.json or no @kokonutui registry, or when the user asks to set up Kokonut UI.",
+      inputSchema: z.object({
+        package_manager: z
+          .enum(
+            PACKAGE_MANAGERS.map((m) => m.id) as [
+              PackageManager,
+              ...PackageManager[],
+            ]
+          )
+          .optional()
+          .describe(
+            "The project's package manager, from its lockfile. Commands use npx when omitted; use npm for Yarn projects."
+          ),
+        framework: z
+          .enum(
+            Object.keys(SETUP_FRAMEWORKS) as [
+              SetupFramework,
+              ...SetupFramework[],
+            ]
+          )
+          .optional()
+          .describe(
+            "The project's framework, for the matching shadcn install guide. Use other for anything else."
+          ),
+      }),
+      annotations: READ_ONLY,
+    },
+    ({ package_manager, framework }) =>
+      text(setupSteps({ packageManager: package_manager, framework }))
   );
 
   (await getSkillsExtension()).attach(server);
