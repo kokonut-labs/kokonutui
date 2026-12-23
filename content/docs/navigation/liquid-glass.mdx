@@ -1,0 +1,31 @@
+---
+title: Liquid Glass
+description: "An iOS-style liquid glass tab bar for React. Press it and a clear lens lifts off, bends the page behind it and follows your finger."
+when: "Use it to float navigation or a button over photos, maps and long pages. On a plain background, use `morphic-navbar` instead."
+keywords: ["liquid glass", "glassmorphism", "ios 26", "apple", "refraction", "backdrop-filter", "tab bar", "lens"]
+aka: ["liquid glass tab bar", "liquid glass react", "glass navbar"]
+icon: GlassWater
+full: false
+---
+
+import LiquidGlassDemo from "@/components/mdx/demos/liquid-glass-demo";
+
+<Preview link="liquid-glass" comment={["Motion"]}>
+    <LiquidGlassDemo />
+</Preview>
+
+## The glass on its own
+
+`LiquidGlass` is the material without the tabs. Wrap a button, a player or a card in it.
+
+```tsx
+import { LiquidGlass } from "@/components/kokonutui/liquid-glass";
+
+<LiquidGlass className="p-5" radius={28}>
+  Now playing
+</LiquidGlass>
+```
+
+## Browser support
+
+Chrome, Edge and other Chromium browsers bend the page behind the glass. Safari and Firefox can't run that filter on a backdrop yet, so they show frosted glass with the same rim, shadow and moving lens.
