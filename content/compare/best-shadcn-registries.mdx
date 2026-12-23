@@ -1,0 +1,52 @@
+---
+title: Best shadcn registries in 2026
+description: The shadcn registry directory lists more than 670 registries. These are the ones to know first, by job, from base components and page blocks to AI chat, animation and logos.
+keywords: ["best shadcn registries", "shadcn registry", "shadcn registry directory", "shadcn registries list", "shadcn ui registries", "shadcn blocks", "shadcn component registry", "third party shadcn components", "2026"]
+---
+
+A shadcn registry is a set of components that installs with the shadcn CLI, straight into your project as source code. The [official directory](https://ui.shadcn.com/docs/directory) had 673 of them when we checked in December 2026, which is too many to browse. Here's where to start, by what you need. We make Kokonut UI, so weigh its rows with that in mind.
+
+## By what you need
+
+| You need | Start with |
+| --- | --- |
+| More base components | [coss ui](https://coss.com/ui), a library on Base UI. [Kibo UI](https://www.kibo-ui.com) and [Dice UI](https://www.diceui.com), accessible components made for shadcn/ui |
+| Page sections | [shadcnblocks](https://shadcnblocks.com), 1,400+ blocks, free and paid. [Tailark](https://tailark.com), blocks for marketing sites |
+| AI chat and agents | [assistant-ui](https://www.assistant-ui.com), chat primitives with adapters for the AI SDK and LangGraph. [Kokonut UI](/docs/ai), 40+ finished parts such as approvals, reasoning and diffs. [prompt-kit](https://www.prompt-kit.com), the core pieces. [Tool UI](https://www.tool-ui.com), widgets for tool calls |
+| Voice and audio | [ElevenLabs UI](https://ui.elevenlabs.io), agent and audio components |
+| Animated effects | [React Bits](https://reactbits.dev), text effects and backgrounds. [Magic UI](https://magicui.design), details for landing pages. [Aceternity UI](https://ui.aceternity.com), cinematic hero sections |
+| Animated controls | [Animate UI](https://animate-ui.com), animated Radix UI, Base UI and React Aria primitives |
+| App parts with a crafted interaction | [Kokonut UI](/docs), 130+ inputs, cards, buttons, navigation and media |
+| A rich text editor | [Plate](https://platejs.org), a text editor for React with AI |
+| Company logos | [SVGL](https://svgl.app), brand logos as SVG |
+| A retro look | [8bitcn](https://www.8bitcn.com), components in 8-bit style |
+
+Descriptions follow each registry's own entry in the directory.
+
+## How to install from one
+
+Registries in the directory need no setup. Put the registry's name before the component's:
+
+```bash
+npx shadcn@latest add @kokonutui/ai-prompt
+```
+
+You can look before you install. `search` lists what a registry has, `view` prints a component's code, and `--dry-run` shows what would change in your project:
+
+```bash
+npx shadcn@latest search @kokonutui -q "picker"
+npx shadcn@latest view @kokonutui/wheel-picker
+npx shadcn@latest add @kokonutui/wheel-picker --dry-run
+```
+
+## How to judge a registry
+
+1. **Read one component first.** shadcn/ui's own advice: community registries are kept by third parties, so review the code before you install it.
+2. **Check what comes with it.** Look at the npm packages it adds, and whether it needs a provider, a font or its own CSS.
+3. **Check the licence.** Many are MIT. Some, such as React Bits and Animate UI, add the Commons Clause, which stops you selling the components themselves.
+4. **Check the primitives.** shadcn/ui projects can use Radix UI or Base UI. A registry built on the other one works, but you'll ship both.
+5. **Try it in dark mode and with a keyboard.** That's where quick work shows.
+
+## Start with two or three
+
+Most apps need shadcn/ui for the basics, one registry for page sections and one for the parts that make the product feel like yours. For an AI app, see [the best AI chat UI libraries](/compare/best-ai-chat-ui-libraries). For motion, see [the best animated React component libraries](/compare/best-animated-react-component-libraries). If you're wondering whether to leave shadcn/ui altogether, read [shadcn/ui alternatives](/compare/shadcn-ui-alternatives).

@@ -1,0 +1,53 @@
+---
+title: Kokonut UI vs Magic UI
+description: Magic UI adds animated details to landing pages. Kokonut UI makes the parts of an app, from inputs and cards to AI chat. How the free libraries and the paid plans compare, and when to use each.
+keywords: ["magic ui", "magic ui alternative", "magicui alternative", "kokonut ui vs magic ui", "magic ui vs kokonut", "magic ui pro", "animated react components", "shadcn animated components"]
+---
+
+import MetricCard from "@/components/kokonutui/metric-card";
+
+[Magic UI](https://magicui.design) and Kokonut UI look alike on paper: free, MIT licensed, built with React, Tailwind CSS and Motion, installed with the shadcn CLI. They do different jobs. Magic UI decorates a page: marquees, beams, device frames, shiny buttons. Kokonut UI makes the things people operate: a card you scrub, a slider you drag, a prompt box you type in.
+
+<Preview link="metric-card">
+    <MetricCard />
+</Preview>
+
+## At a glance
+
+| | Magic UI | Kokonut UI |
+| --- | --- | --- |
+| Built for | Landing pages and marketing sites | App screens, AI chat and agents |
+| Free components | 150+ components and effects listed, 80 in its registry | 130+, 40+ of them for AI apps |
+| Licence | MIT | MIT |
+| Stack | React, TypeScript, Tailwind CSS, Motion | React, TypeScript, Tailwind CSS v4, Motion |
+| How you add it | shadcn CLI, MCP server | shadcn CLI, the [Kokonut MCP server](/docs/agents), the ChatGPT and Claude plugin |
+| Paid plan | Magic UI Pro: $199 once | [Pro](https://kokonutui.pro/?utm_source=kokonutui.com&utm_medium=compare): $159 lifetime, Team $499 for 10 people |
+| In the paid plan | 50+ sections, 9 landing page templates | 330+ components, 90 page sections, 20 app pages, 7 templates |
+
+Counts and prices as listed on each site in December 2026. Kokonut's PRO25 code takes 25% off at checkout.
+
+## Pick Magic UI when
+
+- You have a landing page and want it to feel finished: a logo marquee, a beam between two icons, a number that counts up.
+- You want to show your product inside an iPhone, Android or Safari frame.
+- You want a small effect to put around your own content rather than a complete component.
+
+## Pick Kokonut UI when
+
+- You're building what comes after sign-in: [a metric card](/docs/cards/metric-card), [a date range picker](/docs/inputs/stay-picker), [a command palette](/docs/navigation/action-search-bar), [a file to trim](/docs/media/clip-trimmer).
+- An action needs care: [hold to confirm](/docs/buttons/hold-button), [slide to confirm](/docs/buttons/slide-to-confirm), [undo](/docs/buttons/undo-button).
+- You're adding AI: [a prompt box](/docs/ai/ai-prompt), [reasoning](/docs/ai/ai-reasoning), [tool approvals](/docs/ai/ai-tool-approval), [diff review](/docs/ai/ai-diff-review).
+
+## Where they overlap
+
+Both have animated text, backgrounds, a dock, a file tree and a theme toggle. Magic UI's are usually one effect you wrap around your content. Kokonut's are usually a finished piece with its own states: [Split Flap Text](/docs/texts/split-flap-text), [Tool Dock](/docs/navigation/toolbar), [AI File Tree](/docs/ai/ai-file-tree), [Switch Button](/docs/buttons/switch-button).
+
+## Use both
+
+Magic UI on the marketing site, Kokonut in the app. Both are shadcn registries, so they install into the same project and read the same theme.
+
+```bash
+npx shadcn@latest add @magicui/marquee @kokonutui/metric-card
+```
+
+Neither replaces the base: you'll still want shadcn/ui for dialogs, selects and tables. [Best animated React component libraries](/compare/best-animated-react-component-libraries) puts them next to five others.

@@ -13,9 +13,9 @@ import { compareSource } from "@/lib/source";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Compare Kokonut UI",
+  title: { absolute: "Kokonut UI compared with other React UI libraries" },
   description:
-    "How Kokonut UI compares with AI Elements, Aceternity UI and React Bits, the best AI chat UI libraries for React, and what to add next to shadcn/ui for an AI app.",
+    "How Kokonut UI compares with AI Elements, Aceternity UI, React Bits and Magic UI, plus the best AI chat, animated React and shadcn libraries by job.",
   alternates: { canonical: "/compare" },
 };
 
