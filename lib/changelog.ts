@@ -35,7 +35,7 @@ export const NEW_FOR_DAYS = 14;
 export const RELEASES: Release[] = [
   {
     date: "2026-12-23",
-    added: [],
+    added: [{ name: "liquid-glass-button", pr: 219 }],
     improved: [],
     library: [
       {
