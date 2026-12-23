@@ -1,6 +1,6 @@
 # Kokonut UI - Component Registry Index
 
-142 free, open-source React components for AI chat and agents, plus the inputs, cards and buttons around them. Built with Tailwind CSS, Motion and shadcn/ui.
+143 free, open-source React components for AI chat and agents, plus the inputs, cards and buttons around them. Built with Tailwind CSS, Motion and shadcn/ui.
 
 Install any component with: npx shadcn@latest add @kokonutui/<component-name>
 
@@ -97,6 +97,7 @@ The documentation index for LLMs lives at https://kokonutui.com/llms.txt
 - [Lenticular Card](https://kokonutui.com/docs/cards/lenticular-card.md): A ribbed postcard that holds several pictures at once. Tilt it and one slides into the next. Use it to show two or three pictures in one frame. For a set of photos, use `lightbox-grid` instead. Install: `npx shadcn@latest add @kokonutui/lenticular-card`
 - [Lightbox Grid](https://kokonutui.com/docs/cards/lightbox-grid.md): A photo gallery grid whose thumbnails open into a lightbox and fly back to their slot when you drag them down. Use it for a photo gallery people open and browse. To choose the best shots, use `contact-sheet` instead. Install: `npx shadcn@latest add @kokonutui/lightbox-grid`
 - [Liquid Gauge](https://kokonutui.com/docs/cards/liquid-gauge.md): A liquid progress gauge for usage meters. The liquid sloshes, ripples and bubbles, built with React and a wave simulation. Use it for one amount against a limit, like storage or credits. For several values, use `apple-activity-card` instead. Install: `npx shadcn@latest add @kokonutui/liquid-gauge`
+- [Liquid Glass Button](https://kokonutui.com/docs/buttons/liquid-glass-button.md): A liquid glass button that grows into its own menu when you press it, then shrinks back to say what happened. Use it for a small set of actions, such as sharing or exporting. For a form or richer content, use `morph-popover` instead. Install: `npx shadcn@latest add @kokonutui/liquid-glass-button`
 - [Liquid Slider](https://kokonutui.com/docs/inputs/liquid-slider.md): A vertical slider you fill like a glass, with a sloshing surface and rising bubbles. Use it for volume, brightness and other loose amounts. For exact steps, use `detent-dial` instead. Install: `npx shadcn@latest add @kokonutui/liquid-slider`
 - [Loader](https://kokonutui.com/docs/feedback/loader.md): Animated loading indicator with rotating gradient rings, size variants and customizable title text. Built with React and Tailwind CSS. Use it for a full panel or page that loads. For an AI reply, use `ai-text-loading`; for a button, use `particle-button`. Install: `npx shadcn@latest add @kokonutui/loader`
 - [Location Picker](https://kokonutui.com/docs/inputs/location-picker.md): Set a pickup point the way ride apps do. Drag the map under a fixed pin; it lifts off its shadow, glides onto the nearest curb, drops, and the street rolls in. Use it to set a pickup or a delivery point. When people know the address, a text field is faster. Install: `npx shadcn@latest add @kokonutui/location-picker`

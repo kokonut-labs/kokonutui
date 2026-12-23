@@ -2141,6 +2141,22 @@
       ]
     },
     {
+      "name": "liquid-glass-button",
+      "type": "registry:component",
+      "title": "Liquid Glass Button",
+      "description": "A liquid glass button that grows into its own menu when you press it, then shrinks back to say what happened.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/kokonutui/liquid-glass-button.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "lenticular-card",
       "type": "registry:component",
       "title": "Lenticular Card",
