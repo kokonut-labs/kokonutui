@@ -10,10 +10,11 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { useEffect, useRef } from "react";
+import { type ComponentProps, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
-export interface PluckedTextProps {
+export interface PluckedTextProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The line of text that sits on the string. Keep it to one line. */
   text?: string;
   className?: string;
@@ -98,6 +99,7 @@ export default function PluckedText({
   className,
   tension = 1,
   strum = true,
+  ...props
 }: PluckedTextProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const lettersRef = useRef<HTMLSpanElement>(null);
@@ -440,7 +442,10 @@ export default function PluckedText({
   }, [text, tension, strum]);
 
   return (
-    <div className={cn("@container flex w-full justify-center", className)}>
+    <div
+      {...props}
+      className={cn("@container flex w-full justify-center", className)}
+    >
       <div
         className="group/pluck relative cursor-grab touch-none select-none px-[0.5em] py-[0.7em] font-semibold text-[clamp(2rem,11cqi,6rem)] text-zinc-900 leading-none tracking-tight data-[grabbing]:cursor-grabbing dark:text-zinc-100"
         ref={stageRef}

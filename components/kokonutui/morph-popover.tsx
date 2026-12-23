@@ -18,19 +18,22 @@ import {
   type Transition,
 } from "motion/react";
 import {
+  type ComponentProps,
   type FormEvent,
   type KeyboardEvent,
   type ReactNode,
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
 
-export interface MorphPopoverProps {
+export interface MorphPopoverProps
+  extends Omit<ComponentProps<"div">, "children" | "onSubmit"> {
   /** The button's label, which slides up to become the panel's title. */
   label?: string;
   icon?: ReactNode;
@@ -113,6 +116,9 @@ export default function MorphPopover({
   align = "start",
   width = 340,
   className,
+  style,
+  ref,
+  ...props
 }: MorphPopoverProps) {
   const id = useId();
   const [phase, setPhase] = useState<Phase>("idle");
@@ -120,6 +126,7 @@ export default function MorphPopover({
   const [shortcut, setShortcut] = useState("Ctrl");
   const [size, setSize] = useState<{ idle: number; sent: number } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const idleSizer = useRef<HTMLSpanElement>(null);
   const sentSizer = useRef<HTMLSpanElement>(null);
@@ -231,9 +238,10 @@ export default function MorphPopover({
     <MotionConfig reducedMotion="user">
       <LayoutGroup id={id}>
         <div
+          {...props}
           className={cn("relative inline-block align-top", className)}
           ref={rootRef}
-          style={{ height: BUTTON_HEIGHT }}
+          style={{ height: BUTTON_HEIGHT, ...style }}
         >
           {/* Off-screen copies that give the closed shapes their widths. */}
           <span
@@ -332,7 +340,7 @@ export default function MorphPopover({
                       {placeholder}
                     </label>
                     <textarea
-                      className="h-28 w-full resize-none bg-transparent px-3.5 pt-2 text-sm text-zinc-900 leading-relaxed outline-none placeholder:text-zinc-400 disabled:opacity-60 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                      className="h-28 w-full resize-none bg-transparent px-3.5 pt-2 text-sm text-zinc-900 leading-relaxed outline-none placeholder:text-zinc-400 disabled:opacity-60 dark:text-zinc-100 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:text-base"
                       disabled={phase === "sending"}
                       id={`${id}-text`}
                       onChange={(event) => setValue(event.target.value)}
@@ -341,7 +349,7 @@ export default function MorphPopover({
                       value={value}
                     />
                     <div className="flex items-center justify-between gap-3 border-zinc-100 border-t bg-zinc-50/70 px-3 py-2 dark:border-zinc-800 dark:bg-zinc-950/40">
-                      <span className="flex items-center gap-1 text-xs text-zinc-400 dark:text-zinc-500">
+                      <span className="flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
                         <kbd className="rounded border border-zinc-200 bg-white px-1 font-sans text-[11px] text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">
                           {shortcut}
                         </kbd>

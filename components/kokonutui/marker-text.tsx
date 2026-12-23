@@ -12,6 +12,7 @@
 
 import { RotateCcw } from "lucide-react";
 import {
+  type ComponentProps,
   createContext,
   type ElementType,
   type ReactNode,
@@ -640,7 +641,15 @@ export function MarkerText({
   );
 }
 
-export default function MarkerTextDemo({ className }: { className?: string }) {
+export interface MarkerTextDemoProps
+  extends Omit<ComponentProps<"div">, "children"> {
+  className?: string;
+}
+
+export default function MarkerTextDemo({
+  className,
+  ...props
+}: MarkerTextDemoProps) {
   const [round, setRound] = useState(0);
   const [done, setDone] = useState(false);
 
@@ -650,7 +659,7 @@ export default function MarkerTextDemo({ className }: { className?: string }) {
   };
 
   return (
-    <div className={cn("w-full max-w-xl px-2 py-6", className)}>
+    <div {...props} className={cn("w-full max-w-xl px-2 py-6", className)}>
       <MarkerText
         className="text-zinc-900 dark:text-zinc-100"
         key={round}

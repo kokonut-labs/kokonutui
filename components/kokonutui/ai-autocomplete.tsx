@@ -12,6 +12,7 @@
 
 import {
   type ChangeEvent,
+  type ComponentProps,
   type KeyboardEvent,
   useCallback,
   useEffect,
@@ -227,7 +228,7 @@ export function AIAutocomplete({
           <span className="text-transparent">{value || "​"}</span>
           {value.endsWith("\n") && "​"}
           {showGhost && (
-            <span className="text-zinc-400 dark:text-zinc-500" key={batch}>
+            <span className="text-zinc-500 dark:text-zinc-400" key={batch}>
               {words.map((word, i) => {
                 const last = i === words.length - 1;
                 return (
@@ -243,7 +244,7 @@ export function AIAutocomplete({
                   >
                     {last ? word.trimEnd() : word}
                     {last && (
-                      <kbd className="ml-1.5 inline-flex h-5 translate-y-[-1px] items-center rounded border border-zinc-200 px-1 align-middle font-sans text-[10px] text-zinc-400 dark:border-zinc-800 dark:text-zinc-500">
+                      <kbd className="ml-1.5 inline-flex h-5 translate-y-[-1px] items-center rounded border border-zinc-200 px-1 align-middle font-sans text-[10px] text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
                         Tab
                       </kbd>
                     )}
@@ -389,13 +390,18 @@ function demoSuggest(text: string): Promise<string | null> {
 }
 
 /** An email reply with an assistant finishing your sentences. */
+export interface AIAutocompleteDemoProps
+  extends Omit<ComponentProps<"div">, "children"> {
+  className?: string;
+}
+
 export default function AIAutocompleteDemo({
   className,
-}: {
-  className?: string;
-}) {
+  ...props
+}: AIAutocompleteDemoProps) {
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-lg overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950",
         className
@@ -403,11 +409,11 @@ export default function AIAutocompleteDemo({
     >
       <div className="divide-y divide-zinc-100 border-zinc-200 border-b text-sm dark:divide-zinc-900 dark:border-zinc-800">
         <p className="flex gap-3 px-4 py-2.5">
-          <span className="w-14 text-zinc-400 dark:text-zinc-500">To</span>
+          <span className="w-14 text-zinc-500 dark:text-zinc-400">To</span>
           <span className="text-zinc-900 dark:text-zinc-100">Maya Chen</span>
         </p>
         <p className="flex gap-3 px-4 py-2.5">
-          <span className="w-14 text-zinc-400 dark:text-zinc-500">Subject</span>
+          <span className="w-14 text-zinc-500 dark:text-zinc-400">Subject</span>
           <span className="truncate text-zinc-900 dark:text-zinc-100">
             Re: Launch review
           </span>

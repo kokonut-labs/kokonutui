@@ -12,7 +12,13 @@
 
 import { Check, LoaderCircle } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 /** Where a target is: waiting for its time, going out, live or refused. */
@@ -34,7 +40,7 @@ export interface PostTarget {
   limit?: number;
 }
 
-export interface AIPostProps {
+export interface AIPostProps extends Omit<ComponentProps<"div">, "children"> {
   /** The user's message, drawn as a bubble. Only the demo draws one by default. */
   prompt?: string;
   /** What the assistant says above the card. */
@@ -190,8 +196,11 @@ function shownText(
 function Header({ label, targets }: { label: string; targets: PostTarget[] }) {
   const summary = summarize(targets);
   return (
-    <div className="flex h-8 items-center justify-between gap-3 px-3 text-[12px] text-zinc-500 dark:text-zinc-400">
-      <span className="truncate font-medium text-zinc-700 dark:text-zinc-300">
+    <div className="flex h-8 items-center justify-between gap-3 px-3 text-[12px] text-zinc-600 dark:text-zinc-400">
+      <span
+        className="truncate font-medium text-zinc-700 dark:text-zinc-300"
+        title={label}
+      >
         {label}
       </span>
       <span className="flex shrink-0 items-center gap-1.5 tabular-nums">
@@ -241,7 +250,7 @@ function Actions({
           ) : null}
           {onPostNow ? (
             <button
-              className="h-8 rounded-full bg-blue-600 px-3.5 font-medium text-[12.5px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(29_78_216/0.35)] outline-hidden transition-colors duration-150 hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 active:bg-blue-800 dark:bg-blue-500 dark:active:bg-blue-700 dark:focus-visible:ring-offset-zinc-900 dark:hover:bg-blue-600"
+              className="h-8 rounded-full bg-blue-600 px-3.5 font-medium text-[12.5px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(29_78_216/0.35)] outline-hidden transition-colors duration-150 hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 active:bg-blue-800 dark:bg-blue-600 dark:active:bg-blue-800 dark:focus-visible:ring-offset-zinc-900 dark:hover:bg-blue-700"
               onClick={onPostNow}
               type="button"
             >
@@ -264,6 +273,7 @@ export default function AIPost({
   onPostNow,
   onEdit,
   className,
+  ...props
 }: AIPostProps) {
   const isDemo = targets === undefined;
   const demo = useDemoTargets(isDemo);
@@ -277,8 +287,9 @@ export default function AIPost({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={cn("flex w-full max-w-md flex-col gap-4", className)}
         data-state={allLive ? "live" : "pending"}
+        {...props}
+        className={cn("flex w-full max-w-md flex-col gap-4", className)}
       >
         {text.prompt ? (
           <p className="max-w-[85%] self-end text-pretty rounded-2xl rounded-br-md bg-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug dark:bg-zinc-800 dark:text-zinc-100">
@@ -296,7 +307,10 @@ export default function AIPost({
 
           <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:ring-white/[0.08]">
             {text.caption ? (
-              <p className="line-clamp-4 whitespace-pre-line text-pretty border-black/[0.06] border-b px-4 py-3.5 text-[14px] text-zinc-800 leading-relaxed dark:border-white/[0.08] dark:text-zinc-200">
+              <p
+                className="line-clamp-4 whitespace-pre-line text-pretty border-black/[0.06] border-b px-4 py-3.5 text-[14px] text-zinc-800 leading-relaxed dark:border-white/[0.08] dark:text-zinc-200"
+                title={text.caption}
+              >
                 {text.caption}
               </p>
             ) : null}
@@ -358,7 +372,10 @@ function TargetRow({
           <PlatformMark platform={target.platform} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-medium text-[13.5px] text-zinc-900 capitalize leading-5 dark:text-zinc-100">
+          <span
+            className="block truncate font-medium text-[13.5px] text-zinc-900 capitalize leading-5 dark:text-zinc-100"
+            title={name}
+          >
             {name}
           </span>
           <span className="block truncate text-[12px] text-zinc-500 leading-4 dark:text-zinc-400">
@@ -436,7 +453,7 @@ function Status({ target }: { target: PostTarget }): ReactNode {
         <>
           <Check
             aria-hidden="true"
-            className="size-3.5 text-emerald-600 dark:text-emerald-400"
+            className="size-3.5 text-emerald-700 dark:text-emerald-400"
             strokeWidth={2.5}
           />
           <span className="text-zinc-500 tabular-nums dark:text-zinc-400">

@@ -18,6 +18,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  type ComponentProps,
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
@@ -46,7 +47,8 @@ export interface DeckCard {
   price?: string;
 }
 
-export interface CardStackProps {
+export interface CardStackProps
+  extends Omit<ComponentProps<"div">, "children" | "onChange"> {
   cards?: DeckCard[];
   /** The one accent color, used by the artwork and the primary action. */
   accent?: string;
@@ -245,6 +247,8 @@ export default function CardStack({
   onAction,
   onChange,
   className,
+  style,
+  ...props
 }: CardStackProps) {
   const count = cards.length;
   const [order, setOrder] = useState(() => cards.map((_, i) => i));
@@ -649,11 +653,12 @@ export default function CardStack({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        {...props}
         className={cn(
           "relative mx-auto flex min-h-[32rem] w-full max-w-md flex-col items-center justify-center py-8",
           className
         )}
-        style={{ "--deck-accent": accent } as CSSProperties}
+        style={{ ...({ "--deck-accent": accent } as CSSProperties), ...style }}
       >
         <section
           aria-label="Card deck. Drag a card away or use the arrow keys to cycle."
@@ -721,10 +726,16 @@ export default function CardStack({
                     </motion.span>
                     <span className="flex items-end justify-between gap-3 px-1.5 pt-2.5 pb-1">
                       <span className="min-w-0">
-                        <span className="block truncate font-medium text-sm text-zinc-900 dark:text-zinc-100">
+                        <span
+                          className="block truncate font-medium text-sm text-zinc-900 dark:text-zinc-100"
+                          title={card.title}
+                        >
                           {card.title}
                         </span>
-                        <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">
+                        <span
+                          className="block truncate text-xs text-zinc-500 dark:text-zinc-400"
+                          title={card.subtitle}
+                        >
                           {card.subtitle}
                         </span>
                       </span>
@@ -869,7 +880,10 @@ function DeckDetails({
                 <dt className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   {spec.label}
                 </dt>
-                <dd className="truncate text-xs text-zinc-900 dark:text-zinc-100">
+                <dd
+                  className="truncate text-xs text-zinc-900 dark:text-zinc-100"
+                  title={spec.value}
+                >
                   {spec.value}
                 </dd>
               </div>

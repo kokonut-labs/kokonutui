@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import {
+  type ComponentProps,
   type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
@@ -30,6 +31,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -59,7 +61,8 @@ export interface WidgetLayoutItem {
   span: number;
 }
 
-export interface WidgetGridProps {
+export interface WidgetGridProps
+  extends Omit<ComponentProps<"div">, "children"> {
   items?: WidgetGridItem[];
   /** Controlled order and spans. */
   layout?: WidgetLayoutItem[];
@@ -605,7 +608,10 @@ function TimelineWidget({ size }: { size: WidgetSize }) {
             ) : null}
           </span>
           <span className="min-w-0 flex-1 text-xs leading-5">
-            <span className="block truncate text-zinc-800 dark:text-zinc-200">
+            <span
+              className="block truncate text-zinc-800 dark:text-zinc-200"
+              title={event.text}
+            >
               {event.text}
             </span>
             {size === "s" ? (
@@ -698,9 +704,10 @@ function NotesWidget({ size }: { size: WidgetSize }) {
             className={cn(
               "truncate",
               note.done
-                ? "text-zinc-400 line-through dark:text-zinc-500"
+                ? "text-zinc-500 line-through dark:text-zinc-400"
                 : "text-zinc-800 dark:text-zinc-200"
             )}
+            title={note.text}
           >
             {note.text}
           </span>
@@ -935,10 +942,13 @@ function WidgetCell({
 
       <div className="relative flex h-full flex-col p-4 pt-3">
         <div className="mb-2 flex h-7 shrink-0 items-center gap-2">
-          <span aria-hidden className="text-zinc-400 dark:text-zinc-500">
+          <span aria-hidden className="text-zinc-500 dark:text-zinc-400">
             {item.icon}
           </span>
-          <span className="truncate font-medium text-[13px] text-zinc-600 dark:text-zinc-400">
+          <span
+            className="truncate font-medium text-[13px] text-zinc-600 dark:text-zinc-400"
+            title={item.title}
+          >
             {item.title}
           </span>
           <button
@@ -946,8 +956,8 @@ function WidgetCell({
             aria-label={`Move ${item.title} (${SIZE_LABEL[size]})`}
             aria-pressed={lifted}
             className={cn(
-              "-mr-2 ml-auto flex size-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-zinc-400 outline-none",
-              "transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
+              "-mr-2 ml-auto flex size-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-zinc-500 outline-none",
+              "transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
               "focus-visible:ring-(--wg-accent) focus-visible:ring-2",
               lifted &&
                 "cursor-grabbing bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
@@ -982,7 +992,7 @@ function WidgetCell({
       <button
         aria-label={`Resize ${item.title}, ${shownSpan} of ${columns} columns`}
         className={cn(
-          "absolute right-0 bottom-0 flex size-7 cursor-ew-resize touch-none items-end justify-end rounded-br-2xl p-1.5 text-zinc-400 outline-none dark:text-zinc-500",
+          "absolute right-0 bottom-0 flex size-7 cursor-ew-resize touch-none items-end justify-end rounded-br-2xl p-1.5 text-zinc-500 outline-none dark:text-zinc-400",
           "opacity-0 transition-opacity duration-150 focus-visible:opacity-100 group-hover/cell:opacity-100 [@media(hover:none)]:opacity-70",
           "hover:text-zinc-700 focus-visible:text-(--wg-accent) dark:hover:text-zinc-200"
         )}
@@ -1017,6 +1027,8 @@ export default function WidgetGrid({
   onLayoutChange,
   className,
   rowHeight = 176,
+  ref,
+  ...props
 }: WidgetGridProps) {
   const instructionsId = useId();
   const [innerLayout, setInnerLayout] = useState<WidgetLayoutItem[]>(() =>
@@ -1040,6 +1052,7 @@ export default function WidgetGrid({
   const [message, setMessage] = useState("");
 
   const wrapRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => wrapRef.current as HTMLDivElement, []);
   const gridRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<GridEngine | null>(null);
   if (!engineRef.current) {
@@ -1737,6 +1750,7 @@ export default function WidgetGrid({
 
   return (
     <div
+      {...props}
       className={cn(
         "@container/wg w-full max-w-4xl [--wg-accent:var(--color-blue-600)] dark:[--wg-accent:var(--color-blue-400)]",
         className

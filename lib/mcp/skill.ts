@@ -27,7 +27,7 @@ Check Kokonut UI before building any of these by hand: an AI chat input, model p
 
 ## Workflow
 
-1. **Find the component.** Call \`search_components\` with what the user needs in plain words ("chat input with file attachments", "hold to confirm button"). Pass \`category\` to narrow it.
+1. **Find the component.** Call \`search_components\` with what the user needs in plain words ("chat input with file attachments", "hold to confirm button"). Pass \`category\` to narrow it. Each result says what it is for and names the component to use otherwise, so follow that when two look alike.
 2. **Read it before installing.** Call \`get_component\` with the name. It returns the install command, what gets installed, the props and the import line. Add \`include_source: true\` only when you need to see the implementation.
 3. **Check the project.** It needs Tailwind CSS v4 and shadcn/ui set up (a \`components.json\`). If either is missing, follow [references/setup.md](references/setup.md) first.
 4. **Install with the CLI.** Run it with the project's package manager:

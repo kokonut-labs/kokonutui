@@ -12,7 +12,7 @@
 
 import { ChevronRight, FileText, Search } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { useEffect, useId, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export interface ReasoningSource {
@@ -37,7 +37,8 @@ export interface ReasoningStep {
   duration?: number;
 }
 
-export interface AIReasoningProps {
+export interface AIReasoningProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The steps so far, oldest first. A demo plays when omitted. */
   steps?: ReasoningStep[];
   /**
@@ -195,12 +196,15 @@ function useSeconds(streaming: boolean, given?: number) {
 
 /** Folds the chain a beat after thinking ends; stays open while it runs. */
 function useFold(streaming: boolean) {
+  // Once you fold or open it yourself, finishing leaves it that way.
+  const touched = useRef(false);
   const [doneAtMount] = useState(!streaming);
   const [open, setOpen] = useState(streaming);
   const [answered, setAnswered] = useState(!streaming);
 
   useEffect(() => {
     if (streaming) {
+      touched.current = false;
       setOpen(true);
       setAnswered(false);
       return;
@@ -209,13 +213,20 @@ function useFold(streaming: boolean) {
       return;
     }
     const fold = setTimeout(() => {
-      setOpen(false);
+      if (!touched.current) {
+        setOpen(false);
+      }
       setAnswered(true);
     }, FOLD_DELAY);
     return () => clearTimeout(fold);
   }, [streaming, answered]);
 
-  return { doneAtMount, open, setOpen, answered };
+  const toggle = () => {
+    touched.current = true;
+    setOpen((o) => !o);
+  };
+
+  return { doneAtMount, open, toggle, answered };
 }
 
 export default function AIReasoning({
@@ -225,6 +236,7 @@ export default function AIReasoning({
   prompt,
   answer,
   className,
+  ...props
 }: AIReasoningProps) {
   const bodyId = useId();
   const isDemo = stepsProp === undefined;
@@ -232,7 +244,7 @@ export default function AIReasoning({
   const steps = stepsProp ?? demo.steps;
   const streaming = isDemo ? demo.streaming : streamingProp;
   const seconds = useSeconds(streaming, secondsProp);
-  const { doneAtMount, open, setOpen, answered } = useFold(streaming);
+  const { doneAtMount, open, toggle, answered } = useFold(streaming);
   const shownPrompt = prompt ?? (isDemo ? DEMO_PROMPT : undefined);
   const shownAnswer = answer ?? (isDemo ? DEMO_ANSWER : undefined);
 
@@ -244,8 +256,9 @@ export default function AIReasoning({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={cn("flex w-full max-w-md flex-col gap-4", className)}
         data-state={streaming ? "streaming" : "done"}
+        {...props}
+        className={cn("flex w-full max-w-md flex-col gap-4", className)}
       >
         {shownPrompt ? (
           <p className="max-w-[85%] self-end text-pretty rounded-2xl rounded-br-md bg-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug dark:bg-zinc-800 dark:text-zinc-100">
@@ -257,7 +270,7 @@ export default function AIReasoning({
           <Header
             bodyId={bodyId}
             lookups={searches}
-            onToggle={() => setOpen((o) => !o)}
+            onToggle={toggle}
             open={open}
             seconds={seconds}
             streaming={streaming}
@@ -344,7 +357,6 @@ function Header({
       aria-controls={bodyId}
       aria-expanded={open}
       className="group flex h-7 items-center gap-2 rounded-md text-[13px] outline-hidden focus-visible:ring-2 focus-visible:ring-teal-500/40"
-      disabled={streaming}
       onClick={onToggle}
       type="button"
     >
@@ -379,24 +391,22 @@ function Header({
         </motion.span>
       </AnimatePresence>
       {streaming && seconds !== undefined ? (
-        <span className="font-mono text-[11.5px] text-zinc-400 tabular-nums dark:text-zinc-500">
+        <span className="font-mono text-[11.5px] text-zinc-500 tabular-nums dark:text-zinc-400">
           {Math.floor(seconds)}s
         </span>
       ) : null}
       {!streaming && lookups > 0 ? (
-        <span className="text-zinc-400 dark:text-zinc-500">
+        <span className="text-zinc-500 dark:text-zinc-400">
           · {lookups} {lookups === 1 ? "lookup" : "lookups"}
         </span>
       ) : null}
-      {streaming ? null : (
-        <ChevronRight
-          aria-hidden="true"
-          className={cn(
-            "size-3.5 text-zinc-400 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] dark:text-zinc-500",
-            open && "rotate-90"
-          )}
-        />
-      )}
+      <ChevronRight
+        aria-hidden="true"
+        className={cn(
+          "size-3.5 text-zinc-400 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] dark:text-zinc-500",
+          open && "rotate-90"
+        )}
+      />
     </button>
   );
 }
@@ -421,7 +431,7 @@ function SourceChips({
         return (
           <motion.a
             animate={{ opacity: 1, transform: "translateY(0px)" }}
-            className="flex h-6 items-center gap-1.5 rounded-full bg-white pr-2.5 pl-1 text-[12px] text-zinc-600 shadow-[0_1px_2px_rgb(0_0_0/0.05)] outline-hidden ring-1 ring-black/[0.07] transition-colors duration-150 hover:bg-zinc-50 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-teal-500/40 dark:bg-white/[0.04] dark:text-zinc-300 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] dark:ring-white/[0.08] dark:hover:bg-white/[0.08] dark:hover:text-white"
+            className="flex h-6 max-w-full items-center gap-1.5 rounded-full bg-white pr-2.5 pl-1 text-[12px] text-zinc-600 shadow-[0_1px_2px_rgb(0_0_0/0.05)] outline-hidden ring-1 ring-black/[0.07] transition-colors duration-150 hover:bg-zinc-50 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-teal-500/40 dark:bg-white/[0.04] dark:text-zinc-300 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] dark:ring-white/[0.08] dark:hover:bg-white/[0.08] dark:hover:text-white"
             href={source.url}
             initial={
               still ? false : { opacity: 0, transform: "translateY(3px)" }
@@ -433,13 +443,15 @@ function SourceChips({
           >
             <span
               className={cn(
-                "flex size-4 items-center justify-center rounded-full bg-gradient-to-b font-semibold text-[9px] text-white uppercase shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]",
+                "flex size-4 shrink-0 items-center justify-center rounded-full bg-gradient-to-b font-semibold text-[9px] text-white uppercase shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]",
                 tintOf(domain)
               )}
             >
-              {domain[0]}
+              {[...domain][0] ?? "?"}
             </span>
-            {source.title ?? domain}
+            <span className="min-w-0 truncate">
+              {source.title || domain || "Untitled source"}
+            </span>
           </motion.a>
         );
       })}
@@ -660,7 +672,7 @@ function Step({
                 "min-w-0 truncate",
                 live
                   ? "text-zinc-500 dark:text-zinc-400"
-                  : "text-zinc-400 dark:text-zinc-500"
+                  : "text-zinc-500 dark:text-zinc-400"
               )}
             >
               {live ? <Shimmer>{step.text}</Shimmer> : step.text}

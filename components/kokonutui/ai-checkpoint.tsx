@@ -12,7 +12,13 @@
 
 import { ArrowUp, History, Redo2 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type FormEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface CheckpointTurn {
@@ -28,7 +34,8 @@ export interface CheckpointTurn {
   time?: string;
 }
 
-export interface AICheckpointProps {
+export interface AICheckpointProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The conversation, oldest first. A demo runs when omitted. */
   turns?: CheckpointTurn[];
   /**
@@ -106,6 +113,7 @@ export default function AICheckpoint({
   onRedo,
   onSend,
   className,
+  ...props
 }: AICheckpointProps) {
   const isDemo = turnsProp === undefined;
   const demo = useDemo();
@@ -151,8 +159,9 @@ export default function AICheckpoint({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={cn("flex w-full max-w-md flex-col", className)}
         data-state={restoredTo ? "restored" : "live"}
+        {...props}
+        className={cn("flex w-full max-w-md flex-col", className)}
       >
         <ol className="flex flex-col">
           <AnimatePresence initial={false}>
@@ -187,7 +196,7 @@ export default function AICheckpoint({
         >
           <input
             aria-label="Message"
-            className="min-w-0 flex-1 bg-transparent text-[16px] text-zinc-900 caret-sky-500 outline-hidden placeholder:text-zinc-400 sm:text-[14px] dark:text-zinc-100 dark:placeholder:text-zinc-500"
+            className="min-w-0 flex-1 bg-transparent text-[14px] text-zinc-900 caret-sky-500 outline-hidden placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:text-base"
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
               const mod = e.metaKey || e.ctrlKey;
@@ -290,7 +299,7 @@ function Checkpoint({
   return (
     <div className="group/cp relative flex h-10 items-center gap-2">
       <Line side="left" />
-      <span className="flex items-center gap-1.5 text-[11.5px] text-zinc-400 transition-colors duration-200 group-hover/cp:text-zinc-700 dark:text-zinc-500 dark:group-hover/cp:text-zinc-200">
+      <span className="flex items-center gap-1.5 text-[11.5px] text-zinc-500 transition-colors duration-200 group-hover/cp:text-zinc-700 dark:text-zinc-400 dark:group-hover/cp:text-zinc-200">
         <History
           aria-hidden="true"
           className="size-3 transition-colors duration-200 group-hover/cp:text-sky-500 dark:group-hover/cp:text-sky-400"
@@ -404,7 +413,7 @@ function Undone({
           <span className="text-[13px] text-zinc-700 dark:text-zinc-300">
             Restored to {time ?? "checkpoint"}
           </span>
-          <span className="text-[12.5px] text-zinc-400 dark:text-zinc-500">
+          <span className="text-[12.5px] text-zinc-500 dark:text-zinc-400">
             · {count} {count === 1 ? "turn" : "turns"} undone
           </span>
           <button
@@ -416,7 +425,7 @@ function Undone({
             Redo
             <span
               aria-hidden="true"
-              className="ml-0.5 hidden h-[18px] items-center rounded-[5px] bg-zinc-50 px-1 text-[10.5px] text-zinc-400 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] sm:flex dark:bg-white/[0.05] dark:text-zinc-500 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)] [@media(pointer:coarse)]:hidden"
+              className="ml-0.5 hidden h-[18px] items-center rounded-[5px] bg-zinc-50 px-1 text-[10.5px] text-zinc-500 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] sm:flex dark:bg-white/[0.05] dark:text-zinc-400 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)] [@media(pointer:coarse)]:hidden"
             >
               {mac ? "⇧⌘Z" : "Ctrl+Shift+Z"}
             </span>

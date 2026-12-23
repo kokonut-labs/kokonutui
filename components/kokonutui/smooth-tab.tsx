@@ -17,6 +17,7 @@ import {
   useMotionValue,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -45,11 +46,14 @@ export interface SwipeTabItem {
   content?: ReactNode;
 }
 
-export interface SmoothTabProps {
+export interface SmoothTabProps
+  extends Omit<ComponentProps<"div">, "children" | "onChange"> {
   items?: SwipeTabItem[];
   defaultTabId?: string;
-  /** The selected tab id, for a controlled tab. Pair it with `onChange`. */
+  /** The selected tab id, for a controlled tab. Pair it with `onValueChange`. */
   value?: string;
+  onValueChange?: (tabId: string) => void;
+  /** @deprecated Use `onValueChange`. */
   onChange?: (tabId: string) => void;
   className?: string;
   /** Background classes for the indicator: the one accent. */
@@ -137,7 +141,7 @@ function rubberBand(raw: number, last: number): number {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg bg-zinc-100 px-3 py-2.5 dark:bg-zinc-900">
-      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{label}</p>
+      <p className="text-[11px] text-zinc-600 dark:text-zinc-400">{label}</p>
       <p className="mt-0.5 font-medium text-sm text-zinc-900 tabular-nums dark:text-zinc-100">
         {value}
       </p>
@@ -199,10 +203,13 @@ const DEFAULT_TABS: SwipeTabItem[] = [
             className="flex items-center justify-between gap-3 py-2.5 first:pt-0"
             key={text}
           >
-            <span className="truncate text-sm text-zinc-700 dark:text-zinc-300">
+            <span
+              className="truncate text-sm text-zinc-700 dark:text-zinc-300"
+              title={text}
+            >
               {text}
             </span>
-            <span className="shrink-0 text-xs text-zinc-400 tabular-nums">
+            <span className="shrink-0 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
               {time}
             </span>
           </li>
@@ -225,7 +232,10 @@ const DEFAULT_TABS: SwipeTabItem[] = [
                 style={{ backgroundImage: face(name) }}
               />
             </span>
-            <span className="flex-1 truncate text-sm text-zinc-800 dark:text-zinc-200">
+            <span
+              className="flex-1 truncate text-sm text-zinc-800 dark:text-zinc-200"
+              title={name}
+            >
               {name}
             </span>
             <span className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -245,7 +255,7 @@ const DEFAULT_TABS: SwipeTabItem[] = [
           <p className="font-medium text-sm text-zinc-900 dark:text-zinc-100">
             Pro plan
           </p>
-          <p className="text-sm text-zinc-500 tabular-nums dark:text-zinc-400">
+          <p className="text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
             $20 / month
           </p>
         </div>
@@ -270,11 +280,13 @@ export default function SmoothTab({
   items = DEFAULT_TABS,
   defaultTabId,
   value,
+  onValueChange,
   onChange,
   className,
   activeColor = "bg-zinc-900 dark:bg-zinc-100",
   activeTextColor = "text-white dark:text-zinc-900",
   label = "Sections",
+  ...props
 }: SmoothTabProps) {
   const count = items.length;
   const indexOf = (id: string | undefined) =>
@@ -297,6 +309,7 @@ export default function SmoothTab({
   const progress = useMotionValue(selected);
 
   const baseId = useId();
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const tablistRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -309,8 +322,8 @@ export default function SmoothTab({
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
   const reducedMotion = useRef(false);
-  const latest = useRef({ count, items, selected, onChange });
-  latest.current = { count, items, selected, onChange };
+  const latest = useRef({ count, items, selected, onValueChange, onChange });
+  latest.current = { count, items, selected, onValueChange, onChange };
 
   const paint = useCallback(
     (p: number) => {
@@ -391,6 +404,19 @@ export default function SmoothTab({
     };
   }, [paint, progress]);
 
+  // Keep the selected tab in view when the list is wider than the card.
+  // Set on the scroller itself, so the page never moves.
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    const tab = tabRefs.current[selected];
+    if (scroller && tab) {
+      scroller.scrollTo({
+        left: tab.offsetLeft - (scroller.clientWidth - tab.offsetWidth) / 2,
+        behavior: reducedMotion.current ? "auto" : "smooth",
+      });
+    }
+  }, [selected]);
+
   /** Moves the position to a tab. `velocity` is in tabs per second. */
   const settle = useCallback(
     (index: number, opts: { instant?: boolean; velocity?: number } = {}) => {
@@ -415,6 +441,7 @@ export default function SmoothTab({
       settle(next, opts);
       if (next !== current) {
         setUncontrolled(next);
+        latest.current.onValueChange?.(list[next].id);
         latest.current.onChange?.(list[next].id);
       }
     },
@@ -537,11 +564,18 @@ export default function SmoothTab({
   const panelId = (i: number) => `${baseId}-panel-${i}`;
 
   return (
-    <div className={cn("flex w-full max-w-md flex-col gap-3", className)}>
-      <div className="flex justify-center">
+    <div
+      {...props}
+      className={cn("flex w-full max-w-md flex-col gap-3", className)}
+    >
+      {/* More tabs than fit: the list scrolls sideways inside its pill. */}
+      <div
+        className="mx-auto max-w-full overflow-x-auto overscroll-x-contain rounded-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        ref={scrollerRef}
+      >
         <div
           aria-label={label}
-          className="relative inline-flex max-w-full rounded-full bg-zinc-100 p-1 dark:bg-zinc-900"
+          className="relative inline-flex rounded-full bg-zinc-100 p-1 align-top dark:bg-zinc-900"
           ref={tablistRef}
           role="tablist"
         >
@@ -554,7 +588,7 @@ export default function SmoothTab({
                 aria-selected={isSelected}
                 className={cn(
                   "relative flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-medium text-sm",
-                  "text-zinc-500 transition-colors duration-150 ease-out hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100",
+                  "text-zinc-600 transition-colors duration-150 ease-out hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100",
                   "outline-none focus-visible:outline-2 focus-visible:outline-zinc-400 focus-visible:outline-offset-2"
                 )}
                 id={tabId(i)}

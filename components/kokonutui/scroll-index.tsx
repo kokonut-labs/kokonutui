@@ -11,6 +11,7 @@
  */
 
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
   useEffect,
@@ -44,7 +45,8 @@ function markTicks(ticks: (HTMLButtonElement | null)[], active: number) {
   });
 }
 
-export interface ScrollIndexProps {
+export interface ScrollIndexProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The content to index. Defaults to a sample article. */
   children?: ReactNode;
   /** Which headings get a tick. */
@@ -89,6 +91,7 @@ export default function ScrollIndex({
   selector = "h2, h3",
   scroller = "self",
   className,
+  ...props
 }: ScrollIndexProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -438,6 +441,7 @@ export default function ScrollIndex({
 
   return (
     <div
+      {...props}
       className={cn(
         "relative w-full",
         self &&
@@ -533,7 +537,7 @@ function SampleArticle() {
   const h3 = "mt-8 font-medium text-base text-zinc-900 dark:text-zinc-100";
   return (
     <article className="mx-auto max-w-xl">
-      <p className="font-medium text-xs text-zinc-400 dark:text-zinc-500">
+      <p className="font-medium text-xs text-zinc-500 dark:text-zinc-400">
         Field notes · 8 min read
       </p>
       <h2 className={cn(h2, "mt-2 text-2xl")}>Building a component library</h2>

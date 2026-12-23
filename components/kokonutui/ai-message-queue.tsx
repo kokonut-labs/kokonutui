@@ -29,6 +29,7 @@ import {
   useDragControls,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   useCallback,
   useEffect,
@@ -54,7 +55,8 @@ export interface QueuedMessage {
   text: string;
 }
 
-export interface AIMessageQueueProps {
+export interface AIMessageQueueProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   title?: string;
   /**
    * The message the agent is working on when the component mounts. The
@@ -192,6 +194,7 @@ export default function AIMessageQueue({
   onQueueChange,
   stepMs = 1700,
   className,
+  ...props
 }: AIMessageQueueProps) {
   const isDemo = respondProp === undefined;
   const respond: Respond = respondProp ?? demoRespond;
@@ -461,14 +464,18 @@ export default function AIMessageQueue({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state={running ? "running" : "idle"}
+        {...props}
         className={cn(
           "flex w-full max-w-md flex-col rounded-2xl bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
           className
         )}
-        data-state={running ? "running" : "idle"}
       >
         <header className="flex items-center gap-2 border-black/[0.06] border-b px-4 py-3 dark:border-white/[0.08]">
-          <h2 className="min-w-0 flex-1 truncate font-medium text-[13px] text-zinc-900 dark:text-zinc-100">
+          <h2
+            className="min-w-0 flex-1 truncate font-medium text-[13px] text-zinc-900 dark:text-zinc-100"
+            title={title}
+          >
             {title}
           </h2>
           <span
@@ -477,7 +484,7 @@ export default function AIMessageQueue({
               "flex items-center gap-1.5",
               running
                 ? "text-blue-600 dark:text-blue-400"
-                : "text-zinc-400 dark:text-zinc-500"
+                : "text-zinc-500 dark:text-zinc-400"
             )}
           >
             <span
@@ -584,7 +591,7 @@ export default function AIMessageQueue({
               />
             </div>
           </div>
-          <p className="flex h-7 items-center gap-1 px-2 text-[11px] text-zinc-400 dark:text-zinc-500">
+          <p className="flex h-7 items-center gap-1 px-2 text-[11px] text-zinc-500 dark:text-zinc-400">
             {running ? (
               <>
                 <CornerDownLeft aria-hidden="true" className="size-3" />
@@ -624,13 +631,14 @@ function AgentBlock({ entry }: { entry: AgentEntry }) {
                   exit={{ y: -10, opacity: 0, filter: "blur(2px)" }}
                   initial={{ y: 10, opacity: 0, filter: "blur(2px)" }}
                   key={entry.step}
+                  title={current}
                   transition={{ duration: 0.25, ease: EASE_OUT }}
                 >
                   {current}
                 </motion.span>
               </AnimatePresence>
             </span>
-            <span className="shrink-0 text-zinc-400 tabular-nums dark:text-zinc-500">
+            <span className="shrink-0 text-zinc-500 tabular-nums dark:text-zinc-400">
               {entry.live
                 ? `${entry.seconds}s`
                 : `${entry.step + 1}/${entry.steps.length} · ${entry.seconds}s`}
@@ -659,7 +667,10 @@ function AgentBlock({ entry }: { entry: AgentEntry }) {
 function EndLine({ entry }: { entry: AgentEntry }) {
   if (entry.error) {
     return (
-      <span className="min-w-0 truncate text-rose-600 dark:text-rose-400">
+      <span
+        className="min-w-0 truncate text-rose-600 dark:text-rose-400"
+        title={entry.error}
+      >
         {entry.error}
       </span>
     );
@@ -667,13 +678,15 @@ function EndLine({ entry }: { entry: AgentEntry }) {
   if (entry.status === "done") {
     return (
       <span>
-        {entry.steps.length} steps · {entry.seconds}s
+        {entry.steps.length} {entry.steps.length === 1 ? "step" : "steps"} ·{" "}
+        {entry.seconds}s
       </span>
     );
   }
   return (
     <span>
-      Stopped after {entry.step} of {entry.steps.length} steps
+      Stopped after {entry.step} of {entry.steps.length}{" "}
+      {entry.steps.length === 1 ? "step" : "steps"}
     </span>
   );
 }
@@ -884,7 +897,7 @@ function QueueRow({
   };
 
   const icon =
-    "flex size-6 shrink-0 items-center justify-center rounded-full text-zinc-400 outline-hidden transition-colors duration-100 hover:bg-zinc-900/[0.06] hover:text-zinc-800 focus-visible:bg-zinc-900/[0.06] active:bg-zinc-900/[0.1] dark:active:bg-white/15 focus-visible:text-zinc-800 dark:text-zinc-500 dark:focus-visible:bg-white/10 dark:focus-visible:text-zinc-100 dark:hover:bg-white/10 dark:hover:text-zinc-100";
+    "relative after:absolute after:-inset-x-0.5 after:-inset-y-1 after:content-[''] flex size-6 shrink-0 items-center justify-center rounded-full text-zinc-500 outline-hidden transition-colors duration-100 hover:bg-zinc-900/[0.06] hover:text-zinc-800 focus-visible:bg-zinc-900/[0.06] active:bg-zinc-900/[0.1] dark:active:bg-white/15 focus-visible:text-zinc-800 dark:text-zinc-400 dark:focus-visible:bg-white/10 dark:focus-visible:text-zinc-100 dark:hover:bg-white/10 dark:hover:text-zinc-100";
 
   return (
     <Reorder.Item
@@ -924,7 +937,7 @@ function QueueRow({
           transition={{ duration: 0.4, ease: EASE_OUT }}
         />
       )}
-      <span className="w-3.5 shrink-0 text-center text-[11px] text-zinc-400 tabular-nums dark:text-zinc-500">
+      <span className="w-3.5 shrink-0 text-center text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
         {index + 1}
       </span>
       {editing ? (
@@ -949,7 +962,10 @@ function QueueRow({
           value={value}
         />
       ) : (
-        <p className="min-w-0 flex-1 truncate px-1.5 text-[12px] text-zinc-700 dark:text-zinc-200">
+        <p
+          className="min-w-0 flex-1 truncate px-1.5 text-[12px] text-zinc-700 dark:text-zinc-200"
+          title={message.text}
+        >
           {message.text}
         </p>
       )}

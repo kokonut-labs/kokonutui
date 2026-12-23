@@ -13,8 +13,10 @@
 import { Check, Pause, Play, RotateCcw } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  type ComponentProps,
   type CSSProperties,
   useEffect,
+  useImperativeHandle,
   useMemo,
   useRef,
   useState,
@@ -42,7 +44,8 @@ export interface AgentLane {
   summary?: string;
 }
 
-export interface AIAgentLanesProps {
+export interface AIAgentLanesProps
+  extends Omit<ComponentProps<"div">, "children"> {
   task?: string;
   /** The first lane is the lead; the others are sub-agents it starts. */
   lanes?: AgentLane[];
@@ -257,6 +260,8 @@ export default function AIAgentLanes({
   answer = DEMO_ANSWER,
   elapsed,
   className,
+  ref,
+  ...props
 }: AIAgentLanesProps) {
   const reduceMotion = useReducedMotion();
   const live = elapsed !== undefined;
@@ -279,6 +284,7 @@ export default function AIAgentLanes({
   const nowRef = useRef(0);
   nowRef.current = now;
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   // The run plays only while the card is on screen: it starts the first time
   // it scrolls into view and holds its place while scrolled away.
   const [visible, setVisible] = useState(false);
@@ -355,6 +361,7 @@ export default function AIAgentLanes({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-2xl rounded-2xl bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
         className
@@ -535,7 +542,7 @@ function LaneLabel({
         active
           ? "bg-zinc-100 font-medium text-zinc-900 dark:bg-white/[0.08] dark:text-zinc-100"
           : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100",
-        !started && "opacity-50"
+        !started && "[&_svg]:opacity-50"
       )}
       onClick={onSelect}
       type="button"
@@ -566,7 +573,9 @@ function LaneLabel({
           )}
         </AnimatePresence>
       </span>
-      <span className="truncate">{lane.name}</span>
+      <span className="truncate" title={lane.name}>
+        {lane.name}
+      </span>
     </button>
   );
 }
@@ -594,7 +603,7 @@ function StepBar({
   return (
     <button
       aria-label={`${TOOL_NAME[step.tool]}: ${step.label}`}
-      className="absolute top-1/2 h-4 -translate-y-1/2 rounded-[4px] px-px outline-hidden focus-visible:ring-2 focus-visible:ring-zinc-900/40 dark:focus-visible:ring-white/40"
+      className="absolute top-1/2 h-4 -translate-y-1/2 rounded-[4px] px-px outline-hidden after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] focus-visible:ring-2 focus-visible:ring-zinc-900/40 dark:focus-visible:ring-white/40"
       onBlur={() => onHover(false)}
       onClick={onSelect}
       onFocus={() => onHover(true)}
@@ -641,7 +650,7 @@ function StepTip({
       style={{ ...anchor, top: top + 4 }}
       transition={{ duration: 0.14, ease: EASE_OUT }}
     >
-      <p className="flex items-center justify-between gap-2 text-[11px] text-zinc-400">
+      <p className="flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
         <span>{TOOL_NAME[step.tool]}</span>
         <span className="font-mono tabular-nums">
           {formatTime(Math.min(now, step.end) - step.start)}
@@ -649,7 +658,7 @@ function StepTip({
       </p>
       <p className="mt-0.5 font-medium text-white">{step.label}</p>
       {step.result && (
-        <p className="mt-1 text-zinc-400">
+        <p className="mt-1 text-zinc-500 dark:text-zinc-400">
           {finished ? step.result : "Waiting for results…"}
         </p>
       )}
@@ -759,7 +768,7 @@ function Scrubber({
   );
   return (
     <div className="relative min-w-0 flex-1 pt-1 pb-3">
-      <div className="relative h-4 text-[10px] text-zinc-400 tabular-nums dark:text-zinc-500">
+      <div className="relative h-4 text-[10px] text-zinc-500 tabular-nums dark:text-zinc-400">
         {ticks.map((t) => (
           <span
             className="absolute -translate-x-1/2 font-mono first:translate-x-0"
@@ -865,7 +874,7 @@ function Transcript({
       ) : (
         <ol className="space-y-1.5">
           {steps.length === 0 && (
-            <li className="text-[12px] text-zinc-400 dark:text-zinc-500">
+            <li className="text-[12px] text-zinc-500 dark:text-zinc-400">
               Not started yet
             </li>
           )}
@@ -884,13 +893,13 @@ function Transcript({
                       : "animate-pulse bg-teal-600 motion-reduce:animate-none dark:bg-teal-400"
                   )}
                 />
-                <span className="w-14 shrink-0 text-zinc-400 dark:text-zinc-500">
+                <span className="w-14 shrink-0 text-zinc-500 dark:text-zinc-400">
                   {TOOL_NAME[step.tool]}
                 </span>
                 <span className="min-w-0 text-zinc-700 dark:text-zinc-300">
                   {step.label}
                   {finished && step.result && (
-                    <span className="text-zinc-400 dark:text-zinc-500">
+                    <span className="text-zinc-500 dark:text-zinc-400">
                       {" "}
                       → {step.result}
                     </span>

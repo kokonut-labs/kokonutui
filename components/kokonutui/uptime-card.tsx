@@ -12,6 +12,7 @@
 
 import { CircleCheck, TriangleAlert, X } from "lucide-react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
@@ -55,7 +56,8 @@ export interface UptimeService {
   missing?: number;
 }
 
-export interface UptimeCardProps {
+export interface UptimeCardProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   title?: string;
   services?: UptimeService[];
   days?: number;
@@ -272,6 +274,7 @@ export default function UptimeCard({
   days = 90,
   endDate = "2026-10-14",
   className,
+  ...props
 }: UptimeCardProps) {
   const [active, setActive] = useState<number | null>(null);
   const [pinned, setPinned] = useState<number | null>(null);
@@ -463,6 +466,7 @@ export default function UptimeCard({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-xl select-none rounded-3xl border border-zinc-200 bg-white p-5 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         className
@@ -477,7 +481,7 @@ export default function UptimeCard({
             affected
           </p>
         ) : (
-          <p className="flex items-center gap-1.5 text-emerald-600 text-sm dark:text-emerald-400">
+          <p className="flex items-center gap-1.5 text-emerald-700 text-sm dark:text-emerald-400">
             <CircleCheck aria-hidden className="size-4" />
             All systems operational
           </p>
@@ -486,6 +490,7 @@ export default function UptimeCard({
       <p
         aria-live="polite"
         className="mt-1 truncate text-sm text-zinc-500 tabular-nums dark:text-zinc-400"
+        title={summary}
       >
         {summary}
       </p>
@@ -550,7 +555,7 @@ export default function UptimeCard({
             </div>
           </div>
         ))}
-        <div className="mt-2 flex justify-between text-xs text-zinc-400 dark:text-zinc-500">
+        <div className="mt-2 flex justify-between text-xs text-zinc-500 dark:text-zinc-400">
           <span>{days} days ago</span>
           <span>Today</span>
         </div>
@@ -615,7 +620,7 @@ export default function UptimeCard({
                         key={`${update.time}-${update.label}`}
                       >
                         <span className="absolute top-[7px] -left-[3.5px] size-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500" />
-                        <span className="text-zinc-400 tabular-nums dark:text-zinc-500">
+                        <span className="text-zinc-500 tabular-nums dark:text-zinc-400">
                           {update.time}
                         </span>{" "}
                         <span className="font-medium">{update.label}</span>

@@ -19,7 +19,12 @@ import {
   useReducedMotion,
   useTransform,
 } from "motion/react";
-import { type PointerEvent, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type PointerEvent,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -27,7 +32,8 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const TICK = 16;
 const SETTLE = { type: "spring", stiffness: 420, damping: 42 } as const;
 
-export interface TipSelectorProps {
+export interface TipSelectorProps
+  extends Omit<ComponentProps<"div">, "children" | "onChange"> {
   /** The order before the tip. */
   subtotal?: number;
   /** Who the tip goes to. */
@@ -38,18 +44,48 @@ export interface TipSelectorProps {
   defaultPercent?: number;
   /** The far end of the tape, in percent. */
   max?: number;
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
+  /** BCP 47 locale for amounts, such as "fr-FR". */
+  locale?: string;
   onChange?: (tip: number) => void;
   onPay?: (total: number) => void;
   className?: string;
 }
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
 const clamp = (n: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, n));
 
-const fmt = (n: number, currency: string) =>
-  `${currency}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+}
+
+/** Rounds to the currency's smallest unit: cents for most, whole yen. */
+function rounder(currency: string) {
+  const digits = CURRENCY_CODE.test(currency)
+    ? (new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency,
+      }).resolvedOptions().maximumFractionDigits ?? 2)
+    : 2;
+  const unit = 10 ** digits;
+  return (n: number) => Math.round(n * unit) / unit;
+}
 
 /** Past either end the tape gives, but less and less. */
 const rubber = (value: number, max: number) => {
@@ -65,12 +101,12 @@ const rubber = (value: number, max: number) => {
  */
 function Rolling({
   value,
-  currency,
+  format,
   reduceMotion,
   className,
 }: {
   value: number;
-  currency: string;
+  format: (value: number) => string;
   reduceMotion: boolean;
   className?: string;
 }) {
@@ -80,7 +116,7 @@ function Rolling({
     setDirection(value > last ? 1 : -1);
     setLast(value);
   }
-  const text = fmt(value, currency);
+  const text = format(value);
   const chars = [...text];
   return (
     <span className={cn("inline-flex tabular-nums", className)}>
@@ -156,10 +192,12 @@ export default function TipSelector({
   percents = [15, 18, 20],
   defaultPercent = 18,
   max = 30,
-  currency = "$",
+  currency = "USD",
+  locale = "en-US",
   onChange,
   onPay,
   className,
+  ...props
 }: TipSelectorProps) {
   const [percent, setPercent] = useState(defaultPercent);
   // Round up sets the tip itself, so the total lands on a whole amount.
@@ -176,15 +214,17 @@ export default function TipSelector({
   );
   const drag = useRef({ x: 0, from: 0, v: 0, t: 0, lastX: 0 });
 
-  const tip = exactTip ?? round2((subtotal * percent) / 100);
-  const total = round2(subtotal + tip);
-  const roundTip = round2(Math.floor(subtotal + tip) + 1 - subtotal);
+  const money = moneyFormatter(currency, locale);
+  const round = rounder(currency);
+  const tip = exactTip ?? round((subtotal * percent) / 100);
+  const total = round(subtotal + tip);
+  const roundTip = round(Math.floor(subtotal + tip) + 1 - subtotal);
 
   const commit = (next: number, exact: number | null = null) => {
     setPercent(next);
     setExactTip(exact);
     setPaid(false);
-    onChange?.(exact ?? round2((subtotal * next) / 100));
+    onChange?.(exact ?? round((subtotal * next) / 100));
   };
 
   const glide = (target: number, exact: number | null = null) => {
@@ -241,6 +281,7 @@ export default function TipSelector({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950",
         className
@@ -248,14 +289,17 @@ export default function TipSelector({
     >
       <div className="flex items-center gap-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-orange-100 font-medium text-orange-700 text-xs dark:bg-orange-500/15 dark:text-orange-300">
-          {recipient.name.slice(0, 1)}
+          {[...recipient.name][0]}
         </span>
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100">
             Tip {recipient.name}
           </p>
           {recipient.note && (
-            <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+            <p
+              className="truncate text-xs text-zinc-500 dark:text-zinc-400"
+              title={recipient.note}
+            >
               {recipient.note}
             </p>
           )}
@@ -265,14 +309,14 @@ export default function TipSelector({
       <div className="mt-5 flex flex-col items-center">
         <Rolling
           className="font-semibold text-4xl text-zinc-900 tracking-tight dark:text-zinc-50"
-          currency={currency}
+          format={money}
           reduceMotion={reduceMotion}
           value={tip}
         />
         <p className="mt-1 h-4 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
           {tip === 0
             ? "No tip"
-            : `${exactTip === null ? percent : ((tip / subtotal) * 100).toFixed(1)}% of ${fmt(subtotal, currency)}`}
+            : `${exactTip === null ? percent : ((tip / subtotal) * 100).toFixed(1)}% of ${money(subtotal)}`}
         </p>
       </div>
 
@@ -293,7 +337,7 @@ export default function TipSelector({
       >
         <input
           aria-label={`Tip for ${recipient.name}, in percent`}
-          aria-valuetext={`${percent}%, ${fmt(tip, currency)}`}
+          aria-valuetext={`${percent}%, ${money(tip)}`}
           className="sr-only"
           max={max}
           min={0}
@@ -320,7 +364,7 @@ export default function TipSelector({
                 "absolute bottom-2 -translate-x-1/2 text-[10px] tabular-nums",
                 p === percent
                   ? "text-zinc-900 dark:text-zinc-100"
-                  : "text-zinc-400 dark:text-zinc-500"
+                  : "text-zinc-500 dark:text-zinc-400"
               )}
               key={p}
               style={{ left: p * TICK }}
@@ -359,7 +403,7 @@ export default function TipSelector({
               : "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
           )}
           onClick={() => glide((roundTip / subtotal) * 100, roundTip)}
-          title={`Round the total up to ${fmt(subtotal + roundTip, currency)}`}
+          title={`Round the total up to ${money(subtotal + roundTip)}`}
           type="button"
         >
           Round up
@@ -369,7 +413,7 @@ export default function TipSelector({
       <dl className="mt-5 space-y-1.5 border-zinc-100 border-t pt-4 text-sm dark:border-zinc-900">
         <div className="flex justify-between text-zinc-500 dark:text-zinc-400">
           <dt>Subtotal</dt>
-          <dd className="tabular-nums">{fmt(subtotal, currency)}</dd>
+          <dd className="tabular-nums">{money(subtotal)}</dd>
         </div>
         <div className="flex justify-between text-zinc-500 dark:text-zinc-400">
           <dt className="flex items-center gap-1.5">
@@ -381,14 +425,14 @@ export default function TipSelector({
             />
             <span className="text-xs">all to {recipient.name}</span>
           </dt>
-          <dd className="tabular-nums">{fmt(tip, currency)}</dd>
+          <dd className="tabular-nums">{money(tip)}</dd>
         </div>
         <div className="flex items-baseline justify-between pt-1 text-zinc-900 dark:text-zinc-50">
           <dt className="font-medium">Total</dt>
           <dd>
             <Rolling
               className="font-semibold text-xl tracking-tight"
-              currency={currency}
+              format={money}
               reduceMotion={reduceMotion}
               value={total}
             />

@@ -9,10 +9,11 @@
  */
 
 import { type LucideIcon, PenLine } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export interface StackedEmptyStateProps {
+export interface StackedEmptyStateProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** Drawn on the blue tile of the front card. */
   icon?: LucideIcon;
   title?: string;
@@ -51,7 +52,7 @@ function StackedCards({ icon: Icon }: { icon: LucideIcon }) {
       />
       <div className="absolute top-0 left-1/2 flex h-[96px] w-[144px] -translate-x-1/2 flex-col justify-between rounded-xl border border-zinc-300 border-dashed bg-white p-3 group-hover/empty:-translate-y-0.5 motion-safe:transition-[translate] motion-safe:duration-300 motion-safe:ease-out dark:border-zinc-700 dark:bg-zinc-950">
         <div className="flex items-center justify-between">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-blue-600 text-white dark:bg-blue-500">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-blue-600 text-white dark:bg-blue-600">
             <Icon className="size-4" strokeWidth={2.5} />
           </span>
           <span className="flex -space-x-1.5">
@@ -73,7 +74,7 @@ function DemoActions() {
   return (
     <>
       <button
-        className="h-9 rounded-full bg-blue-600 px-4 font-medium text-[13px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(29_78_216/0.35)] outline-hidden transition-[background-color,scale] duration-150 ease-out hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 active:scale-[0.97] dark:bg-blue-500 dark:focus-visible:ring-offset-zinc-950 dark:hover:bg-blue-600"
+        className="h-9 rounded-full bg-blue-600 px-4 font-medium text-[13px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(29_78_216/0.35)] outline-hidden transition-[background-color,scale] duration-150 ease-out hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 active:scale-[0.97] dark:bg-blue-600 dark:focus-visible:ring-offset-zinc-950 dark:hover:bg-blue-700"
         type="button"
       >
         New post
@@ -95,9 +96,11 @@ export default function StackedEmptyState({
   description = "Write one post and send it to every account you connect.",
   actions,
   className,
+  ...props
 }: StackedEmptyStateProps) {
   return (
     <div
+      {...props}
       className={cn(
         "group/empty flex flex-col items-center justify-center px-4 text-center",
         className

@@ -13,9 +13,11 @@
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
+  type ComponentProps,
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
@@ -38,7 +40,7 @@ export interface AnswerPart {
   cite?: string[];
 }
 
-interface AICitationsProps {
+interface AICitationsProps extends Omit<ComponentProps<"div">, "children"> {
   /** The answer, split where citations go. Demo content when omitted. */
   parts?: AnswerPart[];
   sources?: CitationSource[];
@@ -162,7 +164,7 @@ function Monogram({
         className
       )}
     >
-      {siteOf(source).charAt(0)}
+      {[...siteOf(source)][0]}
     </span>
   );
 }
@@ -239,8 +241,11 @@ export default function AICitations({
   parts = DEMO_PARTS,
   sources = DEMO_SOURCES,
   className,
+  ref,
+  ...props
 }: AICitationsProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const { preview, warm, show, hide } = usePreview();
   const [hoveredSource, setHoveredSource] = useState<string | null>(null);
   const [listOpen, setListOpen] = useState(false);
@@ -327,7 +332,11 @@ export default function AICitations({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn("relative w-full max-w-lg", className)} ref={rootRef}>
+      <div
+        {...props}
+        className={cn("relative w-full max-w-lg", className)}
+        ref={rootRef}
+      >
         <p className="text-pretty text-[15px] text-zinc-800 leading-7 dark:text-zinc-200">
           {parts.map((part, index) => {
             const partSources = (part.cite ?? [])
@@ -364,7 +373,7 @@ export default function AICitations({
                     aria-describedby={isActive ? previewId : undefined}
                     aria-label={`Sources: ${partSources.map(siteOf).join(", ")}`}
                     className={cn(
-                      "inline-flex h-5 translate-y-[-1px] items-center gap-1 rounded-full py-0 pr-1.5 pl-0.5 align-middle font-medium text-[11px] outline-hidden transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-sky-500/50",
+                      "relative inline-flex h-5 translate-y-[-1px] items-center gap-1 rounded-full py-0 pr-1.5 pl-0.5 align-middle font-medium text-[11px] outline-hidden transition-colors duration-150 after:absolute after:-inset-x-0.5 after:-inset-y-1 after:content-[''] focus-visible:ring-2 focus-visible:ring-sky-500/50",
                       isActive || isLinked
                         ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
                         : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-white/10 dark:text-zinc-300 dark:hover:bg-white/15"
@@ -398,9 +407,7 @@ export default function AICitations({
                     />
                     {siteOf(first)}
                     {partSources.length > 1 && (
-                      <span className="opacity-60">
-                        +{partSources.length - 1}
-                      </span>
+                      <span>+{partSources.length - 1}</span>
                     )}
                   </button>
                 </span>
@@ -477,7 +484,10 @@ export default function AICitations({
                           {source.title}
                         </p>
                         {source.snippet && (
-                          <p className="mt-1 line-clamp-3 text-xs text-zinc-500 leading-relaxed dark:text-zinc-400">
+                          <p
+                            className="mt-1 line-clamp-3 text-xs text-zinc-500 leading-relaxed dark:text-zinc-400"
+                            title={source.snippet}
+                          >
                             {source.snippet}
                           </p>
                         )}
@@ -509,7 +519,7 @@ export default function AICitations({
                   />
                 ))}
               </span>
-              {cited.length} sources
+              {cited.length} {cited.length === 1 ? "source" : "sources"}
               <ChevronDown
                 aria-hidden="true"
                 className={cn(
@@ -540,17 +550,20 @@ export default function AICitations({
                         rel="noopener noreferrer"
                         target="_blank"
                       >
-                        <span className="w-3 shrink-0 text-right text-xs text-zinc-400 tabular-nums">
+                        <span className="w-3 shrink-0 text-right text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
                           {index + 1}
                         </span>
                         <Monogram
                           source={source}
                           tint={tints.get(siteOf(source))}
                         />
-                        <span className="min-w-0 flex-1 truncate text-sm text-zinc-800 dark:text-zinc-200">
+                        <span
+                          className="min-w-0 flex-1 truncate text-sm text-zinc-800 dark:text-zinc-200"
+                          title={source.title}
+                        >
                           {source.title}
                         </span>
-                        <span className="hidden shrink-0 text-xs text-zinc-400 sm:inline dark:text-zinc-500">
+                        <span className="hidden shrink-0 text-xs text-zinc-500 sm:inline dark:text-zinc-400">
                           {hostOf(source.url)}
                         </span>
                         <ArrowUpRight

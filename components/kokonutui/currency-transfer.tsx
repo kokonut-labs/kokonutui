@@ -11,7 +11,7 @@
  */
 
 import { CheckIcon, CopyIcon, RotateCcwIcon, XIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type ComponentProps, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -38,7 +38,8 @@ export interface TransferAccount {
   name?: string;
 }
 
-export interface CurrencyTransferProps {
+export interface CurrencyTransferProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** Sending account and amount. */
   from?: TransferAccount;
   /** Receiving account and amount. Its `name` labels the card. */
@@ -128,7 +129,7 @@ const initialsOf = (name: string) =>
     .split(NOT_LETTER)
     .filter(Boolean)
     .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
+    .map((part) => ([...part][0] ?? "").toUpperCase())
     .join("");
 
 /**
@@ -299,7 +300,7 @@ function TxnId({ id }: { id: string }) {
         <CheckIcon
           className={cn(
             icon,
-            "text-emerald-600 dark:text-emerald-400",
+            "text-emerald-700 dark:text-emerald-400",
             copied ? "opacity-100" : "opacity-0 blur-[2px]"
           )}
           strokeWidth={3}
@@ -361,6 +362,7 @@ export default function CurrencyTransfer({
   locale = "en-US",
   onRetry,
   className,
+  ...props
 }: CurrencyTransferProps = {}) {
   const isControlled = status !== undefined;
   const [demoStatus, setDemoStatus] = useState<TransferStatus>("processing");
@@ -409,6 +411,7 @@ export default function CurrencyTransfer({
 
   return (
     <div
+      {...props}
       className={cn(
         "mx-auto w-full max-w-sm rounded-2xl bg-white p-5 ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800",
         "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)]",
@@ -444,10 +447,16 @@ export default function CurrencyTransfer({
           ) : null}
         </span>
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100">
+          <p
+            className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100"
+            title={recipient}
+          >
             {recipient}
           </p>
-          <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+          <p
+            className="truncate text-xs text-zinc-500 dark:text-zinc-400"
+            title={toAccount}
+          >
             {toAccount}
           </p>
         </div>
@@ -522,7 +531,7 @@ export default function CurrencyTransfer({
                   className={cn(
                     "text-sm leading-5 transition-colors duration-200 ease-out",
                     state === "pending"
-                      ? "text-zinc-400 dark:text-zinc-500"
+                      ? "text-zinc-500 dark:text-zinc-400"
                       : "text-zinc-900 dark:text-zinc-100",
                     state === "failed" && "text-red-600 dark:text-red-400"
                   )}
@@ -539,7 +548,7 @@ export default function CurrencyTransfer({
                   className={cn(
                     "mt-0.5 text-xs tabular-nums transition-colors duration-200 ease-out",
                     state === "pending"
-                      ? "text-zinc-400 dark:text-zinc-500"
+                      ? "text-zinc-500 dark:text-zinc-400"
                       : "text-zinc-500 dark:text-zinc-400"
                   )}
                 >
@@ -570,7 +579,7 @@ export default function CurrencyTransfer({
 
       <div className="mt-5 flex items-center justify-between border-zinc-100 border-t pt-4 text-xs dark:border-zinc-800">
         <TxnId id={txnId} />
-        <span className="text-zinc-400 dark:text-zinc-500">
+        <span className="text-zinc-500 dark:text-zinc-400">
           Rate locked {timestamp}
         </span>
       </div>

@@ -25,10 +25,12 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  type ComponentProps,
   type ReactNode,
   type RefObject,
   useCallback,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -39,7 +41,8 @@ import { cn } from "@/lib/utils";
 /** A rewrite: the text, a Promise of it, or a stream of text deltas. */
 export type Rewrite = string | Promise<string> | AsyncIterable<string>;
 
-export interface AIInlineEditProps {
+export interface AIInlineEditProps
+  extends Omit<ComponentProps<"div">, "children" | "title" | "onChange"> {
   title?: string;
   /** The document, one string per paragraph. Read once, on mount. */
   paragraphs?: string[];
@@ -481,6 +484,8 @@ export default function AIInlineEdit({
   rewrite = demoRewrite,
   onChange,
   className,
+  ref,
+  ...props
 }: AIInlineEditProps) {
   const reduceMotion = useReducedMotion();
   const [doc, setDoc] = useState(paragraphs);
@@ -508,6 +513,7 @@ export default function AIInlineEdit({
   } | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const docRef = useRef<HTMLDivElement>(null);
   const regionRef = useRef<HTMLSpanElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -836,6 +842,7 @@ export default function AIInlineEdit({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        {...props}
         className={cn(
           "w-full max-w-lg rounded-2xl bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
           className
@@ -847,10 +854,13 @@ export default function AIInlineEdit({
             aria-hidden="true"
             className="size-3.5 text-zinc-400 dark:text-zinc-500"
           />
-          <h2 className="min-w-0 flex-1 truncate font-medium text-[13px] text-zinc-900 dark:text-zinc-100">
+          <h2
+            className="min-w-0 flex-1 truncate font-medium text-[13px] text-zinc-900 dark:text-zinc-100"
+            title={title}
+          >
             {title}
           </h2>
-          <span className="text-[12px] text-zinc-400 dark:text-zinc-500">
+          <span className="text-[12px] text-zinc-500 dark:text-zinc-400">
             Draft
           </span>
         </header>
@@ -919,7 +929,7 @@ export default function AIInlineEdit({
                       <Dots />
                       <p className="min-w-0 flex-1 truncate text-[13px] text-zinc-600 dark:text-zinc-300">
                         Rewriting
-                        <span className="text-zinc-400 dark:text-zinc-500">
+                        <span className="text-zinc-500 dark:text-zinc-400">
                           {" "}
                           · {label}
                         </span>
@@ -1111,6 +1121,7 @@ function ReviewBar({
           "min-w-0 truncate text-[12px] text-zinc-500 dark:text-zinc-400",
           count > 1 ? "pl-0.5" : "pl-1"
         )}
+        title={label}
       >
         {label}
       </p>
@@ -1189,7 +1200,7 @@ function DiffRun({
               "transition-[color,text-decoration-color] duration-150",
               discarding
                 ? "text-inherit no-underline decoration-transparent"
-                : "text-zinc-400 decoration-red-500/60 dark:text-zinc-500 dark:decoration-red-400/60"
+                : "text-zinc-500 decoration-red-500/60 dark:text-zinc-400 dark:decoration-red-400/60"
             )}
           >
             {join(done)}

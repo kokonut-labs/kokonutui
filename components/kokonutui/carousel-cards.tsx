@@ -15,6 +15,7 @@
 
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import {
+  type ComponentProps,
   type CSSProperties,
   type ReactNode,
   type RefObject,
@@ -48,6 +49,7 @@ export interface RailItem {
   badge?: string;
   dates?: string;
   price: number;
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
   priceLabel?: string;
   rating?: number;
@@ -57,10 +59,13 @@ export interface RailItem {
 
 export type ToggleFavorite = (id: string, favorite: boolean) => void;
 
-export interface CarouselCardsProps {
+export interface CarouselCardsProps
+  extends Omit<ComponentProps<"section">, "children" | "title" | "onSelect"> {
   items?: RailItem[];
   title?: string;
   eyebrow?: string;
+  /** BCP 47 locale for prices, such as "fr-FR". */
+  locale?: string;
   /** Ids saved on first render. */
   defaultFavorites?: string[];
   /** Called when a card's heart is toggled, with the item id and new state. */
@@ -628,7 +633,26 @@ const FavoriteButton = ({
 /* Card                                                               */
 /* ------------------------------------------------------------------ */
 
-const CardDetails = ({ item }: { item: RailItem }) => (
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+}
+
+const CardDetails = ({ item, locale }: { item: RailItem; locale: string }) => (
   <div className="kokonutui-rail-details mt-2 flex items-center gap-1.5 text-xs">
     {item.rating !== undefined && (
       <span className="flex items-center gap-0.5 text-zinc-900 tabular-nums dark:text-zinc-100">
@@ -642,13 +666,14 @@ const CardDetails = ({ item }: { item: RailItem }) => (
       </span>
     )}
     {item.dates && (
-      <span className="truncate text-zinc-500 dark:text-zinc-400">
+      <span className="min-w-0 truncate text-zinc-500 dark:text-zinc-400">
         · {item.dates}
       </span>
     )}
     <span className="ml-auto shrink-0 font-medium text-zinc-900 tabular-nums dark:text-zinc-100">
-      {item.currency ?? "€"}
-      {item.price}
+      {moneyFormatter(item.currency ?? "EUR", locale, {
+        trailingZeroDisplay: "stripIfInteger",
+      })(item.price)}
       <span className="font-normal text-zinc-500 dark:text-zinc-400">
         {" "}
         {item.priceLabel ?? "total"}
@@ -657,16 +682,59 @@ const CardDetails = ({ item }: { item: RailItem }) => (
   </div>
 );
 
+/** True once a photo has failed, so the caller can show something else. */
+function useBrokenPhoto(src: string | undefined) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [broken, setBroken] = useState<string>();
+  useEffect(() => {
+    // It failed before React was listening: ask again, so onError hears it.
+    const img = ref.current;
+    if (src && img?.complete && img.naturalWidth === 0) {
+      img.src = src;
+    }
+  }, [src]);
+  return {
+    broken: src !== undefined && broken === src,
+    photo: { ref, onError: () => setBroken(src) },
+  };
+}
+
+/** The card's photo, or its drawn scene when there is none or it fails. */
+function RailPhoto({ item }: { item: RailItem }) {
+  const { broken, photo } = useBrokenPhoto(item.image);
+  if (!item.image || broken) {
+    return <Scene scene={item.scene ?? "mountains"} />;
+  }
+  return (
+    <div className={cn(LAYER_CLASS, "[--rail-depth:8%]")}>
+      {/* biome-ignore lint/performance/noImgElement: a plain img keeps the component free of next/image config */}
+      <img
+        alt={item.imageAlt ?? ""}
+        className="h-full w-full object-cover"
+        decoding="async"
+        draggable={false}
+        height={500}
+        loading="lazy"
+        src={item.image}
+        width={520}
+        {...photo}
+      />
+    </div>
+  );
+}
+
 const STRETCHED =
   "outline-none after:absolute after:inset-0 after:rounded-2xl after:content-['']";
 
 const RailCard = ({
   item,
+  locale,
   saved,
   onToggleSaved,
   onSelect,
 }: {
   item: RailItem;
+  locale: string;
   saved: boolean;
   onToggleSaved: (id: string) => void;
   onSelect?: (item: RailItem) => void;
@@ -674,23 +742,7 @@ const RailCard = ({
   <li className="kokonutui-rail-card w-(--rail-card) flex-none snap-center">
     <div className="kokonutui-rail-tilt group/rail-card relative">
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-zinc-200 ring-zinc-900 ring-offset-2 ring-offset-white group-has-[[data-rail-link]:focus-visible]/rail-card:ring-2 dark:bg-zinc-800 dark:ring-zinc-100 dark:ring-offset-zinc-950">
-        {item.image ? (
-          <div className={cn(LAYER_CLASS, "[--rail-depth:8%]")}>
-            {/* biome-ignore lint/performance/noImgElement: a plain img keeps the component free of next/image config */}
-            <img
-              alt={item.imageAlt ?? ""}
-              className="h-full w-full object-cover"
-              decoding="async"
-              draggable={false}
-              height={500}
-              loading="lazy"
-              src={item.image}
-              width={520}
-            />
-          </div>
-        ) : (
-          <Scene scene={item.scene ?? "mountains"} />
-        )}
+        <RailPhoto item={item} />
         {item.badge && (
           <span className="absolute top-3 left-3 rounded-md bg-white px-1.5 py-0.5 font-medium text-[11px] text-zinc-900 shadow-sm dark:bg-zinc-950 dark:text-zinc-100">
             {item.badge}
@@ -718,19 +770,26 @@ const RailCard = ({
             </a>
           ) : (
             <button
-              className={cn(STRETCHED, "cursor-pointer text-left")}
+              className={cn(
+                STRETCHED,
+                "block w-full cursor-pointer truncate text-left"
+              )}
               data-rail-link=""
               onClick={() => onSelect?.(item)}
+              title={item.title}
               type="button"
             >
               {item.title}
             </button>
           )}
         </h3>
-        <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+        <p
+          className="truncate text-xs text-zinc-500 dark:text-zinc-400"
+          title={item.location}
+        >
           {item.location}
         </p>
-        <CardDetails item={item} />
+        <CardDetails item={item} locale={locale} />
       </div>
     </div>
   </li>
@@ -1123,10 +1182,12 @@ export default function CarouselCards({
   items = DEFAULT_ITEMS,
   title = "Weekend escapes",
   eyebrow = "Picked for this autumn",
+  locale = "en-US",
   defaultFavorites = [],
   onToggleFavorite,
   onSelect,
   className,
+  ...props
 }: CarouselCardsProps) {
   const scrollerRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
@@ -1160,6 +1221,7 @@ export default function CarouselCards({
     <section
       aria-label={title}
       aria-roledescription="carousel"
+      {...props}
       className={cn(
         "@container/rail w-full py-4 @3xl/rail:[--rail-card:16rem] @md/rail:[--rail-card:15rem] [--rail-card:13.5rem]",
         className
@@ -1168,7 +1230,10 @@ export default function CarouselCards({
       <div className="mb-2 flex items-end justify-between gap-4 px-4">
         <div className="min-w-0">
           <p className="text-xs text-zinc-500 dark:text-zinc-400">{eyebrow}</p>
-          <h2 className="truncate font-semibold text-lg text-zinc-900 tracking-tight dark:text-zinc-100">
+          <h2
+            className="truncate font-semibold text-lg text-zinc-900 tracking-tight dark:text-zinc-100"
+            title={title}
+          >
             {title}
           </h2>
         </div>
@@ -1219,6 +1284,7 @@ export default function CarouselCards({
             <RailCard
               item={item}
               key={item.id}
+              locale={locale}
               onSelect={onSelect}
               onToggleSaved={toggleSaved}
               saved={saved.has(item.id)}

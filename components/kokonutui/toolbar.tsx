@@ -34,6 +34,7 @@ import {
   useTransform,
 } from "motion/react";
 import {
+  type ComponentProps,
   type FocusEvent,
   type KeyboardEvent,
   type PointerEvent,
@@ -42,6 +43,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -63,7 +65,11 @@ export interface DockTool {
   tools?: DockTool[];
 }
 
-export interface ToolbarProps {
+export interface ToolbarProps
+  extends Omit<
+    ComponentProps<"div">,
+    "children" | "onPointerEnter" | "onPointerLeave" | "defaultValue"
+  > {
   tools?: DockTool[];
   /** The active tool id, for a controlled dock. */
   value?: string;
@@ -654,11 +660,11 @@ function ToolSlot({
           aria-label={`More ${tool.label.toLowerCase()}`}
           className={cn(
             "absolute right-[5px] bottom-[5px] flex size-2.5 items-end justify-end",
-            "before:absolute before:-inset-1.5 before:content-['']",
+            "before:absolute before:-inset-[7px] before:content-['']",
             "transition-colors duration-150",
             selected
               ? "text-white/70 hover:text-white dark:text-zinc-900/60 dark:hover:text-zinc-900"
-              : "text-zinc-400 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-50"
+              : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
           )}
           onClick={() => onFlyout(flyout.open ? null : tool.id)}
           onPointerDown={hint.hide}
@@ -786,8 +792,10 @@ function DockGrip({
         <button
           aria-label="Move toolbar"
           className={cn(
-            "flex touch-none items-center justify-center rounded-md text-zinc-400 transition-colors duration-150 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-200",
-            vertical ? "h-5 w-9" : "h-9 w-5",
+            "relative flex touch-none items-center justify-center rounded-md text-zinc-500 transition-colors duration-150 after:absolute after:content-[''] hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200",
+            vertical
+              ? "h-5 w-9 after:inset-x-0 after:-inset-y-1"
+              : "h-9 w-5 after:-inset-x-1 after:inset-y-0",
             dragging ? "cursor-grabbing" : "cursor-grab",
             FOCUS_RING
           )}
@@ -927,6 +935,9 @@ export function Toolbar({
   className,
   dockClassName,
   children,
+  style,
+  ref,
+  ...props
 }: ToolbarProps) {
   const uid = useId();
   const reduced = useReducedMotion() ?? false;
@@ -955,6 +966,7 @@ export function Toolbar({
   const vertical = isVertical(edge);
 
   const stageRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => stageRef.current as HTMLDivElement, []);
   const dockRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const hoverRef = useRef(false);
@@ -1271,11 +1283,12 @@ export function Toolbar({
 
   return (
     <div
+      data-tool={current}
+      {...props}
       className={cn(
         "relative h-[360px] w-full overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950",
         className
       )}
-      data-tool={current}
       onPointerEnter={(e) => {
         hoverRef.current = e.pointerType !== "touch";
       }}
@@ -1283,7 +1296,7 @@ export function Toolbar({
         hoverRef.current = false;
       }}
       ref={stageRef}
-      style={{ cursor: dragging ? "grabbing" : activeLeaf?.cursor }}
+      style={{ cursor: dragging ? "grabbing" : activeLeaf?.cursor, ...style }}
     >
       {children ?? <DotGrid />}
       <motion.div

@@ -253,6 +253,18 @@ button {
 }
 
 /*
+  The table of contents comes after the article in the HTML, and Fumadocs only
+  makes room for its column once it is there. When it streams in late the
+  article jumps, so the room is there from the article on. `full` pages have
+  no table of contents.
+*/
+@media (min-width: 80rem) {
+  #nd-docs-layout:has(#nd-page:not([data-full="true"])) {
+    --fd-toc-width: 268px;
+  }
+}
+
+/*
   Component pages have no markdown headings, so the TOC would show only its
   "On this page" title and a "No Headings" empty state. The column is kept for
   the Pro banner, so hide the heading chrome and reclaim its top padding.

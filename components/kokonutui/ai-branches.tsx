@@ -18,6 +18,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   useEffect,
   useMemo,
@@ -37,7 +38,8 @@ export interface BranchMessage {
 /** A reply: the text, a Promise of it, or a stream of text deltas. */
 export type BranchReply = string | Promise<string> | AsyncIterable<string>;
 
-export interface AIBranchesProps {
+export interface AIBranchesProps
+  extends Omit<ComponentProps<"div">, "children" | "title" | "onChange"> {
   title?: string;
   /** Every message on every branch, read once on mount. Siblings form a fork. */
   messages?: BranchMessage[];
@@ -72,7 +74,7 @@ type Tree = Record<string, Node>;
 const ROOT = "root";
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const ROW = 30;
-const LANE = 18;
+const LANE = 24;
 const PAD = 12;
 const WORD_GAP = /(\s+)/;
 
@@ -253,6 +255,7 @@ export default function AIBranches({
   reply = demoReply,
   onChange,
   className,
+  ...props
 }: AIBranchesProps) {
   const reduceMotion = useReducedMotion();
   const [tree, setTree] = useState(() => buildTree(messages));
@@ -404,11 +407,12 @@ export default function AIBranches({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state={answering || writing ? "streaming" : "idle"}
+        {...props}
         className={cn(
           "flex h-[460px] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
           className
         )}
-        data-state={answering || writing ? "streaming" : "idle"}
       >
         <header className="flex items-center justify-between border-black/[0.06] border-b px-4 py-3 dark:border-white/[0.08]">
           <h2 className="font-medium text-sm text-zinc-900 dark:text-zinc-100">
@@ -598,10 +602,10 @@ function MessageView({
         </p>
       )}
       {!editing && (
-        <div className="flex h-6 items-center gap-0.5 text-zinc-400 dark:text-zinc-500">
+        <div className="flex h-6 items-center gap-0.5 text-zinc-500 dark:text-zinc-400 [@media(pointer:coarse)]:gap-2">
           <button
             aria-label="Edit message"
-            className="flex size-6 items-center justify-center rounded-full opacity-0 transition-[opacity,color,background-color] duration-150 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:opacity-100 group-hover:opacity-100 dark:hover:bg-white/[0.07] dark:hover:text-zinc-200 [@media(hover:none)]:opacity-100"
+            className="relative flex size-6 items-center justify-center rounded-full opacity-0 transition-[opacity,color,background-color] duration-150 after:absolute after:-inset-x-px after:-inset-y-2 after:content-[''] hover:bg-zinc-100 hover:text-zinc-700 focus-visible:opacity-100 group-hover:opacity-100 dark:hover:bg-white/[0.07] dark:hover:text-zinc-200 [@media(hover:none)]:opacity-100 [@media(pointer:coarse)]:after:-inset-x-1"
             onClick={onEdit}
             ref={editRef}
             type="button"
@@ -612,7 +616,7 @@ function MessageView({
             <>
               <button
                 aria-label="Previous version"
-                className="flex size-6 items-center justify-center rounded-full transition-colors duration-150 enabled:hover:bg-zinc-100 enabled:hover:text-zinc-700 disabled:opacity-40 dark:enabled:hover:bg-white/[0.07] dark:enabled:hover:text-zinc-200"
+                className="relative flex size-6 items-center justify-center rounded-full transition-colors duration-150 after:absolute after:-inset-x-px after:-inset-y-2 after:content-[''] enabled:hover:bg-zinc-100 enabled:hover:text-zinc-700 disabled:opacity-40 dark:enabled:hover:bg-white/[0.07] dark:enabled:hover:text-zinc-200 [@media(pointer:coarse)]:after:-inset-x-1"
                 disabled={index === 0}
                 onClick={() => onStep(-1)}
                 ref={prevRef}
@@ -625,7 +629,7 @@ function MessageView({
               </span>
               <button
                 aria-label="Next version"
-                className="flex size-6 items-center justify-center rounded-full transition-colors duration-150 enabled:hover:bg-zinc-100 enabled:hover:text-zinc-700 disabled:opacity-40 dark:enabled:hover:bg-white/[0.07] dark:enabled:hover:text-zinc-200"
+                className="relative flex size-6 items-center justify-center rounded-full transition-colors duration-150 after:absolute after:-inset-x-px after:-inset-y-2 after:content-[''] enabled:hover:bg-zinc-100 enabled:hover:text-zinc-700 disabled:opacity-40 dark:enabled:hover:bg-white/[0.07] dark:enabled:hover:text-zinc-200 [@media(pointer:coarse)]:after:-inset-x-1"
                 disabled={index === siblings.length - 1}
                 onClick={() => onStep(1)}
                 ref={nextRef}
@@ -811,7 +815,7 @@ function Rail({
               <button
                 aria-current={on.has(n.id) ? "step" : undefined}
                 aria-label={`${n.role === "user" ? "You" : "Reply"}: ${n.text.slice(0, 60)}`}
-                className="absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-zinc-900/30 dark:focus-visible:ring-white/30"
+                className="absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-zinc-900/30 dark:focus-visible:ring-white/30"
                 key={n.id}
                 onBlur={() => onHover(null)}
                 onClick={() => onPick(n.id)}

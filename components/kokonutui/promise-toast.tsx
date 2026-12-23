@@ -21,6 +21,7 @@ import {
   useTransform,
 } from "motion/react";
 import {
+  type ComponentProps,
   type ReactNode,
   useCallback,
   useEffect,
@@ -342,16 +343,21 @@ const DEMO_TASKS: DemoTask[] = [
   },
 ];
 
-export interface PromiseToastProps {
+export interface PromiseToastProps
+  extends Omit<ComponentProps<"div">, "children"> {
   className?: string;
 }
 
 /** The demo: three tasks to run, and the toaster they land in. */
-export default function PromiseToast({ className }: PromiseToastProps) {
+export default function PromiseToast({
+  className,
+  ...props
+}: PromiseToastProps) {
   const toaster = usePromiseToast();
 
   return (
     <div
+      {...props}
       className={cn(
         "relative w-full max-w-sm overflow-hidden rounded-[28px] border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         className
@@ -374,7 +380,7 @@ export default function PromiseToast({ className }: PromiseToastProps) {
               </span>
               {task.label}
               {task.note ? (
-                <span className="ml-auto text-[12px] text-zinc-400 dark:text-zinc-500">
+                <span className="ml-auto text-[12px] text-zinc-600 dark:text-zinc-400">
                   {task.note}
                 </span>
               ) : null}
@@ -388,7 +394,7 @@ export default function PromiseToast({ className }: PromiseToastProps) {
           {toaster.toasts.length === 0 && (
             <motion.p
               animate={{ opacity: 1 }}
-              className="pointer-events-none absolute inset-x-0 bottom-6 text-center text-[12.5px] text-zinc-400 dark:text-zinc-500"
+              className="pointer-events-none absolute inset-x-0 bottom-6 text-center text-[12.5px] text-zinc-500 dark:text-zinc-400"
               exit={{ opacity: 0, transition: { duration: 0.1 } }}
               initial={{ opacity: 0 }}
               transition={{ duration: 0.3, delay: 0.2 }}
@@ -529,7 +535,10 @@ function ToastItem({
                 key={toast.title}
                 transition={{ duration: 0.22, ease: EASE_OUT }}
               >
-                <p className="truncate font-medium text-[14px]">
+                <p
+                  className="truncate font-medium text-[14px]"
+                  title={toast.title}
+                >
                   {toast.title}
                 </p>
                 <p className="truncate text-[12.5px] text-zinc-500 tabular-nums dark:text-zinc-400">
@@ -579,7 +588,7 @@ function ToastItem({
           </AnimatePresence>
           <button
             aria-label="Dismiss"
-            className="flex size-7 shrink-0 items-center justify-center rounded-full text-zinc-400 outline-hidden transition-[opacity,color] duration-150 hover:text-zinc-700 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:hover:text-zinc-200 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+            className="flex size-7 shrink-0 items-center justify-center rounded-full text-zinc-500 outline-hidden transition-[opacity,color] duration-150 hover:text-zinc-700 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-400 dark:hover:text-zinc-200 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
             onClick={onDismiss}
             type="button"
           >
@@ -641,7 +650,7 @@ function ActionButton({
 }
 
 const ICON_TONE: Record<Status, string> = {
-  loading: "text-zinc-400 dark:text-zinc-500",
+  loading: "text-zinc-500 dark:text-zinc-400",
   success: "text-emerald-500",
   error: "text-rose-500",
 };

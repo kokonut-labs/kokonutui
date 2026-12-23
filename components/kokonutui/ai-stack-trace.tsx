@@ -12,7 +12,13 @@
 
 import { ChevronRight, RotateCcw, Sparkles, X } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Fragment, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface StackFrame {
@@ -31,7 +37,8 @@ export interface StackFrame {
   library?: boolean;
 }
 
-export interface AIStackTraceProps {
+export interface AIStackTraceProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The tool that failed, e.g. `read_order`. */
   tool?: string;
   /** The error's name and message. A demo error shows when omitted. */
@@ -165,6 +172,7 @@ export default function AIStackTrace({
   onRetry,
   onFix,
   className,
+  ...props
 }: AIStackTraceProps) {
   const isDemo = errorProp === undefined;
   const error = errorProp ?? DEMO_ERROR;
@@ -185,11 +193,12 @@ export default function AIStackTrace({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state="error"
+        {...props}
         className={cn(
           "w-full max-w-lg rounded-[22px] bg-zinc-950/[0.035] p-1 ring-1 ring-black/[0.03] dark:bg-white/[0.035] dark:ring-white/[0.04]",
           className
         )}
-        data-state="error"
       >
         <div className="relative isolate overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)] dark:ring-white/[0.08]">
           {/* A rose wash behind the error, fading down into the frames. */}
@@ -268,7 +277,7 @@ function ErrorHeader({
           )}
         </span>
         {shownDuration === undefined ? null : (
-          <span className="ml-auto font-mono text-[11px] text-zinc-400 tabular-nums dark:text-zinc-500">
+          <span className="ml-auto font-mono text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
             {shownDuration} ms
           </span>
         )}
@@ -277,7 +286,7 @@ function ErrorHeader({
         <span className="font-semibold text-rose-600 dark:text-rose-400">
           {error.name}
         </span>
-        <span className="text-zinc-400 dark:text-zinc-500">: </span>
+        <span className="text-zinc-500 dark:text-zinc-400">: </span>
         <span className="text-zinc-800 dark:text-zinc-200">
           {error.message}
         </span>
@@ -300,7 +309,7 @@ function Kbd({ children }: { children: string }) {
   return (
     <span
       aria-hidden="true"
-      className="flex h-[18px] items-center rounded-[5px] bg-white/[0.14] px-1 font-sans text-[10.5px] text-white/70 dark:bg-black/[0.08] dark:text-zinc-900/60 [@media(pointer:coarse)]:hidden"
+      className="flex h-[18px] items-center rounded-[5px] bg-white/[0.14] px-1 font-sans text-[10.5px] text-white/80 dark:bg-black/[0.08] dark:text-zinc-900/75 [@media(pointer:coarse)]:hidden"
     >
       {children}
     </span>
@@ -348,7 +357,7 @@ function Actions({
       className="flex h-11 items-center gap-1 border-black/[0.06] border-t pr-1.5 pl-3.5 dark:border-white/[0.06]"
       ref={bar}
     >
-      <span className="mr-auto text-[12px] text-zinc-400 tabular-nums dark:text-zinc-500">
+      <span className="mr-auto text-[12px] text-zinc-500 tabular-nums dark:text-zinc-400">
         {frames} {frames === 1 ? "frame" : "frames"}
       </span>
       {retry ? (
@@ -413,7 +422,7 @@ function OwnFrame({
         <span className="shrink-0 font-mono text-[12px] text-zinc-900 dark:text-zinc-100">
           {frame.fn}
         </span>
-        <span className="min-w-0 truncate font-mono text-[11.5px] text-zinc-400 dark:text-zinc-500">
+        <span className="min-w-0 truncate font-mono text-[11.5px] text-zinc-500 dark:text-zinc-400">
           {dirName(frame.file) ? `${dirName(frame.file)}/` : ""}
           <span className="text-zinc-600 dark:text-zinc-300">
             {fileName(frame.file)}
@@ -468,7 +477,7 @@ function Source({
                   "shrink-0 select-none border-l-2 pr-3 pl-2.5 text-right tabular-nums",
                   hit
                     ? "border-rose-500 text-rose-500"
-                    : "border-transparent text-zinc-300 dark:text-zinc-600"
+                    : "border-transparent text-zinc-500 dark:text-zinc-400"
                 )}
                 style={{ minWidth: `${width + 2.5}ch` }}
               >
@@ -529,7 +538,7 @@ function LibraryFrames({ frames }: { frames: StackFrame[] }) {
     <li className="list-none">
       <button
         aria-expanded={open}
-        className="flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-[12px] text-zinc-400 outline-hidden transition-colors duration-150 hover:bg-zinc-50 hover:text-zinc-600 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-500 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-300"
+        className="flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-[12px] text-zinc-500 outline-hidden transition-colors duration-150 hover:bg-zinc-50 hover:text-zinc-600 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-300"
         onClick={() => setOpen((o) => !o)}
         type="button"
       >
@@ -550,7 +559,7 @@ function LibraryFrames({ frames }: { frames: StackFrame[] }) {
           ))}
         </span>
         {frames.length} library {frames.length === 1 ? "frame" : "frames"}
-        <span className="truncate text-zinc-300 dark:text-zinc-600">
+        <span className="truncate text-zinc-500 dark:text-zinc-400">
           · {owners.join(", ")}
         </span>
       </button>
@@ -571,7 +580,7 @@ function LibraryFrames({ frames }: { frames: StackFrame[] }) {
                 <span className="shrink-0 text-zinc-500 dark:text-zinc-400">
                   {frame.fn}
                 </span>
-                <span className="min-w-0 truncate text-zinc-300 dark:text-zinc-600">
+                <span className="min-w-0 truncate text-zinc-500 dark:text-zinc-400">
                   {frame.file}:{frame.line}
                 </span>
               </li>

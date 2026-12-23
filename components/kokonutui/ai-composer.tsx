@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
+  type ComponentProps,
   type CSSProperties,
   type DragEvent,
   type KeyboardEvent,
@@ -75,7 +76,17 @@ export interface ComposerError {
   message: string;
 }
 
-interface AIComposerProps {
+interface AIComposerProps
+  extends Omit<
+    ComponentProps<"div">,
+    | "children"
+    | "onDragLeave"
+    | "onDragOver"
+    | "onDrop"
+    | "defaultValue"
+    | "onSubmit"
+    | "onError"
+  > {
   /** What @ can pull in: files, docs, past chats and pages. */
   sources?: ComposerSource[];
   models?: ComposerModel[];
@@ -487,7 +498,7 @@ function MentionMenu({
       initial={{ opacity: 0 }}
       transition={{ duration: 0.12, ease: EASE_OUT }}
     >
-      <p className="px-2.5 pt-1.5 pb-1 text-[11px] text-black/40 dark:text-white/40">
+      <p className="px-2.5 pt-1.5 pb-1 text-[11px] text-black/60 dark:text-white/60">
         Add context
       </p>
       <div aria-label="Context" id={id} role="listbox">
@@ -517,18 +528,21 @@ function MentionMenu({
                   "size-4 shrink-0",
                   active
                     ? "text-violet-600 dark:text-violet-400"
-                    : "text-black/40 dark:text-white/45"
+                    : "text-black/60 dark:text-white/60"
                 )}
               />
               <span className="shrink-0 text-black/80 text-sm dark:text-white/85">
                 <MatchedLabel label={source.label} query={query} />
               </span>
               {source.detail && (
-                <span className="min-w-0 flex-1 truncate text-black/40 text-xs dark:text-white/40">
+                <span
+                  className="min-w-0 flex-1 truncate text-black/60 text-xs dark:text-white/60"
+                  title={source.detail}
+                >
                   {source.detail}
                 </span>
               )}
-              <span className="ml-auto flex shrink-0 items-center gap-1 text-[11px] text-black/40 tabular-nums dark:text-white/40">
+              <span className="ml-auto flex shrink-0 items-center gap-1 text-[11px] text-black/60 tabular-nums dark:text-white/60">
                 {added ? (
                   <>
                     <Check aria-hidden="true" className="size-3" />
@@ -542,7 +556,7 @@ function MentionMenu({
           );
         })}
       </div>
-      <div className="mt-1 hidden items-center gap-3 border-black/5 border-t px-2.5 pt-1.5 pb-1 text-[11px] text-black/40 sm:flex dark:border-white/5 dark:text-white/40">
+      <div className="mt-1 hidden items-center gap-3 border-black/5 border-t px-2.5 pt-1.5 pb-1 text-[11px] text-black/60 sm:flex dark:border-white/5 dark:text-white/60">
         <span className="flex items-center gap-1">
           <Kbd>↑</Kbd>
           <Kbd>↓</Kbd>
@@ -588,10 +602,13 @@ function ItemIcon({
   } else if (preview) {
     face = (
       // biome-ignore lint/performance/noImgElement: object URL preview, nothing to optimise
+      // biome-ignore lint/a11y/noNoninteractiveElementInteractions: onError is not an interaction
       <img
         alt=""
         className="size-4 rounded-[4px] object-cover ring-1 ring-black/10 dark:ring-white/15"
         height={16}
+        // Some photos can't be drawn here, such as HEIC in Chrome.
+        onError={() => setPreview(null)}
         src={preview}
         width={16}
       />
@@ -681,12 +698,14 @@ function ContextChip({
         type="button"
       >
         <ItemIcon icon={item.icon} image={item.image} read={read} />
-        <span className="max-w-36 truncate">{item.label}</span>
+        <span className="max-w-36 truncate" title={item.label}>
+          {item.label}
+        </span>
       </button>
       {onRemove && (
         <button
           aria-label={`Remove ${item.label}`}
-          className="relative mr-0.5 flex size-6 items-center justify-center rounded-md text-black/35 outline-hidden transition-colors duration-150 hover:bg-black/5 hover:text-black focus-visible:ring-2 focus-visible:ring-violet-500/50 dark:text-white/35 dark:hover:bg-white/10 dark:hover:text-white"
+          className="relative mr-0.5 flex size-6 items-center justify-center rounded-md text-black/55 outline-hidden transition-colors duration-150 after:absolute after:-inset-1 after:content-[''] hover:bg-black/5 hover:text-black focus-visible:ring-2 focus-visible:ring-violet-500/50 dark:text-white/55 dark:hover:bg-white/10 dark:hover:text-white"
           onClick={onRemove}
           type="button"
         >
@@ -914,7 +933,7 @@ function ModelMenu({
               onValueChange={(name: string) => onSelect(name)}
               value={selected}
             >
-              <Menu.GroupLabel className="px-2 pt-1.5 pb-1 text-[11px] text-black/40 dark:text-white/40">
+              <Menu.GroupLabel className="px-2 pt-1.5 pb-1 text-[11px] text-black/60 dark:text-white/60">
                 Model
               </Menu.GroupLabel>
               {models.map((model) => (
@@ -932,7 +951,10 @@ function ModelMenu({
                       {model.name}
                     </span>
                     {model.description && (
-                      <span className="block truncate text-[11px] text-black/45 dark:text-white/45">
+                      <span
+                        className="block truncate text-[11px] text-black/60 dark:text-white/60"
+                        title={model.description}
+                      >
                         {model.description}
                       </span>
                     )}
@@ -974,6 +996,7 @@ function BarStatus({
           "max-w-56 truncate",
           notice.tone === "error" && "text-rose-600 dark:text-rose-400"
         )}
+        title={notice.text}
       >
         {notice.text}
       </span>
@@ -1058,7 +1081,7 @@ function ContextBar({
           {barMode === "hint" && (
             <motion.p
               animate={{ opacity: 1, filter: "blur(0px)" }}
-              className="flex h-full items-center gap-1.5 pl-2 text-black/45 text-xs dark:text-white/45"
+              className="flex h-full items-center gap-1.5 pl-2 text-black/60 text-xs dark:text-white/60"
               exit={{ opacity: 0, filter: "blur(2px)" }}
               initial={{ opacity: 0, filter: "blur(2px)" }}
               key="hint"
@@ -1113,7 +1136,7 @@ function ContextBar({
       </div>
       <div
         aria-live="polite"
-        className="relative shrink-0 text-[11px] text-black/45 tabular-nums dark:text-white/45"
+        className="relative shrink-0 text-[11px] text-black/60 tabular-nums dark:text-white/60"
       >
         <AnimatePresence initial={false} mode="popLayout">
           <motion.span
@@ -1181,7 +1204,7 @@ function fileProblem(
   if (count >= limits.maxFiles) {
     return {
       code: "max_files",
-      message: `Up to ${limits.maxFiles} files a message`,
+      message: `Up to ${limits.maxFiles} ${limits.maxFiles === 1 ? "file" : "files"} a message`,
     };
   }
   return null;
@@ -1272,6 +1295,7 @@ export default function AIComposer({
   onError,
   tokenLimit,
   className,
+  ...props
 }: AIComposerProps) {
   const [value, setValue] = useState(defaultValue);
   const [caret, setCaret] = useState<number | null>(null);
@@ -1629,6 +1653,7 @@ export default function AIComposer({
     <MotionConfig reducedMotion="user">
       {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: drop target for files; keyboard users have the attach button */}
       <div
+        {...props}
         className={cn("w-full max-w-xl py-4", className)}
         onDragLeave={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {

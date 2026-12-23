@@ -13,6 +13,7 @@
 import { CloudOff, FileText, Wifi, WifiOff } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
   useEffect,
@@ -21,7 +22,8 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
-export interface SaveStatusProps {
+export interface SaveStatusProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   title?: string;
   defaultText?: string;
   /** Pause after typing before a save starts, in ms. */
@@ -65,6 +67,7 @@ export default function SaveStatus({
   idleMs = 700,
   onSave = () => wait(650),
   className,
+  ...props
 }: SaveStatusProps) {
   const [text, setText] = useState(defaultText);
   const [online, setOnline] = useState(true);
@@ -169,6 +172,7 @@ export default function SaveStatus({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        {...props}
         className={cn(
           "w-full max-w-md overflow-hidden rounded-[24px] border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
           className
@@ -179,7 +183,10 @@ export default function SaveStatus({
             aria-hidden="true"
             className="size-4 shrink-0 text-zinc-400 dark:text-zinc-500"
           />
-          <span className="min-w-0 truncate font-medium text-[14px]">
+          <span
+            className="min-w-0 truncate font-medium text-[14px]"
+            title={title}
+          >
             {title}
           </span>
           <div className="ml-auto flex items-center gap-1.5">
@@ -191,7 +198,7 @@ export default function SaveStatus({
                 "flex size-8 items-center justify-center rounded-full outline-hidden transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-zinc-400/50",
                 online
                   ? "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 active:bg-zinc-200 dark:text-zinc-400 dark:active:bg-zinc-800 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
-                  : "bg-orange-500/10 text-orange-600 dark:text-orange-400"
+                  : "bg-orange-500/10 text-orange-700 dark:text-orange-400"
               )}
               onClick={toggle}
               title={online ? "Go offline" : "Go online"}
@@ -218,7 +225,7 @@ export default function SaveStatus({
 
         <textarea
           aria-label={title}
-          className="block h-36 w-full resize-none bg-transparent px-4 py-3 text-[16px] leading-relaxed outline-hidden placeholder:text-zinc-400 sm:text-[15px]"
+          className="block h-36 w-full resize-none bg-transparent px-4 py-3 text-[15px] leading-relaxed outline-hidden placeholder:text-zinc-400 [@media(pointer:coarse)]:text-base"
           onChange={(event) => onType(event.target.value)}
           onKeyDown={onKeyDown}
           placeholder="Start typing…"

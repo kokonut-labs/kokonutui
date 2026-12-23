@@ -19,7 +19,13 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface AlertCheck {
@@ -29,7 +35,8 @@ export interface AlertCheck {
   ok: boolean;
 }
 
-export interface InlineAlertProps {
+export interface InlineAlertProps
+  extends Omit<ComponentProps<"div">, "children"> {
   checks?: AlertCheck[];
   /** Where the checks ran, shown in the message. */
   target?: string;
@@ -65,6 +72,7 @@ export default function InlineAlert({
   retryMs = 900,
   onDeploy,
   className,
+  ...props
 }: InlineAlertProps) {
   const allPass = initialChecks.every((c) => c.ok);
   const [checks, setChecks] = useState(initialChecks);
@@ -124,10 +132,15 @@ export default function InlineAlert({
   const copy: Record<Phase, [string, string]> = {
     failed: [
       "Deploy blocked",
-      `${failed.length} of ${checks.length} checks failed on ${target}`,
+      `${failed.length} of ${checks.length} ${checks.length === 1 ? "check" : "checks"} failed on ${target}`,
     ],
     retrying: ["Running checks again", `${failed.length} left on ${target}`],
-    passed: ["Ready to deploy", `All ${checks.length} checks passed`],
+    passed: [
+      "Ready to deploy",
+      checks.length === 1
+        ? "The check passed"
+        : `All ${checks.length} checks passed`,
+    ],
     deploying: ["Deploying", "Uploading to production"],
     deployed: ["Deployed", "Live on production · just now"],
   };
@@ -143,7 +156,7 @@ export default function InlineAlert({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn("w-full max-w-md", className)}>
+      <div {...props} className={cn("w-full max-w-md", className)}>
         <AnimatePresence initial={false} mode="popLayout">
           {visible ? (
             <motion.div
@@ -370,8 +383,10 @@ function CheckRow({ check, running }: { check: AlertCheck; running: boolean }) {
       </span>
       <span className="min-w-0 flex-1 text-[13px]">
         <span className="flex items-center justify-between gap-2">
-          <span className="font-medium">{check.name}</span>
-          <span className="relative text-[12px] text-zinc-500 dark:text-zinc-400">
+          <span className="min-w-0 font-medium [overflow-wrap:anywhere]">
+            {check.name}
+          </span>
+          <span className="relative shrink-0 text-[12px] text-zinc-500 dark:text-zinc-400">
             <AnimatePresence initial={false} mode="popLayout">
               <motion.span
                 animate={{ opacity: 1, y: 0 }}
@@ -403,7 +418,7 @@ function CheckRow({ check, running }: { check: AlertCheck; running: boolean }) {
             >
               <span
                 className={cn(
-                  "block font-mono text-[11.5px] text-zinc-600 transition-opacity duration-200 dark:text-zinc-400",
+                  "block break-words font-mono text-[11.5px] text-zinc-600 transition-opacity duration-200 dark:text-zinc-400",
                   running && "opacity-50"
                 )}
               >

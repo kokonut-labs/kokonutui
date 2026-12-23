@@ -10,10 +10,17 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { type ReactNode, useEffect, useRef } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from "react";
 import { cn } from "@/lib/utils";
 
-export interface CausticsBackgroundProps {
+export interface CausticsBackgroundProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** The headline. It floats on the water and casts a shadow on the floor. */
   title?: string;
   /**
@@ -307,8 +314,11 @@ export default function CausticsBackground({
   children,
   interactive = true,
   className,
+  ref,
+  ...props
 }: CausticsBackgroundProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const waterRef = useRef<HTMLSpanElement>(null);
   const lightRef = useRef<HTMLSpanElement>(null);
@@ -490,6 +500,7 @@ export default function CausticsBackground({
 
   return (
     <div
+      {...props}
       className={cn(
         "relative min-h-[560px] w-full touch-pan-y overflow-hidden bg-[#cde5e4] text-zinc-900 dark:bg-[#06201f] dark:text-zinc-50",
         className

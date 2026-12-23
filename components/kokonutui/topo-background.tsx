@@ -11,10 +11,17 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { type ReactNode, useEffect, useRef } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from "react";
 import { cn } from "@/lib/utils";
 
-export interface TopoBackgroundProps {
+export interface TopoBackgroundProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /**
    * Extra classes for the root. The map draws on a transparent canvas, so
    * `className="bg-transparent"` lays it over your own page background.
@@ -389,8 +396,11 @@ export default function TopoBackground({
   interactive = true,
   seed = 26,
   labels = true,
+  ref,
+  ...props
 }: TopoBackgroundProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -708,6 +718,7 @@ export default function TopoBackground({
 
   return (
     <div
+      {...props}
       className={cn(
         "relative flex min-h-[560px] w-full items-center justify-center overflow-hidden bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100",
         className

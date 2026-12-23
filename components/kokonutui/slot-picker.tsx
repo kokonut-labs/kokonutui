@@ -18,6 +18,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
@@ -54,7 +55,8 @@ export interface SlotDay {
   busy: Span[];
 }
 
-export interface SlotPickerProps {
+export interface SlotPickerProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** Who you're booking. `offset` is their clock minus yours, in minutes. */
   host?: { name: string; title?: string; city?: string; offset?: number };
   days?: SlotDay[];
@@ -256,7 +258,7 @@ function DayStrip({
                 "text-[10px] tabular-nums leading-[14px]",
                 full
                   ? "text-zinc-400 dark:text-zinc-600"
-                  : "text-emerald-600 dark:text-emerald-400"
+                  : "text-emerald-700 dark:text-emerald-400"
               )}
             >
               {full ? "Full" : `${free || 0}h free`}
@@ -344,7 +346,10 @@ function ConfirmBar({
                   {longDate(day.date)} · {range(start, minutes)}
                 </p>
                 {hostTime && (
-                  <p className="truncate text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
+                  <p
+                    className="truncate text-xs text-zinc-500 tabular-nums dark:text-zinc-400"
+                    title={hostTime}
+                  >
                     {hostTime}
                   </p>
                 )}
@@ -409,6 +414,7 @@ export default function SlotPicker({
   timezone = "Eastern Time, New York",
   onBook,
   className,
+  ...props
 }: SlotPickerProps) {
   const [minutes, setMinutes] = useState(durations[0] ?? 30);
   const [dayIndex, setDayIndex] = useState(0);
@@ -530,6 +536,7 @@ export default function SlotPicker({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950",
         className
@@ -545,7 +552,10 @@ export default function SlotPicker({
           />
         </span>
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100">
+          <p
+            className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100"
+            title={host.title}
+          >
             {host.title}
           </p>
           <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
@@ -562,7 +572,7 @@ export default function SlotPicker({
               "relative z-10 h-8 flex-1 rounded-full font-medium text-xs tabular-nums outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-zinc-400",
               d === minutes
                 ? "text-zinc-900 dark:text-zinc-50"
-                : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                : "text-zinc-600 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
             )}
             key={d}
             onClick={() => pickMinutes(d)}
@@ -598,7 +608,7 @@ export default function SlotPicker({
         >
           {hours.map((t) => (
             <span
-              className="absolute right-0 -translate-y-1/2 text-[10px] text-zinc-400 tabular-nums dark:text-zinc-500"
+              className="absolute right-0 -translate-y-1/2 text-[10px] text-zinc-500 tabular-nums dark:text-zinc-400"
               key={t}
               style={{ top: (t - from) * PX }}
             >

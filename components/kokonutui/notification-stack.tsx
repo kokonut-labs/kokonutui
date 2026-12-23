@@ -12,6 +12,7 @@
 
 import { CalendarDays, CreditCard, Mail, MessageCircle, X } from "lucide-react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -159,7 +160,11 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export interface NotificationStackProps {
+export interface NotificationStackProps
+  extends Omit<
+    ComponentProps<"div">,
+    "children" | "onBlur" | "onFocus" | "onPointerEnter" | "onPointerLeave"
+  > {
   /** Initial notifications, newest first. The stack tracks dismissals itself. */
   notifications?: StackNotification[];
   /** Called after a notification has been swiped or clicked away. */
@@ -171,6 +176,7 @@ export default function NotificationStack({
   notifications = DEFAULT_NOTIFICATIONS,
   onDismiss,
   className,
+  ...props
 }: NotificationStackProps) {
   const [items, setItems] = useState(notifications);
   const [heights, setHeights] = useState<Record<string, number>>({});
@@ -520,6 +526,7 @@ export default function NotificationStack({
   return (
     // biome-ignore lint/a11y: hover and focus only widen the stack; every action has its own button.
     <div
+      {...props}
       className={cn("w-full max-w-sm", className)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node)) {
@@ -688,14 +695,20 @@ function NotificationContent({
         <div className="shrink-0">{item.icon}</div>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
-            <p className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100">
+            <p
+              className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100"
+              title={item.title}
+            >
               {item.title}
             </p>
-            <span className="shrink-0 text-xs text-zinc-400 tabular-nums">
+            <span className="shrink-0 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
               {item.time}
             </span>
           </div>
-          <p className="line-clamp-2 text-sm text-zinc-500 dark:text-zinc-400">
+          <p
+            className="line-clamp-2 break-words text-sm text-zinc-500 dark:text-zinc-400"
+            title={item.body}
+          >
             {item.body}
           </p>
         </div>
@@ -703,7 +716,7 @@ function NotificationContent({
       <button
         aria-label={`Dismiss ${item.title}`}
         className={cn(
-          "absolute -top-2 -left-2 flex size-6 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-500 opacity-0 transition-opacity duration-150 hover:text-zinc-900 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 group-hover/card:opacity-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-100",
+          "absolute -top-2 -left-2 flex size-6 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-500 opacity-0 transition-opacity duration-150 after:absolute after:-inset-2 after:content-[''] hover:text-zinc-900 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 group-hover/card:opacity-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-100",
           muted && "hidden"
         )}
         onClick={(event) => {

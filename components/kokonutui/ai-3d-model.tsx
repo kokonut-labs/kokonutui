@@ -18,6 +18,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  type ComponentProps,
   type FormEvent,
   type PointerEvent,
   type RefObject,
@@ -48,7 +49,8 @@ export interface ModelSpec {
   glaze?: string;
 }
 
-export interface AI3DModelProps {
+export interface AI3DModelProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The user's first message. */
   prompt?: string;
   /** The object to draw. Leave it out while the model is still working. */
@@ -874,6 +876,7 @@ export default function AI3DModel({
   onPrompt = interpret,
   fileName = "model",
   className,
+  ...props
 }: AI3DModelProps) {
   const isDemo = specProp === undefined && status === undefined;
   const stage = useRef<HTMLDivElement>(null);
@@ -986,6 +989,7 @@ export default function AI3DModel({
 
   return (
     <div
+      {...props}
       className={cn(
         "flex w-full max-w-md flex-col gap-4 text-zinc-900 dark:text-zinc-100",
         className
@@ -1080,7 +1084,7 @@ export default function AI3DModel({
           >
             <input
               aria-label="Change the model"
-              className="min-w-0 flex-1 bg-transparent text-[16px] outline-hidden placeholder:text-zinc-500 sm:text-[14px] dark:placeholder:text-zinc-400"
+              className="min-w-0 flex-1 bg-transparent text-[14px] outline-hidden placeholder:text-zinc-500 dark:placeholder:text-zinc-400 [@media(pointer:coarse)]:text-base"
               onChange={(e) => {
                 setValue(e.target.value);
                 setNote("");

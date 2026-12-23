@@ -11,6 +11,7 @@
  */
 
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
@@ -148,7 +149,8 @@ function toSvg(strokes: Stroke[], width: number, height: number) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.round(width)} ${Math.round(height)}" fill="${INK}">${paths}</svg>`;
 }
 
-export interface SignaturePadProps {
+export interface SignaturePadProps
+  extends Omit<ComponentProps<"div">, "children" | "onKeyDown" | "onChange"> {
   /** Called after each stroke, undo or clear, with the signature as SVG, or null once it's empty. */
   onChange?: (svg: string | null) => void;
   /** Accessible name of the drawing area. */
@@ -160,6 +162,7 @@ export default function SignaturePad({
   onChange,
   label = "Signature",
   className,
+  ...props
 }: SignaturePadProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -467,6 +470,7 @@ export default function SignaturePad({
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: keyboard shortcuts for undo and clear while the pad has focus
     // biome-ignore lint/a11y/noStaticElementInteractions: as above
     <div
+      {...props}
       className={cn(
         "w-full max-w-[380px] select-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         className
@@ -479,12 +483,12 @@ export default function SignaturePad({
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-6 bottom-12 flex items-end gap-2 border-zinc-300 border-b pb-1.5 dark:border-zinc-700"
         >
-          <span className="text-lg text-zinc-400 leading-none dark:text-zinc-600">
+          <span className="text-lg text-zinc-500 leading-none dark:text-zinc-400">
             ×
           </span>
           <span
             className={cn(
-              "text-sm text-zinc-400 transition-[opacity,filter] duration-200 ease-out dark:text-zinc-600",
+              "text-sm text-zinc-500 transition-[opacity,filter] duration-200 ease-out dark:text-zinc-400",
               empty ? "opacity-100 blur-0" : "opacity-0 blur-[2px]"
             )}
           >
@@ -505,7 +509,10 @@ export default function SignaturePad({
         />
       </div>
       <div className="flex items-center justify-between gap-3 border-zinc-200 border-t px-4 py-2.5 dark:border-zinc-800">
-        <p aria-live="polite" className="truncate text-sm text-zinc-500">
+        <p
+          aria-live="polite"
+          className="truncate text-sm text-zinc-500 dark:text-zinc-400"
+        >
           {count ? "Signed" : "Draw your signature"}
         </p>
         <div className="flex shrink-0 gap-1">

@@ -22,6 +22,7 @@ import {
   type Variants,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useEffect,
@@ -95,7 +96,8 @@ function hapticTick() {
   }
 }
 
-export interface DetentDialProps {
+export interface DetentDialProps
+  extends Omit<ComponentProps<"div">, "children" | "defaultValue"> {
   /** Accessible name, also shown inside the knob. */
   label?: string;
   min?: number;
@@ -126,6 +128,8 @@ export default function DetentDial({
   size = 240,
   disabled = false,
   className,
+  style,
+  ...props
 }: DetentDialProps) {
   const labelId = useId();
   const knobRef = useRef<HTMLDivElement>(null);
@@ -420,12 +424,13 @@ export default function DetentDial({
 
   return (
     <div
+      {...props}
       className={cn(
         "relative select-none",
         disabled && "opacity-50",
         className
       )}
-      style={{ width: size, height: size }}
+      style={{ width: size, height: size, ...style }}
     >
       <svg
         aria-hidden="true"
@@ -468,14 +473,14 @@ export default function DetentDial({
 
       <span
         aria-hidden="true"
-        className="absolute -translate-x-1/2 text-[11px] text-zinc-400 tabular-nums"
+        className="absolute -translate-x-1/2 text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400"
         style={{ left: minLabel.x, top: minLabel.y }}
       >
         {formatValue(min)}
       </span>
       <span
         aria-hidden="true"
-        className="absolute -translate-x-1/2 text-[11px] text-zinc-400 tabular-nums"
+        className="absolute -translate-x-1/2 text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400"
         style={{ left: maxLabel.x, top: maxLabel.y }}
       >
         {formatValue(max)}

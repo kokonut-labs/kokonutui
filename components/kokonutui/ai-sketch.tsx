@@ -20,6 +20,7 @@ import {
 } from "motion/react";
 import { getStroke } from "perfect-freehand";
 import {
+  type ComponentProps,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
   useCallback,
@@ -64,7 +65,8 @@ export interface SketchReading {
   caption?: string;
 }
 
-export interface AISketchProps {
+export interface AISketchProps
+  extends Omit<ComponentProps<"div">, "children" | "onKeyDown" | "onChange"> {
   /**
    * Called when the pen rests. Send the sketch to your model and return what
    * it read. Without it, a demo drawing plays first.
@@ -103,7 +105,7 @@ const UNSAFE_ID = /[^\w-]/g;
 
 const KINDS: Record<ShapeKind, { color: string; name: string }> = {
   box: { color: "text-sky-600 dark:text-sky-400", name: "box" },
-  circle: { color: "text-emerald-600 dark:text-emerald-400", name: "circle" },
+  circle: { color: "text-emerald-700 dark:text-emerald-400", name: "circle" },
   diamond: { color: "text-orange-600 dark:text-orange-400", name: "diamond" },
   triangle: { color: "text-violet-600 dark:text-violet-400", name: "triangle" },
 };
@@ -630,6 +632,7 @@ export default function AISketch({
   sendLabel = "Build it",
   height = DEFAULT_HEIGHT,
   className,
+  ...props
 }: AISketchProps) {
   const uid = useId().replace(UNSAFE_ID, "");
   const canvas = useRef<HTMLDivElement>(null);
@@ -807,6 +810,7 @@ export default function AISketch({
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: only adds the undo shortcut; Undo has its own button
     <div
+      {...props}
       className={cn(
         "w-full max-w-lg overflow-hidden rounded-[26px] bg-white text-zinc-900 ring-1 ring-black/[0.07] dark:bg-zinc-900 dark:text-zinc-100 dark:ring-white/[0.08]",
         "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_16px_40px_-20px_rgb(0_0_0/0.2)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]",
@@ -930,6 +934,7 @@ export default function AISketch({
         <p
           aria-live="polite"
           className="mr-1 line-clamp-2 min-h-9 min-w-0 flex-1 content-center text-pretty text-[12px] text-zinc-500 leading-[18px] sm:mr-2 sm:text-[13px] dark:text-zinc-400"
+          title={text}
         >
           {text}
         </p>
@@ -1197,7 +1202,7 @@ function ShapeLabel({
       <input
         aria-label="Shape name"
         autoComplete="off"
-        className="absolute bg-transparent px-1 text-center font-medium text-[16px] text-zinc-900 outline-hidden sm:text-[13px] dark:text-zinc-100"
+        className="absolute bg-transparent px-1 text-center font-medium text-[13px] text-zinc-900 outline-hidden dark:text-zinc-100 [@media(pointer:coarse)]:text-base"
         defaultValue={shape.label}
         maxLength={24}
         onBlur={(e) => onName(e.target.value.trim())}

@@ -12,10 +12,12 @@
 
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
+  type ComponentProps,
   type CSSProperties,
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -29,7 +31,7 @@ export interface ContextSegment {
   color?: string;
 }
 
-interface AIContextMeterProps {
+interface AIContextMeterProps extends Omit<ComponentProps<"div">, "children"> {
   /**
    * What fills the context window, in the order to draw it. When omitted, a
    * demo conversation grows on its own.
@@ -340,7 +342,7 @@ function Breakdown({
           style={{ left: `${compactAt * 100}%` }}
         />
       </div>
-      <p className="mt-1.5 text-right text-[11px] text-zinc-400 dark:text-zinc-500">
+      <p className="mt-1.5 text-right text-[11px] text-zinc-500 dark:text-zinc-400">
         Compacts at {Math.round(compactAt * 100)}%
       </p>
 
@@ -363,7 +365,7 @@ function Breakdown({
               <span className="ml-auto text-zinc-500 tabular-nums dark:text-zinc-400">
                 <Tweened format={formatTokens} value={segment.tokens} />
               </span>
-              <span className="w-9 text-right text-zinc-400 tabular-nums dark:text-zinc-500">
+              <span className="w-9 text-right text-zinc-500 tabular-nums dark:text-zinc-400">
                 <Tweened
                   format={percent}
                   value={(segment.tokens / limit) * 100}
@@ -381,7 +383,7 @@ function Breakdown({
           <span className="ml-auto text-zinc-500 tabular-nums dark:text-zinc-400">
             <Tweened format={formatTokens} value={free} />
           </span>
-          <span className="w-9 text-right text-zinc-400 tabular-nums dark:text-zinc-500">
+          <span className="w-9 text-right text-zinc-500 tabular-nums dark:text-zinc-400">
             <Tweened format={percent} value={(free / limit) * 100} />
           </span>
         </li>
@@ -414,8 +416,11 @@ export default function AIContextMeter({
   model = "Claude Opus",
   defaultOpen = false,
   className,
+  ref,
+  ...props
 }: AIContextMeterProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const demo = useDemoContext(
     segmentsProp === undefined,
     limit,
@@ -472,7 +477,11 @@ export default function AIContextMeter({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn("w-full max-w-sm", className)} ref={rootRef}>
+      <div
+        {...props}
+        className={cn("w-full max-w-sm", className)}
+        ref={rootRef}
+      >
         <div className="relative flex h-11 items-center justify-between rounded-full bg-black/5 pr-1.5 pl-4 dark:bg-white/5">
           <span className="text-xs text-zinc-600 dark:text-zinc-300">
             {model}

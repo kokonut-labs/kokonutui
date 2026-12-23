@@ -12,18 +12,21 @@
 
 import { Check, LoaderCircle, OctagonPause } from "lucide-react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
 
-export interface BreakGlassButtonProps {
+export interface BreakGlassButtonProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   title?: string;
   description?: string;
   label?: string;
@@ -657,11 +660,14 @@ export default function BreakGlassButton({
   liveFor = 8,
   onAction,
   className,
+  ref,
+  ...props
 }: BreakGlassButtonProps) {
   const [phase, setPhase] = useState<Phase>("sealed");
   const [hits, setHits] = useState(0);
   const [seconds, setSeconds] = useState(liveFor);
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const glassRef = useRef<Glass | null>(null);
@@ -771,6 +777,7 @@ export default function BreakGlassButton({
 
   return (
     <div
+      {...props}
       className={cn(
         "relative isolate w-full max-w-[22rem] select-none rounded-[28px] border border-zinc-200 bg-white p-2.5 dark:border-zinc-800 dark:bg-zinc-900",
         className

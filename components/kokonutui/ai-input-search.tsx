@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
+  type ComponentProps,
   type ReactNode,
   type RefObject,
   useEffect,
@@ -73,7 +74,8 @@ export interface SearchSource {
   color?: string;
 }
 
-export interface AIInputSearchProps {
+export interface AIInputSearchProps
+  extends Omit<ComponentProps<"div">, "children"> {
   placeholder?: string;
   tools?: SearchTool[];
   /** Tool picked at first. Pass null to start with none. */
@@ -286,7 +288,7 @@ function SourceAvatar({
           : (source.color ?? `oklch(0.6 0.13 ${hueOf(name)})`),
       }}
     >
-      {source.icon ?? name.charAt(0).toUpperCase()}
+      {source.icon ?? [...name][0]?.toUpperCase()}
     </span>
   );
 }
@@ -363,10 +365,13 @@ function SourceList({ id, sources }: { id: string; sources: SearchSource[] }) {
             }}
           >
             <SourceAvatar size="md" source={source} />
-            <span className="min-w-0 flex-1 truncate text-black/80 dark:text-white/80">
+            <span
+              className="min-w-0 flex-1 truncate text-black/80 dark:text-white/80"
+              title={source.title}
+            >
               {source.title}
             </span>
-            <span className="hidden shrink-0 text-black/40 sm:block dark:text-white/40">
+            <span className="hidden shrink-0 text-black/60 sm:block dark:text-white/60">
               {source.domain}
             </span>
             <span className="w-5 shrink-0 text-right text-[11px] text-black/30 tabular-nums dark:text-white/30">
@@ -444,7 +449,7 @@ function Trace({
                 "block truncate",
                 finished
                   ? "text-black/60 dark:text-white/60"
-                  : "text-black/45 dark:text-white/45"
+                  : "text-black/60 dark:text-white/60"
               )}
               exit={{ opacity: 0, filter: "blur(2px)", y: -6 }}
               initial={{ opacity: 0, filter: "blur(2px)", y: 6 }}
@@ -453,7 +458,7 @@ function Trace({
             >
               {label}
               {phase === "working" && sources.length > 0 && (
-                <span className="text-black/35 tabular-nums dark:text-white/35">
+                <span className="text-black/55 tabular-nums dark:text-white/55">
                   {" "}
                   · {sources.length}
                 </span>
@@ -461,7 +466,7 @@ function Trace({
             </motion.span>
           </AnimatePresence>
         </span>
-        <span className="shrink-0 text-black/35 tabular-nums dark:text-white/35">
+        <span className="shrink-0 text-black/55 tabular-nums dark:text-white/55">
           {seconds(elapsed)}
         </span>
         <AnimatePresence initial={false}>
@@ -653,6 +658,7 @@ function ToolPill({
                   exit={{ opacity: 0, filter: "blur(2px)", y: -4 }}
                   initial={{ opacity: 0, filter: "blur(2px)", y: 4 }}
                   key={label}
+                  title={label}
                   transition={{ duration: 0.18, ease: EASE_OUT }}
                 >
                   {label}
@@ -681,7 +687,7 @@ function ToolPill({
                 finalFocus={finalFocus}
                 onKeyDown={onMenuKeyDown}
               >
-                <div className="flex items-center justify-between px-2 pt-1.5 pb-1 text-[11px] text-black/40 dark:text-white/40">
+                <div className="flex items-center justify-between px-2 pt-1.5 pb-1 text-[11px] text-black/60 dark:text-white/60">
                   <span>Tools</span>
                   <span>Press 1–{tools.length}</span>
                 </div>
@@ -723,6 +729,7 @@ function ToolPill({
                                 ? "text-black dark:text-white"
                                 : "text-black/75 dark:text-white/75"
                             )}
+                            title={item.label}
                           >
                             {item.label}
                           </span>
@@ -731,7 +738,7 @@ function ToolPill({
                           )}
                         </span>
                         {item.hint && (
-                          <span className="block truncate text-[11px] text-black/40 dark:text-white/40">
+                          <span className="block truncate text-[11px] text-black/60 dark:text-white/60">
                             {spent ? "None left today" : item.hint}
                           </span>
                         )}
@@ -760,7 +767,7 @@ function ToolPill({
               animate={{ opacity: 1, filter: "blur(0px)" }}
               aria-label={`Remove ${tool.label}`}
               className={cn(
-                "flex size-6 shrink-0 items-center justify-center rounded-full text-black/40 outline-hidden dark:text-white/45",
+                "relative flex size-6 shrink-0 items-center justify-center rounded-full text-black/60 outline-hidden after:absolute after:-inset-1 after:content-[''] dark:text-white/60",
                 "transition-[background-color,color] duration-150",
                 EASE_OUT_CSS,
                 "hover:bg-black/[0.06] hover:text-black dark:hover:bg-white/10 dark:hover:text-white",
@@ -876,10 +883,12 @@ function FileChip({ file, onRemove }: { file: File; onRemove: () => void }) {
       transition={{ duration: 0.18, ease: EASE_OUT }}
     >
       <FileText aria-hidden="true" className="size-3.5 shrink-0" />
-      <span className="truncate">{file.name}</span>
+      <span className="truncate" title={file.name}>
+        {file.name}
+      </span>
       <button
         aria-label={`Remove ${file.name}`}
-        className="flex size-6 shrink-0 items-center justify-center rounded-full text-black/40 outline-hidden transition-colors duration-150 hover:bg-black/[0.06] hover:text-black focus-visible:ring-2 focus-visible:ring-black/15 dark:text-white/40 dark:focus-visible:ring-white/20 dark:hover:bg-white/10 dark:hover:text-white"
+        className="relative flex size-6 shrink-0 items-center justify-center rounded-full text-black/60 outline-hidden transition-colors duration-150 after:absolute after:-inset-1 after:content-[''] hover:bg-black/[0.06] hover:text-black focus-visible:ring-2 focus-visible:ring-black/15 dark:text-white/60 dark:focus-visible:ring-white/20 dark:hover:bg-white/10 dark:hover:text-white"
         onClick={onRemove}
         type="button"
       >
@@ -931,14 +940,17 @@ function ToolHeader({
               aria-hidden="true"
               className={cn(
                 "size-3.5 shrink-0",
-                tool ? "text-(--tool)" : "text-black/40 dark:text-white/40"
+                tool ? "text-(--tool)" : "text-black/60 dark:text-white/60"
               )}
             />
-            <span className="truncate text-black/60 dark:text-white/60">
+            <span
+              className="truncate text-black/60 dark:text-white/60"
+              title={text}
+            >
               {text}
             </span>
             {left !== undefined && tool?.limit !== undefined && (
-              <span className="flex shrink-0 items-center gap-1.5 text-black/40 tabular-nums dark:text-white/40">
+              <span className="flex shrink-0 items-center gap-1.5 text-black/60 tabular-nums dark:text-white/60">
                 <RunsLeft left={left} limit={tool.limit} />
                 {left} left
               </span>
@@ -1040,6 +1052,7 @@ export default function AI_Input_Search({
   defaultModel = "Sonnet 5.6",
   onSearch,
   className,
+  ...props
 }: AIInputSearchProps) {
   const [value, setValue] = useState("");
   const [toolId, setToolId] = useState<string | null>(defaultTool);
@@ -1170,7 +1183,7 @@ export default function AI_Input_Search({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn("mx-auto w-full max-w-lg py-4", className)}>
+      <div {...props} className={cn("mx-auto w-full max-w-lg py-4", className)}>
         {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents lint/a11y/noNoninteractiveElementInteractions: pointer-only shortcut; the textarea and buttons inside are keyboard reachable */}
         <div
           className="relative w-full cursor-text rounded-[22px] bg-black/[0.04] p-1 text-left dark:bg-white/[0.04]"

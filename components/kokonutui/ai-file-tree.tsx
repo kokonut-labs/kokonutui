@@ -19,7 +19,7 @@ import {
   FolderOpen,
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export type FileChangeStatus = "added" | "modified" | "deleted" | "renamed";
@@ -34,7 +34,8 @@ export interface ChangedFile {
   writing?: boolean;
 }
 
-export interface AIFileTreeProps {
+export interface AIFileTreeProps
+  extends Omit<ComponentProps<"div">, "children" | "onSelect"> {
   /** The files the agent changed. A demo run plays when omitted. */
   files?: ChangedFile[];
   /** The selected file's path. */
@@ -227,8 +228,8 @@ const totals = (
 };
 
 const BADGE: Record<FileChangeStatus, { letter: string; className: string }> = {
-  added: { letter: "A", className: "text-emerald-600 dark:text-emerald-400" },
-  modified: { letter: "M", className: "text-sky-600 dark:text-sky-400" },
+  added: { letter: "A", className: "text-emerald-700 dark:text-emerald-400" },
+  modified: { letter: "M", className: "text-sky-700 dark:text-sky-400" },
   deleted: { letter: "D", className: "text-rose-600 dark:text-rose-400" },
   renamed: { letter: "R", className: "text-violet-600 dark:text-violet-400" },
 };
@@ -248,7 +249,7 @@ function iconOf(name: string) {
   if (ext === "css") {
     return { Icon: FileCode2, tint: "text-fuchsia-500 dark:text-fuchsia-400" };
   }
-  return { Icon: FileText, tint: "text-zinc-400 dark:text-zinc-500" };
+  return { Icon: FileText, tint: "text-zinc-500 dark:text-zinc-400" };
 }
 
 /** ↑ and ↓ move between rows while focus is inside the tree. */
@@ -282,6 +283,7 @@ export default function AIFileTree({
   selected: selectedProp,
   onSelect,
   className,
+  ...props
 }: AIFileTreeProps) {
   const isDemo = filesProp === undefined;
   const demo = useDemo(isDemo);
@@ -305,23 +307,24 @@ export default function AIFileTree({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state={writing ? "writing" : "done"}
+        {...props}
         className={cn(
           "w-full max-w-sm rounded-[22px] bg-zinc-950/[0.035] p-1 ring-1 ring-black/[0.03] dark:bg-white/[0.035] dark:ring-white/[0.04]",
           className
         )}
-        data-state={writing ? "writing" : "done"}
       >
         <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)] dark:ring-white/[0.08]">
           <div className="relative flex h-11 items-center gap-2 px-3.5">
             <span className="font-medium text-[13.5px] text-zinc-900 dark:text-zinc-100">
               Changed files
             </span>
-            <span className="text-[12.5px] text-zinc-400 tabular-nums dark:text-zinc-500">
+            <span className="text-[12.5px] text-zinc-500 tabular-nums dark:text-zinc-400">
               {files.length}
             </span>
             <span className="ml-auto flex gap-1.5 font-mono text-[11.5px] tabular-nums">
               {all.add > 0 ? (
-                <span className="text-emerald-600 dark:text-emerald-400">
+                <span className="text-emerald-700 dark:text-emerald-400">
                   +{all.add}
                 </span>
               ) : null}
@@ -354,7 +357,7 @@ export default function AIFileTree({
               selected={selected}
             />
           </ul>
-          <div className="flex h-9 items-center gap-3 border-black/[0.06] border-t px-3.5 text-[11.5px] text-zinc-400 dark:border-white/[0.06] dark:text-zinc-500">
+          <div className="flex h-9 items-center gap-3 border-black/[0.06] border-t px-3.5 text-[11.5px] text-zinc-500 dark:border-white/[0.06] dark:text-zinc-400">
             <span className="min-w-0 truncate">
               {writing ? (
                 <Shimmer>{`Writing ${writing.path.split("/").at(-1)}`}</Shimmer>
@@ -463,7 +466,9 @@ function Dir({
             className="size-3.5 shrink-0 fill-zinc-400/15 text-zinc-400 dark:fill-zinc-500/20 dark:text-zinc-500"
           />
         )}
-        <span className="min-w-0 truncate">{node.name}</span>
+        <span className="min-w-0 truncate" title={node.name}>
+          {node.name}
+        </span>
         {open ? null : <Counts add={sum.add} del={sum.del} />}
         {!open && sum.writing ? <WritingDot /> : null}
       </button>
@@ -541,6 +546,7 @@ function File({
             file.status === "deleted" &&
               "text-zinc-400 line-through decoration-zinc-300 dark:text-zinc-500 dark:decoration-zinc-600"
           )}
+          title={node.name}
         >
           {node.name}
         </span>
@@ -570,7 +576,7 @@ function Counts({ add, del }: { add: number; del: number }) {
     <span className="ml-auto flex shrink-0 items-center gap-2 pl-2">
       <span className="flex gap-1 font-mono text-[11px] tabular-nums">
         {add > 0 ? (
-          <span className="text-emerald-600 dark:text-emerald-400">+{add}</span>
+          <span className="text-emerald-700 dark:text-emerald-400">+{add}</span>
         ) : null}
         {del > 0 ? (
           <span className="text-rose-600 dark:text-rose-400">−{del}</span>

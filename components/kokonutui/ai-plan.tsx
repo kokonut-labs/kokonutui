@@ -12,7 +12,14 @@
 
 import { ChevronRight, X } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export type PlanStepStatus = "pending" | "running" | "done" | "error";
@@ -26,7 +33,8 @@ export interface PlanStep {
   status: PlanStepStatus;
 }
 
-export interface AIPlanProps {
+export interface AIPlanProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** What the plan is for, e.g. "Launch the spring sale". */
   title?: string;
   /** The steps, in order. A demo plays when omitted. */
@@ -128,6 +136,7 @@ export default function AIPlan({
   steps: stepsProp,
   drafting: draftingProp = false,
   className,
+  ...props
 }: AIPlanProps) {
   const listId = useId();
   const isDemo = stepsProp === undefined;
@@ -145,12 +154,19 @@ export default function AIPlan({
   const reach = current >= 0 ? current : done - 1;
 
   const [open, setOpen] = useState(true);
+  // Once you fold or open it yourself, finishing leaves it that way.
+  const touched = useRef(false);
   useEffect(() => {
     if (!finished) {
+      touched.current = false;
       setOpen(true);
       return;
     }
-    const fold = setTimeout(() => setOpen(false), 1200);
+    const fold = setTimeout(() => {
+      if (!touched.current) {
+        setOpen(false);
+      }
+    }, 1200);
     return () => clearTimeout(fold);
   }, [finished]);
 
@@ -165,7 +181,7 @@ export default function AIPlan({
   if (drafting) {
     status = "Writing the plan";
   } else if (finished) {
-    status = `Done · ${steps.length} steps`;
+    status = `Done · ${steps.length} ${steps.length === 1 ? "step" : "steps"}`;
   } else if (failed) {
     status = "Stopped";
   }
@@ -173,23 +189,26 @@ export default function AIPlan({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state={state}
+        {...props}
         className={cn(
           "w-full max-w-md rounded-[22px] bg-zinc-950/[0.035] p-1 ring-1 ring-black/[0.03] dark:bg-white/[0.035] dark:ring-white/[0.04]",
           className
         )}
-        data-state={state}
       >
         <div className="rounded-[18px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)] dark:ring-white/[0.08]">
           <button
             aria-controls={listId}
             aria-expanded={open}
             className="flex w-full items-end gap-3 rounded-[18px] px-4 pt-3.5 pb-3 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-orange-500/40"
-            disabled={!finished}
-            onClick={() => setOpen((o) => !o)}
+            onClick={() => {
+              touched.current = true;
+              setOpen((o) => !o);
+            }}
             type="button"
           >
             <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1.5 text-[11.5px] text-zinc-400 dark:text-zinc-500">
+              <span className="flex items-center gap-1.5 text-[11.5px] text-zinc-500 dark:text-zinc-400">
                 <svg
                   aria-hidden="true"
                   className="size-3 text-orange-500 dark:text-orange-400"
@@ -214,7 +233,10 @@ export default function AIPlan({
                 </svg>
                 Plan
               </span>
-              <span className="block truncate font-medium text-[14px] text-zinc-900 dark:text-zinc-100">
+              <span
+                className="block truncate font-medium text-[14px] text-zinc-900 dark:text-zinc-100"
+                title={shownTitle}
+              >
                 {shownTitle}
               </span>
             </span>
@@ -248,15 +270,13 @@ export default function AIPlan({
                   {drafting ? <Shimmer>{status}</Shimmer> : status}
                 </motion.span>
               </AnimatePresence>
-              {finished ? (
-                <ChevronRight
-                  aria-hidden="true"
-                  className={cn(
-                    "size-3.5 text-zinc-400 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
-                    open && "rotate-90"
-                  )}
-                />
-              ) : null}
+              <ChevronRight
+                aria-hidden="true"
+                className={cn(
+                  "size-3.5 text-zinc-400 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                  open && "rotate-90"
+                )}
+              />
             </span>
           </button>
 
@@ -434,12 +454,12 @@ function Live({
     );
   } else if (finished) {
     key = "done";
-    text = `All ${steps.length} steps done`;
+    text = steps.length === 1 ? "Step done" : `All ${steps.length} steps done`;
   } else if (running) {
     key = `run-${running.id}`;
     text = (
       <>
-        <span className="font-mono text-[11px] text-orange-600 tabular-nums dark:text-orange-400">
+        <span className="font-mono text-[11px] text-orange-700 tabular-nums dark:text-orange-400">
           {at + 1}
         </span>
         <Shimmer>{running.detail ?? running.title}</Shimmer>
@@ -569,7 +589,7 @@ function Row({
       <div className="min-w-0 flex-1 pt-[9px] pb-2">
         <p
           className={cn(
-            "text-[13.5px] leading-5 transition-colors duration-300",
+            "break-words text-[13.5px] leading-5 transition-colors duration-300",
             step.status === "pending" && "text-zinc-500 dark:text-zinc-400",
             running && "font-medium text-zinc-900 dark:text-zinc-50",
             step.status === "done" && "text-zinc-700 dark:text-zinc-300",
@@ -601,8 +621,8 @@ function Node({ status, index }: { status: PlanStepStatus; index: number }) {
           shell,
           "bg-white font-medium text-[11px] tabular-nums dark:bg-zinc-900",
           status === "running"
-            ? "text-orange-600 shadow-[0_0_0_4px_rgb(249_115_22/0.1)] ring-1 ring-orange-500/30 dark:text-orange-300 dark:shadow-[0_0_0_4px_rgb(251_146_60/0.12),0_0_16px_rgb(251_146_60/0.25)]"
-            : "text-zinc-400 outline-dashed outline-1 outline-zinc-300 -outline-offset-1 dark:text-zinc-500 dark:outline-zinc-600",
+            ? "text-orange-700 shadow-[0_0_0_4px_rgb(249_115_22/0.1)] ring-1 ring-orange-500/30 dark:text-orange-300 dark:shadow-[0_0_0_4px_rgb(251_146_60/0.12),0_0_16px_rgb(251_146_60/0.25)]"
+            : "text-zinc-500 outline-dashed outline-1 outline-zinc-300 -outline-offset-1 dark:text-zinc-400 dark:outline-zinc-600",
           status === "done" || status === "error" ? "opacity-0" : "opacity-100"
         )}
       >

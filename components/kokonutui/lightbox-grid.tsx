@@ -20,6 +20,7 @@ import {
 } from "motion/react";
 import Image from "next/image";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -41,7 +42,8 @@ export interface LightboxImage {
   caption?: string;
 }
 
-export interface LightboxGridProps {
+export interface LightboxGridProps
+  extends Omit<ComponentProps<"div">, "children"> {
   images?: LightboxImage[];
   className?: string;
 }
@@ -512,6 +514,7 @@ function Viewer({
 export default function LightboxGrid({
   images = DEFAULT_IMAGES,
   className,
+  ...props
 }: LightboxGridProps) {
   const [active, setActive] = useState<number | null>(null);
   const [rect, setRect] = useState<Rect | null>(null);
@@ -680,7 +683,7 @@ export default function LightboxGrid({
   }, [active, images]);
 
   return (
-    <div className={cn("w-full max-w-xl", className)}>
+    <div {...props} className={cn("w-full max-w-xl", className)}>
       <ul className="grid grid-cols-3 gap-2">
         {images.map((image, index) => (
           <li

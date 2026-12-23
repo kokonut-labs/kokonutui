@@ -11,11 +11,13 @@
  */
 
 import {
+  type ComponentProps,
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
   useEffect,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -42,7 +44,11 @@ export interface PatchTarget {
 /** Source id to target id. A source with no cable plugged in is left out. */
 export type Patches = Record<string, string>;
 
-export interface PatchCableProps {
+export interface PatchCableProps
+  extends Omit<
+    ComponentProps<"div">,
+    "children" | "onPointerMove" | "defaultValue" | "onChange"
+  > {
   sources?: PatchSource[];
   targets?: PatchTarget[];
   defaultValue?: Patches;
@@ -513,6 +519,8 @@ export default function PatchCable({
   defaultValue = DEFAULT_PATCHES,
   onChange,
   className,
+  ref,
+  ...props
 }: PatchCableProps) {
   const [patches, setPatches] = useState<Patches>(defaultValue);
   const [aim, setAim] = useState<{ source: string; target: string } | null>(
@@ -521,6 +529,7 @@ export default function PatchCable({
   const [held, setHeld] = useState<string | null>(null);
   const [said, setSaid] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const boardRef = useRef<Board | null>(null);
   const handRef = useRef<Vec>({ x: 0, y: 0 });
   const sourceIds = sources.map((source) => source.id).join("\n");
@@ -637,6 +646,7 @@ export default function PatchCable({
 
   return (
     <div
+      {...props}
       className={cn(
         "relative w-full max-w-xl select-none rounded-[28px] border border-zinc-200 bg-zinc-50 p-3 pb-6 sm:p-4 sm:pb-6 dark:border-zinc-800 dark:bg-zinc-900",
         className
@@ -806,11 +816,14 @@ function Module({
         <span className="flex size-4 shrink-0 items-center justify-center [&_svg]:size-4">
           {icon}
         </span>
-        <span className="truncate">{name}</span>
+        <span className="truncate" title={name}>
+          {name}
+        </span>
       </span>
       <span
         className="truncate text-xs text-zinc-600 starting:opacity-0 transition-opacity duration-200 dark:text-zinc-400"
         key={detail}
+        title={detail}
       >
         {detail}
       </span>

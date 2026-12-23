@@ -185,7 +185,7 @@ function initialsOf(account: Account) {
   return account.name
     .split(WHITESPACE)
     .slice(0, 2)
-    .map((part) => part[0] ?? "")
+    .map((part) => [...part][0] ?? "")
     .join("")
     .toUpperCase();
 }
@@ -348,6 +348,7 @@ function Identity({
           )}
           key={shared ? "name-shared" : "name-static"}
           layoutId={shared ? `${uid}-name` : undefined}
+          title={account.name}
           transition={transition}
         >
           {account.name}
@@ -359,6 +360,7 @@ function Identity({
           )}
           key={shared ? "email-shared" : "email-static"}
           layoutId={shared ? `${uid}-email` : undefined}
+          title={account.email}
           transition={transition}
         >
           {account.email}
@@ -592,10 +594,10 @@ function LinkItem({
 }) {
   const inner = (
     <>
-      <span className="text-zinc-400 dark:text-zinc-500">{item.icon}</span>
+      <span className="text-zinc-500 dark:text-zinc-400">{item.icon}</span>
       <span className="flex-1">{item.label}</span>
       {item.value ? (
-        <span className="text-xs text-zinc-400 dark:text-zinc-500">
+        <span className="text-xs text-zinc-500 dark:text-zinc-400">
           {item.value}
         </span>
       ) : null}
@@ -993,7 +995,7 @@ export default function ProfileDropdown({
                   />
                   {account.plan ? (
                     <motion.span
-                      className="shrink-0 pt-0.5 text-xs text-zinc-400 dark:text-zinc-500"
+                      className="shrink-0 pt-0.5 text-xs text-zinc-500 dark:text-zinc-400"
                       style={{ opacity: bodyOpacity }}
                     >
                       {account.plan}
@@ -1119,10 +1121,16 @@ export default function ProfileDropdown({
                           tone={index}
                         />
                         <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="truncate text-zinc-900 dark:text-zinc-100">
+                          <span
+                            className="truncate text-zinc-900 dark:text-zinc-100"
+                            title={entry.name}
+                          >
                             {entry.name}
                           </span>
-                          <span className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+                          <span
+                            className="truncate text-xs text-zinc-500 dark:text-zinc-400"
+                            title={entry.email}
+                          >
                             {entry.email}
                           </span>
                         </span>
@@ -1142,7 +1150,7 @@ export default function ProfileDropdown({
                     tabIndex={-1}
                     type="button"
                   >
-                    <span className="grid size-7 place-items-center rounded-full border border-zinc-300 border-dashed text-zinc-400 dark:border-zinc-700 dark:text-zinc-500">
+                    <span className="grid size-7 place-items-center rounded-full border border-zinc-300 border-dashed text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
                       <Plus className="size-3.5" />
                     </span>
                     Add account

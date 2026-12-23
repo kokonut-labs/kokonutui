@@ -12,10 +12,17 @@
 
 import { Check } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type KeyboardEvent, useId, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type KeyboardEvent,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
-export interface HelpfulRatingProps {
+export interface HelpfulRatingProps
+  extends Omit<ComponentProps<"div">, "children" | "onSubmit"> {
   question?: string;
   onSubmit?: (feedback: {
     rating: number;
@@ -61,6 +68,7 @@ export default function HelpfulRating({
   question = "Was this page helpful?",
   onSubmit,
   className,
+  ...props
 }: HelpfulRatingProps) {
   const uid = useId();
   const [rating, setRating] = useState<number | null>(null);
@@ -116,6 +124,7 @@ export default function HelpfulRating({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        {...props}
         className={cn(
           "w-full max-w-sm overflow-hidden rounded-[24px] border border-zinc-200 bg-white p-5 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
           className
@@ -267,7 +276,7 @@ export default function HelpfulRating({
                     </motion.div>
                     <textarea
                       aria-label="Anything else?"
-                      className="mt-1 block h-20 w-full resize-none rounded-xl bg-zinc-100 px-3 py-2 text-[16px] outline-hidden placeholder:text-zinc-400 focus-visible:ring-2 focus-visible:ring-zinc-400/50 sm:text-[14px] dark:bg-zinc-900 dark:placeholder:text-zinc-500"
+                      className="mt-1 block h-20 w-full resize-none rounded-xl bg-zinc-100 px-3 py-2 text-[14px] outline-hidden placeholder:text-zinc-400 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:bg-zinc-900 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:text-base"
                       onChange={(event) => setNote(event.target.value)}
                       placeholder="Anything else? (optional)"
                       value={note}

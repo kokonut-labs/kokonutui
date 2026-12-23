@@ -13,10 +13,12 @@
 import { Check, Copy } from "lucide-react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
@@ -44,7 +46,8 @@ export interface Translation {
   note?: string;
 }
 
-export interface AITranslateProps {
+export interface AITranslateProps
+  extends Omit<ComponentProps<"div">, "children" | "defaultValue"> {
   /** The sentence, cut into the parts that translate together. */
   source?: string[];
   translations?: Translation[];
@@ -152,8 +155,11 @@ export default function AITranslate({
   defaultValue,
   onValueChange,
   className,
+  ref,
+  ...props
 }: AITranslateProps) {
   const root = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => root.current as HTMLDivElement, []);
   const [picked, setPicked] = useState(defaultValue ?? translations[0]?.id);
   const current =
     translations.find((t) => t.id === (value ?? picked)) ?? translations[0];
@@ -193,6 +199,7 @@ export default function AITranslate({
 
   return (
     <div
+      {...props}
       className={cn(
         "flex w-full max-w-lg flex-col rounded-[26px] bg-white text-zinc-900 ring-1 ring-black/[0.07] dark:bg-zinc-900 dark:text-zinc-100 dark:ring-white/[0.08]",
         "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_16px_40px_-20px_rgb(0_0_0/0.2)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]",

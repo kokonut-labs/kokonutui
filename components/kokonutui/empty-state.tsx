@@ -17,7 +17,7 @@ import {
   MotionConfig,
   motion,
 } from "motion/react";
-import { useEffect, useId, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export interface EmptyProject {
@@ -26,7 +26,8 @@ export interface EmptyProject {
   from: "new" | "github";
 }
 
-export interface EmptyStateProps {
+export interface EmptyStateProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   title?: string;
   description?: string;
   onCreate?: (project: EmptyProject) => void;
@@ -43,6 +44,7 @@ export default function EmptyState({
   description = "A project keeps your pages, assets and deploys in one place.",
   onCreate,
   className,
+  ...props
 }: EmptyStateProps) {
   const uid = useId();
   const [projects, setProjects] = useState<EmptyProject[]>([]);
@@ -88,6 +90,7 @@ export default function EmptyState({
     <MotionConfig reducedMotion="user">
       <LayoutGroup id={uid}>
         <div
+          {...props}
           className={cn(
             "flex min-h-[380px] w-full max-w-md flex-col overflow-hidden rounded-[24px] border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
             className
@@ -96,7 +99,7 @@ export default function EmptyState({
           <div className="flex h-14 items-center justify-between border-zinc-200 border-b px-4 dark:border-zinc-800">
             <span className="flex items-center gap-1.5 font-medium text-[14px]">
               Projects
-              <span className="text-zinc-400 tabular-nums dark:text-zinc-500">
+              <span className="text-zinc-500 tabular-nums dark:text-zinc-400">
                 <Roll value={projects.length} />
               </span>
             </span>
@@ -316,7 +319,7 @@ function Row({
             <FolderGit2 aria-hidden="true" className="size-4" />
           ) : (
             <span className="font-semibold text-[14px]">
-              {project.name.charAt(0).toUpperCase()}
+              {[...project.name][0]?.toUpperCase()}
             </span>
           )}
         </motion.span>
@@ -324,7 +327,7 @@ function Row({
           {editing ? (
             <input
               aria-label="Project name"
-              className="w-full rounded-md bg-transparent font-medium text-[16px] outline-hidden ring-1 ring-zinc-300 ring-offset-2 ring-offset-white sm:text-[14px] dark:ring-zinc-700 dark:ring-offset-zinc-950"
+              className="w-full rounded-md bg-transparent font-medium text-[14px] outline-hidden ring-1 ring-zinc-300 ring-offset-2 ring-offset-white dark:ring-zinc-700 dark:ring-offset-zinc-950 [@media(pointer:coarse)]:text-base"
               defaultValue={project.name}
               onBlur={(event) => onRename(event.currentTarget.value)}
               onKeyDown={(event) => {
@@ -335,7 +338,10 @@ function Row({
               ref={inputRef}
             />
           ) : (
-            <span className="block truncate font-medium text-[14px]">
+            <span
+              className="block truncate font-medium text-[14px]"
+              title={project.name}
+            >
               {project.name}
             </span>
           )}
@@ -347,6 +353,7 @@ function Row({
                 exit={{ opacity: 0, y: -4, filter: "blur(2px)" }}
                 initial={{ opacity: 0, y: 4, filter: "blur(2px)" }}
                 key={meta}
+                title={meta}
                 transition={{ duration: 0.2, ease: EASE_OUT }}
               >
                 {meta}
@@ -357,7 +364,7 @@ function Row({
       </motion.span>
       <button
         aria-label={`Delete ${project.name}`}
-        className="flex size-8 shrink-0 items-center justify-center rounded-full text-zinc-400 outline-hidden transition-[opacity,color] duration-150 hover:text-rose-500 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-zinc-400/50 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+        className="flex size-8 shrink-0 items-center justify-center rounded-full text-zinc-500 outline-hidden transition-[opacity,color] duration-150 hover:text-rose-500 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-400 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
         disabled={importing}
         onClick={onDelete}
         type="button"

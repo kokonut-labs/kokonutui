@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
   useCallback,
@@ -44,7 +45,7 @@ export type ChatStatus = "ready" | "submitted" | "streaming" | "error";
 
 export type Feedback = "up" | "down" | null;
 
-export interface AIChatProps {
+export interface AIChatProps extends Omit<ComponentProps<"div">, "children"> {
   /** The conversation, oldest first. A demo chat runs when omitted. */
   messages?: ChatMessage[];
   /** Where the latest reply is. Defaults to "ready". */
@@ -238,6 +239,7 @@ export default function AIChat({
   onFeedback,
   placeholder = "Ask anything",
   className,
+  ...props
 }: AIChatProps) {
   const isDemo = messagesProp === undefined;
   const demo = useDemoChat(isDemo);
@@ -310,11 +312,12 @@ export default function AIChat({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state={status}
+        {...props}
         className={cn(
           "relative flex h-[560px] w-full max-w-xl flex-col overflow-hidden",
           className
         )}
-        data-state={status}
       >
         <div className="relative flex min-h-0 flex-1 flex-col">
           <div
@@ -407,7 +410,7 @@ function UserBubble({ text, fresh }: { text: string; fresh: boolean }) {
   return (
     <motion.p
       animate={{ opacity: 1, transform: "translateY(0px)" }}
-      className="max-w-[85%] self-end whitespace-pre-wrap text-pretty rounded-[20px] rounded-br-md bg-gradient-to-b from-zinc-50 to-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug shadow-[inset_0_1px_0_rgb(255_255_255),0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.05] dark:from-zinc-800 dark:to-zinc-800/80 dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] dark:ring-white/[0.06]"
+      className="max-w-[85%] self-end whitespace-pre-wrap text-pretty break-words rounded-[20px] rounded-br-md bg-gradient-to-b from-zinc-50 to-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug shadow-[inset_0_1px_0_rgb(255_255_255),0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.05] dark:from-zinc-800 dark:to-zinc-800/80 dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] dark:ring-white/[0.06]"
       initial={fresh ? { opacity: 0, transform: "translateY(8px)" } : false}
       transition={{ duration: 0.25, ease: EASE_OUT }}
     >
@@ -480,7 +483,7 @@ function Reply({
 }) {
   return (
     <div className="group/reply flex flex-col gap-1.5">
-      <div className="text-pretty text-[15px] text-zinc-800 leading-7 dark:text-zinc-200">
+      <div className="text-pretty break-words text-[15px] text-zinc-800 leading-7 dark:text-zinc-200">
         <StreamedText streaming={streaming} text={message.text} />
       </div>
       <AnimatePresence initial={false}>
@@ -505,11 +508,11 @@ function Reply({
 }
 
 const iconButton = cn(
-  "group/tip relative flex size-7 items-center justify-center rounded-full text-zinc-400 outline-hidden",
+  "group/tip relative flex size-7 items-center justify-center rounded-full text-zinc-500 outline-hidden",
   "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
   "hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-indigo-500/40",
   "disabled:pointer-events-none disabled:opacity-40",
-  "dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+  "dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
 );
 
 /** A small label that shows after a beat when the pointer rests on a button. */
@@ -876,7 +879,7 @@ function Composer({
         >
           <textarea
             aria-label="Message"
-            className="min-h-8 flex-1 resize-none bg-transparent py-[5px] text-[16px] text-zinc-900 leading-[22px] caret-indigo-500 outline-hidden placeholder:text-zinc-400 sm:text-[14px] dark:text-zinc-100 dark:placeholder:text-zinc-500"
+            className="min-h-8 flex-1 resize-none bg-transparent py-[5px] text-[14px] text-zinc-900 leading-[22px] caret-indigo-500 outline-hidden placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:text-base"
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder={placeholder}
@@ -887,7 +890,7 @@ function Composer({
           <span
             aria-hidden="true"
             className={cn(
-              "mb-[7px] hidden h-[18px] items-center rounded-[5px] bg-zinc-50 px-1.5 font-sans text-[10.5px] text-zinc-400 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] transition-opacity duration-150 sm:flex dark:bg-white/[0.05] dark:text-zinc-500 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)] [@media(pointer:coarse)]:hidden",
+              "mb-[7px] hidden h-[18px] items-center rounded-[5px] bg-zinc-50 px-1.5 font-sans text-[10.5px] text-zinc-500 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] transition-opacity duration-150 sm:flex dark:bg-white/[0.05] dark:text-zinc-400 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)] [@media(pointer:coarse)]:hidden",
               canSend ? "opacity-100" : "opacity-0"
             )}
           >

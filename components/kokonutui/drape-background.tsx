@@ -10,10 +10,17 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { type ReactNode, useEffect, useRef } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from "react";
 import { cn } from "@/lib/utils";
 
-export interface DrapeBackgroundProps {
+export interface DrapeBackgroundProps
+  extends Omit<ComponentProps<"div">, "children"> {
   className?: string;
   /** Content shown over the curtain. Pass `null` for a bare background. */
   children?: ReactNode;
@@ -398,8 +405,11 @@ export default function DrapeBackground({
   wind = 1,
   pleat = 34,
   interactive = true,
+  ref,
+  ...props
 }: DrapeBackgroundProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const litRef = useRef<HTMLSpanElement>(null);
   const shadeRef = useRef<HTMLSpanElement>(null);
@@ -655,6 +665,7 @@ export default function DrapeBackground({
 
   return (
     <div
+      {...props}
       className={cn(
         "relative flex min-h-[560px] w-full touch-pan-y items-center justify-center overflow-hidden bg-zinc-100 text-zinc-900 data-[grabbing]:cursor-grabbing dark:bg-zinc-950 dark:text-zinc-100",
         className
@@ -681,7 +692,7 @@ function DefaultContent() {
       <h2 className="font-semibold text-4xl tracking-tight sm:text-5xl">
         Behind the curtain
       </h2>
-      <p className="max-w-sm text-base text-zinc-500 dark:text-zinc-400">
+      <p className="max-w-sm text-base text-zinc-600 dark:text-zinc-400">
         A pleated curtain in a light breeze. Sweep the cursor through it, or
         grab a fold and pull.
       </p>

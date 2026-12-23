@@ -17,10 +17,12 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  type ComponentProps,
   type RefObject,
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -42,7 +44,7 @@ export interface VisionObject {
 
 export type VisionStatus = "looking" | "answering" | "done";
 
-export interface AIVisionProps {
+export interface AIVisionProps extends Omit<ComponentProps<"div">, "children"> {
   src?: string;
   alt?: string;
   /** The photo's size in pixels, which the outlines are measured in. */
@@ -231,8 +233,11 @@ export default function AIVision({
   status: statusProp,
   onPick,
   className,
+  ref,
+  ...props
 }: AIVisionProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const uid = useId().replace(UNSAFE_ID, "");
   const reduceMotion = useReducedMotion();
   const pieces = useMemo(() => toPieces(reply, objects), [reply, objects]);
@@ -311,6 +316,7 @@ export default function AIVision({
 
   return (
     <div
+      {...props}
       className={cn(
         "relative flex w-full max-w-md flex-col gap-4 text-[15px] text-zinc-900 dark:text-zinc-100",
         className

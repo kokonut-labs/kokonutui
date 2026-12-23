@@ -20,6 +20,7 @@ import {
   useTransform,
 } from "motion/react";
 import {
+  type ComponentProps,
   type MouseEvent,
   type PointerEvent,
   useEffect,
@@ -46,7 +47,8 @@ const TAP_SLOP = 4;
 
 type Phase = "idle" | "dragging" | "confirming" | "done";
 
-export interface SlideToConfirmProps {
+export interface SlideToConfirmProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** What sliding does, e.g. "Slide to pay $48.00". */
   label?: string;
   /** Read out while `onConfirm` runs. */
@@ -86,6 +88,7 @@ export default function SlideToConfirm({
   resetAfter = 2600,
   disabled = false,
   className,
+  ...props
 }: SlideToConfirmProps) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [armed, setArmed] = useState(false);
@@ -285,8 +288,9 @@ export default function SlideToConfirm({
 
   return (
     <div
-      className={cn("relative w-full max-w-sm select-none", className)}
       data-phase={phase}
+      {...props}
+      className={cn("relative w-full max-w-sm select-none", className)}
     >
       <motion.div
         className={cn(
@@ -302,7 +306,7 @@ export default function SlideToConfirm({
             centers and reads as centered. */}
         <motion.span
           aria-hidden
-          className="absolute inset-0 flex items-center justify-center whitespace-nowrap pl-6 font-medium text-sm text-zinc-500 dark:text-zinc-400"
+          className="absolute inset-0 flex items-center justify-center whitespace-nowrap pl-6 font-medium text-sm text-zinc-600 dark:text-zinc-400"
           style={{ opacity: labelOpacity }}
         >
           {label}
@@ -382,7 +386,7 @@ export default function SlideToConfirm({
             <Check
               aria-hidden
               className={cn(
-                "absolute inset-0 size-5 text-emerald-600 transition-[opacity,scale,filter] duration-200 ease-out motion-reduce:transition-none dark:text-emerald-400",
+                "absolute inset-0 size-5 text-emerald-700 transition-[opacity,scale,filter] duration-200 ease-out motion-reduce:transition-none dark:text-emerald-400",
                 done ? "scale-100 opacity-100" : "scale-50 opacity-0 blur-[2px]"
               )}
               strokeWidth={2.5}

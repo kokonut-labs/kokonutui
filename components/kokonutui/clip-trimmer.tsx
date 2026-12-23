@@ -13,6 +13,7 @@
 import { Pause, Play } from "lucide-react";
 import Image from "next/image";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useEffect,
@@ -32,7 +33,8 @@ export interface ClipRange {
   end: number;
 }
 
-export interface ClipTrimmerProps {
+export interface ClipTrimmerProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /**
    * A wide image the demo pans across to stand in for footage. Swap the
    * preview and filmstrip for your own video and frame grabs.
@@ -68,6 +70,7 @@ export default function ClipTrimmer({
   minLength = 1,
   onRangeChange,
   className,
+  ...props
 }: ClipTrimmerProps) {
   const [range, setRange] = useState<ClipRange>(defaultRange);
   const [time, setTime] = useState(defaultRange.start);
@@ -259,6 +262,7 @@ export default function ClipTrimmer({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-lg select-none rounded-3xl border border-zinc-200 bg-white p-4 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         className
@@ -375,10 +379,10 @@ export default function ClipTrimmer({
                 aria-valuenow={Math.round(range[part] * 10) / 10}
                 aria-valuetext={`${range[part].toFixed(1)} seconds`}
                 className={cn(
-                  "group absolute -inset-y-[3px] flex w-4 cursor-ew-resize items-center justify-center bg-orange-600 outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950",
+                  "group absolute -inset-y-[3px] flex w-4 cursor-ew-resize items-center justify-center bg-orange-600 outline-none after:absolute after:inset-y-0 after:content-[''] focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950",
                   part === "start"
-                    ? "-left-4 rounded-l-lg"
-                    : "-right-4 rounded-r-lg"
+                    ? "-left-4 rounded-l-lg after:right-0 after:-left-3"
+                    : "-right-4 rounded-r-lg after:-right-3 after:left-0"
                 )}
                 data-part={part}
                 key={part}
@@ -429,7 +433,7 @@ export default function ClipTrimmer({
                     "mt-0.5 text-[10px] tabular-nums transition-colors duration-150 ease-out",
                     snapped === s
                       ? "text-orange-700 dark:text-orange-400"
-                      : "text-zinc-400 dark:text-zinc-500"
+                      : "text-zinc-500 dark:text-zinc-400"
                   )}
                 >
                   {s}s

@@ -26,7 +26,14 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { useAutoResizeTextarea } from "@/hooks/use-auto-resize-textarea";
 import { cn } from "@/lib/utils";
@@ -56,7 +63,8 @@ export interface PromptModel {
   defaultEffort?: string;
 }
 
-interface AIPromptProps {
+interface AIPromptProps
+  extends Omit<ComponentProps<"div">, "children" | "onSubmit"> {
   models?: PromptModel[];
   /** Name of the model selected at first. */
   defaultModel?: string;
@@ -276,10 +284,13 @@ function AttachmentChip({
       <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-black/5 text-black/50 dark:bg-white/10 dark:text-white/60">
         {previewUrl ? (
           // biome-ignore lint/performance/noImgElement: object URL preview, nothing to optimise
+          // biome-ignore lint/a11y/noNoninteractiveElementInteractions: onError is not an interaction
           <img
             alt=""
             className="size-full object-cover"
             height={36}
+            // Some photos can't be drawn here, such as HEIC in Chrome.
+            onError={() => setPreviewUrl(null)}
             src={previewUrl}
             width={36}
           />
@@ -288,7 +299,10 @@ function AttachmentChip({
         )}
       </span>
       <span className="min-w-0 flex-1 leading-tight">
-        <span className="block truncate text-black text-xs dark:text-white">
+        <span
+          className="block truncate text-black text-xs dark:text-white"
+          title={file.name}
+        >
           {file.name}
         </span>
         <span className="block text-[10px] text-black/50 tabular-nums dark:text-white/50">
@@ -297,7 +311,7 @@ function AttachmentChip({
       </span>
       <button
         aria-label={`Remove ${file.name}`}
-        className="flex size-6 shrink-0 items-center justify-center rounded-full text-black/40 transition-colors duration-150 hover:bg-black/5 hover:text-black focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-blue-500 dark:text-white/40 dark:hover:bg-white/10 dark:hover:text-white"
+        className="flex size-6 shrink-0 items-center justify-center rounded-full text-black/60 transition-colors duration-150 hover:bg-black/5 hover:text-black focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-blue-500 dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white"
         onClick={onRemove}
         type="button"
       >
@@ -383,14 +397,17 @@ function CommandMenu({
               <MatchedLabel label={command.label} query={query ?? ""} />
             </span>
             {command.description && (
-              <span className="min-w-0 truncate text-black/40 text-xs dark:text-white/40">
+              <span
+                className="min-w-0 truncate text-black/60 text-xs dark:text-white/60"
+                title={command.description}
+              >
                 {command.description}
               </span>
             )}
           </div>
         ))}
       </div>
-      <div className="mt-1 flex items-center gap-3 border-black/5 border-t px-2 pt-1.5 pb-1 text-[11px] text-black/40 dark:border-white/5 dark:text-white/40">
+      <div className="mt-1 flex items-center gap-3 border-black/5 border-t px-2 pt-1.5 pb-1 text-[11px] text-black/60 dark:border-white/5 dark:text-white/60">
         <span className="flex items-center gap-1">
           <Kbd>↑</Kbd>
           <Kbd>↓</Kbd>
@@ -520,7 +537,10 @@ function PromoHeader({
       <span className="flex size-3.5 shrink-0 items-center justify-center text-black dark:text-white [&_svg]:size-3.5">
         {getModelIcon(model)}
       </span>
-      <p className="min-w-0 flex-1 truncate text-black/60 dark:text-white/60">
+      <p
+        className="min-w-0 flex-1 truncate text-black/60 dark:text-white/60"
+        title={text}
+      >
         {text}
       </p>
       {action && canSwitch && (
@@ -530,7 +550,7 @@ function PromoHeader({
             "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
             "focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-blue-500",
             inUse
-              ? "text-black/40 dark:text-white/40"
+              ? "text-black/60 dark:text-white/60"
               : "text-black hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
           )}
           disabled={inUse}
@@ -597,7 +617,7 @@ const menuItem =
   "relative flex cursor-default select-none items-center rounded-sm text-sm outline-none transition-colors data-disabled:pointer-events-none data-highlighted:bg-zinc-100 data-highlighted:text-zinc-900 data-disabled:opacity-50 dark:data-highlighted:bg-zinc-800 dark:data-highlighted:text-zinc-50";
 
 const menuLabel =
-  "px-2 pt-1.5 pb-1 text-[11px] text-black/40 dark:text-white/40";
+  "px-2 pt-1.5 pb-1 text-[11px] text-black/60 dark:text-white/60";
 
 function ModelMenu({
   models,
@@ -660,7 +680,10 @@ function ModelMenu({
                       {model.name}
                     </span>
                     {model.description && (
-                      <span className="block truncate text-[11px] text-black/45 dark:text-white/45">
+                      <span
+                        className="block truncate text-[11px] text-black/60 dark:text-white/60"
+                        title={model.description}
+                      >
                         {model.description}
                       </span>
                     )}
@@ -734,7 +757,7 @@ function EffortMenu({
                         {effort}
                       </span>
                       {EFFORT_HINTS[effort] && (
-                        <span className="block truncate text-[11px] text-black/45 dark:text-white/45">
+                        <span className="block truncate text-[11px] text-black/60 dark:text-white/60">
                           {EFFORT_HINTS[effort]}
                         </span>
                       )}
@@ -769,6 +792,7 @@ export default function AI_Prompt({
   onAttach,
   commands = DEFAULT_COMMANDS,
   className,
+  ...props
 }: AIPromptProps) {
   const [value, setValue] = useState("");
   const [command, setCommand] = useState<PromptCommand | null>(null);
@@ -960,7 +984,7 @@ export default function AI_Prompt({
   const hasTray = attachments.length > 0 || command !== null;
 
   return (
-    <div className={cn("w-full max-w-lg py-4", className)}>
+    <div {...props} className={cn("w-full max-w-lg py-4", className)}>
       <div className="rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/[0.04]">
         {headerText && (
           <PromoHeader

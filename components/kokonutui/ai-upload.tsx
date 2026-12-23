@@ -12,7 +12,13 @@
 
 import { Check, Film, ImageIcon, LoaderCircle, X } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type DragEvent, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type DragEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 /** Where a file is: going up, ready to use, or refused. */
@@ -34,7 +40,7 @@ export interface UploadItem {
   error?: string;
 }
 
-export interface AIUploadProps {
+export interface AIUploadProps extends Omit<ComponentProps<"div">, "children"> {
   /** What the assistant says above the card. */
   message?: string;
   /** Images allowed in one post. A video always goes alone. */
@@ -111,7 +117,7 @@ function refuse(
     return "A video goes on its own. Remove the photos first.";
   }
   if (items.length >= maxFiles) {
-    return `Up to ${maxFiles} photos per post.`;
+    return `Up to ${maxFiles} ${maxFiles === 1 ? "photo" : "photos"} per post.`;
   }
   return null;
 }
@@ -238,6 +244,7 @@ export default function AIUpload({
   upload,
   onUse,
   className,
+  ...props
 }: AIUploadProps) {
   const isDemo = upload === undefined;
   const uploads = useUploads(upload, maxFiles, isDemo);
@@ -259,7 +266,10 @@ export default function AIUpload({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn("flex w-full max-w-md flex-col gap-4", className)}>
+      <div
+        {...props}
+        className={cn("flex w-full max-w-md flex-col gap-4", className)}
+      >
         {shownMessage ? (
           <p className="text-pretty text-[15px] text-zinc-800 leading-7 dark:text-zinc-200">
             {shownMessage}
@@ -267,7 +277,7 @@ export default function AIUpload({
         ) : null}
 
         <div className="rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/[0.06]">
-          <div className="flex h-8 items-center justify-between gap-3 px-3 text-[12px] text-zinc-500 dark:text-zinc-400">
+          <div className="flex h-8 items-center justify-between gap-3 px-3 text-[12px] text-zinc-600 dark:text-zinc-400">
             <span className="font-medium text-zinc-700 dark:text-zinc-300">
               Media
             </span>
@@ -320,7 +330,7 @@ export default function AIUpload({
                   : "Nothing is posted until you confirm in the chat."}
               </p>
               <button
-                className="h-8 shrink-0 rounded-full bg-blue-600 px-3.5 font-medium text-[12.5px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(29_78_216/0.35)] outline-hidden transition-[background-color,opacity] duration-150 hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 active:bg-blue-800 disabled:pointer-events-none disabled:opacity-50 dark:bg-blue-500 dark:active:bg-blue-700 dark:focus-visible:ring-offset-zinc-900 dark:hover:bg-blue-600"
+                className="h-8 shrink-0 rounded-full bg-blue-600 px-3.5 font-medium text-[12.5px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(29_78_216/0.35)] outline-hidden transition-[background-color,opacity] duration-150 hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 active:bg-blue-800 disabled:pointer-events-none disabled:opacity-50 dark:bg-blue-600 dark:active:bg-blue-800 dark:focus-visible:ring-offset-zinc-900 dark:hover:bg-blue-700"
                 disabled={sent || isUploading || urls.length === 0}
                 onClick={use}
                 type="button"
@@ -393,7 +403,7 @@ function DropZone({
         or click to choose
       </span>
       <span className="text-[12px] text-zinc-500 dark:text-zinc-400">
-        Up to {maxFiles} images, or 1 video
+        Up to {maxFiles} {maxFiles === 1 ? "image" : "images"}, or 1 video
       </span>
       <input
         accept="image/*,video/*"
@@ -421,6 +431,8 @@ function UploadRow({
   onRemove: () => void;
 }) {
   const Kind = item.isVideo ? Film : ImageIcon;
+  // Some photos can't be drawn here, such as HEIC in Chrome: show the icon.
+  const [unreadable, setUnreadable] = useState(false);
   return (
     <motion.li
       animate={{ opacity: 1, height: "auto" }}
@@ -430,14 +442,16 @@ function UploadRow({
       transition={{ duration: 0.22, ease: EASE_OUT }}
     >
       <div className="flex items-center gap-3 py-1.5">
-        <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-zinc-100 text-zinc-400 ring-1 ring-black/[0.06] dark:bg-zinc-800 dark:text-zinc-500 dark:ring-white/[0.08]">
-          {item.preview ? (
+        <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-zinc-100 text-zinc-600 ring-1 ring-black/[0.06] dark:bg-zinc-800 dark:text-zinc-400 dark:ring-white/[0.08]">
+          {item.preview && !unreadable ? (
             // biome-ignore lint/performance/noImgElement: a local blob preview, no image host to optimize.
+            // biome-ignore lint/a11y/noNoninteractiveElementInteractions: onError is not an interaction
             <img
               alt=""
               className="size-full object-cover"
               draggable={false}
               height={36}
+              onError={() => setUnreadable(true)}
               src={item.preview}
               width={36}
             />
@@ -446,7 +460,10 @@ function UploadRow({
           )}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-medium text-[13px] text-zinc-900 leading-5 dark:text-zinc-100">
+          <span
+            className="block truncate font-medium text-[13px] text-zinc-900 leading-5 dark:text-zinc-100"
+            title={item.name}
+          >
             {item.name}
           </span>
           <span className="relative mt-1 block h-[3px] overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
@@ -467,7 +484,7 @@ function UploadRow({
         {canRemove && item.status !== "uploading" ? (
           <button
             aria-label={`Remove ${item.name}`}
-            className="flex size-6 shrink-0 items-center justify-center rounded-md text-zinc-400 outline-hidden transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            className="relative flex size-6 shrink-0 items-center justify-center rounded-md text-zinc-500 outline-hidden transition-colors duration-150 after:absolute after:-inset-2 after:content-[''] hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
             onClick={onRemove}
             type="button"
           >
@@ -505,7 +522,7 @@ function RowStatus({ item }: { item: UploadItem }) {
     <>
       <Check
         aria-hidden="true"
-        className="size-3 text-emerald-600 dark:text-emerald-400"
+        className="size-3 text-emerald-700 dark:text-emerald-400"
         strokeWidth={2.5}
       />
       {formatSize(item.size)}

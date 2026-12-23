@@ -21,6 +21,7 @@ import {
   type Variants,
 } from "motion/react";
 import {
+  type ComponentProps,
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
@@ -64,6 +65,25 @@ const DEFAULT_MEMBERS: TeamMember[] = [
   { id: "member-4", name: "Devon Marsh" },
 ];
 
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+}
+
 interface Seat extends TeamMember {
   isOpen: boolean;
 }
@@ -73,7 +93,7 @@ const getInitials = (name: string) =>
     .split(" ")
     .filter(Boolean)
     .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
+    .map((part) => ([...part][0] ?? "").toUpperCase())
     .join("");
 
 /** Stable hue per name, so the same person always gets the same tint. */
@@ -180,11 +200,29 @@ function RollingText({
   );
 }
 
-function SeatAvatar({ seat, index }: { seat: Seat; index: number }) {
-  const base =
-    "relative flex size-10 items-center justify-center overflow-hidden rounded-full ring-2 ring-white dark:ring-zinc-900";
+/** True once a photo has failed, so the caller can show something else. */
+function useBrokenPhoto(src: string | undefined) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [broken, setBroken] = useState<string>();
+  useEffect(() => {
+    // It failed before React was listening: ask again, so onError hears it.
+    const img = ref.current;
+    if (src && img?.complete && img.naturalWidth === 0) {
+      img.src = src;
+    }
+  }, [src]);
+  return {
+    broken: src !== undefined && broken === src,
+    photo: { ref, onError: () => setBroken(src) },
+  };
+}
 
-  if (seat.avatarUrl) {
+function SeatAvatar({ seat, index }: { seat: Seat; index: number }) {
+  const { broken, photo } = useBrokenPhoto(seat.avatarUrl);
+  const base =
+    "relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-white dark:ring-zinc-900";
+
+  if (seat.avatarUrl && !broken) {
     return (
       // biome-ignore lint/performance/noImgElement: plain <img> keeps the component framework-agnostic and works with any avatar host.
       <img
@@ -194,6 +232,7 @@ function SeatAvatar({ seat, index }: { seat: Seat; index: number }) {
         height={40}
         src={seat.avatarUrl}
         width={40}
+        {...photo}
       />
     );
   }
@@ -203,7 +242,7 @@ function SeatAvatar({ seat, index }: { seat: Seat; index: number }) {
       <span
         className={cn(
           base,
-          "bg-white font-medium text-[11px] text-zinc-400 tabular-nums outline-dashed outline-1 outline-zinc-300 -outline-offset-3 dark:bg-zinc-900 dark:text-zinc-500 dark:outline-zinc-700"
+          "bg-white font-medium text-[11px] text-zinc-500 tabular-nums outline-dashed outline-1 outline-zinc-300 -outline-offset-3 dark:bg-zinc-900 dark:text-zinc-400 dark:outline-zinc-700"
         )}
       >
         {index + 1}
@@ -232,22 +271,30 @@ function SeatAvatar({ seat, index }: { seat: Seat; index: number }) {
 const STEPPER_BUTTON_CLASS =
   "flex size-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200/80 bg-white text-zinc-500 transition-[color,background-color,border-color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-zinc-400/40 focus-visible:ring-offset-2 active:bg-zinc-100 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-zinc-200/80 aria-disabled:hover:bg-white aria-disabled:hover:text-zinc-500 dark:border-white/8 dark:bg-zinc-900 dark:text-zinc-400 dark:active:bg-zinc-800 dark:focus-visible:ring-zinc-500/40 dark:focus-visible:ring-offset-zinc-900 dark:hover:border-white/16 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100 dark:aria-disabled:hover:border-white/8 dark:aria-disabled:hover:bg-zinc-900 dark:aria-disabled:hover:text-zinc-400";
 
-interface TeamSelectorProps {
+interface TeamSelectorProps
+  extends Omit<
+    ComponentProps<"div">,
+    "children" | "defaultValue" | "onChange"
+  > {
   /** Known people. Seats beyond this list show as open, numbered slots. */
   members?: TeamMember[];
   defaultValue?: number;
-  /** Controlled seat count. Pair it with `onChange`. */
+  /** Controlled seat count. Pair it with `onValueChange`. */
   value?: number;
   /** Smallest allowed seat count. Defaults to 1. */
   min?: number;
   /** Largest allowed seat count, independent of `members`. Defaults to 12. */
   max?: number;
+  onValueChange?: (size: number) => void;
+  /** @deprecated Use `onValueChange`. */
   onChange?: (size: number) => void;
   label?: string;
   /** When set, shows the per-seat price and the monthly total. */
   pricePerSeat?: number;
-  /** ISO 4217 code for the price line. Defaults to "USD". */
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
+  /** BCP 47 locale for amounts, such as "fr-FR". */
+  locale?: string;
   className?: string;
 }
 
@@ -257,11 +304,14 @@ export default function TeamSelector({
   value,
   min = 1,
   max = 12,
+  onValueChange,
   onChange,
   label = "Team size",
   pricePerSeat,
   currency = "USD",
+  locale = "en-US",
   className,
+  ...props
 }: TeamSelectorProps) {
   const labelId = useId();
   const upperBound = Math.max(min, max);
@@ -321,6 +371,7 @@ export default function TeamSelector({
     if (value === undefined) {
       setInternalCount(clamped);
     }
+    onValueChange?.(clamped);
     onChange?.(clamped);
   };
 
@@ -435,15 +486,15 @@ export default function TeamSelector({
     ? seats.slice(0, VISIBLE_AVATARS - 1)
     : seats;
 
-  const formatPrice = (amount: number) =>
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: Number.isInteger(pricePerSeat) ? 0 : 2,
-    }).format(amount);
+  const formatPrice = moneyFormatter(currency, locale, {
+    trailingZeroDisplay: Number.isInteger(pricePerSeat)
+      ? "stripIfInteger"
+      : "auto",
+  });
 
   return (
     <div
+      {...props}
       className={cn(
         "flex w-full flex-col items-center justify-center",
         className
@@ -551,7 +602,7 @@ export default function TeamSelector({
                 offset={rollOffset}
                 text={String(count)}
               />
-              <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
+              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 {unit}
               </span>
             </motion.div>

@@ -18,6 +18,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   useCallback,
   useEffect,
@@ -53,7 +54,8 @@ export type ComposedAnswer =
   | AnswerPiece[]
   | { pieces: AnswerPiece[]; slots: TokenSlot[] };
 
-export interface AITokenAlternativesProps {
+export interface AITokenAlternativesProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The user's message, drawn as a bubble. Only the demo draws one by default. */
   prompt?: string;
   /** The words with alternatives. `compose` can return new ones instead. */
@@ -325,6 +327,7 @@ export default function AITokenAlternatives({
   slots: slotsProp,
   compose: composeProp,
   className,
+  ...props
 }: AITokenAlternativesProps) {
   const isDemo = composeProp === undefined;
   const compose = composeProp ?? demoCompose;
@@ -449,11 +452,12 @@ export default function AITokenAlternatives({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state={streaming ? "streaming" : "idle"}
+        {...props}
         className={cn(
           "w-full max-w-md rounded-2xl bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
           className
         )}
-        data-state={streaming ? "streaming" : "idle"}
       >
         {shownPrompt ? (
           <div className="flex justify-end px-4 pt-4">
@@ -701,7 +705,10 @@ function Alternatives({
             role="option"
             type="button"
           >
-            <span className="min-w-0 flex-1 truncate font-medium text-[13px] text-zinc-900 dark:text-zinc-100">
+            <span
+              className="min-w-0 flex-1 truncate font-medium text-[13px] text-zinc-900 dark:text-zinc-100"
+              title={option.text}
+            >
               {option.text}
             </span>
             <span className="h-1 w-14 shrink-0 overflow-hidden rounded-full bg-zinc-900/[0.07] dark:bg-white/10">
@@ -795,7 +802,7 @@ function EditChips({
             </span>
             <button
               aria-label={`Back to ${slot.options[0].text}`}
-              className="flex size-4 items-center justify-center rounded-full text-zinc-400 transition-colors duration-100 hover:bg-zinc-200 hover:text-zinc-700 dark:hover:bg-white/10 dark:hover:text-zinc-100"
+              className="flex size-4 items-center justify-center rounded-full text-zinc-500 transition-colors duration-100 hover:bg-zinc-200 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100"
               onClick={() => onRevert(slot)}
               type="button"
             >

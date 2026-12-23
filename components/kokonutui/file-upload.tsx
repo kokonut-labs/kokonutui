@@ -15,6 +15,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   type ChangeEvent,
   type ClipboardEvent,
+  type ComponentProps,
   type DragEvent,
   useCallback,
   useEffect,
@@ -36,7 +37,8 @@ export interface UploadHelpers {
   signal: AbortSignal;
 }
 
-export interface FileUploadProps {
+export interface FileUploadProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /**
    * Uploads one file. Called once per file, a few at a time. Resolve to mark
    * the row done, reject to show the error with a Retry button. When omitted,
@@ -330,7 +332,7 @@ const FileThumb = ({ item }: { item: QueueItem }) => {
 const DoneCheck = ({ reduceMotion }: { reduceMotion: boolean | null }) => (
   <svg
     aria-hidden="true"
-    className="size-4 text-emerald-600 dark:text-emerald-400"
+    className="size-4 text-emerald-700 dark:text-emerald-400"
     fill="none"
     viewBox="0 0 16 16"
   >
@@ -364,7 +366,7 @@ const statusLine = (item: QueueItem): string => {
 };
 
 const iconButton =
-  "flex size-7 shrink-0 items-center justify-center rounded-md text-zinc-400 outline-none transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-900/20 active:bg-zinc-200 dark:text-zinc-500 dark:active:bg-zinc-700 dark:focus-visible:ring-white/25 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
+  "flex size-7 shrink-0 items-center justify-center rounded-md text-zinc-500 outline-none transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-900/20 active:bg-zinc-200 dark:text-zinc-400 dark:active:bg-zinc-700 dark:focus-visible:ring-white/25 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
 
 const QueueRow = ({
   item,
@@ -409,7 +411,10 @@ const QueueRow = ({
         <FileThumb item={item} />
 
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium text-[13px] text-zinc-900 leading-5 dark:text-zinc-100">
+          <p
+            className="truncate font-medium text-[13px] text-zinc-900 leading-5 dark:text-zinc-100"
+            title={name}
+          >
             {name}
           </p>
           <p
@@ -499,6 +504,7 @@ export default function FileUpload({
   simulateFailure = false,
   validateFile,
   className,
+  ...props
 }: FileUploadProps) {
   const [items, setItems] = useState<QueueItem[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
@@ -860,6 +866,7 @@ export default function FileUpload({
 
   return (
     <div
+      {...props}
       className={cn(
         "mx-auto w-full max-w-sm rounded-xl border border-zinc-200 bg-white p-2 shadow-xs dark:border-zinc-800 dark:bg-zinc-950",
         className

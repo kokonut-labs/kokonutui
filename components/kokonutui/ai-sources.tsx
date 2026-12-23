@@ -17,7 +17,7 @@ import {
   MotionConfig,
   motion,
 } from "motion/react";
-import { type ReactNode, useId, useState } from "react";
+import { type ComponentProps, type ReactNode, useId, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export interface Source {
@@ -29,7 +29,8 @@ export interface Source {
   snippet?: string;
 }
 
-export interface AISourcesProps {
+export interface AISourcesProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The pages the reply used, in the order it used them. Demo when omitted. */
   sources?: Source[];
   /** The reply the sources sit under. Only the demo draws one by default. */
@@ -117,7 +118,7 @@ function Mark({ url, className }: { url: string; className?: string }) {
         className
       )}
     >
-      {domain[0]}
+      {[...domain][0] ?? "?"}
     </span>
   );
 }
@@ -128,6 +129,7 @@ export default function AISources({
   prompt,
   defaultOpen = false,
   className,
+  ...props
 }: AISourcesProps) {
   const group = useId();
   const listId = useId();
@@ -146,8 +148,9 @@ export default function AISources({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={cn("flex w-full max-w-md flex-col gap-3", className)}
         data-state={open ? "open" : "closed"}
+        {...props}
+        className={cn("flex w-full max-w-md flex-col gap-3", className)}
       >
         {shownPrompt ? (
           <p className="mb-1 max-w-[85%] self-end text-pretty rounded-[20px] rounded-br-md bg-gradient-to-b from-zinc-50 to-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug shadow-[inset_0_1px_0_rgb(255_255_255),0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.05] dark:from-zinc-800 dark:to-zinc-800/80 dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] dark:ring-white/[0.06]">
@@ -277,7 +280,7 @@ function Row({ source, index }: { source: Source; index: number }) {
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
             <span className="truncate font-medium text-[13.5px] text-zinc-900 leading-5 dark:text-zinc-100">
-              {source.title ?? domain}
+              {source.title || domain || "Untitled source"}
             </span>
             <ArrowUpRight
               aria-hidden="true"
@@ -285,11 +288,11 @@ function Row({ source, index }: { source: Source; index: number }) {
             />
           </span>
           <span className="block truncate text-[12.5px] text-zinc-500 leading-5 dark:text-zinc-400">
-            <span className="text-zinc-400 dark:text-zinc-500">{domain}</span>
+            <span className="text-zinc-500 dark:text-zinc-400">{domain}</span>
             {source.snippet ? ` · ${source.snippet}` : null}
           </span>
         </span>
-        <span className="mt-px flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-zinc-50 px-1 text-[10.5px] text-zinc-400 tabular-nums shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] transition-colors duration-150 group-hover/row:text-zinc-700 dark:bg-white/[0.05] dark:text-zinc-500 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)] dark:group-hover/row:text-zinc-200">
+        <span className="mt-px flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-zinc-50 px-1 text-[10.5px] text-zinc-500 tabular-nums shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] transition-colors duration-150 group-hover/row:text-zinc-700 dark:bg-white/[0.05] dark:text-zinc-400 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)] dark:group-hover/row:text-zinc-200">
           {index + 1}
         </span>
       </a>

@@ -13,6 +13,7 @@
 import { Check, ChevronDown, Copy, X } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
+  type ComponentProps,
   type ReactNode,
   useEffect,
   useLayoutEffect,
@@ -32,7 +33,8 @@ export type TerminalState =
   | "output-available"
   | "output-error";
 
-export interface AITerminalProps {
+export interface AITerminalProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The command the agent runs. A demo run plays when omitted. */
   command?: string;
   /** Everything it has printed so far. */
@@ -184,6 +186,7 @@ export default function AITerminal({
   cwd = "~/shop",
   tailLines = 4,
   className,
+  ...props
 }: AITerminalProps) {
   const isDemo = commandProp === undefined;
   const demo = useDemo(isDemo);
@@ -209,11 +212,12 @@ export default function AITerminal({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state={state}
+        {...props}
         className={cn(
           "w-full max-w-lg rounded-[22px] bg-zinc-950/[0.035] p-1 ring-1 ring-black/[0.03] dark:bg-white/[0.035] dark:ring-white/[0.04]",
           className
         )}
-        data-state={state}
       >
         <div className="relative overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)] dark:ring-white/[0.08]">
           <CommandRow
@@ -259,11 +263,11 @@ function CommandRow({
   return (
     <div className="flex h-11 items-center gap-2.5 px-3.5">
       <StatusIcon failed={failed} state={state} />
-      <span className="shrink-0 rounded-md bg-zinc-100 px-1.5 font-mono text-[11px] text-zinc-500 leading-5 dark:bg-white/[0.06] dark:text-zinc-400">
+      <span className="shrink-0 rounded-md bg-zinc-100 px-1.5 font-mono text-[11px] text-zinc-600 leading-5 dark:bg-white/[0.06] dark:text-zinc-400">
         {cwd}
       </span>
       <code className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-zinc-900 dark:text-zinc-100">
-        <span className="text-emerald-600 dark:text-emerald-400">❯ </span>
+        <span className="text-emerald-700 dark:text-emerald-400">❯ </span>
         {command}
         {typing ? (
           <span className="ml-px inline-block h-[14px] w-[7px] translate-y-[2px] bg-emerald-500 dark:bg-emerald-400" />
@@ -492,7 +496,7 @@ function Footer({
           "font-mono tabular-nums",
           failed
             ? "text-rose-600 dark:text-rose-400"
-            : "text-emerald-600 dark:text-emerald-400"
+            : "text-emerald-700 dark:text-emerald-400"
         )}
       >
         exit {exitCode}
@@ -508,7 +512,7 @@ function Footer({
       <span className="flex min-w-0 items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
         {status}
         {elapsed === null ? null : (
-          <span className="font-mono text-[11px] text-zinc-400 tabular-nums dark:text-zinc-500">
+          <span className="font-mono text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
             · {elapsed.toFixed(1)}s
           </span>
         )}
@@ -551,7 +555,7 @@ function Footer({
             <Check
               aria-hidden="true"
               className={cn(
-                "absolute inset-0 size-3.5 text-emerald-600 transition-[opacity,filter] duration-200 dark:text-emerald-400",
+                "absolute inset-0 size-3.5 text-emerald-700 transition-[opacity,filter] duration-200 dark:text-emerald-400",
                 !copied && "opacity-0 blur-[2px]"
               )}
               strokeWidth={2.5}
@@ -605,7 +609,7 @@ function StatusIcon({
                 state === "input-streaming" ? { rotate: 0 } : { rotate: 360 }
               }
               aria-hidden="true"
-              className="size-3.5 text-emerald-600 dark:text-emerald-400"
+              className="size-3.5 text-emerald-700 dark:text-emerald-400"
               fill="none"
               transition={{
                 duration: 0.7,

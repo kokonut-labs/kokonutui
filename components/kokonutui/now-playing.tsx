@@ -704,7 +704,8 @@ function Tonearm({ down }: { down: boolean }) {
 
 /* ------------------------------- Now Playing ------------------------------ */
 
-export interface NowPlayingProps {
+export interface NowPlayingProps
+  extends Omit<React.ComponentProps<"div">, "children"> {
   tracks?: NowPlayingTrack[];
   /** Index of the track loaded first. */
   defaultTrack?: number;
@@ -732,6 +733,9 @@ export function NowPlaying({
   glassEffect = false,
   onTrackChange,
   className,
+  style: styleProp,
+  ref,
+  ...props
 }: NowPlayingProps) {
   const list = tracks.length > 0 ? tracks : DEFAULT_TRACKS;
   const [trackIndex, setTrackIndex] = React.useState(() =>
@@ -749,6 +753,7 @@ export function NowPlaying({
     engineRef.current = createEngine(track.duration, autoPlay);
   }
   const rootRef = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const discRef = React.useRef<HTMLDivElement>(null);
   const fillRef = React.useRef<HTMLDivElement>(null);
   const railRef = React.useRef<HTMLDivElement>(null);
@@ -1134,14 +1139,20 @@ export function NowPlaying({
               Now playing
             </span>
           </div>
-          <h2 className="mt-2 truncate font-semibold text-base text-zinc-900 dark:text-zinc-50">
+          <h2
+            className="mt-2 truncate font-semibold text-base text-zinc-900 dark:text-zinc-50"
+            title={track.title}
+          >
             {track.title}
           </h2>
-          <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">
+          <p
+            className="truncate text-sm text-zinc-500 dark:text-zinc-400"
+            title={track.artist}
+          >
             {track.artist}
           </p>
           <span
-            className="mt-2 inline-block font-mono text-[11px] text-zinc-400 tabular-nums dark:text-zinc-500"
+            className="mt-2 inline-block font-mono text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400"
             ref={rpmRef}
           >
             {autoPlay ? "33⅓ rpm" : "0 rpm"}
@@ -1218,11 +1229,14 @@ export function NowPlaying({
     </>
   );
 
-  const style = { "--now-playing-accent": accent } as React.CSSProperties;
+  const style = {
+    "--now-playing-accent": accent,
+    ...styleProp,
+  } as React.CSSProperties;
 
   if (glassEffect) {
     return (
-      <div className="w-full max-w-sm" ref={rootRef} style={style}>
+      <div {...props} className="w-full max-w-sm" ref={rootRef} style={style}>
         <LiquidGlassCard
           className={cn(FRAME, "bg-white/50 dark:bg-zinc-900/50", className)}
           glassEffect
@@ -1236,6 +1250,7 @@ export function NowPlaying({
 
   return (
     <div
+      {...props}
       className={cn(FRAME, "bg-white dark:bg-zinc-900", className)}
       ref={rootRef}
       style={style}

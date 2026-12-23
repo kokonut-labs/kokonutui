@@ -23,9 +23,11 @@ import {
   useTransform,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
@@ -62,7 +64,8 @@ export interface StackPage {
   sections: StackSection[];
 }
 
-export interface StackPanelProps {
+export interface StackPanelProps
+  extends Omit<ComponentProps<"div">, "children" | "onKeyDown"> {
   pages: Record<string, StackPage>;
   /** The page the panel starts on. */
   root: string;
@@ -145,6 +148,7 @@ function Title({
       }}
       ref={scope}
       style={{ transformOrigin: "left center" }}
+      title={text}
     >
       {text}
     </motion.span>
@@ -178,7 +182,7 @@ function Page({
             ))}
           </ul>
           {section.footer && (
-            <p className="mt-1.5 px-3 text-xs text-zinc-400 leading-5 dark:text-zinc-500">
+            <p className="mt-1.5 px-3 text-xs text-zinc-500 leading-5 dark:text-zinc-400">
               {section.footer}
             </p>
           )}
@@ -207,11 +211,15 @@ function RowView({
             : "text-zinc-900 dark:text-zinc-100"
         )}
         ref={labelRef}
+        title={row.label}
       >
         {row.label}
       </span>
       {row.detail && (
-        <span className="max-w-[45%] shrink-0 truncate text-sm text-zinc-500 dark:text-zinc-400">
+        <span
+          className="max-w-[45%] shrink-0 truncate text-sm text-zinc-500 dark:text-zinc-400"
+          title={row.detail}
+        >
           {row.detail}
         </span>
       )}
@@ -279,7 +287,13 @@ function RowView({
  * page from the right while its label flies up to become the title; swipe
  * the page right, or press Back or Escape, to return.
  */
-export function StackPanel({ pages, root, className }: StackPanelProps) {
+export function StackPanel({
+  pages,
+  root,
+  className,
+  ref,
+  ...props
+}: StackPanelProps) {
   const [stack, setStack] = useState<string[]>([root]);
   const [origin, setOrigin] = useState<Origin | null>(null);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -288,6 +302,7 @@ export function StackPanel({ pages, root, className }: StackPanelProps) {
   const [height, setHeight] = useState<number | "auto">("auto");
   const [busy, setBusy] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => panelRef.current as HTMLDivElement, []);
   const bodyRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
   const observer = useRef<ResizeObserver | null>(null);
@@ -399,6 +414,7 @@ export function StackPanel({ pages, root, className }: StackPanelProps) {
     <MotionConfig reducedMotion="user">
       {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: Escape is a shortcut for the Back button */}
       <div
+        {...props}
         className={cn(
           "relative w-full max-w-sm overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950",
           className
@@ -421,7 +437,9 @@ export function StackPanel({ pages, root, className }: StackPanelProps) {
                 type="button"
               >
                 <ChevronLeft aria-hidden="true" className="size-4 shrink-0" />
-                <span className="truncate">{parent.title}</span>
+                <span className="truncate" title={parent.title}>
+                  {parent.title}
+                </span>
               </motion.button>
             )}
           </AnimatePresence>
@@ -502,7 +520,9 @@ function Toggle({ on }: { on: boolean }) {
 }
 
 /** Workspace settings, three levels deep. */
-export default function StackPanelDemo({ className }: { className?: string }) {
+export default function StackPanelDemo(
+  props: Omit<StackPanelProps, "pages" | "root">
+) {
   const [theme, setTheme] = useState("System");
   const [density, setDensity] = useState("Comfortable");
   const [alerts, setAlerts] = useState({
@@ -662,5 +682,5 @@ export default function StackPanelDemo({ className }: { className?: string }) {
     },
   };
 
-  return <StackPanel className={className} pages={pages} root="settings" />;
+  return <StackPanel {...props} pages={pages} root="settings" />;
 }

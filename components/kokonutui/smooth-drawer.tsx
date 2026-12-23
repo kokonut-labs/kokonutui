@@ -18,6 +18,7 @@ import {
   type Variants,
 } from "motion/react";
 import {
+  type ComponentProps,
   type PointerEvent,
   useCallback,
   useEffect,
@@ -50,15 +51,37 @@ export interface OrderSummary {
   total: number;
 }
 
-export interface SmoothDrawerProps {
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+}
+
+export interface SmoothDrawerProps
+  extends Omit<ComponentProps<typeof Drawer.Trigger>, "children" | "title"> {
   title?: string;
   /** Line under the title. Defaults to the item count and arrival estimate. */
   description?: string;
   items?: OrderItem[];
   /** Tax rate applied to the subtotal. */
   taxRate?: number;
-  /** ISO 4217 currency code. */
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
+  /** BCP 47 locale for amounts, such as "fr-FR". */
+  locale?: string;
   triggerLabel?: string;
   confirmLabel?: string;
   /** Called with the final breakdown; the sheet closes afterwards. */
@@ -166,12 +189,15 @@ export default function SmoothDrawer({
   items = DEFAULT_ITEMS,
   taxRate = 0.08,
   currency = "USD",
+  locale = "en-US",
   triggerLabel = "Review order",
   confirmLabel = "Pay",
   onConfirm,
   open,
   defaultOpen = false,
   onOpenChange,
+  className,
+  ...props
 }: SmoothDrawerProps) {
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const isOpen = open ?? internalOpen;
@@ -191,8 +217,8 @@ export default function SmoothDrawer({
   }, []);
 
   const money = useMemo(
-    () => new Intl.NumberFormat("en-US", { style: "currency", currency }),
-    [currency]
+    () => moneyFormatter(currency, locale),
+    [currency, locale]
   );
 
   const subtotal = items.reduce(
@@ -281,9 +307,11 @@ export default function SmoothDrawer({
       snapPoints={snapPoints}
     >
       <Drawer.Trigger
+        {...props}
         className={cn(
           buttonVariants({ variant: "outline" }),
-          "h-10 rounded-lg px-4"
+          "h-10 rounded-lg px-4",
+          className
         )}
       >
         {triggerLabel}
@@ -326,7 +354,7 @@ export default function SmoothDrawer({
                     Total
                   </p>
                   <p className="mt-0.5 font-semibold text-lg text-zinc-900 leading-6 tracking-tight dark:text-zinc-50">
-                    <RollingAmount format={money.format(total)} value={total} />
+                    <RollingAmount format={money(total)} value={total} />
                   </p>
                 </div>
               </div>
@@ -372,20 +400,26 @@ export default function SmoothDrawer({
                   {items.map((item) => (
                     <li className="flex items-center gap-3" key={item.id}>
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 font-medium text-sm text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-                        {item.name.charAt(0)}
+                        {[...item.name][0]}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100">
+                        <p
+                          className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100"
+                          title={item.name}
+                        >
                           {item.name}
                         </p>
                         {item.detail ? (
-                          <p className="truncate text-[13px] text-zinc-500 dark:text-zinc-400">
+                          <p
+                            className="truncate text-[13px] text-zinc-500 dark:text-zinc-400"
+                            title={item.detail}
+                          >
                             {item.detail}
                           </p>
                         ) : null}
                       </div>
                       <span className="text-sm text-zinc-900 tabular-nums dark:text-zinc-100">
-                        {money.format(item.price * (item.quantity ?? 1))}
+                        {money(item.price * (item.quantity ?? 1))}
                       </span>
                     </li>
                   ))}
@@ -424,7 +458,7 @@ export default function SmoothDrawer({
                             <span className="text-[13px] text-zinc-900 tabular-nums dark:text-zinc-100">
                               {option.price === 0
                                 ? "Free"
-                                : money.format(option.price)}
+                                : money(option.price)}
                             </span>
                           </span>
                           <span className="mt-0.5 text-[13px] text-zinc-500 dark:text-zinc-400">
@@ -439,19 +473,19 @@ export default function SmoothDrawer({
                 <dl className="mt-5 space-y-1.5 text-sm tabular-nums">
                   <div className="flex justify-between text-zinc-500 dark:text-zinc-400">
                     <dt>Subtotal</dt>
-                    <dd>{money.format(subtotal)}</dd>
+                    <dd>{money(subtotal)}</dd>
                   </div>
                   <div className="flex justify-between text-zinc-500 dark:text-zinc-400">
                     <dt>Delivery</dt>
-                    <dd>{shipping === 0 ? "Free" : money.format(shipping)}</dd>
+                    <dd>{shipping === 0 ? "Free" : money(shipping)}</dd>
                   </div>
                   <div className="flex justify-between text-zinc-500 dark:text-zinc-400">
                     <dt>Estimated tax</dt>
-                    <dd>{money.format(tax)}</dd>
+                    <dd>{money(tax)}</dd>
                   </div>
                   <div className="flex justify-between border-zinc-200 border-t pt-2 font-medium text-zinc-900 dark:border-zinc-800 dark:text-zinc-100">
                     <dt>Total</dt>
-                    <dd>{money.format(total)}</dd>
+                    <dd>{money(total)}</dd>
                   </div>
                 </dl>
 

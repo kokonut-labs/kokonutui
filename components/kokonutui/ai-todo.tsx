@@ -17,7 +17,7 @@ import {
   MotionConfig,
   motion,
 } from "motion/react";
-import { useEffect, useId, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export type TodoStatus = "pending" | "in_progress" | "completed";
@@ -32,7 +32,8 @@ export interface TodoItem {
   status: TodoStatus;
 }
 
-export interface AITodoProps {
+export interface AITodoProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   /**
    * The agent's list, in its order. The same shape as a `todo_write` tool's
    * input. A demo plays when omitted.
@@ -163,6 +164,7 @@ export default function AITodo({
   todos: todosProp,
   title = "To-dos",
   className,
+  ...props
 }: AITodoProps) {
   const doneId = useId();
   const isDemo = todosProp === undefined;
@@ -191,31 +193,36 @@ export default function AITodo({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state={finished ? "done" : "running"}
+        {...props}
         className={cn(
           "w-full max-w-md rounded-[22px] bg-zinc-950/[0.035] p-1 ring-1 ring-black/[0.03] dark:bg-white/[0.035] dark:ring-white/[0.04]",
           className
         )}
-        data-state={finished ? "done" : "running"}
       >
         <div className="overflow-hidden rounded-[18px] bg-white pb-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)] dark:ring-white/[0.08]">
           <div className="flex h-12 items-center gap-2.5 px-4">
             <Ring done={todos.length - remaining} total={todos.length} />
-            <span className="font-medium text-[14px] text-zinc-900 tracking-[-0.01em] dark:text-zinc-100">
+            <span
+              className="min-w-0 truncate font-medium text-[14px] text-zinc-900 tracking-[-0.01em] dark:text-zinc-100"
+              title={title}
+            >
               {title}
             </span>
-            <span className="ml-auto flex items-center gap-1 text-[12px] text-zinc-500 tabular-nums dark:text-zinc-400">
+            <span className="ml-auto flex shrink-0 items-center gap-1 text-[12px] text-zinc-500 tabular-nums dark:text-zinc-400">
               {finished ? (
                 <span className="text-indigo-600 dark:text-indigo-300">
                   All done
                 </span>
-              ) : (
+              ) : null}
+              {remaining > 0 ? (
                 <>
                   <span className="inline-flex items-center text-zinc-900 dark:text-zinc-100">
                     <Rolling value={todos.length - remaining} />
                   </span>
                   <span>of {todos.length}</span>
                 </>
-              )}
+              ) : null}
             </span>
           </div>
           <div
@@ -224,6 +231,11 @@ export default function AITodo({
           />
 
           <LayoutGroup>
+            {todos.length === 0 ? (
+              <p className="px-4 pt-1.5 pb-3 text-[13px] text-zinc-500 dark:text-zinc-400">
+                No tasks yet
+              </p>
+            ) : null}
             <ul className="px-1.5">
               {left.map((todo) => (
                 <Row
@@ -324,7 +336,7 @@ function Row({ todo, fresh }: { todo: TodoItem; fresh: boolean }) {
           )}
         />
         <Check status={todo.status} />
-        <span className="relative min-w-0">
+        <span className="relative min-w-0 [overflow-wrap:anywhere]">
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
               animate={{ opacity: 1, filter: "blur(0px)" }}
@@ -332,7 +344,7 @@ function Row({ todo, fresh }: { todo: TodoItem; fresh: boolean }) {
                 "block text-pretty text-[13.5px] leading-5 transition-colors duration-300",
                 active && "font-medium",
                 todo.status === "pending" && "text-zinc-600 dark:text-zinc-300",
-                complete && "text-zinc-400 dark:text-zinc-500"
+                complete && "text-zinc-500 dark:text-zinc-400"
               )}
               exit={{ opacity: 0, filter: "blur(2px)" }}
               initial={{ opacity: 0, filter: "blur(2px)" }}
@@ -462,7 +474,7 @@ function Ring({ done, total }: { done: number; total: number }) {
   return (
     <svg
       aria-hidden="true"
-      className="size-[18px] -rotate-90"
+      className="size-[18px] shrink-0 -rotate-90"
       viewBox="0 0 18 18"
     >
       <defs>

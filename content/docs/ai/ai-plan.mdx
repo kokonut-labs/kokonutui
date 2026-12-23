@@ -1,6 +1,7 @@
 ---
 title: AI Plan
 description: The steps an agent plans to take, written in as it drafts them, then worked through. The rail fills to the running step, each finished step draws its check, and the plan folds once it is done.
+when: "Use it for steps the agent drafts before it starts. For a task list that changes while it works, use `ai-todo` instead."
 keywords: ["plan", "agent", "steps", "progress", "task", "workflow", "ai sdk", "llm"]
 aka: ["agent plan", "AI task plan"]
 icon: ListOrdered
@@ -9,7 +10,7 @@ full: false
 
 import AIPlan from "@/components/kokonutui/ai-plan";
 
-<Preview link="ai-plan">
+<Preview link="ai-plan" room={[400, 420]}>
     <AIPlan />
 </Preview>
 

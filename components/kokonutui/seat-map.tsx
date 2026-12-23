@@ -13,6 +13,7 @@
 import { Accessibility, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
@@ -32,7 +33,27 @@ export interface SeatTier {
   rows: string[];
 }
 
-export interface SeatMapProps {
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+}
+
+export interface SeatMapProps
+  extends Omit<ComponentProps<"div">, "children" | "title" | "onChange"> {
   title?: string;
   subtitle?: string;
   tiers?: SeatTier[];
@@ -45,7 +66,10 @@ export interface SeatMapProps {
   defaultSelected?: string[];
   /** Most seats one booking can hold. */
   maxSeats?: number;
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
+  /** BCP 47 locale for amounts, such as "fr-FR". */
+  locale?: string;
   onChange?: (seats: string[]) => void;
   onContinue?: (seats: string[], total: number) => void;
   className?: string;
@@ -119,10 +143,12 @@ export default function SeatMap({
   accessible = ["A1", "A12"],
   defaultSelected = [],
   maxSeats = 8,
-  currency = "$",
+  currency = "USD",
+  locale = "en-US",
   onChange,
   onContinue,
   className,
+  ...props
 }: SeatMapProps) {
   const [selected, setSelected] = useState<string[]>(defaultSelected);
   const [focused, setFocused] = useState<string | null>(null);
@@ -314,11 +340,17 @@ export default function SeatMap({
     .map((size) => `repeat(${size}, minmax(0, 1fr))`)
     .join(" 0.75rem ");
 
-  const money = (value: number) =>
-    `${currency}${value.toLocaleString("en-US")}`;
+  const money = useMemo(
+    () =>
+      moneyFormatter(currency, locale, {
+        trailingZeroDisplay: "stripIfInteger",
+      }),
+    [currency, locale]
+  );
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950",
         className
@@ -326,7 +358,10 @@ export default function SeatMap({
     >
       <div className="flex items-baseline justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate font-semibold text-zinc-900 dark:text-zinc-50">
+          <p
+            className="truncate font-semibold text-zinc-900 dark:text-zinc-50"
+            title={title}
+          >
             {title}
           </p>
           <p className="text-sm text-zinc-500 dark:text-zinc-400">{subtitle}</p>
@@ -354,7 +389,7 @@ export default function SeatMap({
             vectorEffect="non-scaling-stroke"
           />
         </svg>
-        <p className="text-center text-[10px] text-zinc-400 tracking-[0.2em] dark:text-zinc-500">
+        <p className="text-center text-[10px] text-zinc-500 tracking-[0.2em] dark:text-zinc-400">
           SCREEN
         </p>
       </div>
@@ -373,7 +408,7 @@ export default function SeatMap({
         <legend className="sr-only">Seats</legend>
         {tiers.map((tier, tierIndex) => (
           <div className={cn(tierIndex > 0 && "mt-3")} key={tier.name}>
-            <p className="mb-1.5 flex items-center gap-2 text-[11px] text-zinc-400 dark:text-zinc-500">
+            <p className="mb-1.5 flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
               <span className="h-px flex-1 bg-zinc-100 dark:bg-zinc-900" />
               {tier.name} · {money(tier.price)}
               <span className="h-px flex-1 bg-zinc-100 dark:bg-zinc-900" />
@@ -381,7 +416,7 @@ export default function SeatMap({
             <div className="space-y-1">
               {tier.rows.map((row) => (
                 <div className="flex items-center gap-2" key={row}>
-                  <span className="w-3 text-center font-medium text-[10px] text-zinc-400 dark:text-zinc-500">
+                  <span className="w-3 text-center font-medium text-[10px] text-zinc-500 dark:text-zinc-400">
                     {row}
                   </span>
                   <div
@@ -413,7 +448,7 @@ export default function SeatMap({
                       );
                     })}
                   </div>
-                  <span className="w-3 text-center font-medium text-[10px] text-zinc-400 dark:text-zinc-500">
+                  <span className="w-3 text-center font-medium text-[10px] text-zinc-500 dark:text-zinc-400">
                     {row}
                   </span>
                 </div>
@@ -442,7 +477,7 @@ export default function SeatMap({
             {picked.length === 0 && (
               <motion.p
                 animate={{ opacity: 1 }}
-                className="text-sm text-zinc-400 leading-7 dark:text-zinc-500"
+                className="text-sm text-zinc-500 leading-7 dark:text-zinc-400"
                 exit={{ opacity: 0, transition: { duration: 0.08 } }}
                 initial={{ opacity: 0 }}
                 key="empty"
@@ -540,13 +575,13 @@ function SeatButton({
       aria-label={isTaken ? `${label}, sold` : label}
       aria-pressed={isSelected}
       className={cn(
-        "group/seat relative flex aspect-[1/0.92] items-center justify-center rounded-t-[7px] rounded-b-[4px] outline-none",
+        "group/seat relative flex aspect-[1/0.92] items-center justify-center rounded-t-[7px] rounded-b-[4px] outline-none after:absolute after:-inset-0.5 after:content-['']",
         "transition-[background-color,box-shadow,color] duration-150 ease-out",
         "focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-1 dark:focus-visible:ring-offset-zinc-950",
         isTaken &&
           "cursor-not-allowed bg-[repeating-linear-gradient(135deg,var(--tw-gradient-from)_0_2px,transparent_2px_4px)] from-zinc-200 dark:from-zinc-800",
         !(isTaken || isSelected) &&
-          "cursor-pointer bg-zinc-100 text-zinc-400 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)] hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-500 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)] dark:hover:bg-zinc-800",
+          "cursor-pointer bg-zinc-100 text-zinc-500 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)] hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-400 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)] dark:hover:bg-zinc-800",
         isSelected &&
           "cursor-pointer bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900",
         isStranded &&
@@ -602,7 +637,7 @@ function Notice({
 }) {
   let message: string | null = null;
   if (limitHit) {
-    message = `Up to ${maxSeats} seats per booking`;
+    message = `Up to ${maxSeats} ${maxSeats === 1 ? "seat" : "seats"} per booking`;
   }
   if (stranded.length > 0) {
     message = `${stranded.join(", ")} would be left on its own. Try moving over one.`;
@@ -616,7 +651,7 @@ function Notice({
         {message && (
           <motion.p
             animate={{ opacity: 1, y: 0 }}
-            className="text-orange-600 text-xs dark:text-orange-400"
+            className="text-orange-700 text-xs dark:text-orange-400"
             exit={{ opacity: 0, y: -4 }}
             initial={{ opacity: 0, y: 4 }}
             key={message}

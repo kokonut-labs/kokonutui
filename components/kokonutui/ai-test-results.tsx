@@ -12,7 +12,7 @@
 
 import { Check, ChevronRight, Minus, RotateCcw, X } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export type TestStatus = "pending" | "running" | "pass" | "fail" | "skip";
@@ -34,7 +34,8 @@ export interface TestSuite {
   duration?: number;
 }
 
-export interface AITestResultsProps {
+export interface AITestResultsProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The suites, in the order they ran. A demo run plays when omitted. */
   suites?: TestSuite[];
   /** The command that ran them, shown in the header. */
@@ -182,6 +183,7 @@ export default function AITestResults({
   command = "bun test",
   onRerun,
   className,
+  ...props
 }: AITestResultsProps) {
   const isDemo = suitesProp === undefined;
   const demo = useDemo(isDemo);
@@ -213,19 +215,23 @@ export default function AITestResults({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state={state}
+        {...props}
         className={cn(
           "w-full max-w-lg rounded-[22px] bg-zinc-950/[0.035] p-1 ring-1 ring-black/[0.03] dark:bg-white/[0.035] dark:ring-white/[0.04]",
           className
         )}
-        data-state={state}
       >
         <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)] dark:ring-white/[0.08]">
           <div className="flex h-11 items-center gap-2.5 px-3.5">
             <SuiteIcon status={headerStatus} />
-            <code className="shrink-0 whitespace-nowrap font-mono text-[12.5px] text-zinc-900 dark:text-zinc-100">
+            <code
+              className="min-w-0 truncate font-mono text-[12.5px] text-zinc-900 dark:text-zinc-100"
+              title={command}
+            >
               {command}
             </code>
-            <span className="ml-auto flex items-center gap-1.5 whitespace-nowrap text-[11.5px] tabular-nums">
+            <span className="ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[11.5px] tabular-nums">
               <Stat tone="pass">{`${passed} passed`}</Stat>
               {failed > 0 ? (
                 <Stat tone="fail">{`${failed} failed`}</Stat>
@@ -439,7 +445,7 @@ function Footer({
         {running ? (
           <Shimmer>{`Running ${Math.min(done + 1, total)} of ${total}`}</Shimmer>
         ) : (
-          `Ran ${total} tests in ${(ms / 1000).toFixed(2)}s`
+          `Ran ${total} ${total === 1 ? "test" : "tests"} in ${(ms / 1000).toFixed(2)}s`
         )}
       </span>
       {onRerun ? (
@@ -469,7 +475,7 @@ function SuiteIcon({ status }: { status: TestStatus }) {
       <motion.svg
         animate={{ rotate: 360 }}
         aria-hidden="true"
-        className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+        className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400"
         fill="none"
         transition={{
           duration: 0.7,
@@ -564,10 +570,13 @@ function Suite({ suite }: { suite: TestSuite }) {
           )}
         />
         <SuiteIcon status={status} />
-        <span className="min-w-0 truncate font-mono text-[12px] text-zinc-800 dark:text-zinc-200">
+        <span
+          className="min-w-0 truncate font-mono text-[12px] text-zinc-800 dark:text-zinc-200"
+          title={suite.name}
+        >
           {suite.name}
         </span>
-        <span className="ml-auto shrink-0 text-[11.5px] text-zinc-400 tabular-nums dark:text-zinc-500">
+        <span className="ml-auto shrink-0 text-[11.5px] text-zinc-500 tabular-nums dark:text-zinc-400">
           {failures.length > 0 ? (
             <span className="text-rose-600 dark:text-rose-400">
               {failures.length} of {suite.tests.length} failed
@@ -606,7 +615,7 @@ function Test({ test }: { test: TestCase }) {
     pass: "text-emerald-500 dark:text-emerald-400",
     fail: "text-rose-500",
     skip: "text-zinc-300 dark:text-zinc-600",
-    running: "text-zinc-400",
+    running: "text-zinc-500 dark:text-zinc-400",
     pending: "text-zinc-300 dark:text-zinc-600",
   }[test.status];
   const Icon = {
@@ -633,6 +642,7 @@ function Test({ test }: { test: TestCase }) {
             test.status === "skip" &&
               "line-through decoration-zinc-300 dark:decoration-zinc-600"
           )}
+          title={test.name}
         >
           {test.name}
         </span>
@@ -648,7 +658,7 @@ function Test({ test }: { test: TestCase }) {
 function Diff({ error }: { error: NonNullable<TestCase["error"]> }) {
   return (
     <div className="mr-2 mb-2 ml-5 overflow-hidden rounded-xl bg-zinc-50 font-mono text-[11.5px] leading-[19px] ring-1 ring-black/[0.04] dark:bg-zinc-950 dark:ring-white/[0.05]">
-      <p className="px-3 pt-2 pb-1.5 text-zinc-600 dark:text-zinc-300">
+      <p className="break-words px-3 pt-2 pb-1.5 text-zinc-600 dark:text-zinc-300">
         {error.message}
       </p>
       {error.expected === undefined ? null : (
@@ -656,7 +666,7 @@ function Diff({ error }: { error: NonNullable<TestCase["error"]> }) {
           <span className="w-20 shrink-0 text-emerald-700 dark:text-emerald-400">
             + Expected
           </span>
-          <span className="text-zinc-900 dark:text-zinc-100">
+          <span className="min-w-0 whitespace-pre-wrap text-zinc-900 [overflow-wrap:anywhere] dark:text-zinc-100">
             {error.expected}
           </span>
         </p>
@@ -666,7 +676,7 @@ function Diff({ error }: { error: NonNullable<TestCase["error"]> }) {
           <span className="w-20 shrink-0 text-rose-700 dark:text-rose-400">
             − Received
           </span>
-          <span className="text-zinc-900 dark:text-zinc-100">
+          <span className="min-w-0 whitespace-pre-wrap text-zinc-900 [overflow-wrap:anywhere] dark:text-zinc-100">
             {error.received}
           </span>
         </p>

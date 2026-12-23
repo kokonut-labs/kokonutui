@@ -12,7 +12,13 @@
 
 import { ArrowLeft, ChevronRight, LoaderCircle } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface Platform {
@@ -26,7 +32,8 @@ export interface Platform {
   hint?: string;
 }
 
-export interface PlatformPickerProps {
+export interface PlatformPickerProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   title?: string;
   description?: string;
   platforms?: Platform[];
@@ -39,6 +46,11 @@ export interface PlatformPickerProps {
   onConnect?: (platform: Platform) => Promise<void> | void;
   className?: string;
 }
+
+const fullMessage = (limit: number) =>
+  limit === 1
+    ? "The one account on your plan is in use."
+    : `All ${limit} accounts on your plan are in use.`;
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const DEMO_CONNECT_MS = 1100;
@@ -67,6 +79,7 @@ export default function PlatformPicker({
   limit = 5,
   onConnect,
   className,
+  ...props
 }: PlatformPickerProps) {
   const [extra, setExtra] = useState<Record<string, number>>({});
   const [open, setOpen] = useState<Platform | null>(null);
@@ -114,6 +127,7 @@ export default function PlatformPicker({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        {...props}
         className={cn(
           "flex w-full max-w-[520px] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_6px_16px_rgb(0_0_0/0.06)] ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:shadow-none dark:ring-white/10",
           className
@@ -146,8 +160,8 @@ export default function PlatformPicker({
         <div className="flex items-center justify-between gap-3 border-black/[0.06] border-t px-5 py-3 text-[13px] dark:border-white/[0.08]">
           <p className="text-zinc-500 tabular-nums dark:text-zinc-400">
             {isFull
-              ? `All ${limit} accounts on your plan are in use.`
-              : `${used} of ${limit} accounts on your plan`}
+              ? fullMessage(limit)
+              : `${used} of ${limit} ${limit === 1 ? "account" : "accounts"} on your plan`}
           </p>
           <span className="flex h-1 w-20 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
             <span
@@ -227,7 +241,10 @@ function PickStep({
             type="button"
           >
             <Tile platform={platform} />
-            <span className="flex-1 truncate font-medium text-[14px] text-zinc-900 dark:text-zinc-100">
+            <span
+              className="flex-1 truncate font-medium text-[14px] text-zinc-900 dark:text-zinc-100"
+              title={platform.name}
+            >
               {platform.name}
             </span>
             {platform.connected ? (

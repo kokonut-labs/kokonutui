@@ -34,6 +34,25 @@ export const NEW_FOR_DAYS = 14;
 
 export const RELEASES: Release[] = [
   {
+    date: "2026-12-23",
+    added: [],
+    improved: [],
+    library: [
+      {
+        note: "Readable greys in light and dark, bigger tap areas, no zoom when an input gets focus on iPhone, and room for long names and big numbers.",
+        prs: [217],
+      },
+      {
+        note: "Every component passes id, data-*, aria-* and ref to its outer element. Prices take a currency code and a locale.",
+        prs: [217],
+      },
+      {
+        note: "Each component page says when to use it and what to use otherwise, for you and for your agent.",
+        prs: [217],
+      },
+    ],
+  },
+  {
     date: "2026-12-22",
     added: [
       { name: "balloon-text", pr: 214 },

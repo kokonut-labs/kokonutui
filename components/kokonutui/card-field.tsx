@@ -20,6 +20,7 @@ import {
 } from "motion/react";
 import {
   type ChangeEvent,
+  type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
@@ -82,10 +83,33 @@ export interface CardDetails {
   expiry: string;
 }
 
-export interface CardFieldProps {
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+}
+
+export interface CardFieldProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** What the button charges. */
   amount?: number;
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
+  /** BCP 47 locale for amounts, such as "fr-FR". */
+  locale?: string;
   /** Charge the card. Return a promise and the button waits for it. */
   onPay?: (card: CardDetails) => Promise<void> | void;
   /** Shows a "Use test card" link that types 4242… in for you. */
@@ -449,7 +473,7 @@ function NumberMirror({
     <motion.div
       animate={{ transform: `translateX(${-shift}px)` }}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 left-0 flex items-center whitespace-pre text-[15px] text-zinc-900 tabular-nums tracking-wide dark:text-zinc-100"
+      className="pointer-events-none absolute inset-y-0 left-0 flex items-center whitespace-pre text-[15px] text-zinc-900 tabular-nums tracking-wide dark:text-zinc-100 [@media(pointer:coarse)]:text-base"
       initial={false}
       transition={slide}
     >
@@ -614,10 +638,12 @@ function PayButton({
  */
 export default function CardField({
   amount = 48,
-  currency = "$",
+  currency = "USD",
+  locale = "en-US",
   onPay,
   testMode = true,
   className,
+  ...props
 }: CardFieldProps) {
   const [number, setNumber] = useState("");
   const [expiry, setExpiry] = useState("");
@@ -854,10 +880,11 @@ export default function CardField({
     ? { duration: 0 }
     : { type: "spring" as const, duration: 0.45, bounce: 0 };
   const fade = { duration: reduceMotion ? 0 : 0.2, ease: EASE_OUT };
-  const money = `${currency}${amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+  const money = moneyFormatter(currency, locale)(amount);
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950",
         className
@@ -872,7 +899,7 @@ export default function CardField({
         </label>
         {testMode && (
           <button
-            className="rounded text-xs text-zinc-500 underline decoration-zinc-300 underline-offset-2 outline-none transition-colors duration-150 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-zinc-100"
+            className="relative rounded text-xs text-zinc-500 underline decoration-zinc-300 underline-offset-2 outline-none transition-colors duration-150 after:absolute after:-inset-x-2 after:-inset-y-2.5 after:content-[''] hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-zinc-100"
             onClick={fillTestCard}
             type="button"
           >
@@ -905,7 +932,7 @@ export default function CardField({
             typedLength={number.length}
           />
           {number.length === 0 && focus !== "number" && (
-            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center text-[15px] text-zinc-400 dark:text-zinc-500">
+            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center text-[15px] text-zinc-500 dark:text-zinc-400 [@media(pointer:coarse)]:text-base">
               Card number
             </span>
           )}
@@ -914,7 +941,7 @@ export default function CardField({
             aria-invalid={numberError}
             autoComplete="cc-number"
             className={cn(
-              "absolute inset-0 h-full w-full bg-transparent text-[15px] text-transparent tabular-nums tracking-wide caret-zinc-900 outline-none dark:caret-zinc-100",
+              "absolute inset-0 h-full w-full bg-transparent text-[15px] text-transparent tabular-nums tracking-wide caret-zinc-900 outline-none dark:caret-zinc-100 [@media(pointer:coarse)]:text-base",
               collapsed && "pointer-events-none"
             )}
             id={numberId}
@@ -966,7 +993,7 @@ export default function CardField({
                 aria-label="Expiry, month and year"
                 autoComplete="cc-exp"
                 className={cn(
-                  "h-10 w-[4.6rem] bg-transparent text-[15px] tabular-nums outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-500",
+                  "h-10 w-[4.6rem] bg-transparent text-[15px] tabular-nums outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:w-[4.9rem] [@media(pointer:coarse)]:text-base",
                   expiryError
                     ? "text-red-600 dark:text-red-400"
                     : "text-zinc-900 dark:text-zinc-100"
@@ -983,7 +1010,7 @@ export default function CardField({
               <input
                 aria-label="Security code"
                 autoComplete="cc-csc"
-                className="h-10 w-[2.6rem] bg-transparent text-[15px] text-zinc-900 tabular-nums outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                className="h-10 w-[2.6rem] bg-transparent text-[15px] text-zinc-900 tabular-nums outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:w-[2.8rem] [@media(pointer:coarse)]:text-base"
                 inputMode="numeric"
                 onBlur={() => setFocus(null)}
                 onChange={onCvc}

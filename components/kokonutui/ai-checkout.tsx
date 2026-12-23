@@ -12,7 +12,13 @@
 
 import { Check, Lock, Minus, Plus } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface CheckoutItem {
@@ -31,14 +37,18 @@ export interface CheckoutDetails {
   item: CheckoutItem;
   /** Tax rate, e.g. 0.08. */
   taxRate: number;
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
+  /** BCP 47 locale for amounts, such as "fr-FR". */
+  locale?: string;
   /** Last four digits of the saved card. */
   cardLast4: string;
   /** e.g. "Arrives in 2 days". */
   delivery: string;
 }
 
-export interface AICheckoutProps {
+export interface AICheckoutProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The user's message, drawn as a bubble. Only the demo draws one by default. */
   prompt?: string;
   /** What the assistant says before the order. */
@@ -121,6 +131,25 @@ const reason = (error: unknown) =>
     ? error.message
     : "The payment didn’t go through. Try again.";
 
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+}
+
 export default function AICheckout({
   prompt,
   message,
@@ -129,6 +158,7 @@ export default function AICheckout({
   onPay = demoPay,
   onQuantityChange,
   className,
+  ...props
 }: AICheckoutProps) {
   const checkout = checkoutProp ?? DEMO;
   const shown = shownText(
@@ -144,11 +174,11 @@ export default function AICheckout({
   const subtotal = item.unitPrice * quantity;
   const tax = Math.round(subtotal * checkout.taxRate);
   const total = subtotal + tax;
-  const money = (cents: number) =>
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: checkout.currency ?? "USD",
-    }).format(cents / 100);
+  const format = moneyFormatter(
+    checkout.currency ?? "USD",
+    checkout.locale ?? "en-US"
+  );
+  const money = (cents: number) => format(cents / 100);
 
   // Holds the drawn check for a beat, then folds into the receipt.
   useEffect(() => {
@@ -182,8 +212,9 @@ export default function AICheckout({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={cn("flex w-full max-w-md flex-col gap-4", className)}
         data-state={error && status === "review" ? "error" : status}
+        {...props}
+        className={cn("flex w-full max-w-md flex-col gap-4", className)}
       >
         {shown.prompt ? (
           <p className="max-w-[85%] self-end text-pretty rounded-2xl rounded-br-md bg-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug dark:bg-zinc-800 dark:text-zinc-100">
@@ -218,7 +249,7 @@ export default function AICheckout({
                 key="order"
                 transition={{ duration: 0.2 }}
               >
-                <div className="flex h-8 items-center justify-between px-3 text-[12px] text-zinc-500 dark:text-zinc-400">
+                <div className="flex h-8 items-center justify-between px-3 text-[12px] text-zinc-600 dark:text-zinc-400">
                   <span className="font-medium text-zinc-700 dark:text-zinc-300">
                     {checkout.merchant}
                   </span>
@@ -238,7 +269,10 @@ export default function AICheckout({
                       <BagStack count={quantity} />
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium text-[14px] text-zinc-900 dark:text-zinc-100">
+                      <p
+                        className="truncate font-medium text-[14px] text-zinc-900 dark:text-zinc-100"
+                        title={item.title}
+                      >
                         {item.title}
                       </p>
                       <p className="mt-0.5 truncate text-[12.5px] text-zinc-500 dark:text-zinc-400">
@@ -275,7 +309,7 @@ export default function AICheckout({
                     <span className="whitespace-nowrap tabular-nums tracking-wide">
                       •••• {checkout.cardLast4}
                     </span>
-                    <span className="hidden truncate text-zinc-400 sm:inline dark:text-zinc-500">
+                    <span className="hidden truncate text-zinc-600 sm:inline dark:text-zinc-400">
                       · {checkout.delivery}
                     </span>
                   </span>
@@ -620,7 +654,7 @@ function Receipt({
 }) {
   return (
     <div className="flex items-center gap-3 rounded-[18px] bg-white px-3.5 py-3 ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:ring-white/[0.08]">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-400">
         <Check aria-hidden="true" className="size-4" strokeWidth={2.5} />
       </span>
       <div className="min-w-0 flex-1">
@@ -631,7 +665,10 @@ function Receipt({
             to {merchant}
           </span>
         </p>
-        <p className="mt-0.5 truncate text-[12px] text-zinc-500 dark:text-zinc-400">
+        <p
+          className="mt-0.5 truncate text-[12px] text-zinc-500 dark:text-zinc-400"
+          title={delivery}
+        >
           {delivery}
         </p>
       </div>

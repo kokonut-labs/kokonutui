@@ -13,9 +13,11 @@
 import { Check, Plus } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  type ComponentProps,
   type FormEvent,
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
@@ -35,7 +37,11 @@ export interface SaveCollection {
   color: string;
 }
 
-export interface SaveButtonProps {
+export interface SaveButtonProps
+  extends Omit<
+    ComponentProps<"div">,
+    "children" | "onPointerEnter" | "onPointerLeave"
+  > {
   collections?: SaveCollection[];
   /** Where a tap saves to, by id. Defaults to the first collection. */
   defaultCollection?: string;
@@ -135,6 +141,8 @@ export default function SaveButton({
   onMove,
   onRemove,
   className,
+  ref,
+  ...props
 }: SaveButtonProps) {
   const [collections, setCollections] = useState(initialCollections);
   const [savedTo, setSavedTo] = useState<string | null>(
@@ -151,6 +159,7 @@ export default function SaveButton({
   const reduceMotion = Boolean(useReducedMotion());
 
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const hoverRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -269,6 +278,7 @@ export default function SaveButton({
 
   return (
     <div
+      {...props}
       className={cn("relative inline-flex", className)}
       onPointerEnter={() => {
         hoverRef.current = true;
@@ -424,7 +434,7 @@ function Picker({
 }) {
   return (
     <div className="p-1.5">
-      <p className="px-2 pt-1.5 pb-1 text-[11px] text-zinc-400 dark:text-zinc-500">
+      <p className="px-2 pt-1.5 pb-1 text-[11px] text-zinc-500 dark:text-zinc-400">
         Save to
       </p>
       <ul className="max-h-56 overflow-y-auto">
@@ -442,10 +452,13 @@ function Picker({
                   className={cn("size-7 shrink-0 rounded-lg", collection.color)}
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-zinc-900 dark:text-zinc-100">
+                  <span
+                    className="block truncate text-zinc-900 dark:text-zinc-100"
+                    title={collection.name}
+                  >
                     {collection.name}
                   </span>
-                  <span className="block text-[11px] text-zinc-400 tabular-nums dark:text-zinc-500">
+                  <span className="block text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
                     {countFor(collection)} saved
                   </span>
                 </span>
@@ -465,12 +478,12 @@ function Picker({
         className="mt-1 flex h-11 items-center gap-2.5 rounded-xl border-zinc-100 border-t px-2 pt-1 dark:border-zinc-900"
         onSubmit={create}
       >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-zinc-300 border-dashed text-zinc-400 dark:border-zinc-700">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-zinc-300 border-dashed text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
           <Plus aria-hidden className="size-3.5" />
         </span>
         <input
           aria-label="New collection"
-          className="min-w-0 flex-1 bg-transparent text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+          className="min-w-0 flex-1 bg-transparent text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:text-base"
           onChange={(event) => setDraft(event.target.value)}
           placeholder="New collection"
           value={draft}

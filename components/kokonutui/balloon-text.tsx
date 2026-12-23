@@ -10,7 +10,7 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { useEffect, useId, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export interface BalloonTextProps {
@@ -1164,19 +1164,24 @@ const FOILS = [
 const MAX_LETTERS = 10;
 
 /** The balloons with a field to type into and foils to pick from. */
+export interface BalloonTextDemoProps
+  extends Omit<ComponentProps<"div">, "children"> {
+  defaultText?: string;
+  className?: string;
+}
+
 export default function BalloonTextDemo({
   defaultText = "hello",
   className,
-}: {
-  defaultText?: string;
-  className?: string;
-}) {
+  ...props
+}: BalloonTextDemoProps) {
   const [text, setText] = useState(defaultText);
   const [foil, setFoil] = useState(FOILS[0]);
   const id = useId();
 
   return (
     <div
+      {...props}
       className={cn(
         "relative flex w-full max-w-2xl flex-col items-center gap-10 overflow-hidden px-4 pt-16 pb-6",
         // Letters on their way out fade at the edges instead of being cut.
@@ -1191,7 +1196,7 @@ export default function BalloonTextDemo({
         </label>
         <input
           autoComplete="off"
-          className="h-9 min-w-0 flex-1 rounded-full bg-transparent px-3.5 text-base text-zinc-900 outline-none placeholder:text-zinc-500 focus-visible:bg-zinc-100 sm:text-sm dark:text-zinc-100 dark:focus-visible:bg-zinc-800"
+          className="h-9 min-w-0 flex-1 rounded-full bg-transparent px-3.5 text-sm text-zinc-900 outline-none placeholder:text-zinc-500 focus-visible:bg-zinc-100 dark:text-zinc-100 dark:focus-visible:bg-zinc-800 [@media(pointer:coarse)]:text-base"
           id={id}
           maxLength={MAX_LETTERS}
           onChange={(event) => setText(event.target.value)}

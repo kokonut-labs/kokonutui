@@ -12,7 +12,14 @@
 
 import { ChevronDown } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export type AgentStepStatus = "pending" | "running" | "done" | "error";
@@ -25,7 +32,7 @@ export interface AgentStep {
   detail?: string[];
 }
 
-interface AILoadingStateProps {
+interface AILoadingStateProps extends Omit<ComponentProps<"div">, "children"> {
   /**
    * The agent's steps, in order. Update them as work progresses. When
    * omitted, a demo run plays on a loop.
@@ -195,7 +202,7 @@ function StepIcon({ status }: { status: AgentStepStatus }) {
           {status === "done" && (
             <svg
               aria-hidden="true"
-              className="size-3.5 text-emerald-600 dark:text-emerald-400"
+              className="size-3.5 text-emerald-700 dark:text-emerald-400"
               fill="none"
               viewBox="0 0 16 16"
             >
@@ -269,7 +276,9 @@ function StepLog({ lines }: { lines: string[] }) {
             <span className="w-4 select-none text-right text-zinc-300 tabular-nums dark:text-zinc-600">
               {index + 1}
             </span>
-            <span className="truncate">{line}</span>
+            <span className="truncate" title={line}>
+              {line}
+            </span>
           </motion.div>
         ))}
       </div>
@@ -386,7 +395,7 @@ function useStepTimes(steps: AgentStep[]) {
 }
 
 const LABEL_COLORS: Record<AgentStepStatus, string> = {
-  pending: "text-zinc-400 dark:text-zinc-500",
+  pending: "text-zinc-500 dark:text-zinc-400",
   running: "text-zinc-900 dark:text-zinc-100",
   done: "text-zinc-500 dark:text-zinc-400",
   error: "text-red-600 dark:text-red-400",
@@ -440,7 +449,7 @@ function StepRow({
           {time !== undefined && (
             <motion.span
               animate={{ opacity: 1 }}
-              className="ml-auto shrink-0 text-xs text-zinc-400 tabular-nums dark:text-zinc-500"
+              className="ml-auto shrink-0 text-xs text-zinc-500 tabular-nums dark:text-zinc-400"
               initial={{ opacity: 0 }}
               transition={{ duration: 0.2, ease: EASE_OUT }}
             >
@@ -462,8 +471,11 @@ export default function AILoadingState({
   steps: stepsProp,
   collapseWhenDone = true,
   className,
+  ref,
+  ...props
 }: AILoadingStateProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const demoSteps = useDemoRun(stepsProp === undefined, rootRef);
   const steps = stepsProp ?? demoSteps;
   const listId = useId();
@@ -501,6 +513,7 @@ export default function AILoadingState({
 
   return (
     <div
+      {...props}
       className={cn("flex w-full items-center justify-center", className)}
       ref={rootRef}
     >
@@ -515,15 +528,17 @@ export default function AILoadingState({
           >
             {/* <output> has the implicit role="status", so the current step
                 is announced as it changes. */}
-            <output className="min-w-0 truncate">{title}</output>
+            <output className="min-w-0 truncate" title={title}>
+              {title}
+            </output>
             {isActive && (
-              <span className="text-zinc-400 tabular-nums dark:text-zinc-500">
+              <span className="text-zinc-500 tabular-nums dark:text-zinc-400">
                 {formatDuration(seconds)}
               </span>
             )}
             {isDone && (
-              <span className="text-zinc-400 dark:text-zinc-500">
-                · {steps.length} steps
+              <span className="text-zinc-500 dark:text-zinc-400">
+                · {steps.length} {steps.length === 1 ? "step" : "steps"}
               </span>
             )}
             <ChevronDown

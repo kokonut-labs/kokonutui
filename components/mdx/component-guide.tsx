@@ -6,7 +6,7 @@ import Link from "next/link";
 import { type ComponentProps, Fragment, type ReactNode } from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { codeToHast } from "shiki/bundle/web";
-import type { Part } from "@/components/landing/home/parts";
+import { getParts, type Part } from "@/components/landing/home/parts";
 import { DocsPre } from "@/components/mdx/code-block";
 import {
   type ApiField,
@@ -163,6 +163,22 @@ function Prose({ text }: { text: string }) {
   );
 }
 
+/** The "when" line, with each `component-name` drawn as a link to its page. */
+function Choice({ text }: { text: string }) {
+  const parts = new Map(getParts().map((part) => [part.name, part]));
+  return text.split(INLINE_CODE).map((piece, i) => {
+    const part = i % 2 === 1 ? parts.get(piece) : undefined;
+    return part ? (
+      // biome-ignore lint/suspicious/noArrayIndexKey: split of static text
+      <Link href={part.url} key={i}>
+        {part.title}
+      </Link>
+    ) : (
+      piece
+    );
+  });
+}
+
 const INLINE =
   "rounded-[5px] bg-black/[0.05] px-1 py-px font-mono text-[0.86em] text-black/80 dark:bg-white/[0.08] dark:text-white/80";
 
@@ -278,6 +294,7 @@ export async function ComponentGuide({
   aka = [],
   docsPath,
   hasUsage,
+  when,
 }: {
   part: Part;
   /** What people call it when they search, the commonest first. */
@@ -285,6 +302,8 @@ export async function ComponentGuide({
   docsPath: string;
   /** The page writes its own Usage section, so this one steps aside. */
   hasUsage: boolean;
+  /** What it is for, and which component to use otherwise. */
+  when?: string;
 }) {
   const [usage, api, requirements] = await Promise.all([
     hasUsage ? undefined : getComponentUsage(part.name, docsPath),
@@ -294,6 +313,14 @@ export async function ComponentGuide({
 
   return (
     <>
+      {when ? (
+        <>
+          <h2 id="when-to-use">When to use it</h2>
+          <p>
+            <Choice text={when} />
+          </p>
+        </>
+      ) : null}
       <h2 id="installation">Installation</h2>
       <p>
         {part.title} is a free, open-source{" "}

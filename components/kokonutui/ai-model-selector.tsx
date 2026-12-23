@@ -12,7 +12,15 @@
 
 import { ChevronDown } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface EffortLevel {
@@ -39,11 +47,17 @@ export interface ModelSelection {
   effort: string;
 }
 
-interface AIModelSelectorProps {
+interface AIModelSelectorProps
+  extends Omit<
+    ComponentProps<"div">,
+    "children" | "defaultValue" | "onChange"
+  > {
   models?: ModelOption[];
-  /** Controlled selection. Pair with `onChange`. */
+  /** Controlled selection. Pair with `onValueChange`. */
   value?: ModelSelection;
   defaultValue?: ModelSelection;
+  onValueChange?: (value: ModelSelection) => void;
+  /** @deprecated Use `onValueChange`. */
   onChange?: (value: ModelSelection) => void;
   defaultOpen?: boolean;
   className?: string;
@@ -129,7 +143,7 @@ function ModelMark({ model }: { model: ModelOption }) {
   }
   return (
     <span className="flex size-full items-center justify-center rounded-full bg-zinc-900 font-semibold text-[9px] text-white dark:bg-white dark:text-zinc-900">
-      {model.name.charAt(0)}
+      {[...model.name][0]}
     </span>
   );
 }
@@ -276,7 +290,7 @@ function EffortTrack({
               "relative flex flex-1 items-center justify-center text-xs transition-colors duration-150",
               index === value
                 ? "font-medium text-zinc-900 dark:text-white"
-                : "text-zinc-500 dark:text-zinc-400"
+                : "text-zinc-600 dark:text-zinc-400"
             )}
             key={level.id}
           >
@@ -292,9 +306,12 @@ export default function AIModelSelector({
   models = DEMO_MODELS,
   value: valueProp,
   defaultValue,
+  onValueChange,
   onChange,
   defaultOpen = false,
   className,
+  ref,
+  ...props
 }: AIModelSelectorProps) {
   const first = models[0];
   const [inner, setInner] = useState<ModelSelection>(
@@ -310,6 +327,7 @@ export default function AIModelSelector({
 
   const [open, setOpen] = useState(defaultOpen);
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const panelId = useId();
@@ -319,6 +337,7 @@ export default function AIModelSelector({
     if (valueProp === undefined) {
       setInner(next);
     }
+    onValueChange?.(next);
     onChange?.(next);
   };
 
@@ -370,7 +389,11 @@ export default function AIModelSelector({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn("w-full max-w-sm", className)} ref={rootRef}>
+      <div
+        {...props}
+        className={cn("w-full max-w-sm", className)}
+        ref={rootRef}
+      >
         <div className="relative flex h-11 items-center rounded-full bg-black/5 px-1.5 dark:bg-white/5">
           <button
             aria-controls={panelId}
@@ -388,7 +411,7 @@ export default function AIModelSelector({
               <ModelMark model={model} />
             </span>
             <span className="font-medium">{model.name}</span>
-            <span className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
+            <span className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
               <EffortGlyph count={model.efforts.length} level={level} />
               {effort?.label}
             </span>
@@ -443,7 +466,10 @@ export default function AIModelSelector({
                             {option.name}
                           </span>
                           {option.description && (
-                            <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">
+                            <span
+                              className="block truncate text-xs text-zinc-500 dark:text-zinc-400"
+                              title={option.description}
+                            >
                               {option.description}
                             </span>
                           )}
@@ -484,7 +510,7 @@ export default function AIModelSelector({
                     >
                       Effort
                     </p>
-                    <p className="text-[11px] text-zinc-400 dark:text-zinc-500 [@media(hover:none)]:hidden">
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 [@media(hover:none)]:hidden">
                       ← → to adjust
                     </p>
                   </div>

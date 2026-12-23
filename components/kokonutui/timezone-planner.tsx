@@ -20,6 +20,7 @@ import {
   useTransform,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
@@ -80,7 +81,8 @@ export interface PlannerSlot {
   available: string[];
 }
 
-export interface TimezonePlannerProps {
+export interface TimezonePlannerProps
+  extends Omit<ComponentProps<"div">, "children" | "onChange"> {
   /** The first person is "you": the dial runs on their clock. */
   people?: PlannerPerson[];
   /** The day to plan. Defaults to today. */
@@ -127,10 +129,10 @@ const STATUS_LABEL: Record<Status, string> = {
 };
 
 const STATUS_TEXT: Record<Status, string> = {
-  working: "text-emerald-600 dark:text-emerald-400",
+  working: "text-emerald-700 dark:text-emerald-400",
   early: "text-zinc-500 dark:text-zinc-400",
   late: "text-zinc-500 dark:text-zinc-400",
-  asleep: "text-zinc-400 dark:text-zinc-500",
+  asleep: "text-zinc-500 dark:text-zinc-400",
 };
 
 interface Day {
@@ -473,6 +475,7 @@ export default function TimezonePlanner({
   defaultDuration = 60,
   onChange,
   className,
+  ...props
 }: TimezonePlannerProps) {
   const reduceMotion = useReducedMotion();
   const clipId = `tz${useId().replace(NON_WORD, "")}`;
@@ -778,6 +781,7 @@ export default function TimezonePlanner({
 
   return (
     <div
+      {...props}
       className={cn(
         "@container w-full max-w-2xl select-none rounded-2xl bg-white @md:p-5 p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/5 dark:bg-zinc-900 dark:ring-white/10",
         className
@@ -789,7 +793,8 @@ export default function TimezonePlanner({
             Find a time
           </h2>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            {day ? day.label : " "} · {people.length} people
+            {day ? day.label : " "} · {people.length}{" "}
+            {people.length === 1 ? "person" : "people"}
           </p>
         </div>
         <button
@@ -943,7 +948,7 @@ export default function TimezonePlanner({
           className={cn(
             "ml-auto transition-colors duration-150",
             everyone
-              ? "text-emerald-600 dark:text-emerald-400"
+              ? "text-emerald-700 dark:text-emerald-400"
               : "text-zinc-500 dark:text-zinc-400"
           )}
         >
@@ -1139,10 +1144,13 @@ function PersonRow({
       <RingGlyph count={count} index={index} />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="flex min-w-0 items-baseline gap-1.5">
-          <span className="truncate font-medium text-[13px] text-zinc-900 leading-5 dark:text-zinc-100">
+          <span
+            className="truncate font-medium text-[13px] text-zinc-900 leading-5 dark:text-zinc-100"
+            title={person.city}
+          >
             {person.city}
           </span>
-          <span className="shrink-0 text-[11px] text-zinc-400 tabular-nums dark:text-zinc-500">
+          <span className="shrink-0 text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
             {index === 0 ? "You" : shift}
           </span>
         </span>
@@ -1157,7 +1165,7 @@ function PersonRow({
         <span
           className={cn(
             "text-[11px] leading-4 transition-colors duration-150",
-            status ? STATUS_TEXT[status] : "text-zinc-400"
+            status ? STATUS_TEXT[status] : "text-zinc-500 dark:text-zinc-400"
           )}
         >
           {status ? STATUS_LABEL[status] : " "}

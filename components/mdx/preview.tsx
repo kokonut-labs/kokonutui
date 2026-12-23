@@ -1,4 +1,4 @@
-import { type ReactNode, Suspense } from "react";
+import { type CSSProperties, type ReactNode, Suspense } from "react";
 import Loader from "@/components/kokonutui/loader";
 import { CELL, LINE } from "@/components/landing/home/styles";
 import { cn } from "@/lib/utils";
@@ -17,7 +17,11 @@ export interface PreviewProps {
   isPremium?: boolean;
   link: string;
   useIframe?: boolean;
-  height?: string;
+  /**
+   * Room in px for a demo that grows while it plays, on phones and from `md`
+   * up, so it never pushes the text below it down the page.
+   */
+  room?: [phone: number, desktop: number];
   compact?: boolean;
   /** Superseded by the registry's own dependency list; kept so MDX still parses. */
   comment?: string[];
@@ -43,6 +47,7 @@ export function Preview({
   isBlock = false,
   part,
   actions,
+  room,
 }: PreviewProps) {
   const name = link.split("/").at(-1) ?? link;
 
@@ -75,8 +80,16 @@ export function Preview({
             // preview fill the page on `full: true` docs pages.
             "preview-surface relative flex items-center justify-center p-2 md:p-8",
             compact ? "preview-surface-compact min-h-[100px]" : "min-h-[400px]",
-            isBlock && "md:p-0"
+            isBlock && "md:p-0",
+            room && "min-h-(--room) md:min-h-(--room-md)"
           )}
+          style={
+            room &&
+            ({
+              "--room": `${room[0]}px`,
+              "--room-md": `${room[1]}px`,
+            } as CSSProperties)
+          }
         >
           <Suspense fallback={<Loader />}>{children}</Suspense>
         </div>

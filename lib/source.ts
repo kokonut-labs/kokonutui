@@ -63,6 +63,12 @@ const docs = defineDocs({
        * title; all of them read in the install paragraph and feed search.
        */
       aka: z.array(z.string()).optional(),
+      /**
+       * What the component is for and which one fits better otherwise, with
+       * other components as `registry-name`. Agents read it to choose, and
+       * `check:registry` checks the names.
+       */
+      when: z.string().optional(),
     }),
   },
 });

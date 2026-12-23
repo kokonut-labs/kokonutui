@@ -10,10 +10,17 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { type ReactNode, useEffect, useRef } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from "react";
 import { cn } from "@/lib/utils";
 
-export interface HalftoneBackgroundProps {
+export interface HalftoneBackgroundProps
+  extends Omit<ComponentProps<"div">, "children"> {
   className?: string;
   /** Content shown over the dots. Pass `null` for a bare background. */
   children?: ReactNode;
@@ -169,8 +176,11 @@ export default function HalftoneBackground({
   cell = 9,
   angle = 45,
   loupe = true,
+  ref,
+  ...props
 }: HalftoneBackgroundProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const inkRef = useRef<HTMLSpanElement>(null);
 
@@ -481,6 +491,7 @@ export default function HalftoneBackground({
 
   return (
     <div
+      {...props}
       className={cn(
         "@container relative flex min-h-[560px] w-full touch-pan-y items-center overflow-hidden bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100",
         className

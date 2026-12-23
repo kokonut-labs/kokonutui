@@ -13,9 +13,12 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useEffect,
+  useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -47,20 +50,43 @@ export interface Night {
   blocked?: boolean;
 }
 
-export interface StayPickerProps {
+export interface StayPickerProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** First month shown, as YYYY-MM. */
   month?: string;
   /** Price and availability for one night, by date (YYYY-MM-DD). */
   getNight?: (date: string) => Night;
   /** Fewest nights one booking can be. */
   minNights?: number;
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
+  /** BCP 47 locale for amounts, such as "fr-FR". */
+  locale?: string;
   onReserve?: (stay: {
     checkIn: string;
     checkOut: string;
     total: number;
   }) => void;
   className?: string;
+}
+
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
 }
 
 /** Days since 1970, so ranges can cross months. */
@@ -205,7 +231,7 @@ function summaryFor(
   if (reserved) {
     return `Booked · ${shortDate(start)} – ${shortDate(end)}`;
   }
-  return `${shortDate(start)} – ${shortDate(end)} · ${end - start} nights`;
+  return `${shortDate(start)} – ${shortDate(end)} · ${end - start} ${end - start === 1 ? "night" : "nights"}`;
 }
 
 /**
@@ -246,8 +272,8 @@ function priceTone(edge: boolean, cheap: boolean, booked: boolean) {
     return "text-white/70 dark:text-zinc-900/60";
   }
   return cheap
-    ? "text-emerald-600 dark:text-emerald-400"
-    : "text-zinc-400 dark:text-zinc-500";
+    ? "text-emerald-700 dark:text-emerald-400"
+    : "text-zinc-500 dark:text-zinc-400";
 }
 
 function DayCell({
@@ -643,7 +669,7 @@ function StatusLine({
         <motion.p
           animate={{ opacity: 1, y: 0 }}
           className={cn(
-            note && "text-orange-600 dark:text-orange-400",
+            note && "text-orange-700 dark:text-orange-400",
             !note && reserved && "text-emerald-700 dark:text-emerald-400",
             !(note || reserved) && "text-zinc-500 dark:text-zinc-400"
           )}
@@ -668,9 +694,12 @@ export default function StayPicker({
   month: initialMonth = "2026-11",
   getNight = demoNight,
   minNights = 2,
-  currency = "$",
+  currency = "USD",
+  locale = "en-US",
   onReserve,
   className,
+  ref,
+  ...props
 }: StayPickerProps) {
   const [view, setView] = useMonth(initialMonth);
   const [direction, setDirection] = useState(1);
@@ -688,6 +717,7 @@ export default function StayPicker({
   // The month grid is keyed, so a ref on it goes null once the old month
   // finishes leaving; the card itself stays put.
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const noteTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const confirmTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -846,7 +876,13 @@ export default function StayPicker({
       ? Array.from({ length: end - start }, (_, i) => nightOf(start + i).price)
       : [];
   const total = stayNights.reduce((sum, p) => sum + p, 0);
-  const money = (n: number) => `${currency}${n.toLocaleString("en-US")}`;
+  const money = useMemo(
+    () =>
+      moneyFormatter(currency, locale, {
+        trailingZeroDisplay: "stripIfInteger",
+      }),
+    [currency, locale]
+  );
 
   const spring = reduceMotion
     ? { duration: 0 }
@@ -863,6 +899,7 @@ export default function StayPicker({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-sm select-none rounded-3xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950",
         className
@@ -941,7 +978,7 @@ export default function StayPicker({
                   </div>
                 </div>
 
-                <div className="mt-3 grid grid-cols-7 text-center text-[11px] text-zinc-400 dark:text-zinc-500">
+                <div className="mt-3 grid grid-cols-7 text-center text-[11px] text-zinc-500 dark:text-zinc-400">
                   {WEEKDAYS.map((d) => (
                     <span key={d}>{d}</span>
                   ))}

@@ -16,10 +16,11 @@ import {
   motion,
   type Variants,
 } from "motion/react";
-import { useEffect, useState } from "react";
+import { type ComponentProps, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
-interface AITextLoadingProps {
+interface AITextLoadingProps
+  extends Omit<ComponentProps<"output">, "children"> {
   texts?: string[];
   className?: string;
   interval?: number;
@@ -71,6 +72,7 @@ export default function AITextLoading({
   interval = 1500,
   label = "Loading",
   showElapsed = false,
+  ...props
 }: AITextLoadingProps) {
   const [currentTextIndex, setCurrentTextIndex] = useState(0);
   const [seconds, setSeconds] = useState(0);
@@ -106,6 +108,7 @@ export default function AITextLoading({
   return (
     <output
       aria-live="polite"
+      {...props}
       className={cn(
         "flex items-baseline justify-center gap-3 font-bold text-3xl text-neutral-950 dark:text-white",
         className
@@ -154,7 +157,7 @@ export default function AITextLoading({
       {showElapsed && (
         <span
           aria-hidden="true"
-          className="font-medium text-base text-neutral-400 tabular-nums dark:text-neutral-500"
+          className="font-medium text-base text-neutral-500 tabular-nums dark:text-neutral-400"
         >
           {seconds}s
         </span>

@@ -12,7 +12,13 @@
 
 import { ArrowUp, Mic, Pause, Play, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 type Mode = "idle" | "recording" | "review";
@@ -209,7 +215,8 @@ function ReviewActions({
   );
 }
 
-interface AIVoiceProps {
+interface AIVoiceProps
+  extends Omit<ComponentProps<"div">, "children" | "onPointerDownCapture"> {
   className?: string;
   /** Plays a record, review and send loop until the first click. */
   demo?: boolean;
@@ -236,6 +243,8 @@ export default function AI_Voice({
   onStop,
   onSend,
   onDiscard,
+  ref,
+  ...props
 }: AIVoiceProps) {
   const [mode, setMode] = useState<Mode>("idle");
   const [isDemo, setIsDemo] = useState(demo);
@@ -246,6 +255,7 @@ export default function AI_Voice({
   const shouldReduceMotion = useReducedMotion();
 
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const mainRef = useRef<HTMLButtonElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLSpanElement>(null);
@@ -512,6 +522,7 @@ export default function AI_Voice({
 
   return (
     <div
+      {...props}
       className={cn("w-full py-4", className)}
       onPointerDownCapture={endDemo}
       ref={rootRef}
@@ -547,7 +558,7 @@ export default function AI_Voice({
           className={cn(
             "relative font-mono text-sm tabular-nums transition-colors duration-300",
             mode === "idle"
-              ? "text-black/30 dark:text-white/30"
+              ? "text-black/55 dark:text-white/55"
               : "text-black/70 dark:text-white/70"
           )}
         >
