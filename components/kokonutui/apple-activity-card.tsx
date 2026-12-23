@@ -17,7 +17,15 @@ import {
   useInView,
   useReducedMotion,
 } from "motion/react";
-import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type CSSProperties,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface ActivityData {
@@ -422,25 +430,31 @@ function DetailedActivityInfo({
   );
 }
 
-export default function AppleActivityCard({
-  title = "Activity Rings",
-  titleAs = "h2",
-  activities = SAMPLE_ACTIVITIES,
-  className,
-}: {
+export interface AppleActivityCardProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   title?: string;
   /** Heading level for the title, to fit the page outline. */
   titleAs?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
   /** Rings, outermost first. Defaults to sample data. */
   activities?: ActivityData[];
   className?: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
+}
+
+export default function AppleActivityCard({
+  title = "Activity Rings",
+  titleAs = "h2",
+  activities = SAMPLE_ACTIVITIES,
+  className,
+  ref,
+  ...props
+}: AppleActivityCardProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const Heading = motion[titleAs];
   const boxSize = activities.length
     ? Math.max(...activities.map((activity) => activity.size))
     : 0;
-  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const inView = useInView(rootRef, { once: true, margin: "-40px" });
   const reduceMotion = useReducedMotion() ?? false;
   const [active, setActive] = useState<number | null>(null);
   // The legend's numbers, counted up by the ring that owns them.
@@ -451,12 +465,13 @@ export default function AppleActivityCard({
 
   return (
     <div
+      {...props}
       className={cn(
         "@container relative mx-auto w-full max-w-3xl rounded-3xl p-8",
         "text-zinc-900 dark:text-white",
         className
       )}
-      ref={ref}
+      ref={rootRef}
     >
       {/* Reduced motion keeps the fades and drops the scale/slide. */}
       <MotionConfig reducedMotion="user">

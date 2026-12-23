@@ -11,6 +11,7 @@
  */
 
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
@@ -143,7 +144,11 @@ function heightAt(heights: Float64Array, x: number) {
 
 const FLAT = new Float64Array(COLUMNS);
 
-export interface LiquidSliderProps {
+export interface LiquidSliderProps
+  extends Omit<
+    ComponentProps<"div">,
+    "children" | "onKeyDown" | "defaultValue"
+  > {
   value?: number;
   defaultValue?: number;
   onValueChange?: (value: number) => void;
@@ -171,6 +176,8 @@ export default function LiquidSlider({
   label = "Water today",
   formatValue = defaultFormat,
   className,
+  style,
+  ...props
 }: LiquidSliderProps) {
   const [internal, setInternal] = useState(defaultValue);
   const value = clamp(valueProp ?? internal, min, max);
@@ -556,14 +563,15 @@ export default function LiquidSlider({
       aria-valuemin={min}
       aria-valuenow={value}
       aria-valuetext={`${formatValue(value)} ${unit}`.trim()}
+      role="slider"
+      tabIndex={0}
+      {...props}
       className={cn(
         "relative select-none overflow-hidden rounded-3xl border border-zinc-200 bg-white text-zinc-900 outline-none focus-visible:outline-2 focus-visible:outline-zinc-400 focus-visible:outline-offset-2 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         className
       )}
       onKeyDown={handleKeyDown}
-      role="slider"
-      style={{ width: WIDTH, height: HEIGHT }}
-      tabIndex={0}
+      style={{ width: WIDTH, height: HEIGHT, ...style }}
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 p-6">
         <p className="text-sm text-zinc-500" id={labelId}>

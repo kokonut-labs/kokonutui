@@ -11,7 +11,13 @@
  */
 
 import { motion, useInView, useReducedMotion } from "motion/react";
-import { type Ref, useEffect, useRef, useState } from "react";
+import {
+  type HTMLAttributes,
+  type Ref,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 interface TypewriterSequence {
@@ -22,7 +28,8 @@ interface TypewriterSequence {
 
 type TypewriterElement = "div" | "p" | "span" | "h1" | "h2" | "h3";
 
-interface TypewriterTitleProps {
+interface TypewriterTitleProps
+  extends Omit<HTMLAttributes<HTMLElement>, "children"> {
   sequences?: TypewriterSequence[];
   typingSpeed?: number;
   startDelay?: number;
@@ -160,6 +167,7 @@ export default function TypewriterTitle({
   as: Component = "div",
   className,
   textClassName,
+  ...props
 }: TypewriterTitleProps) {
   const [screen, setScreen] = useState<Screen>({ text: "", selected: 0 });
   const ref = useRef<HTMLSpanElement>(null);
@@ -378,6 +386,7 @@ export default function TypewriterTitle({
 
   return (
     <Component
+      {...props}
       className={cn(
         "@container flex w-full items-center justify-center font-mono text-black tracking-tight dark:text-white",
         className

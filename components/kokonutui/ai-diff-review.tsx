@@ -17,7 +17,15 @@ import {
   motion,
   useReducedMotion,
 } from "motion/react";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface DiffLine {
@@ -40,7 +48,7 @@ export interface FileChange {
   created?: boolean;
 }
 
-interface AIDiffReviewProps {
+interface AIDiffReviewProps extends Omit<ComponentProps<"div">, "children"> {
   /**
    * The agent's edits. When omitted, a demo edit streams in, file by file,
    * then waits for review.
@@ -529,8 +537,11 @@ export default function AIDiffReview({
   files: filesProp,
   onDecision,
   className,
+  ref,
+  ...props
 }: AIDiffReviewProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const demo = useDemoStream(filesProp === undefined, rootRef);
   const files = filesProp ?? demo.files;
   const writing = filesProp === undefined && demo.writing;
@@ -601,7 +612,11 @@ export default function AIDiffReview({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn("w-full max-w-lg", className)} ref={rootRef}>
+      <div
+        {...props}
+        className={cn("w-full max-w-lg", className)}
+        ref={rootRef}
+      >
         <div className="rounded-2xl bg-black/5 p-1.5 dark:bg-white/5">
           <div className="flex h-9 items-center gap-2 px-2.5">
             <output className="relative font-medium text-sm text-zinc-900 dark:text-zinc-100">

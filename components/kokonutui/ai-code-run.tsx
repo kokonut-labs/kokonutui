@@ -13,6 +13,7 @@
 import { RotateCcw } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
+  type ComponentProps,
   type CSSProperties,
   type ReactNode,
   useEffect,
@@ -34,7 +35,8 @@ export interface CodeRunBar {
  */
 export type CodeRunStatus = "writing" | "running" | "done" | "error";
 
-export interface AICodeRunProps {
+export interface AICodeRunProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The user's message, drawn as a bubble. Only the demo draws one by default. */
   prompt?: string;
   /** What the assistant says before the code. */
@@ -285,6 +287,7 @@ export default function AICodeRun({
   onRunAgain,
   lineMs = 320,
   className,
+  ...props
 }: AICodeRunProps) {
   const outputId = useId();
   const driven = statusProp !== undefined;
@@ -307,8 +310,9 @@ export default function AICodeRun({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={cn("flex w-full max-w-md flex-col gap-4", className)}
         data-state={status}
+        {...props}
+        className={cn("flex w-full max-w-md flex-col gap-4", className)}
       >
         {shown.prompt ? (
           <p className="max-w-[85%] self-end text-pretty rounded-2xl rounded-br-md bg-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug dark:bg-zinc-800 dark:text-zinc-100">

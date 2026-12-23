@@ -11,6 +11,7 @@
  */
 
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -462,7 +463,12 @@ interface Message {
  * A group chat where two messages hide a spoiler. Click a hidden patch to
  * reveal it; "Hide again" puts the specks back.
  */
-export default function SpoilerText({ className }: { className?: string }) {
+export interface SpoilerTextProps
+  extends Omit<ComponentProps<"div">, "children"> {
+  className?: string;
+}
+
+export default function SpoilerText({ className, ...props }: SpoilerTextProps) {
   // Remounting the spoilers is the simplest way to hide them all again.
   const [round, setRound] = useState(0);
   const [shown, setShown] = useState(0);
@@ -512,6 +518,7 @@ export default function SpoilerText({ className }: { className?: string }) {
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950",
         className

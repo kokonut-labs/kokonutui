@@ -14,6 +14,7 @@
 
 import type { CSSProperties, PointerEvent } from "react";
 import {
+  type HTMLAttributes,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -31,7 +32,11 @@ export type GlitchTextTrigger = "idle" | "hover" | "change";
 
 export type GlitchTextIntensity = "subtle" | "medium" | "strong";
 
-export interface GlitchTextProps {
+export interface GlitchTextProps
+  extends Omit<
+    HTMLAttributes<HTMLElement>,
+    "children" | "onPointerDown" | "onPointerEnter"
+  > {
   /** Text to render. Changing it glitches over to the new text. */
   text?: string;
   /** What starts a burst. Defaults to `idle`. */
@@ -151,6 +156,8 @@ const GlitchText = ({
   accent = DEFAULT_ACCENT,
   className,
   as: Root = "span",
+  style,
+  ...props
 }: GlitchTextProps) => {
   const layersRef = useRef<HTMLSpanElement>(null);
   const animsRef = useRef<Animation[]>([]);
@@ -339,13 +346,14 @@ const GlitchText = ({
 
   return (
     <Root
+      {...props}
       className={cn(
         "relative inline-block text-zinc-900 dark:text-zinc-100",
         className
       )}
       onPointerDown={onPointer}
       onPointerEnter={onPointer}
-      style={{ "--glitch-accent": accent } as CSSProperties}
+      style={{ ...({ "--glitch-accent": accent } as CSSProperties), ...style }}
     >
       <span className="sr-only">{text}</span>
       <span aria-hidden="true" className="relative inline-grid" ref={layersRef}>

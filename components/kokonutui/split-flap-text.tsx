@@ -11,6 +11,7 @@
  */
 
 import {
+  type ComponentProps,
   type CSSProperties,
   type Ref,
   useEffect,
@@ -27,7 +28,8 @@ const FLIP = 56;
 /** Tiles start a beat apart, left to right. */
 const STAGGER = 40;
 
-export interface SplitFlapTextProps {
+export interface SplitFlapTextProps
+  extends Omit<ComponentProps<"span">, "children"> {
   /** Show this text. Leave out to cycle through `words`. */
   text?: string;
   /** Lines to cycle through when `text` isn't set. */
@@ -220,6 +222,7 @@ export default function SplitFlapText({
   length,
   className,
   tileClassName,
+  ...props
 }: SplitFlapTextProps) {
   const [index, setIndex] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -254,6 +257,7 @@ export default function SplitFlapText({
 
   return (
     <span
+      {...props}
       className={cn(
         "inline-flex gap-[0.08em] font-semibold text-3xl tabular-nums leading-none sm:text-5xl",
         className

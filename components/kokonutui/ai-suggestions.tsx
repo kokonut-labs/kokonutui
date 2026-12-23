@@ -25,6 +25,7 @@ import {
   motion,
 } from "motion/react";
 import {
+  type ComponentProps,
   type FormEvent,
   type ReactNode,
   useEffect,
@@ -44,7 +45,8 @@ export interface Suggestion {
   tint?: string;
 }
 
-export interface AISuggestionsProps {
+export interface AISuggestionsProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** Prompts offered as chips. A demo conversation runs when omitted. */
   suggestions?: Suggestion[];
   /** Called with the prompt when a chip is picked or the composer sends. */
@@ -159,6 +161,7 @@ export default function AISuggestions({
   greeting = "What can I help with?",
   placeholder = "Ask anything",
   className,
+  ...props
 }: AISuggestionsProps) {
   const group = useId();
   const isDemo = suggestionsProp === undefined;
@@ -193,11 +196,12 @@ export default function AISuggestions({
     <MotionConfig reducedMotion="user">
       <LayoutGroup id={group}>
         <div
+          data-state={turn ? "chatting" : "empty"}
+          {...props}
           className={cn(
             "group/sugg flex min-h-[340px] w-full max-w-md flex-col justify-end gap-4",
             className
           )}
-          data-state={turn ? "chatting" : "empty"}
         >
           {isDemo && turn ? (
             <DemoTurn

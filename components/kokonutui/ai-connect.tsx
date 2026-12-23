@@ -12,7 +12,13 @@
 
 import { Ban, Check, Eye, GitPullRequest, Lock, Pause, X } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface ConnectScope {
@@ -28,7 +34,8 @@ export interface ConnectScope {
  */
 export type ConnectStatus = "needs-access" | "running" | "done" | "error";
 
-export interface AIConnectProps {
+export interface AIConnectProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The user's message, drawn as a bubble. Only the demo draws one by default. */
   prompt?: string;
   /** Your product's name, as the person knows it. */
@@ -194,6 +201,7 @@ export default function AIConnect({
   onSkip,
   skipped,
   className,
+  ...props
 }: AIConnectProps) {
   const driven = status !== undefined;
   const shown = shownText({ prompt, target, result, answer, skipped }, !driven);
@@ -234,8 +242,9 @@ export default function AIConnect({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={cn("flex w-full max-w-md flex-col gap-4", className)}
         data-state={step}
+        {...props}
+        className={cn("flex w-full max-w-md flex-col gap-4", className)}
       >
         {shown.prompt ? (
           <p className="max-w-[85%] self-end text-pretty rounded-2xl rounded-br-md bg-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug dark:bg-zinc-800 dark:text-zinc-100">

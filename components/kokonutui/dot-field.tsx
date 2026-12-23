@@ -11,10 +11,16 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { type ReactNode, useEffect, useRef } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from "react";
 import { cn } from "@/lib/utils";
 
-export interface DotFieldProps {
+export interface DotFieldProps extends Omit<ComponentProps<"div">, "children"> {
   className?: string;
   /** Content shown over the field. Pass `null` for a bare background. */
   children?: ReactNode;
@@ -462,8 +468,11 @@ export default function DotField({
   spacing = 16,
   interactive = true,
   seed = 7,
+  ref,
+  ...props
 }: DotFieldProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -705,6 +714,7 @@ export default function DotField({
 
   return (
     <div
+      {...props}
       className={cn(
         "relative flex min-h-[560px] w-full items-center justify-center overflow-hidden bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100",
         className

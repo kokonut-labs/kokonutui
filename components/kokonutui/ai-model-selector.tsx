@@ -12,7 +12,15 @@
 
 import { ChevronDown } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface EffortLevel {
@@ -39,11 +47,17 @@ export interface ModelSelection {
   effort: string;
 }
 
-interface AIModelSelectorProps {
+interface AIModelSelectorProps
+  extends Omit<
+    ComponentProps<"div">,
+    "children" | "defaultValue" | "onChange"
+  > {
   models?: ModelOption[];
-  /** Controlled selection. Pair with `onChange`. */
+  /** Controlled selection. Pair with `onValueChange`. */
   value?: ModelSelection;
   defaultValue?: ModelSelection;
+  onValueChange?: (value: ModelSelection) => void;
+  /** @deprecated Use `onValueChange`. */
   onChange?: (value: ModelSelection) => void;
   defaultOpen?: boolean;
   className?: string;
@@ -292,9 +306,12 @@ export default function AIModelSelector({
   models = DEMO_MODELS,
   value: valueProp,
   defaultValue,
+  onValueChange,
   onChange,
   defaultOpen = false,
   className,
+  ref,
+  ...props
 }: AIModelSelectorProps) {
   const first = models[0];
   const [inner, setInner] = useState<ModelSelection>(
@@ -310,6 +327,7 @@ export default function AIModelSelector({
 
   const [open, setOpen] = useState(defaultOpen);
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const panelId = useId();
@@ -319,6 +337,7 @@ export default function AIModelSelector({
     if (valueProp === undefined) {
       setInner(next);
     }
+    onValueChange?.(next);
     onChange?.(next);
   };
 
@@ -370,7 +389,11 @@ export default function AIModelSelector({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn("w-full max-w-sm", className)} ref={rootRef}>
+      <div
+        {...props}
+        className={cn("w-full max-w-sm", className)}
+        ref={rootRef}
+      >
         <div className="relative flex h-11 items-center rounded-full bg-black/5 px-1.5 dark:bg-white/5">
           <button
             aria-controls={panelId}

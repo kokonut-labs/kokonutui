@@ -12,6 +12,7 @@
 
 import { CircleCheck, TriangleAlert, X } from "lucide-react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
@@ -55,7 +56,8 @@ export interface UptimeService {
   missing?: number;
 }
 
-export interface UptimeCardProps {
+export interface UptimeCardProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   title?: string;
   services?: UptimeService[];
   days?: number;
@@ -272,6 +274,7 @@ export default function UptimeCard({
   days = 90,
   endDate = "2026-10-14",
   className,
+  ...props
 }: UptimeCardProps) {
   const [active, setActive] = useState<number | null>(null);
   const [pinned, setPinned] = useState<number | null>(null);
@@ -463,6 +466,7 @@ export default function UptimeCard({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-xl select-none rounded-3xl border border-zinc-200 bg-white p-5 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         className

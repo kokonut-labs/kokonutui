@@ -10,7 +10,13 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { type ReactNode, useEffect, useRef } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface HeroShape {
@@ -24,7 +30,8 @@ export interface HeroShape {
   className?: string;
 }
 
-export interface ShapeHeroProps {
+export interface ShapeHeroProps
+  extends Omit<ComponentProps<"section">, "children" | "title"> {
   className?: string;
   /** Small line above the title, such as a badge or a link. */
   eyebrow?: ReactNode;
@@ -484,8 +491,11 @@ export default function ShapeHero({
   as: Heading = "h1",
   shapes = DEFAULT_SHAPES,
   fill = 0.3,
+  ref,
+  ...props
 }: ShapeHeroProps) {
   const rootRef = useRef<HTMLElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLElement, []);
   const layerRef = useRef<HTMLDivElement>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: restarts the drop when the set of shapes changes, not on every new array.
@@ -643,6 +653,7 @@ export default function ShapeHero({
 
   return (
     <section
+      {...props}
       className={cn(
         "relative flex min-h-[720px] w-full flex-col items-center overflow-hidden bg-white px-6 pt-24 pb-24 text-zinc-900 sm:pt-28 dark:bg-zinc-950 dark:text-zinc-100",
         className

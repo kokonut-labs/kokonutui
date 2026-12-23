@@ -12,12 +12,14 @@
 
 import { animate, useReducedMotion } from "motion/react";
 import {
+  type ComponentProps,
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
   useCallback,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
@@ -38,7 +40,7 @@ interface Turn {
   at: Pt;
 }
 
-export interface PageFlipProps {
+export interface PageFlipProps extends Omit<ComponentProps<"div">, "children"> {
   /** Pages in reading order. The first is the cover, alone on the right. */
   pages?: ReactNode[];
   /** Called with the spread index after a page settles. */
@@ -207,11 +209,14 @@ export default function PageFlip({
   pages = DEFAULT_PAGES,
   onSpreadChange,
   className,
+  ref,
+  ...props
 }: PageFlipProps) {
   const reduceMotion = useReducedMotion();
   const bookRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const frameRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => frameRef.current as HTMLDivElement, []);
   /** Narrow frames show one page at a time; the spine sits off to the left. */
   const [single, setSingle] = useState(false);
   const singleRef = useRef(false);
@@ -480,6 +485,7 @@ export default function PageFlip({
 
   return (
     <div
+      {...props}
       className={cn(
         "flex w-full max-w-2xl flex-col items-center overflow-x-clip",
         className

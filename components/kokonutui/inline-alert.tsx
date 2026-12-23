@@ -19,7 +19,13 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface AlertCheck {
@@ -29,7 +35,8 @@ export interface AlertCheck {
   ok: boolean;
 }
 
-export interface InlineAlertProps {
+export interface InlineAlertProps
+  extends Omit<ComponentProps<"div">, "children"> {
   checks?: AlertCheck[];
   /** Where the checks ran, shown in the message. */
   target?: string;
@@ -65,6 +72,7 @@ export default function InlineAlert({
   retryMs = 900,
   onDeploy,
   className,
+  ...props
 }: InlineAlertProps) {
   const allPass = initialChecks.every((c) => c.ok);
   const [checks, setChecks] = useState(initialChecks);
@@ -148,7 +156,7 @@ export default function InlineAlert({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn("w-full max-w-md", className)}>
+      <div {...props} className={cn("w-full max-w-md", className)}>
         <AnimatePresence initial={false} mode="popLayout">
           {visible ? (
             <motion.div

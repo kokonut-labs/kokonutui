@@ -10,10 +10,17 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { type ElementType, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ElementType,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
-export interface ShadowTextProps {
+export interface ShadowTextProps extends Omit<ComponentProps<"p">, "children"> {
   children: string;
   as?: ElementType;
   /**
@@ -83,8 +90,11 @@ export function ShadowText({
   interactive = true,
   reach = 1.1,
   className,
+  ref,
+  ...props
 }: ShadowTextProps) {
-  const rootRef = useRef<HTMLElement>(null);
+  const rootRef = useRef<HTMLParagraphElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLParagraphElement, []);
   const words = children.split(" ");
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: children renders the letter spans the effect reads
@@ -241,6 +251,7 @@ export function ShadowText({
 
   return (
     <Tag
+      {...props}
       className={cn(
         "[--shadow-strength:1] [--shadow:24_24_27] dark:[--shadow-strength:1.7] dark:[--shadow:0_0_0]",
         className
@@ -270,7 +281,10 @@ export function ShadowText({
   );
 }
 
-export default function ShadowTextDemo() {
+export default function ShadowTextDemo({
+  className,
+  ...props
+}: Omit<ComponentProps<"div">, "children">) {
   const [time, setTime] = useState<string | null>(null);
 
   useEffect(() => {
@@ -287,7 +301,13 @@ export default function ShadowTextDemo() {
   }, []);
 
   return (
-    <div className="relative flex min-h-[460px] w-full flex-col items-center justify-center gap-6 overflow-hidden rounded-2xl bg-[#f2efe9] px-6 py-16 text-center dark:bg-zinc-900">
+    <div
+      {...props}
+      className={cn(
+        "relative flex min-h-[460px] w-full flex-col items-center justify-center gap-6 overflow-hidden rounded-2xl bg-[#f2efe9] px-6 py-16 text-center dark:bg-zinc-900",
+        className
+      )}
+    >
       <ShadowText
         as="h2"
         className="max-w-3xl text-balance font-semibold text-5xl text-zinc-900 tracking-[-0.04em] sm:text-7xl dark:text-zinc-100"

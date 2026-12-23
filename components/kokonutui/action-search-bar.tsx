@@ -30,6 +30,7 @@ import {
 import { animate, useReducedMotion } from "motion/react";
 import {
   type ChangeEvent,
+  type ComponentProps,
   type FocusEvent,
   type KeyboardEvent,
   type PointerEvent,
@@ -37,6 +38,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -65,7 +67,11 @@ export interface CommandItem {
 /** @deprecated Use `CommandItem`. */
 export type Action = CommandItem;
 
-export interface ActionSearchBarProps {
+export interface ActionSearchBarProps
+  extends Omit<
+    ComponentProps<"div">,
+    "children" | "onBlur" | "onPointerEnter" | "onPointerLeave" | "onSelect"
+  > {
   items?: CommandItem[];
   /** Ids shown under "Recent" before anything is typed. Running a row adds it. */
   defaultRecent?: string[];
@@ -504,6 +510,8 @@ function ActionSearchBar({
   label = "Search commands",
   placeholder = "Search or jump to…",
   className,
+  ref,
+  ...props
 }: ActionSearchBarProps) {
   const uid = useId();
   const inputId = `${uid}-input`;
@@ -525,6 +533,7 @@ function ActionSearchBar({
   const [announcement, setAnnouncement] = useState("");
 
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -925,6 +934,7 @@ function ActionSearchBar({
     // biome-ignore lint/a11y/noStaticElementInteractions: focusout from the whole palette closes it
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: same focusout handler
     <div
+      {...props}
       className={cn("relative h-[46px] w-full max-w-md", className)}
       onBlur={handleBlur}
       onPointerEnter={(e) => {

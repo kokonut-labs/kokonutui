@@ -12,7 +12,13 @@
 
 import { Check, Lock, Minus, Plus } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface CheckoutItem {
@@ -41,7 +47,8 @@ export interface CheckoutDetails {
   delivery: string;
 }
 
-export interface AICheckoutProps {
+export interface AICheckoutProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The user's message, drawn as a bubble. Only the demo draws one by default. */
   prompt?: string;
   /** What the assistant says before the order. */
@@ -151,6 +158,7 @@ export default function AICheckout({
   onPay = demoPay,
   onQuantityChange,
   className,
+  ...props
 }: AICheckoutProps) {
   const checkout = checkoutProp ?? DEMO;
   const shown = shownText(
@@ -204,8 +212,9 @@ export default function AICheckout({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={cn("flex w-full max-w-md flex-col gap-4", className)}
         data-state={error && status === "review" ? "error" : status}
+        {...props}
+        className={cn("flex w-full max-w-md flex-col gap-4", className)}
       >
         {shown.prompt ? (
           <p className="max-w-[85%] self-end text-pretty rounded-2xl rounded-br-md bg-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug dark:bg-zinc-800 dark:text-zinc-100">

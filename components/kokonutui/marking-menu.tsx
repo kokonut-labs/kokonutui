@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
@@ -30,6 +31,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -41,7 +43,17 @@ export interface MarkingMenuItem {
   icon: LucideIcon;
 }
 
-export interface MarkingMenuProps {
+export interface MarkingMenuProps
+  extends Omit<
+    ComponentProps<"div">,
+    | "children"
+    | "onContextMenu"
+    | "onPointerCancel"
+    | "onPointerDown"
+    | "onPointerMove"
+    | "onPointerUp"
+    | "onSelect"
+  > {
   /** Up to eight destinations, laid out clockwise from the top. */
   items?: MarkingMenuItem[];
   /** Called with the item picked, by menu, flick or keyboard. */
@@ -144,6 +156,8 @@ export default function MarkingMenu({
   onSelect,
   children,
   className,
+  ref,
+  ...props
 }: MarkingMenuProps) {
   const list = items.slice(0, 8);
   const count = list.length;
@@ -151,6 +165,7 @@ export default function MarkingMenu({
   const menuId = useId();
 
   const surfaceRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => surfaceRef.current as HTMLDivElement, []);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const aimRef = useRef<HTMLDivElement>(null);
@@ -457,6 +472,7 @@ export default function MarkingMenu({
     // biome-ignore lint/a11y/noStaticElementInteractions: a gesture surface; the Menu button is its keyboard path.
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: same as above.
     <div
+      {...props}
       className={cn(
         "relative h-[440px] w-full touch-none select-none overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-50 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         open ? "cursor-default" : "cursor-crosshair",

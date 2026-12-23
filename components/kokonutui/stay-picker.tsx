@@ -13,9 +13,11 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useEffect,
+  useImperativeHandle,
   useMemo,
   useRef,
   useState,
@@ -48,7 +50,8 @@ export interface Night {
   blocked?: boolean;
 }
 
-export interface StayPickerProps {
+export interface StayPickerProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** First month shown, as YYYY-MM. */
   month?: string;
   /** Price and availability for one night, by date (YYYY-MM-DD). */
@@ -695,6 +698,8 @@ export default function StayPicker({
   locale = "en-US",
   onReserve,
   className,
+  ref,
+  ...props
 }: StayPickerProps) {
   const [view, setView] = useMonth(initialMonth);
   const [direction, setDirection] = useState(1);
@@ -712,6 +717,7 @@ export default function StayPicker({
   // The month grid is keyed, so a ref on it goes null once the old month
   // finishes leaving; the card itself stays put.
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const noteTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const confirmTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -893,6 +899,7 @@ export default function StayPicker({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-sm select-none rounded-3xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950",
         className

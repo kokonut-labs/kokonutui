@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
+  type ComponentProps,
   type ReactNode,
   type RefObject,
   useEffect,
@@ -73,7 +74,8 @@ export interface SearchSource {
   color?: string;
 }
 
-export interface AIInputSearchProps {
+export interface AIInputSearchProps
+  extends Omit<ComponentProps<"div">, "children"> {
   placeholder?: string;
   tools?: SearchTool[];
   /** Tool picked at first. Pass null to start with none. */
@@ -1050,6 +1052,7 @@ export default function AI_Input_Search({
   defaultModel = "Sonnet 5.6",
   onSearch,
   className,
+  ...props
 }: AIInputSearchProps) {
   const [value, setValue] = useState("");
   const [toolId, setToolId] = useState<string | null>(defaultTool);
@@ -1180,7 +1183,7 @@ export default function AI_Input_Search({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn("mx-auto w-full max-w-lg py-4", className)}>
+      <div {...props} className={cn("mx-auto w-full max-w-lg py-4", className)}>
         {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents lint/a11y/noNoninteractiveElementInteractions: pointer-only shortcut; the textarea and buttons inside are keyboard reachable */}
         <div
           className="relative w-full cursor-text rounded-[22px] bg-black/[0.04] p-1 text-left dark:bg-white/[0.04]"

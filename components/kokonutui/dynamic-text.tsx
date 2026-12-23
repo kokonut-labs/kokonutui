@@ -15,8 +15,10 @@
  */
 
 import {
+  type ComponentProps,
   type RefObject,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
@@ -31,7 +33,8 @@ export interface Greeting {
 
 export type DynamicTextMode = "morph" | "decode" | "cycle";
 
-export interface DynamicTextProps {
+export interface DynamicTextProps
+  extends Omit<ComponentProps<"span">, "children"> {
   /**
    * `morph`: letters travel, fall and land. `decode`: monospace cells scramble
    * and lock left to right. `cycle`: morphs through `words` with a greeting
@@ -942,6 +945,8 @@ const DynamicText = ({
   loop,
   onComplete,
   className,
+  ref,
+  ...props
 }: DynamicTextProps) => {
   const list = (words ?? DEFAULT_WORDS[mode]).map(toGreeting);
   const count = list.length;
@@ -949,6 +954,7 @@ const DynamicText = ({
   const repeat = loop ?? mode !== "cycle";
   const controlled = text !== undefined;
   const rootRef = useRef<HTMLSpanElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLSpanElement, []);
   const reducedRef = useReducedMotionRef();
   const running = useRunning(rootRef);
   // Counts every advance; the shown word is derived from it.
@@ -985,11 +991,12 @@ const DynamicText = ({
 
   return (
     <span
+      lang={current.lang}
+      {...props}
       className={cn(
         "inline-block whitespace-pre tabular-nums [--dynamic-text-accent:var(--color-emerald-600)] dark:[--dynamic-text-accent:var(--color-emerald-400)]",
         className
       )}
-      lang={current.lang}
       ref={rootRef}
     >
       {/* Only announce text the app sets; words rotating on their own would

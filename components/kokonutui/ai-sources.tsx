@@ -17,7 +17,7 @@ import {
   MotionConfig,
   motion,
 } from "motion/react";
-import { type ReactNode, useId, useState } from "react";
+import { type ComponentProps, type ReactNode, useId, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export interface Source {
@@ -29,7 +29,8 @@ export interface Source {
   snippet?: string;
 }
 
-export interface AISourcesProps {
+export interface AISourcesProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The pages the reply used, in the order it used them. Demo when omitted. */
   sources?: Source[];
   /** The reply the sources sit under. Only the demo draws one by default. */
@@ -128,6 +129,7 @@ export default function AISources({
   prompt,
   defaultOpen = false,
   className,
+  ...props
 }: AISourcesProps) {
   const group = useId();
   const listId = useId();
@@ -146,8 +148,9 @@ export default function AISources({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={cn("flex w-full max-w-md flex-col gap-3", className)}
         data-state={open ? "open" : "closed"}
+        {...props}
+        className={cn("flex w-full max-w-md flex-col gap-3", className)}
       >
         {shownPrompt ? (
           <p className="mb-1 max-w-[85%] self-end text-pretty rounded-[20px] rounded-br-md bg-gradient-to-b from-zinc-50 to-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug shadow-[inset_0_1px_0_rgb(255_255_255),0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.05] dark:from-zinc-800 dark:to-zinc-800/80 dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] dark:ring-white/[0.06]">

@@ -13,6 +13,7 @@
 import { Accessibility, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
@@ -51,7 +52,8 @@ function moneyFormatter(
     isCode ? number.format(value) : `${currency}${number.format(value)}`;
 }
 
-export interface SeatMapProps {
+export interface SeatMapProps
+  extends Omit<ComponentProps<"div">, "children" | "title" | "onChange"> {
   title?: string;
   subtitle?: string;
   tiers?: SeatTier[];
@@ -146,6 +148,7 @@ export default function SeatMap({
   onChange,
   onContinue,
   className,
+  ...props
 }: SeatMapProps) {
   const [selected, setSelected] = useState<string[]>(defaultSelected);
   const [focused, setFocused] = useState<string | null>(null);
@@ -347,6 +350,7 @@ export default function SeatMap({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950",
         className

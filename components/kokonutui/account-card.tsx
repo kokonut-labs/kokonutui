@@ -11,10 +11,17 @@
  */
 
 import { RefreshCw } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
-export interface AccountCardProps {
+export interface AccountCardProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The handle, e.g. "@northwind". Bluesky's ".bsky.social" is dropped. */
   handle?: string;
   /** "x", "bluesky", "linkedin" and "threads" get their marks; others get an initial. */
@@ -95,6 +102,7 @@ export default function AccountCard({
   onReconnect,
   actions,
   className,
+  ...props
 }: AccountCardProps) {
   const [day, setDay] = useState<number | null>(null);
   const shown = handle.replace(DEFAULT_HANDLE_SUFFIX, "");
@@ -105,6 +113,7 @@ export default function AccountCard({
     // The same frame in every state: a dead connection is said once, by the
     // Reconnect line, not by a red ring around the whole card.
     <div
+      {...props}
       className={cn(
         "w-full max-w-[300px] rounded-xl bg-white p-3 ring-1 ring-black/[0.08] transition-[box-shadow] duration-150 ease-out hover:ring-black/[0.12] dark:bg-zinc-900 dark:ring-white/10 dark:hover:ring-white/[0.16]",
         className

@@ -29,6 +29,7 @@ import {
   useDragControls,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   useCallback,
   useEffect,
@@ -54,7 +55,8 @@ export interface QueuedMessage {
   text: string;
 }
 
-export interface AIMessageQueueProps {
+export interface AIMessageQueueProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   title?: string;
   /**
    * The message the agent is working on when the component mounts. The
@@ -192,6 +194,7 @@ export default function AIMessageQueue({
   onQueueChange,
   stepMs = 1700,
   className,
+  ...props
 }: AIMessageQueueProps) {
   const isDemo = respondProp === undefined;
   const respond: Respond = respondProp ?? demoRespond;
@@ -461,11 +464,12 @@ export default function AIMessageQueue({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state={running ? "running" : "idle"}
+        {...props}
         className={cn(
           "flex w-full max-w-md flex-col rounded-2xl bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
           className
         )}
-        data-state={running ? "running" : "idle"}
       >
         <header className="flex items-center gap-2 border-black/[0.06] border-b px-4 py-3 dark:border-white/[0.08]">
           <h2

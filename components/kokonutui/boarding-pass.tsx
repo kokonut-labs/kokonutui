@@ -12,7 +12,13 @@
 
 import { Plane } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -37,7 +43,8 @@ export interface Flight {
   note?: string;
 }
 
-export interface BoardingPassProps {
+export interface BoardingPassProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** Leave out to watch a demo flight get a gate change and a delay. */
   flight?: Flight;
   className?: string;
@@ -250,7 +257,11 @@ function Barcode({ seed }: { seed: string }) {
  * only the characters that moved roll over, the new value turns orange, and
  * the old one stays underneath, struck through, so you can see what changed.
  */
-export default function BoardingPass({ flight, className }: BoardingPassProps) {
+export default function BoardingPass({
+  flight,
+  className,
+  ...props
+}: BoardingPassProps) {
   const [step, setStep] = useState(0);
   const reduceMotion = Boolean(useReducedMotion());
   const current = flight ?? DEMO[step];
@@ -290,7 +301,7 @@ export default function BoardingPass({ flight, className }: BoardingPassProps) {
   const notches = `radial-gradient(circle ${NOTCH}px at 0 ${tearY}px, #0000 97%, #000 100%), radial-gradient(circle ${NOTCH}px at 100% ${tearY}px, #0000 97%, #000 100%)`;
 
   return (
-    <div className={cn("relative w-full max-w-sm", className)}>
+    <div {...props} className={cn("relative w-full max-w-sm", className)}>
       <div
         className="rounded-3xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950"
         ref={cardRef}

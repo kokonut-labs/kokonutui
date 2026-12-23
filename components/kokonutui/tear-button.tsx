@@ -11,11 +11,13 @@
  */
 
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
   useCallback,
   useEffect,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -140,7 +142,8 @@ const TRASH = (
   </svg>
 );
 
-export interface TearButtonProps {
+export interface TearButtonProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** Paper colour. */
   tone?: keyof typeof TONES;
   /** Shown in the round chip until the stub is torn; a trash can by default. */
@@ -168,10 +171,14 @@ export default function TearButton({
   onConfirm,
   resetAfter = 2400,
   className,
+  style,
+  ref,
+  ...props
 }: TearButtonProps) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [generation, setGeneration] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const bodyRef = useRef<HTMLDivElement>(null);
   const stubRef = useRef<HTMLButtonElement>(null);
   // Set when the stub tears away with focus on it, so focus can follow.
@@ -510,10 +517,11 @@ export default function TearButton({
 
   return (
     <div
+      tabIndex={-1}
+      {...props}
       className={cn("relative select-none outline-none", className)}
       ref={rootRef}
-      style={{ width: BODY_WIDTH + STUB_WIDTH, height: HEIGHT }}
-      tabIndex={-1}
+      style={{ width: BODY_WIDTH + STUB_WIDTH, height: HEIGHT, ...style }}
     >
       <div
         className={cn(

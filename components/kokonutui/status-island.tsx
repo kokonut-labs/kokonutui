@@ -17,6 +17,7 @@ import {
   type Transition,
 } from "motion/react";
 import {
+  type ComponentProps,
   type FocusEvent,
   type KeyboardEvent,
   type PointerEvent,
@@ -487,11 +488,15 @@ const DEMO_ACTIONS: { kind: DemoKind; label: string }[] = [
 ];
 
 /** A playground: each button starts a pretend task that reports to the island. */
+export interface StatusIslandDemoProps
+  extends Omit<ComponentProps<"div">, "children"> {
+  className?: string;
+}
+
 export default function StatusIslandDemo({
   className,
-}: {
-  className?: string;
-}) {
+  ...props
+}: StatusIslandDemoProps) {
   const [tasks, setTasks] = useState<IslandTask[]>([]);
   const timers = useRef(new Set<number>());
   const counter = useRef(0);
@@ -655,6 +660,7 @@ export default function StatusIslandDemo({
 
   return (
     <div
+      {...props}
       className={cn(
         "relative flex h-[360px] w-full max-w-2xl flex-col items-center justify-between py-6",
         className

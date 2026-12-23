@@ -25,10 +25,12 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  type ComponentProps,
   type ReactNode,
   type RefObject,
   useCallback,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -39,7 +41,8 @@ import { cn } from "@/lib/utils";
 /** A rewrite: the text, a Promise of it, or a stream of text deltas. */
 export type Rewrite = string | Promise<string> | AsyncIterable<string>;
 
-export interface AIInlineEditProps {
+export interface AIInlineEditProps
+  extends Omit<ComponentProps<"div">, "children" | "title" | "onChange"> {
   title?: string;
   /** The document, one string per paragraph. Read once, on mount. */
   paragraphs?: string[];
@@ -481,6 +484,8 @@ export default function AIInlineEdit({
   rewrite = demoRewrite,
   onChange,
   className,
+  ref,
+  ...props
 }: AIInlineEditProps) {
   const reduceMotion = useReducedMotion();
   const [doc, setDoc] = useState(paragraphs);
@@ -508,6 +513,7 @@ export default function AIInlineEdit({
   } | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const docRef = useRef<HTMLDivElement>(null);
   const regionRef = useRef<HTMLSpanElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -836,6 +842,7 @@ export default function AIInlineEdit({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        {...props}
         className={cn(
           "w-full max-w-lg rounded-2xl bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
           className

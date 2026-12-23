@@ -11,6 +11,7 @@
  */
 
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
@@ -148,7 +149,8 @@ function toSvg(strokes: Stroke[], width: number, height: number) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.round(width)} ${Math.round(height)}" fill="${INK}">${paths}</svg>`;
 }
 
-export interface SignaturePadProps {
+export interface SignaturePadProps
+  extends Omit<ComponentProps<"div">, "children" | "onKeyDown" | "onChange"> {
   /** Called after each stroke, undo or clear, with the signature as SVG, or null once it's empty. */
   onChange?: (svg: string | null) => void;
   /** Accessible name of the drawing area. */
@@ -160,6 +162,7 @@ export default function SignaturePad({
   onChange,
   label = "Signature",
   className,
+  ...props
 }: SignaturePadProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -467,6 +470,7 @@ export default function SignaturePad({
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: keyboard shortcuts for undo and clear while the pad has focus
     // biome-ignore lint/a11y/noStaticElementInteractions: as above
     <div
+      {...props}
       className={cn(
         "w-full max-w-[380px] select-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         className

@@ -18,6 +18,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   useEffect,
   useMemo,
@@ -37,7 +38,8 @@ export interface BranchMessage {
 /** A reply: the text, a Promise of it, or a stream of text deltas. */
 export type BranchReply = string | Promise<string> | AsyncIterable<string>;
 
-export interface AIBranchesProps {
+export interface AIBranchesProps
+  extends Omit<ComponentProps<"div">, "children" | "title" | "onChange"> {
   title?: string;
   /** Every message on every branch, read once on mount. Siblings form a fork. */
   messages?: BranchMessage[];
@@ -253,6 +255,7 @@ export default function AIBranches({
   reply = demoReply,
   onChange,
   className,
+  ...props
 }: AIBranchesProps) {
   const reduceMotion = useReducedMotion();
   const [tree, setTree] = useState(() => buildTree(messages));
@@ -404,11 +407,12 @@ export default function AIBranches({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state={answering || writing ? "streaming" : "idle"}
+        {...props}
         className={cn(
           "flex h-[460px] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
           className
         )}
-        data-state={answering || writing ? "streaming" : "idle"}
       >
         <header className="flex items-center justify-between border-black/[0.06] border-b px-4 py-3 dark:border-white/[0.08]">
           <h2 className="font-medium text-sm text-zinc-900 dark:text-zinc-100">

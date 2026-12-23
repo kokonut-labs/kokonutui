@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import {
+  type ComponentProps,
   type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
@@ -30,6 +31,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -59,7 +61,8 @@ export interface WidgetLayoutItem {
   span: number;
 }
 
-export interface WidgetGridProps {
+export interface WidgetGridProps
+  extends Omit<ComponentProps<"div">, "children"> {
   items?: WidgetGridItem[];
   /** Controlled order and spans. */
   layout?: WidgetLayoutItem[];
@@ -1024,6 +1027,8 @@ export default function WidgetGrid({
   onLayoutChange,
   className,
   rowHeight = 176,
+  ref,
+  ...props
 }: WidgetGridProps) {
   const instructionsId = useId();
   const [innerLayout, setInnerLayout] = useState<WidgetLayoutItem[]>(() =>
@@ -1047,6 +1052,7 @@ export default function WidgetGrid({
   const [message, setMessage] = useState("");
 
   const wrapRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => wrapRef.current as HTMLDivElement, []);
   const gridRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<GridEngine | null>(null);
   if (!engineRef.current) {
@@ -1744,6 +1750,7 @@ export default function WidgetGrid({
 
   return (
     <div
+      {...props}
       className={cn(
         "@container/wg w-full max-w-4xl [--wg-accent:var(--color-blue-600)] dark:[--wg-accent:var(--color-blue-400)]",
         className

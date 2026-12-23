@@ -13,6 +13,7 @@
 import { Pause, Play } from "lucide-react";
 import Image from "next/image";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useEffect,
@@ -32,7 +33,8 @@ export interface ClipRange {
   end: number;
 }
 
-export interface ClipTrimmerProps {
+export interface ClipTrimmerProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /**
    * A wide image the demo pans across to stand in for footage. Swap the
    * preview and filmstrip for your own video and frame grabs.
@@ -68,6 +70,7 @@ export default function ClipTrimmer({
   minLength = 1,
   onRangeChange,
   className,
+  ...props
 }: ClipTrimmerProps) {
   const [range, setRange] = useState<ClipRange>(defaultRange);
   const [time, setTime] = useState(defaultRange.start);
@@ -259,6 +262,7 @@ export default function ClipTrimmer({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-lg select-none rounded-3xl border border-zinc-200 bg-white p-4 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         className

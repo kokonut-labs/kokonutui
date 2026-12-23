@@ -11,10 +11,12 @@
  */
 
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
   useEffect,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -44,7 +46,19 @@ const BUBBLES = 10;
 const BUBBLE_RATE = 0.06;
 const REST_EPSILON = 0.02;
 
-export interface LiquidGaugeProps {
+export interface LiquidGaugeProps
+  extends Omit<
+    ComponentProps<"div">,
+    | "children"
+    | "onKeyDown"
+    | "onLostPointerCapture"
+    | "onPointerCancel"
+    | "onPointerDown"
+    | "onPointerLeave"
+    | "onPointerMove"
+    | "onPointerUp"
+    | "defaultValue"
+  > {
   /** Controlled fill, 0 to 100. */
   value?: number;
   /** Initial fill when uncontrolled. */
@@ -187,6 +201,8 @@ export default function LiquidGauge({
   unit = "GB",
   warnAt = 90,
   className,
+  ref,
+  ...props
 }: LiquidGaugeProps) {
   const [internal, setInternal] = useState(defaultValue);
   const value = clamp(valueProp ?? internal, 0, 100);
@@ -196,6 +212,7 @@ export default function LiquidGauge({
   const [initial] = useState(value);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const liquidRef = useRef<HTMLDivElement>(null);
   const rimRef = useRef<HTMLDivElement>(null);
   const bubbleRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -607,6 +624,9 @@ export default function LiquidGauge({
       aria-valuemin={0}
       aria-valuenow={Math.round(value)}
       aria-valuetext={`${Math.round(value)}%, ${used} of ${total} ${unit} used`}
+      role="slider"
+      tabIndex={readOnly ? -1 : 0}
+      {...props}
       className={cn(
         "relative h-[22.5rem] w-72 touch-none select-none overflow-hidden rounded-3xl border border-zinc-200 bg-white text-zinc-900 outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         "focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950",
@@ -621,8 +641,6 @@ export default function LiquidGauge({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       ref={rootRef}
-      role="slider"
-      tabIndex={readOnly ? -1 : 0}
     >
       <GaugeText
         {...textProps}

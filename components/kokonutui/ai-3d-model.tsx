@@ -18,6 +18,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  type ComponentProps,
   type FormEvent,
   type PointerEvent,
   type RefObject,
@@ -48,7 +49,8 @@ export interface ModelSpec {
   glaze?: string;
 }
 
-export interface AI3DModelProps {
+export interface AI3DModelProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The user's first message. */
   prompt?: string;
   /** The object to draw. Leave it out while the model is still working. */
@@ -874,6 +876,7 @@ export default function AI3DModel({
   onPrompt = interpret,
   fileName = "model",
   className,
+  ...props
 }: AI3DModelProps) {
   const isDemo = specProp === undefined && status === undefined;
   const stage = useRef<HTMLDivElement>(null);
@@ -986,6 +989,7 @@ export default function AI3DModel({
 
   return (
     <div
+      {...props}
       className={cn(
         "flex w-full max-w-md flex-col gap-4 text-zinc-900 dark:text-zinc-100",
         className

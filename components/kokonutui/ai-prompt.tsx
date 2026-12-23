@@ -26,7 +26,14 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { useAutoResizeTextarea } from "@/hooks/use-auto-resize-textarea";
 import { cn } from "@/lib/utils";
@@ -56,7 +63,8 @@ export interface PromptModel {
   defaultEffort?: string;
 }
 
-interface AIPromptProps {
+interface AIPromptProps
+  extends Omit<ComponentProps<"div">, "children" | "onSubmit"> {
   models?: PromptModel[];
   /** Name of the model selected at first. */
   defaultModel?: string;
@@ -784,6 +792,7 @@ export default function AI_Prompt({
   onAttach,
   commands = DEFAULT_COMMANDS,
   className,
+  ...props
 }: AIPromptProps) {
   const [value, setValue] = useState("");
   const [command, setCommand] = useState<PromptCommand | null>(null);
@@ -975,7 +984,7 @@ export default function AI_Prompt({
   const hasTray = attachments.length > 0 || command !== null;
 
   return (
-    <div className={cn("w-full max-w-lg py-4", className)}>
+    <div {...props} className={cn("w-full max-w-lg py-4", className)}>
       <div className="rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/[0.04]">
         {headerText && (
           <PromoHeader

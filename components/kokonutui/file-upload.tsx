@@ -15,6 +15,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   type ChangeEvent,
   type ClipboardEvent,
+  type ComponentProps,
   type DragEvent,
   useCallback,
   useEffect,
@@ -36,7 +37,8 @@ export interface UploadHelpers {
   signal: AbortSignal;
 }
 
-export interface FileUploadProps {
+export interface FileUploadProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /**
    * Uploads one file. Called once per file, a few at a time. Resolve to mark
    * the row done, reject to show the error with a Retry button. When omitted,
@@ -502,6 +504,7 @@ export default function FileUpload({
   simulateFailure = false,
   validateFile,
   className,
+  ...props
 }: FileUploadProps) {
   const [items, setItems] = useState<QueueItem[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
@@ -863,6 +866,7 @@ export default function FileUpload({
 
   return (
     <div
+      {...props}
       className={cn(
         "mx-auto w-full max-w-sm rounded-xl border border-zinc-200 bg-white p-2 shadow-xs dark:border-zinc-800 dark:bg-zinc-950",
         className

@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
   useCallback,
@@ -44,7 +45,7 @@ export type ChatStatus = "ready" | "submitted" | "streaming" | "error";
 
 export type Feedback = "up" | "down" | null;
 
-export interface AIChatProps {
+export interface AIChatProps extends Omit<ComponentProps<"div">, "children"> {
   /** The conversation, oldest first. A demo chat runs when omitted. */
   messages?: ChatMessage[];
   /** Where the latest reply is. Defaults to "ready". */
@@ -238,6 +239,7 @@ export default function AIChat({
   onFeedback,
   placeholder = "Ask anything",
   className,
+  ...props
 }: AIChatProps) {
   const isDemo = messagesProp === undefined;
   const demo = useDemoChat(isDemo);
@@ -310,11 +312,12 @@ export default function AIChat({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state={status}
+        {...props}
         className={cn(
           "relative flex h-[560px] w-full max-w-xl flex-col overflow-hidden",
           className
         )}
-        data-state={status}
       >
         <div className="relative flex min-h-0 flex-1 flex-col">
           <div

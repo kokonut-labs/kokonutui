@@ -11,7 +11,7 @@
  */
 
 import { CheckIcon, CopyIcon, RotateCcwIcon, XIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type ComponentProps, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -38,7 +38,8 @@ export interface TransferAccount {
   name?: string;
 }
 
-export interface CurrencyTransferProps {
+export interface CurrencyTransferProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** Sending account and amount. */
   from?: TransferAccount;
   /** Receiving account and amount. Its `name` labels the card. */
@@ -361,6 +362,7 @@ export default function CurrencyTransfer({
   locale = "en-US",
   onRetry,
   className,
+  ...props
 }: CurrencyTransferProps = {}) {
   const isControlled = status !== undefined;
   const [demoStatus, setDemoStatus] = useState<TransferStatus>("processing");
@@ -409,6 +411,7 @@ export default function CurrencyTransfer({
 
   return (
     <div
+      {...props}
       className={cn(
         "mx-auto w-full max-w-sm rounded-2xl bg-white p-5 ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800",
         "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)]",

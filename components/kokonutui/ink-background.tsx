@@ -10,10 +10,18 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
-export interface InkBackgroundProps {
+export interface InkBackgroundProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The headline written in ink. It bleeds when stirred and gathers again. */
   text?: string;
   /**
@@ -621,8 +629,11 @@ export default function InkBackground({
   children,
   interactive = true,
   className,
+  ref,
+  ...props
 }: InkBackgroundProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const paperRef = useRef<HTMLSpanElement>(null);
   const inkRef = useRef<HTMLSpanElement>(null);
@@ -900,6 +911,7 @@ export default function InkBackground({
 
   return (
     <div
+      {...props}
       className={cn(
         "relative min-h-[560px] w-full touch-pan-y overflow-hidden bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100",
         className

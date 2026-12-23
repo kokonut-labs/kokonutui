@@ -18,6 +18,7 @@ import {
   type Variants,
 } from "motion/react";
 import {
+  type ComponentProps,
   type PointerEvent,
   useCallback,
   useEffect,
@@ -69,7 +70,8 @@ function moneyFormatter(
     isCode ? number.format(value) : `${currency}${number.format(value)}`;
 }
 
-export interface SmoothDrawerProps {
+export interface SmoothDrawerProps
+  extends Omit<ComponentProps<typeof Drawer.Trigger>, "children" | "title"> {
   title?: string;
   /** Line under the title. Defaults to the item count and arrival estimate. */
   description?: string;
@@ -194,6 +196,8 @@ export default function SmoothDrawer({
   open,
   defaultOpen = false,
   onOpenChange,
+  className,
+  ...props
 }: SmoothDrawerProps) {
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const isOpen = open ?? internalOpen;
@@ -303,9 +307,11 @@ export default function SmoothDrawer({
       snapPoints={snapPoints}
     >
       <Drawer.Trigger
+        {...props}
         className={cn(
           buttonVariants({ variant: "outline" }),
-          "h-10 rounded-lg px-4"
+          "h-10 rounded-lg px-4",
+          className
         )}
       >
         {triggerLabel}

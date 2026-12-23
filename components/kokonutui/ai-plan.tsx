@@ -12,7 +12,14 @@
 
 import { ChevronRight, X } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export type PlanStepStatus = "pending" | "running" | "done" | "error";
@@ -26,7 +33,8 @@ export interface PlanStep {
   status: PlanStepStatus;
 }
 
-export interface AIPlanProps {
+export interface AIPlanProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** What the plan is for, e.g. "Launch the spring sale". */
   title?: string;
   /** The steps, in order. A demo plays when omitted. */
@@ -128,6 +136,7 @@ export default function AIPlan({
   steps: stepsProp,
   drafting: draftingProp = false,
   className,
+  ...props
 }: AIPlanProps) {
   const listId = useId();
   const isDemo = stepsProp === undefined;
@@ -180,11 +189,12 @@ export default function AIPlan({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state={state}
+        {...props}
         className={cn(
           "w-full max-w-md rounded-[22px] bg-zinc-950/[0.035] p-1 ring-1 ring-black/[0.03] dark:bg-white/[0.035] dark:ring-white/[0.04]",
           className
         )}
-        data-state={state}
       >
         <div className="rounded-[18px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)] dark:ring-white/[0.08]">
           <button

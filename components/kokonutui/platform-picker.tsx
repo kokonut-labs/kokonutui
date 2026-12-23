@@ -12,7 +12,13 @@
 
 import { ArrowLeft, ChevronRight, LoaderCircle } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface Platform {
@@ -26,7 +32,8 @@ export interface Platform {
   hint?: string;
 }
 
-export interface PlatformPickerProps {
+export interface PlatformPickerProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   title?: string;
   description?: string;
   platforms?: Platform[];
@@ -72,6 +79,7 @@ export default function PlatformPicker({
   limit = 5,
   onConnect,
   className,
+  ...props
 }: PlatformPickerProps) {
   const [extra, setExtra] = useState<Record<string, number>>({});
   const [open, setOpen] = useState<Platform | null>(null);
@@ -119,6 +127,7 @@ export default function PlatformPicker({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        {...props}
         className={cn(
           "flex w-full max-w-[520px] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_6px_16px_rgb(0_0_0/0.06)] ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:shadow-none dark:ring-white/10",
           className

@@ -18,6 +18,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   useCallback,
   useEffect,
@@ -53,7 +54,8 @@ export type ComposedAnswer =
   | AnswerPiece[]
   | { pieces: AnswerPiece[]; slots: TokenSlot[] };
 
-export interface AITokenAlternativesProps {
+export interface AITokenAlternativesProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The user's message, drawn as a bubble. Only the demo draws one by default. */
   prompt?: string;
   /** The words with alternatives. `compose` can return new ones instead. */
@@ -325,6 +327,7 @@ export default function AITokenAlternatives({
   slots: slotsProp,
   compose: composeProp,
   className,
+  ...props
 }: AITokenAlternativesProps) {
   const isDemo = composeProp === undefined;
   const compose = composeProp ?? demoCompose;
@@ -449,11 +452,12 @@ export default function AITokenAlternatives({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state={streaming ? "streaming" : "idle"}
+        {...props}
         className={cn(
           "w-full max-w-md rounded-2xl bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
           className
         )}
-        data-state={streaming ? "streaming" : "idle"}
       >
         {shownPrompt ? (
           <div className="flex justify-end px-4 pt-4">

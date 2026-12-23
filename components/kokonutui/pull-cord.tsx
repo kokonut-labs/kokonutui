@@ -11,6 +11,7 @@
  */
 
 import {
+  type ComponentProps,
   type PointerEvent,
   useCallback,
   useEffect,
@@ -121,7 +122,8 @@ function restingChain() {
 const REST = restingChain();
 const REST_PATH = cordPath(REST.xs, REST.ys);
 
-export interface PullCordProps {
+export interface PullCordProps
+  extends Omit<ComponentProps<"div">, "children" | "defaultChecked"> {
   /** Controlled state. */
   checked?: boolean;
   /** Initial state when uncontrolled. */
@@ -138,6 +140,8 @@ export default function PullCord({
   onCheckedChange,
   label = "Desk lamp",
   className,
+  style,
+  ...props
 }: PullCordProps) {
   const [internal, setInternal] = useState(defaultChecked);
   const checked = checkedProp ?? internal;
@@ -404,6 +408,7 @@ export default function PullCord({
 
   return (
     <div
+      {...props}
       className={cn(
         "relative select-none overflow-hidden rounded-3xl border transition-colors duration-300 ease-out",
         checked
@@ -411,7 +416,7 @@ export default function PullCord({
           : "border-zinc-800 bg-zinc-950 text-zinc-100",
         className
       )}
-      style={{ width: WIDTH, height: HEIGHT }}
+      style={{ width: WIDTH, height: HEIGHT, ...style }}
     >
       <svg
         aria-hidden="true"

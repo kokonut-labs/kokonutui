@@ -10,10 +10,17 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { type ReactNode, useEffect, useRef } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from "react";
 import { cn } from "@/lib/utils";
 
-export interface RainGlassBackgroundProps {
+export interface RainGlassBackgroundProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** The view behind the window. Served with CORS so WebGL can read it. */
   src?: string;
   title?: string;
@@ -434,8 +441,11 @@ export default function RainGlassBackground({
   rain = 0.6,
   interactive = true,
   className,
+  ref,
+  ...props
 }: RainGlassBackgroundProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fogRef = useRef<HTMLSpanElement>(null);
 
@@ -672,6 +682,7 @@ export default function RainGlassBackground({
 
   return (
     <div
+      {...props}
       className={cn(
         "relative min-h-[560px] w-full touch-pan-y select-none overflow-hidden bg-zinc-200 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-50",
         className

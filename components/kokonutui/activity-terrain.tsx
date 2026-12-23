@@ -11,6 +11,7 @@
  */
 
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
@@ -53,7 +54,8 @@ const PADDING = 28;
 const REST_EPSILON = 0.0005;
 const LABELS = ["Mon", "", "Wed", "", "Fri", "", ""];
 
-export interface ActivityTerrainProps {
+export interface ActivityTerrainProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** Count per day, oldest first. */
   data?: number[];
   /** The day of the last value, as YYYY-MM-DD. */
@@ -279,6 +281,7 @@ export default function ActivityTerrain({
   title = "Activity",
   defaultFlat = false,
   className,
+  ...props
 }: ActivityTerrainProps) {
   const cells = useMemo(() => buildCells(data, endDate), [data, endDate]);
   const weeks = (cells.at(-1)?.col ?? 0) + 1;
@@ -820,6 +823,7 @@ export default function ActivityTerrain({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-2xl select-none rounded-3xl border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         "[--terrain-0:#f4f4f5] [--terrain-1:#d4d4d8] [--terrain-2:#a1a1aa] [--terrain-3:#52525b] [--terrain-4:#18181b] [--terrain-accent:#10b981] [--terrain-text:#a1a1aa]",

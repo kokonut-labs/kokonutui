@@ -15,6 +15,7 @@
 
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import {
+  type ComponentProps,
   type CSSProperties,
   type ReactNode,
   type RefObject,
@@ -58,7 +59,8 @@ export interface RailItem {
 
 export type ToggleFavorite = (id: string, favorite: boolean) => void;
 
-export interface CarouselCardsProps {
+export interface CarouselCardsProps
+  extends Omit<ComponentProps<"section">, "children" | "title" | "onSelect"> {
   items?: RailItem[];
   title?: string;
   eyebrow?: string;
@@ -1185,6 +1187,7 @@ export default function CarouselCards({
   onToggleFavorite,
   onSelect,
   className,
+  ...props
 }: CarouselCardsProps) {
   const scrollerRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
@@ -1218,6 +1221,7 @@ export default function CarouselCards({
     <section
       aria-label={title}
       aria-roledescription="carousel"
+      {...props}
       className={cn(
         "@container/rail w-full py-4 @3xl/rail:[--rail-card:16rem] @md/rail:[--rail-card:15rem] [--rail-card:13.5rem]",
         className

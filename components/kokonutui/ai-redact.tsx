@@ -28,6 +28,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   useEffect,
   useId,
@@ -40,7 +41,8 @@ import { cn } from "@/lib/utils";
 
 export type RedactKind = "email" | "phone" | "card" | "secret" | "name";
 
-export interface AIRedactProps {
+export interface AIRedactProps
+  extends Omit<ComponentProps<"div">, "children" | "title" | "defaultValue"> {
   title?: string;
   /** Text already in the composer when it mounts. */
   defaultValue?: string;
@@ -251,6 +253,7 @@ export default function AIRedact({
   names = DEMO_NAMES,
   respond = demoRespond,
   className,
+  ...props
 }: AIRedactProps) {
   const reduceMotion = useReducedMotion();
   const [text, setText] = useState(defaultValue);
@@ -388,11 +391,12 @@ export default function AIRedact({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state={streaming ? "streaming" : "idle"}
+        {...props}
         className={cn(
           "flex w-full max-w-lg flex-col rounded-2xl bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
           className
         )}
-        data-state={streaming ? "streaming" : "idle"}
       >
         <header className="flex items-center gap-2 border-black/[0.06] border-b py-2.5 pr-2.5 pl-4 dark:border-white/[0.08]">
           <ShieldCheck

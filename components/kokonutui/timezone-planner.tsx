@@ -20,6 +20,7 @@ import {
   useTransform,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
@@ -80,7 +81,8 @@ export interface PlannerSlot {
   available: string[];
 }
 
-export interface TimezonePlannerProps {
+export interface TimezonePlannerProps
+  extends Omit<ComponentProps<"div">, "children" | "onChange"> {
   /** The first person is "you": the dial runs on their clock. */
   people?: PlannerPerson[];
   /** The day to plan. Defaults to today. */
@@ -473,6 +475,7 @@ export default function TimezonePlanner({
   defaultDuration = 60,
   onChange,
   className,
+  ...props
 }: TimezonePlannerProps) {
   const reduceMotion = useReducedMotion();
   const clipId = `tz${useId().replace(NON_WORD, "")}`;
@@ -778,6 +781,7 @@ export default function TimezonePlanner({
 
   return (
     <div
+      {...props}
       className={cn(
         "@container w-full max-w-2xl select-none rounded-2xl bg-white @md:p-5 p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/5 dark:bg-zinc-900 dark:ring-white/10",
         className

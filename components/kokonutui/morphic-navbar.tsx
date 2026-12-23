@@ -22,6 +22,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  type ComponentProps,
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
@@ -38,7 +39,8 @@ export interface NavItem {
   name: string;
 }
 
-export interface MorphicNavbarProps {
+export interface MorphicNavbarProps
+  extends Omit<ComponentProps<"nav">, "children"> {
   /** Links keyed by their href, in display order. */
   items?: Record<string, NavItem>;
   /**
@@ -417,6 +419,7 @@ export function MorphicNavbar({
   defaultPath,
   compact = false,
   className,
+  ...props
 }: MorphicNavbarProps) {
   const entries = Object.entries(items);
   const paths = entries.map(([path]) => path);
@@ -697,6 +700,7 @@ export function MorphicNavbar({
   return (
     <nav
       aria-label="Main"
+      {...props}
       className={cn("flex justify-center px-4 py-2", className)}
     >
       {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: the row only adds scrubbing and arrow keys on top of real links */}

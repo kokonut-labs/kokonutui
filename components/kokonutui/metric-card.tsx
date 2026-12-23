@@ -11,6 +11,7 @@
  */
 
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
@@ -56,7 +57,8 @@ export interface MetricEvent {
   label: string;
 }
 
-export interface MetricCardProps {
+export interface MetricCardProps
+  extends Omit<ComponentProps<"div">, "children"> {
   label?: string;
   /** Names of the parts that add up to the metric. */
   segments?: string[];
@@ -447,6 +449,7 @@ export default function MetricCard({
   currency = "USD",
   locale = "en-US",
   className,
+  ...props
 }: MetricCardProps) {
   const clipId = `${useId().replace(/:/g, "")}-lit`;
   const [period, setPeriod] = useState(defaultPeriod);
@@ -646,6 +649,7 @@ export default function MetricCard({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-md select-none rounded-3xl border border-zinc-200 bg-white p-5 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         className

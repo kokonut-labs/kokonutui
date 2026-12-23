@@ -13,9 +13,11 @@
 import { Check, Plus } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  type ComponentProps,
   type FormEvent,
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
@@ -35,7 +37,11 @@ export interface SaveCollection {
   color: string;
 }
 
-export interface SaveButtonProps {
+export interface SaveButtonProps
+  extends Omit<
+    ComponentProps<"div">,
+    "children" | "onPointerEnter" | "onPointerLeave"
+  > {
   collections?: SaveCollection[];
   /** Where a tap saves to, by id. Defaults to the first collection. */
   defaultCollection?: string;
@@ -135,6 +141,8 @@ export default function SaveButton({
   onMove,
   onRemove,
   className,
+  ref,
+  ...props
 }: SaveButtonProps) {
   const [collections, setCollections] = useState(initialCollections);
   const [savedTo, setSavedTo] = useState<string | null>(
@@ -151,6 +159,7 @@ export default function SaveButton({
   const reduceMotion = Boolean(useReducedMotion());
 
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const hoverRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -269,6 +278,7 @@ export default function SaveButton({
 
   return (
     <div
+      {...props}
       className={cn("relative inline-flex", className)}
       onPointerEnter={() => {
         hoverRef.current = true;

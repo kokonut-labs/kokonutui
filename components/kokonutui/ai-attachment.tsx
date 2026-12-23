@@ -20,7 +20,7 @@ import {
   useReducedMotion,
   useTransform,
 } from "motion/react";
-import { Fragment, useEffect, useState } from "react";
+import { type ComponentProps, Fragment, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export interface AttachedFile {
@@ -36,7 +36,8 @@ export type AnswerPart = string | { page: number };
 /** Where the file is: on its way up, being read, read, or failed. */
 export type AttachmentStatus = "uploading" | "reading" | "done" | "error";
 
-export interface AIAttachmentProps {
+export interface AIAttachmentProps
+  extends Omit<ComponentProps<"div">, "children"> {
   file?: AttachedFile;
   /** The user's message under the file. Only the demo draws one by default. */
   prompt?: string;
@@ -163,6 +164,7 @@ export default function AIAttachment({
   uploadMs = 1400,
   pageMs = 260,
   className,
+  ...props
 }: AIAttachmentProps) {
   const driven = status !== undefined;
   const isDemo = !driven && answer === undefined;
@@ -184,8 +186,9 @@ export default function AIAttachment({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={cn("flex w-full max-w-md flex-col gap-4", className)}
         data-state={phase}
+        {...props}
+        className={cn("flex w-full max-w-md flex-col gap-4", className)}
       >
         <div className="flex flex-col items-end gap-1.5">
           <FileChip file={file} phase={phase} progress={uploaded} />

@@ -12,6 +12,7 @@
 
 import { ArrowDown, ArrowUp, Pause, Play } from "lucide-react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type MouseEvent,
   memo,
@@ -36,7 +37,8 @@ export interface TranscriptSegment {
   text: string;
 }
 
-export interface SyncedTranscriptProps {
+export interface SyncedTranscriptProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   title?: string;
   segments?: TranscriptSegment[];
   /** Seconds. Defaults to the end of the last segment. Playback is simulated; drive it from your own audio with `onTimeChange`. */
@@ -154,6 +156,7 @@ export default function SyncedTranscript({
   duration: durationProp,
   onTimeChange,
   className,
+  ...props
 }: SyncedTranscriptProps) {
   const duration = durationProp ?? Math.ceil((segments.at(-1)?.end ?? 0) + 0.6);
   const words = useMemo(() => splitWords(segments), [segments]);
@@ -357,6 +360,7 @@ export default function SyncedTranscript({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-md select-none rounded-3xl border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         className

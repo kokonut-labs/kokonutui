@@ -12,7 +12,14 @@
 
 import { ChevronDown } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export type AgentStepStatus = "pending" | "running" | "done" | "error";
@@ -25,7 +32,7 @@ export interface AgentStep {
   detail?: string[];
 }
 
-interface AILoadingStateProps {
+interface AILoadingStateProps extends Omit<ComponentProps<"div">, "children"> {
   /**
    * The agent's steps, in order. Update them as work progresses. When
    * omitted, a demo run plays on a loop.
@@ -464,8 +471,11 @@ export default function AILoadingState({
   steps: stepsProp,
   collapseWhenDone = true,
   className,
+  ref,
+  ...props
 }: AILoadingStateProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const demoSteps = useDemoRun(stepsProp === undefined, rootRef);
   const steps = stepsProp ?? demoSteps;
   const listId = useId();
@@ -503,6 +513,7 @@ export default function AILoadingState({
 
   return (
     <div
+      {...props}
       className={cn("flex w-full items-center justify-center", className)}
       ref={rootRef}
     >

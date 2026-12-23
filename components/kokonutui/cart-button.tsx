@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  type ComponentProps,
   type MouseEvent,
   type PointerEvent,
   useCallback,
@@ -432,7 +433,8 @@ export interface CartItem {
   max?: number;
 }
 
-export interface CartButtonProps {
+export interface CartButtonProps
+  extends Omit<ComponentProps<"div">, "children"> {
   items?: CartItem[];
   /** Starting quantities, by item id. */
   defaultQuantities?: Record<string, number>;
@@ -500,6 +502,7 @@ export default function CartButton({
   locale = "en-US",
   onCheckout,
   className,
+  ...props
 }: CartButtonProps) {
   const money = moneyFormatter(currency, locale);
   const [quantities, setQuantities] = useState(defaultQuantities);
@@ -527,6 +530,7 @@ export default function CartButton({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-sm rounded-2xl bg-white ring-1 ring-zinc-200 dark:bg-zinc-950 dark:ring-zinc-800",
         className

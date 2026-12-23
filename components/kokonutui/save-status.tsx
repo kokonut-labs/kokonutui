@@ -13,6 +13,7 @@
 import { CloudOff, FileText, Wifi, WifiOff } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
   useEffect,
@@ -21,7 +22,8 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
-export interface SaveStatusProps {
+export interface SaveStatusProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   title?: string;
   defaultText?: string;
   /** Pause after typing before a save starts, in ms. */
@@ -65,6 +67,7 @@ export default function SaveStatus({
   idleMs = 700,
   onSave = () => wait(650),
   className,
+  ...props
 }: SaveStatusProps) {
   const [text, setText] = useState(defaultText);
   const [online, setOnline] = useState(true);
@@ -169,6 +172,7 @@ export default function SaveStatus({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        {...props}
         className={cn(
           "w-full max-w-md overflow-hidden rounded-[24px] border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
           className

@@ -10,10 +10,17 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { type ReactNode, useEffect, useRef } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from "react";
 import { cn } from "@/lib/utils";
 
-export interface BackgroundPathsProps {
+export interface BackgroundPathsProps
+  extends Omit<ComponentProps<"div">, "children"> {
   className?: string;
   /** Content shown over the lines. Pass `null` for a bare background. */
   children?: ReactNode;
@@ -182,8 +189,11 @@ export default function BackgroundPaths({
   angle = -8,
   speed = 1,
   interactive = true,
+  ref,
+  ...props
 }: BackgroundPathsProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -330,6 +340,7 @@ export default function BackgroundPaths({
 
   return (
     <div
+      {...props}
       className={cn(
         "relative flex min-h-[560px] w-full items-center justify-center overflow-hidden bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100",
         className

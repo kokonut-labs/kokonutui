@@ -20,6 +20,7 @@ import {
   useTransform,
 } from "motion/react";
 import {
+  type ComponentProps,
   type MouseEvent,
   type PointerEvent,
   useEffect,
@@ -46,7 +47,8 @@ const TAP_SLOP = 4;
 
 type Phase = "idle" | "dragging" | "confirming" | "done";
 
-export interface SlideToConfirmProps {
+export interface SlideToConfirmProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** What sliding does, e.g. "Slide to pay $48.00". */
   label?: string;
   /** Read out while `onConfirm` runs. */
@@ -86,6 +88,7 @@ export default function SlideToConfirm({
   resetAfter = 2600,
   disabled = false,
   className,
+  ...props
 }: SlideToConfirmProps) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [armed, setArmed] = useState(false);
@@ -285,8 +288,9 @@ export default function SlideToConfirm({
 
   return (
     <div
-      className={cn("relative w-full max-w-sm select-none", className)}
       data-phase={phase}
+      {...props}
+      className={cn("relative w-full max-w-sm select-none", className)}
     >
       <motion.div
         className={cn(

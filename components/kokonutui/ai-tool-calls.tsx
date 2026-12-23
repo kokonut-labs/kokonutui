@@ -18,7 +18,14 @@ import {
   Wrench,
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -60,7 +67,8 @@ export interface ToolCallItem {
   icon?: ReactNode;
 }
 
-export interface AIToolCallsProps {
+export interface AIToolCallsProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The user's message, drawn as a bubble. Only the demo draws one by default. */
   prompt?: string;
   /** The calls in this reply, oldest first. Demo calls when omitted. */
@@ -312,6 +320,7 @@ export default function AIToolCalls({
   calls: callsProp,
   answer,
   className,
+  ...props
 }: AIToolCallsProps) {
   const listId = useId();
   const isDemo = callsProp === undefined;
@@ -327,8 +336,9 @@ export default function AIToolCalls({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={cn("flex w-full max-w-md flex-col gap-4", className)}
         data-state={finished ? "done" : "running"}
+        {...props}
+        className={cn("flex w-full max-w-md flex-col gap-4", className)}
       >
         {shownPrompt ? (
           <p className="max-w-[85%] self-end text-pretty rounded-2xl rounded-br-md bg-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug dark:bg-zinc-800 dark:text-zinc-100">

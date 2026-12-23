@@ -13,9 +13,11 @@
 import { Check, ZoomIn } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  type ComponentProps,
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -39,7 +41,8 @@ export interface ContactFrame {
 
 type Mark = "pick" | "reject";
 
-export interface ContactSheetProps {
+export interface ContactSheetProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   frames?: ContactFrame[];
   /** Frames per strip. */
   perStrip?: number;
@@ -316,12 +319,15 @@ export default function ContactSheet({
   defaultMarks = { 1: "pick", 5: "reject", 8: "pick" },
   onExport,
   className,
+  ref,
+  ...props
 }: ContactSheetProps) {
   const [marks, setMarks] = useState<Record<number, Mark>>(defaultMarks);
   const [lens, setLens] = useState<Lens | null>(null);
   const [loupe, setLoupe] = useState(true);
   const [exported, setExported] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => sheetRef.current as HTMLDivElement, []);
   const reduceMotion = Boolean(useReducedMotion());
 
   const strips: number[][] = [];
@@ -369,6 +375,7 @@ export default function ContactSheet({
 
   return (
     <div
+      {...props}
       className={cn(
         "relative w-full max-w-2xl rounded-2xl border border-zinc-200 bg-white p-4 [--paper:#ffffff] sm:p-6 dark:border-zinc-800 dark:bg-zinc-900 dark:[--paper:#18181b]",
         className

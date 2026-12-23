@@ -21,6 +21,7 @@ import {
   useTransform,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useEffect,
@@ -114,7 +115,8 @@ function hapticTick() {
   }
 }
 
-export interface WheelPickerProps {
+export interface WheelPickerProps
+  extends Omit<ComponentProps<"div">, "children" | "defaultValue"> {
   columns?: WheelColumn[];
   /** Controlled selection, keyed by column id. */
   value?: Record<string, string>;
@@ -144,6 +146,7 @@ export default function WheelPicker({
   onValueChange,
   label = "Time",
   className,
+  ...props
 }: WheelPickerProps) {
   const [internal, setInternal] = useState(defaultValue);
   const value = valueProp ?? internal;
@@ -170,11 +173,12 @@ export default function WheelPicker({
     // biome-ignore lint/a11y/useSemanticElements: a fieldset would add a border and legend layout the picker doesn't want.
     <div
       aria-label={label}
+      role="group"
+      {...props}
       className={cn(
         "relative flex select-none justify-center rounded-2xl border border-zinc-200 bg-white px-3 dark:border-zinc-800 dark:bg-zinc-950",
         className
       )}
-      role="group"
     >
       {/* The selection band, shared by every column. */}
       <div

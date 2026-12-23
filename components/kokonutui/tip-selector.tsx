@@ -19,7 +19,12 @@ import {
   useReducedMotion,
   useTransform,
 } from "motion/react";
-import { type PointerEvent, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type PointerEvent,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -27,7 +32,8 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const TICK = 16;
 const SETTLE = { type: "spring", stiffness: 420, damping: 42 } as const;
 
-export interface TipSelectorProps {
+export interface TipSelectorProps
+  extends Omit<ComponentProps<"div">, "children" | "onChange"> {
   /** The order before the tip. */
   subtotal?: number;
   /** Who the tip goes to. */
@@ -191,6 +197,7 @@ export default function TipSelector({
   onChange,
   onPay,
   className,
+  ...props
 }: TipSelectorProps) {
   const [percent, setPercent] = useState(defaultPercent);
   // Round up sets the tip itself, so the total lands on a whole amount.
@@ -274,6 +281,7 @@ export default function TipSelector({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950",
         className

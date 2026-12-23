@@ -11,10 +11,17 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { type ReactNode, useEffect, useRef } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from "react";
 import { cn } from "@/lib/utils";
 
-export interface FlowFieldProps {
+export interface FlowFieldProps
+  extends Omit<ComponentProps<"div">, "children"> {
   className?: string;
   /** Content drawn over the wind, such as a hero's heading. */
   children?: ReactNode;
@@ -618,8 +625,11 @@ export default function FlowField({
   density = 1,
   speed = 1,
   interactive = true,
+  ref,
+  ...props
 }: FlowFieldProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -803,6 +813,7 @@ export default function FlowField({
 
   return (
     <div
+      {...props}
       className={cn(
         "pointer-events-none absolute inset-0 overflow-hidden",
         className

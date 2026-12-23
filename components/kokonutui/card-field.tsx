@@ -20,6 +20,7 @@ import {
 } from "motion/react";
 import {
   type ChangeEvent,
+  type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
@@ -101,7 +102,8 @@ function moneyFormatter(
     isCode ? number.format(value) : `${currency}${number.format(value)}`;
 }
 
-export interface CardFieldProps {
+export interface CardFieldProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** What the button charges. */
   amount?: number;
   /** Currency code, such as "EUR". A symbol works too and goes in front. */
@@ -641,6 +643,7 @@ export default function CardField({
   onPay,
   testMode = true,
   className,
+  ...props
 }: CardFieldProps) {
   const [number, setNumber] = useState("");
   const [expiry, setExpiry] = useState("");
@@ -881,6 +884,7 @@ export default function CardField({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950",
         className

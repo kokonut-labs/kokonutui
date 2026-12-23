@@ -13,6 +13,7 @@
 import { Check, Mail, SendHorizontal } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
+  type ComponentProps,
   type ReactNode,
   type Ref,
   useEffect,
@@ -30,7 +31,7 @@ export interface DraftEmail {
   body: string;
 }
 
-export interface AISendProps {
+export interface AISendProps extends Omit<ComponentProps<"div">, "children"> {
   /** The user's message, drawn as a bubble. Only the demo draws one by default. */
   prompt?: string;
   /** What the assistant says above the draft. */
@@ -88,6 +89,7 @@ export default function AISend({
   undoSeconds = 5,
   onSend,
   className,
+  ...props
 }: AISendProps) {
   const isDemo = draftProp === undefined;
   const draft = draftProp ?? DEMO_DRAFT;
@@ -139,8 +141,9 @@ export default function AISend({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={cn("flex w-full max-w-md flex-col gap-4", className)}
         data-state={writing ? "writing" : status}
+        {...props}
+        className={cn("flex w-full max-w-md flex-col gap-4", className)}
       >
         {shownPrompt ? (
           <p className="max-w-[85%] self-end text-pretty rounded-2xl rounded-br-md bg-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug dark:bg-zinc-800 dark:text-zinc-100">

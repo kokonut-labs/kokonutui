@@ -17,6 +17,7 @@ import {
   useMotionValue,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -45,11 +46,14 @@ export interface SwipeTabItem {
   content?: ReactNode;
 }
 
-export interface SmoothTabProps {
+export interface SmoothTabProps
+  extends Omit<ComponentProps<"div">, "children" | "onChange"> {
   items?: SwipeTabItem[];
   defaultTabId?: string;
-  /** The selected tab id, for a controlled tab. Pair it with `onChange`. */
+  /** The selected tab id, for a controlled tab. Pair it with `onValueChange`. */
   value?: string;
+  onValueChange?: (tabId: string) => void;
+  /** @deprecated Use `onValueChange`. */
   onChange?: (tabId: string) => void;
   className?: string;
   /** Background classes for the indicator: the one accent. */
@@ -276,11 +280,13 @@ export default function SmoothTab({
   items = DEFAULT_TABS,
   defaultTabId,
   value,
+  onValueChange,
   onChange,
   className,
   activeColor = "bg-zinc-900 dark:bg-zinc-100",
   activeTextColor = "text-white dark:text-zinc-900",
   label = "Sections",
+  ...props
 }: SmoothTabProps) {
   const count = items.length;
   const indexOf = (id: string | undefined) =>
@@ -316,8 +322,8 @@ export default function SmoothTab({
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
   const reducedMotion = useRef(false);
-  const latest = useRef({ count, items, selected, onChange });
-  latest.current = { count, items, selected, onChange };
+  const latest = useRef({ count, items, selected, onValueChange, onChange });
+  latest.current = { count, items, selected, onValueChange, onChange };
 
   const paint = useCallback(
     (p: number) => {
@@ -435,6 +441,7 @@ export default function SmoothTab({
       settle(next, opts);
       if (next !== current) {
         setUncontrolled(next);
+        latest.current.onValueChange?.(list[next].id);
         latest.current.onChange?.(list[next].id);
       }
     },
@@ -557,7 +564,10 @@ export default function SmoothTab({
   const panelId = (i: number) => `${baseId}-panel-${i}`;
 
   return (
-    <div className={cn("flex w-full max-w-md flex-col gap-3", className)}>
+    <div
+      {...props}
+      className={cn("flex w-full max-w-md flex-col gap-3", className)}
+    >
       {/* More tabs than fit: the list scrolls sideways inside its pill. */}
       <div
         className="mx-auto max-w-full overflow-x-auto overscroll-x-contain rounded-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"

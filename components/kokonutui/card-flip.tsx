@@ -11,6 +11,7 @@
  */
 
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -18,6 +19,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -55,7 +57,18 @@ const INTERACTIVE = "button, a, input, select, textarea, [data-no-flip]";
 
 type Axis = "x" | "y";
 
-export interface CardFlipProps {
+export interface CardFlipProps
+  extends Omit<
+    ComponentProps<"div">,
+    | "children"
+    | "onKeyDown"
+    | "onLostPointerCapture"
+    | "onPointerCancel"
+    | "onPointerDown"
+    | "onPointerLeave"
+    | "onPointerMove"
+    | "onPointerUp"
+  > {
   /** Front face. Defaults to an event ticket. */
   front?: ReactNode;
   /** Back face. Defaults to the ticket's entry code and seat. */
@@ -148,6 +161,8 @@ export default function CardFlip({
   label = "Event ticket",
   className,
   faceClassName,
+  ref,
+  ...props
 }: CardFlipProps) {
   const isControlled = flipped !== undefined;
   const [internalFlipped, setInternalFlipped] = useState(defaultFlipped);
@@ -159,6 +174,7 @@ export default function CardFlip({
   const hintId = useId();
 
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const tiltRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
@@ -467,6 +483,9 @@ export default function CardFlip({
       aria-describedby={hintId}
       aria-label={label}
       aria-roledescription="flip card"
+      role="group" // biome-ignore lint/a11y/noNoninteractiveTabindex: Enter and Space flip the card while it has focus
+      tabIndex={0}
+      {...props}
       className={cn(
         "group/flick relative aspect-[7/10] w-[260px] select-none rounded-2xl outline-hidden [perspective:1100px]",
         "focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-4 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-950",
@@ -485,9 +504,6 @@ export default function CardFlip({
       onPointerMove={onPointerMove}
       onPointerUp={(e) => release(e, false)}
       ref={rootRef}
-      role="group"
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: Enter and Space flip the card while it has focus
-      tabIndex={0}
     >
       {/* Floor shadow: narrows and fades as the card turns edge-on. */}
       <div

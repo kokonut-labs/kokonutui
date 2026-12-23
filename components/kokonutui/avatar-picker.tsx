@@ -26,12 +26,14 @@ import {
   useTransform,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   type RefObject,
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -484,12 +486,20 @@ export interface AvatarValue {
   variant: number;
 }
 
-export interface AvatarPickerProps {
+export interface AvatarPickerProps
+  extends Omit<
+    ComponentProps<"div">,
+    "children" | "defaultValue" | "onChange" | "title"
+  > {
   /** Controlled value. */
   value?: AvatarValue;
   /** Initial value when uncontrolled. */
   defaultValue?: Partial<AvatarValue>;
   /** Called when the name changes or a face lands. */
+  onValueChange?: (
+    value: AvatarValue & { seed: string; description: string }
+  ) => void;
+  /** @deprecated Use `onValueChange`. */
   onChange?: (
     value: AvatarValue & { seed: string; description: string }
   ) => void;
@@ -863,6 +873,7 @@ function useDragSpin(spinner: Spinner, reduceMotion: boolean | null) {
 export default function AvatarPicker({
   value,
   defaultValue,
+  onValueChange,
   onChange,
   onComplete,
   name,
@@ -870,6 +881,8 @@ export default function AvatarPicker({
   description = "Made from your name. Spin it or pick one.",
   submitLabel = "Continue",
   className,
+  ref,
+  ...props
 }: AvatarPickerProps) {
   const uid = useId();
   const reduceMotion = useReducedMotion();
@@ -884,6 +897,7 @@ export default function AvatarPicker({
   const [focusIndex, setFocusIndex] = useState(0);
   const [announcement, setAnnouncement] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const coinRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -908,7 +922,9 @@ export default function AvatarPicker({
   const emit = (next: AvatarValue, announce: boolean) => {
     const seed = avatarSeed(next.displayName, next.variant);
     const face = createFace(seed);
-    onChange?.({ ...next, seed, description: face.description });
+    const picked = { ...next, seed, description: face.description };
+    onValueChange?.(picked);
+    onChange?.(picked);
     if (announce) {
       setAnnouncement(`Avatar: ${face.description}`);
     }
@@ -999,6 +1015,7 @@ export default function AvatarPicker({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        {...props}
         className={cn(
           "mx-auto w-full max-w-[360px] rounded-2xl border border-zinc-200 bg-white p-5 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
           className

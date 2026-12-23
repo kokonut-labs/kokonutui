@@ -21,6 +21,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  type ComponentProps,
   type CSSProperties,
   type ReactNode,
   useEffect,
@@ -46,7 +47,8 @@ export interface DeliveryOrder {
 /** Where the order is, from your delivery provider. */
 export type OrderStatus = "on-the-way" | "delivered";
 
-export interface AIOrderStatusProps {
+export interface AIOrderStatusProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The user's message, drawn as a bubble. Only the demo draws one by default. */
   prompt?: string;
   /** What the assistant says above the card. */
@@ -203,6 +205,7 @@ export default function AIOrderStatus({
   minuteMs = 700,
   onMessage,
   className,
+  ...props
 }: AIOrderStatusProps) {
   const reduce = useReducedMotion();
   const driven = status !== undefined;
@@ -235,8 +238,9 @@ export default function AIOrderStatus({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={cn("flex w-full max-w-md flex-col gap-4", className)}
         data-state={arrived ? "delivered" : "on-the-way"}
+        {...props}
+        className={cn("flex w-full max-w-md flex-col gap-4", className)}
       >
         {shown.prompt ? (
           <p className="max-w-[85%] self-end text-pretty rounded-2xl rounded-br-md bg-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug dark:bg-zinc-800 dark:text-zinc-100">

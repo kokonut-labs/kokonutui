@@ -13,16 +13,19 @@
 import { Pause, Play } from "lucide-react";
 import { useInView, useReducedMotion } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
   useEffect,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
 
-export interface AIMusicProps {
+export interface AIMusicProps
+  extends Omit<ComponentProps<"div">, "children" | "title" | "color"> {
   title?: string;
   /** The line under the title: a style, a tempo, the model. */
   detail?: string;
@@ -405,9 +408,12 @@ export default function AIMusic({
   playedColor = "#ffe9d2",
   onPlayingChange,
   className,
+  ref,
+  ...props
 }: AIMusicProps) {
   const isDemo = statusProp === undefined;
   const root = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => root.current as HTMLDivElement, []);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const label = useRef<HTMLDivElement>(null);
@@ -749,6 +755,7 @@ export default function AIMusic({
 
   return (
     <div
+      {...props}
       className={cn("flex w-full max-w-sm flex-col gap-4", className)}
       ref={root}
     >

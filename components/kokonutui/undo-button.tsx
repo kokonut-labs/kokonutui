@@ -13,6 +13,7 @@
 import { Archive, Check, type LucideIcon, Undo2 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  type ComponentProps,
   type PointerEvent,
   useCallback,
   useEffect,
@@ -28,7 +29,8 @@ const APPLE_PLATFORM = /Mac|iPhone|iPad/;
 
 type Phase = "idle" | "pending" | "done";
 
-export interface UndoButtonProps {
+export interface UndoButtonProps
+  extends Omit<ComponentProps<"span">, "children"> {
   /** What the button does, e.g. "Archive". */
   label?: string;
   /** The same action in the past tense, e.g. "Archived". */
@@ -81,6 +83,7 @@ export default function UndoButton({
   onCommit,
   onUndo,
   className,
+  ...props
 }: UndoButtonProps) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [seconds, setSeconds] = useState(Math.ceil(duration / 1000));
@@ -235,7 +238,7 @@ export default function UndoButton({
   }[phase];
 
   return (
-    <span className="relative inline-flex">
+    <span {...props} className="relative inline-flex">
       <motion.button
         animate={{ width: width ?? "auto" }}
         aria-disabled={phase === "done"}

@@ -11,9 +11,11 @@
  */
 
 import {
+  type ComponentProps,
   type PointerEvent,
   useCallback,
   useEffect,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -48,7 +50,8 @@ export interface ReceiptItem {
   price: number;
 }
 
-export interface ReceiptPrinterProps {
+export interface ReceiptPrinterProps
+  extends Omit<ComponentProps<"div">, "children"> {
   merchant?: string;
   order?: string;
   date?: string;
@@ -222,11 +225,14 @@ export default function ReceiptPrinter({
   onPrint,
   onTear,
   className,
+  ref,
+  ...props
 }: ReceiptPrinterProps) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [torn, setTorn] = useState(false);
 
   const cardRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => cardRef.current as HTMLDivElement, []);
   const paperRef = useRef<HTMLDivElement>(null);
   const printerRef = useRef<HTMLDivElement>(null);
   const printButtonRef = useRef<HTMLButtonElement>(null);
@@ -714,6 +720,7 @@ export default function ReceiptPrinter({
 
   return (
     <div
+      {...props}
       className={cn(
         "relative h-[30rem] w-72 select-none overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-50 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         className

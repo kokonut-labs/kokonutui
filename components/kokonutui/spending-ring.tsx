@@ -11,6 +11,7 @@
  */
 
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
@@ -46,7 +47,8 @@ export interface SpendingCategory {
   dot: string;
 }
 
-export interface SpendingRingProps {
+export interface SpendingRingProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   title?: string;
   categories?: SpendingCategory[];
   /** Currency code, such as "EUR". A symbol works too and goes in front. */
@@ -174,6 +176,7 @@ export default function SpendingRing({
   currency = "USD",
   locale = "en-US",
   className,
+  ...props
 }: SpendingRingProps) {
   const [selected, setSelected] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -429,6 +432,7 @@ export default function SpendingRing({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-5 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         className

@@ -20,10 +20,12 @@ import {
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
+  type ComponentProps,
   type ReactNode,
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -59,7 +61,7 @@ export interface ToolCall {
   icon?: ReactNode;
 }
 
-interface AIToolApprovalProps {
+interface AIToolApprovalProps extends Omit<ComponentProps<"div">, "children"> {
   /**
    * The conversation's tool calls, oldest first. When omitted, a demo run
    * plays with three calls to approve.
@@ -682,10 +684,13 @@ export default function AIToolApproval({
   calls: callsProp,
   onRespond,
   className,
+  ref,
+  ...props
 }: AIToolApprovalProps) {
   const demo = useDemoCalls(callsProp === undefined);
   const calls = callsProp ?? demo.calls;
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   // Set when the user decides from the keyboard (or with focus inside), so
   // the next card takes focus instead of it falling back to the page.
   const refocusRef = useRef(false);
@@ -741,7 +746,11 @@ export default function AIToolApproval({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn("w-full max-w-md", className)} ref={rootRef}>
+      <div
+        {...props}
+        className={cn("w-full max-w-md", className)}
+        ref={rootRef}
+      >
         <div className="rounded-2xl bg-black/5 p-1.5 dark:bg-white/5">
           {decided.length > 0 && (
             <div className="px-2.5 pt-1 pb-1.5">

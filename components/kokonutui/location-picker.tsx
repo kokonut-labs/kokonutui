@@ -20,6 +20,7 @@ import {
   useTransform,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useEffect,
@@ -399,7 +400,8 @@ function AddressLine({
   );
 }
 
-export interface LocationPickerProps {
+export interface LocationPickerProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** Called with the street address when the pickup is confirmed. */
   onConfirm?: (pickup: { address: string; x: number; y: number }) => void;
   className?: string;
@@ -414,6 +416,7 @@ export interface LocationPickerProps {
 export default function LocationPicker({
   onConfirm,
   className,
+  ...props
 }: LocationPickerProps) {
   const mapRef = useRef<HTMLButtonElement>(null);
   const cx = useMotionValue(START.x);
@@ -560,6 +563,7 @@ export default function LocationPicker({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-2 dark:border-zinc-800 dark:bg-zinc-950",
         className

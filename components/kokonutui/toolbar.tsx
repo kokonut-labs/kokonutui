@@ -34,6 +34,7 @@ import {
   useTransform,
 } from "motion/react";
 import {
+  type ComponentProps,
   type FocusEvent,
   type KeyboardEvent,
   type PointerEvent,
@@ -42,6 +43,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -63,7 +65,11 @@ export interface DockTool {
   tools?: DockTool[];
 }
 
-export interface ToolbarProps {
+export interface ToolbarProps
+  extends Omit<
+    ComponentProps<"div">,
+    "children" | "onPointerEnter" | "onPointerLeave" | "defaultValue"
+  > {
   tools?: DockTool[];
   /** The active tool id, for a controlled dock. */
   value?: string;
@@ -929,6 +935,9 @@ export function Toolbar({
   className,
   dockClassName,
   children,
+  style,
+  ref,
+  ...props
 }: ToolbarProps) {
   const uid = useId();
   const reduced = useReducedMotion() ?? false;
@@ -957,6 +966,7 @@ export function Toolbar({
   const vertical = isVertical(edge);
 
   const stageRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => stageRef.current as HTMLDivElement, []);
   const dockRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const hoverRef = useRef(false);
@@ -1273,11 +1283,12 @@ export function Toolbar({
 
   return (
     <div
+      data-tool={current}
+      {...props}
       className={cn(
         "relative h-[360px] w-full overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950",
         className
       )}
-      data-tool={current}
       onPointerEnter={(e) => {
         hoverRef.current = e.pointerType !== "touch";
       }}
@@ -1285,7 +1296,7 @@ export function Toolbar({
         hoverRef.current = false;
       }}
       ref={stageRef}
-      style={{ cursor: dragging ? "grabbing" : activeLeaf?.cursor }}
+      style={{ cursor: dragging ? "grabbing" : activeLeaf?.cursor, ...style }}
     >
       {children ?? <DotGrid />}
       <motion.div

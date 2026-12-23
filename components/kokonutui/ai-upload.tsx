@@ -12,7 +12,13 @@
 
 import { Check, Film, ImageIcon, LoaderCircle, X } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type DragEvent, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type DragEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 /** Where a file is: going up, ready to use, or refused. */
@@ -34,7 +40,7 @@ export interface UploadItem {
   error?: string;
 }
 
-export interface AIUploadProps {
+export interface AIUploadProps extends Omit<ComponentProps<"div">, "children"> {
   /** What the assistant says above the card. */
   message?: string;
   /** Images allowed in one post. A video always goes alone. */
@@ -238,6 +244,7 @@ export default function AIUpload({
   upload,
   onUse,
   className,
+  ...props
 }: AIUploadProps) {
   const isDemo = upload === undefined;
   const uploads = useUploads(upload, maxFiles, isDemo);
@@ -259,7 +266,10 @@ export default function AIUpload({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn("flex w-full max-w-md flex-col gap-4", className)}>
+      <div
+        {...props}
+        className={cn("flex w-full max-w-md flex-col gap-4", className)}
+      >
         {shownMessage ? (
           <p className="text-pretty text-[15px] text-zinc-800 leading-7 dark:text-zinc-200">
             {shownMessage}

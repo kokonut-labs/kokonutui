@@ -17,7 +17,13 @@ import {
   motion,
   useReducedMotion,
 } from "motion/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface MemoryItem {
@@ -34,7 +40,8 @@ export interface MemoryChange {
   memory?: { text: string; group: string; replaces?: string };
 }
 
-export interface AIMemoryProps {
+export interface AIMemoryProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   title?: string;
   /** What the assistant opens with. */
   greeting?: string;
@@ -173,6 +180,7 @@ export default function AIMemory({
   onEdit,
   onForget,
   className,
+  ...props
 }: AIMemoryProps) {
   const reduceMotion = useReducedMotion();
   const [rows, setRows] = useState<Row[]>(() =>
@@ -417,11 +425,12 @@ export default function AIMemory({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state={busy ? "busy" : "idle"}
+        {...props}
         className={cn(
           "@container w-full max-w-3xl overflow-hidden rounded-2xl bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
           className
         )}
-        data-state={busy ? "busy" : "idle"}
       >
         <div className="grid @xl:grid-cols-[minmax(0,1fr)_17.5rem]">
           <section

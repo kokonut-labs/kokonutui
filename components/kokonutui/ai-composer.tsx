@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
+  type ComponentProps,
   type CSSProperties,
   type DragEvent,
   type KeyboardEvent,
@@ -75,7 +76,17 @@ export interface ComposerError {
   message: string;
 }
 
-interface AIComposerProps {
+interface AIComposerProps
+  extends Omit<
+    ComponentProps<"div">,
+    | "children"
+    | "onDragLeave"
+    | "onDragOver"
+    | "onDrop"
+    | "defaultValue"
+    | "onSubmit"
+    | "onError"
+  > {
   /** What @ can pull in: files, docs, past chats and pages. */
   sources?: ComposerSource[];
   models?: ComposerModel[];
@@ -1284,6 +1295,7 @@ export default function AIComposer({
   onError,
   tokenLimit,
   className,
+  ...props
 }: AIComposerProps) {
   const [value, setValue] = useState(defaultValue);
   const [caret, setCaret] = useState<number | null>(null);
@@ -1641,6 +1653,7 @@ export default function AIComposer({
     <MotionConfig reducedMotion="user">
       {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: drop target for files; keyboard users have the attach button */}
       <div
+        {...props}
         className={cn("w-full max-w-xl py-4", className)}
         onDragLeave={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {

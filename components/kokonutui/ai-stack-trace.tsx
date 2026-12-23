@@ -12,7 +12,13 @@
 
 import { ChevronRight, RotateCcw, Sparkles, X } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Fragment, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface StackFrame {
@@ -31,7 +37,8 @@ export interface StackFrame {
   library?: boolean;
 }
 
-export interface AIStackTraceProps {
+export interface AIStackTraceProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The tool that failed, e.g. `read_order`. */
   tool?: string;
   /** The error's name and message. A demo error shows when omitted. */
@@ -165,6 +172,7 @@ export default function AIStackTrace({
   onRetry,
   onFix,
   className,
+  ...props
 }: AIStackTraceProps) {
   const isDemo = errorProp === undefined;
   const error = errorProp ?? DEMO_ERROR;
@@ -185,11 +193,12 @@ export default function AIStackTrace({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state="error"
+        {...props}
         className={cn(
           "w-full max-w-lg rounded-[22px] bg-zinc-950/[0.035] p-1 ring-1 ring-black/[0.03] dark:bg-white/[0.035] dark:ring-white/[0.04]",
           className
         )}
-        data-state="error"
       >
         <div className="relative isolate overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)] dark:ring-white/[0.08]">
           {/* A rose wash behind the error, fading down into the frames. */}

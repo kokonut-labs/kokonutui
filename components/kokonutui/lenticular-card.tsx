@@ -11,9 +11,11 @@
  */
 
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   useEffect,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -26,7 +28,8 @@ export interface LenticularFrame {
   detail?: string;
 }
 
-export interface LenticularCardProps {
+export interface LenticularCardProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** Two to five pictures, printed under the same ribs. */
   frames?: LenticularFrame[];
   /** The picture showing when the card lies flat. Defaults to the middle one. */
@@ -501,11 +504,14 @@ export default function LenticularCard({
   defaultFrame,
   rib = 4,
   className,
+  ref,
+  ...props
 }: LenticularCardProps) {
   const frames = given.slice(0, MAX_FRAMES);
   const first = defaultFrame ?? Math.floor((frames.length - 1) / 2);
   const [current, setCurrent] = useState(first);
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const bodyRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
   const markerRef = useRef<HTMLSpanElement>(null);
@@ -590,6 +596,7 @@ export default function LenticularCard({
 
   return (
     <div
+      {...props}
       className={cn(
         "flex w-full max-w-[19rem] select-none flex-col items-center gap-9",
         className

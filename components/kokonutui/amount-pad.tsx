@@ -19,6 +19,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   useCallback,
   useEffect,
@@ -44,7 +45,8 @@ const KEY_LABELS: Record<string, string> = {
 };
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "back"];
 
-export interface AmountPadProps {
+export interface AmountPadProps
+  extends Omit<ComponentProps<"div">, "children" | "onKeyDown"> {
   /** Who the money goes to. */
   recipient?: { name: string; handle?: string };
   /** Currency code, such as "EUR". A symbol works too and goes in front. */
@@ -200,6 +202,7 @@ export default function AmountPad({
   presets = [20, 50, 100],
   onSend,
   className,
+  ...props
 }: AmountPadProps) {
   const [chars, setChars] = useState<Char[]>([]);
   const [capped, setCapped] = useState(false);
@@ -371,6 +374,7 @@ export default function AmountPad({
     // biome-ignore lint/a11y/noStaticElementInteractions: typing anywhere in the pad goes to the amount; the keys themselves are buttons.
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: same as above
     <div
+      {...props}
       className={cn(
         "flex w-full max-w-xs flex-col rounded-3xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950",
         className

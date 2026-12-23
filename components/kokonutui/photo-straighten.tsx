@@ -21,7 +21,13 @@ import {
   useTransform,
 } from "motion/react";
 import Image from "next/image";
-import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type KeyboardEvent,
+  type PointerEvent,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 const MAX = 45;
@@ -34,7 +40,8 @@ const SNAP = 0.6;
 const SETTLE = { type: "spring", duration: 0.45, bounce: 0.1 } as const;
 const TICKS = Array.from({ length: MAX * 2 + 1 }, (_, i) => i - MAX);
 
-export interface PhotoStraightenProps {
+export interface PhotoStraightenProps
+  extends Omit<ComponentProps<"div">, "children"> {
   src?: string;
   alt?: string;
   /** Width over height of the crop. */
@@ -80,6 +87,7 @@ export default function PhotoStraighten({
   defaultAngle = 0,
   onAngleChange,
   className,
+  ...props
 }: PhotoStraightenProps) {
   const reduce = useReducedMotion();
   const angle = useMotionValue(defaultAngle);
@@ -200,6 +208,7 @@ export default function PhotoStraighten({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-lg select-none rounded-3xl border border-zinc-200 bg-white p-4 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         className

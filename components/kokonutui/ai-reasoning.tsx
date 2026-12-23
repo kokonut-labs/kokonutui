@@ -12,7 +12,7 @@
 
 import { ChevronRight, FileText, Search } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { useEffect, useId, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export interface ReasoningSource {
@@ -37,7 +37,8 @@ export interface ReasoningStep {
   duration?: number;
 }
 
-export interface AIReasoningProps {
+export interface AIReasoningProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The steps so far, oldest first. A demo plays when omitted. */
   steps?: ReasoningStep[];
   /**
@@ -235,6 +236,7 @@ export default function AIReasoning({
   prompt,
   answer,
   className,
+  ...props
 }: AIReasoningProps) {
   const bodyId = useId();
   const isDemo = stepsProp === undefined;
@@ -254,8 +256,9 @@ export default function AIReasoning({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={cn("flex w-full max-w-md flex-col gap-4", className)}
         data-state={streaming ? "streaming" : "done"}
+        {...props}
+        className={cn("flex w-full max-w-md flex-col gap-4", className)}
       >
         {shownPrompt ? (
           <p className="max-w-[85%] self-end text-pretty rounded-2xl rounded-br-md bg-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug dark:bg-zinc-800 dark:text-zinc-100">

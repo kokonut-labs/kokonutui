@@ -9,10 +9,11 @@
  */
 
 import { type LucideIcon, PenLine } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export interface StackedEmptyStateProps {
+export interface StackedEmptyStateProps
+  extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** Drawn on the blue tile of the front card. */
   icon?: LucideIcon;
   title?: string;
@@ -95,9 +96,11 @@ export default function StackedEmptyState({
   description = "Write one post and send it to every account you connect.",
   actions,
   className,
+  ...props
 }: StackedEmptyStateProps) {
   return (
     <div
+      {...props}
       className={cn(
         "group/empty flex flex-col items-center justify-center px-4 text-center",
         className

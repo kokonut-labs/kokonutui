@@ -12,10 +12,17 @@
 
 import { Check } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type KeyboardEvent, useId, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type KeyboardEvent,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
-export interface HelpfulRatingProps {
+export interface HelpfulRatingProps
+  extends Omit<ComponentProps<"div">, "children" | "onSubmit"> {
   question?: string;
   onSubmit?: (feedback: {
     rating: number;
@@ -61,6 +68,7 @@ export default function HelpfulRating({
   question = "Was this page helpful?",
   onSubmit,
   className,
+  ...props
 }: HelpfulRatingProps) {
   const uid = useId();
   const [rating, setRating] = useState<number | null>(null);
@@ -116,6 +124,7 @@ export default function HelpfulRating({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        {...props}
         className={cn(
           "w-full max-w-sm overflow-hidden rounded-[24px] border border-zinc-200 bg-white p-5 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
           className

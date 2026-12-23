@@ -13,8 +13,10 @@
 import { Check, Pause, Play, RotateCcw } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  type ComponentProps,
   type CSSProperties,
   useEffect,
+  useImperativeHandle,
   useMemo,
   useRef,
   useState,
@@ -42,7 +44,8 @@ export interface AgentLane {
   summary?: string;
 }
 
-export interface AIAgentLanesProps {
+export interface AIAgentLanesProps
+  extends Omit<ComponentProps<"div">, "children"> {
   task?: string;
   /** The first lane is the lead; the others are sub-agents it starts. */
   lanes?: AgentLane[];
@@ -257,6 +260,8 @@ export default function AIAgentLanes({
   answer = DEMO_ANSWER,
   elapsed,
   className,
+  ref,
+  ...props
 }: AIAgentLanesProps) {
   const reduceMotion = useReducedMotion();
   const live = elapsed !== undefined;
@@ -279,6 +284,7 @@ export default function AIAgentLanes({
   const nowRef = useRef(0);
   nowRef.current = now;
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   // The run plays only while the card is on screen: it starts the first time
   // it scrolls into view and holds its place while scrolled away.
   const [visible, setVisible] = useState(false);
@@ -355,6 +361,7 @@ export default function AIAgentLanes({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-2xl rounded-2xl bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
         className

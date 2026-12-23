@@ -12,6 +12,7 @@
 
 import { CalendarDays, CreditCard, Mail, MessageCircle, X } from "lucide-react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -159,7 +160,11 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export interface NotificationStackProps {
+export interface NotificationStackProps
+  extends Omit<
+    ComponentProps<"div">,
+    "children" | "onBlur" | "onFocus" | "onPointerEnter" | "onPointerLeave"
+  > {
   /** Initial notifications, newest first. The stack tracks dismissals itself. */
   notifications?: StackNotification[];
   /** Called after a notification has been swiped or clicked away. */
@@ -171,6 +176,7 @@ export default function NotificationStack({
   notifications = DEFAULT_NOTIFICATIONS,
   onDismiss,
   className,
+  ...props
 }: NotificationStackProps) {
   const [items, setItems] = useState(notifications);
   const [heights, setHeights] = useState<Record<string, number>>({});
@@ -520,6 +526,7 @@ export default function NotificationStack({
   return (
     // biome-ignore lint/a11y: hover and focus only widen the stack; every action has its own button.
     <div
+      {...props}
       className={cn("w-full max-w-sm", className)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node)) {

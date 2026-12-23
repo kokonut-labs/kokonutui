@@ -18,6 +18,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  type ComponentProps,
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
@@ -46,7 +47,8 @@ export interface DeckCard {
   price?: string;
 }
 
-export interface CardStackProps {
+export interface CardStackProps
+  extends Omit<ComponentProps<"div">, "children" | "onChange"> {
   cards?: DeckCard[];
   /** The one accent color, used by the artwork and the primary action. */
   accent?: string;
@@ -245,6 +247,8 @@ export default function CardStack({
   onAction,
   onChange,
   className,
+  style,
+  ...props
 }: CardStackProps) {
   const count = cards.length;
   const [order, setOrder] = useState(() => cards.map((_, i) => i));
@@ -649,11 +653,12 @@ export default function CardStack({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        {...props}
         className={cn(
           "relative mx-auto flex min-h-[32rem] w-full max-w-md flex-col items-center justify-center py-8",
           className
         )}
-        style={{ "--deck-accent": accent } as CSSProperties}
+        style={{ ...({ "--deck-accent": accent } as CSSProperties), ...style }}
       >
         <section
           aria-label="Card deck. Drag a card away or use the arrow keys to cycle."

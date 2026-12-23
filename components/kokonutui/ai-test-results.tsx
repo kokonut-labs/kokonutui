@@ -12,7 +12,7 @@
 
 import { Check, ChevronRight, Minus, RotateCcw, X } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export type TestStatus = "pending" | "running" | "pass" | "fail" | "skip";
@@ -34,7 +34,8 @@ export interface TestSuite {
   duration?: number;
 }
 
-export interface AITestResultsProps {
+export interface AITestResultsProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The suites, in the order they ran. A demo run plays when omitted. */
   suites?: TestSuite[];
   /** The command that ran them, shown in the header. */
@@ -182,6 +183,7 @@ export default function AITestResults({
   command = "bun test",
   onRerun,
   className,
+  ...props
 }: AITestResultsProps) {
   const isDemo = suitesProp === undefined;
   const demo = useDemo(isDemo);
@@ -213,11 +215,12 @@ export default function AITestResults({
   return (
     <MotionConfig reducedMotion="user">
       <div
+        data-state={state}
+        {...props}
         className={cn(
           "w-full max-w-lg rounded-[22px] bg-zinc-950/[0.035] p-1 ring-1 ring-black/[0.03] dark:bg-white/[0.035] dark:ring-white/[0.04]",
           className
         )}
-        data-state={state}
       >
         <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)] dark:ring-white/[0.08]">
           <div className="flex h-11 items-center gap-2.5 px-3.5">

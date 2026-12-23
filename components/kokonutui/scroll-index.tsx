@@ -11,6 +11,7 @@
  */
 
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
   useEffect,
@@ -44,7 +45,8 @@ function markTicks(ticks: (HTMLButtonElement | null)[], active: number) {
   });
 }
 
-export interface ScrollIndexProps {
+export interface ScrollIndexProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The content to index. Defaults to a sample article. */
   children?: ReactNode;
   /** Which headings get a tick. */
@@ -89,6 +91,7 @@ export default function ScrollIndex({
   selector = "h2, h3",
   scroller = "self",
   className,
+  ...props
 }: ScrollIndexProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -438,6 +441,7 @@ export default function ScrollIndex({
 
   return (
     <div
+      {...props}
       className={cn(
         "relative w-full",
         self &&

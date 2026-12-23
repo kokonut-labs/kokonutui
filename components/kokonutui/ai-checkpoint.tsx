@@ -12,7 +12,13 @@
 
 import { ArrowUp, History, Redo2 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type FormEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface CheckpointTurn {
@@ -28,7 +34,8 @@ export interface CheckpointTurn {
   time?: string;
 }
 
-export interface AICheckpointProps {
+export interface AICheckpointProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** The conversation, oldest first. A demo runs when omitted. */
   turns?: CheckpointTurn[];
   /**
@@ -106,6 +113,7 @@ export default function AICheckpoint({
   onRedo,
   onSend,
   className,
+  ...props
 }: AICheckpointProps) {
   const isDemo = turnsProp === undefined;
   const demo = useDemo();
@@ -151,8 +159,9 @@ export default function AICheckpoint({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={cn("flex w-full max-w-md flex-col", className)}
         data-state={restoredTo ? "restored" : "live"}
+        {...props}
+        className={cn("flex w-full max-w-md flex-col", className)}
       >
         <ol className="flex flex-col">
           <AnimatePresence initial={false}>

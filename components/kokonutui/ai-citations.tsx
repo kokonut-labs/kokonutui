@@ -13,9 +13,11 @@
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
+  type ComponentProps,
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
@@ -38,7 +40,7 @@ export interface AnswerPart {
   cite?: string[];
 }
 
-interface AICitationsProps {
+interface AICitationsProps extends Omit<ComponentProps<"div">, "children"> {
   /** The answer, split where citations go. Demo content when omitted. */
   parts?: AnswerPart[];
   sources?: CitationSource[];
@@ -239,8 +241,11 @@ export default function AICitations({
   parts = DEMO_PARTS,
   sources = DEMO_SOURCES,
   className,
+  ref,
+  ...props
 }: AICitationsProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const { preview, warm, show, hide } = usePreview();
   const [hoveredSource, setHoveredSource] = useState<string | null>(null);
   const [listOpen, setListOpen] = useState(false);
@@ -327,7 +332,11 @@ export default function AICitations({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn("relative w-full max-w-lg", className)} ref={rootRef}>
+      <div
+        {...props}
+        className={cn("relative w-full max-w-lg", className)}
+        ref={rootRef}
+      >
         <p className="text-pretty text-[15px] text-zinc-800 leading-7 dark:text-zinc-200">
           {parts.map((part, index) => {
             const partSources = (part.cite ?? [])

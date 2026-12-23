@@ -12,10 +12,12 @@
 
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
+  type ComponentProps,
   type CSSProperties,
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -29,7 +31,7 @@ export interface ContextSegment {
   color?: string;
 }
 
-interface AIContextMeterProps {
+interface AIContextMeterProps extends Omit<ComponentProps<"div">, "children"> {
   /**
    * What fills the context window, in the order to draw it. When omitted, a
    * demo conversation grows on its own.
@@ -414,8 +416,11 @@ export default function AIContextMeter({
   model = "Claude Opus",
   defaultOpen = false,
   className,
+  ref,
+  ...props
 }: AIContextMeterProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const demo = useDemoContext(
     segmentsProp === undefined,
     limit,
@@ -472,7 +477,11 @@ export default function AIContextMeter({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn("w-full max-w-sm", className)} ref={rootRef}>
+      <div
+        {...props}
+        className={cn("w-full max-w-sm", className)}
+        ref={rootRef}
+      >
         <div className="relative flex h-11 items-center justify-between rounded-full bg-black/5 pr-1.5 pl-4 dark:bg-white/5">
           <span className="text-xs text-zinc-600 dark:text-zinc-300">
             {model}

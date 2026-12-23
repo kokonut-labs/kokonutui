@@ -12,6 +12,7 @@
 
 import Image from "next/image";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   useEffect,
@@ -33,7 +34,8 @@ export interface FocalCrop {
   ratio: number;
 }
 
-export interface FocalPointPickerProps {
+export interface FocalPointPickerProps
+  extends Omit<ComponentProps<"div">, "children" | "defaultValue"> {
   src?: string;
   alt?: string;
   /** The image's natural width over height. */
@@ -111,6 +113,7 @@ export default function FocalPointPicker({
   crops = DEFAULT_CROPS,
   onValueChange,
   className,
+  ...props
 }: FocalPointPickerProps) {
   const [point, setPoint] = useState(defaultValue);
   const [dragging, setDragging] = useState(false);
@@ -183,6 +186,7 @@ export default function FocalPointPicker({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-xl select-none rounded-3xl border border-zinc-200 bg-white p-4 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         className

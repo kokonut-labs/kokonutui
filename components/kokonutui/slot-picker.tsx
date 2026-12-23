@@ -18,6 +18,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
@@ -54,7 +55,8 @@ export interface SlotDay {
   busy: Span[];
 }
 
-export interface SlotPickerProps {
+export interface SlotPickerProps
+  extends Omit<ComponentProps<"div">, "children"> {
   /** Who you're booking. `offset` is their clock minus yours, in minutes. */
   host?: { name: string; title?: string; city?: string; offset?: number };
   days?: SlotDay[];
@@ -412,6 +414,7 @@ export default function SlotPicker({
   timezone = "Eastern Time, New York",
   onBook,
   className,
+  ...props
 }: SlotPickerProps) {
   const [minutes, setMinutes] = useState(durations[0] ?? 30);
   const [dayIndex, setDayIndex] = useState(0);
@@ -533,6 +536,7 @@ export default function SlotPicker({
 
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950",
         className

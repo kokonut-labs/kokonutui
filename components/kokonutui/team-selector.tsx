@@ -21,6 +21,7 @@ import {
   type Variants,
 } from "motion/react";
 import {
+  type ComponentProps,
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
@@ -270,16 +271,22 @@ function SeatAvatar({ seat, index }: { seat: Seat; index: number }) {
 const STEPPER_BUTTON_CLASS =
   "flex size-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200/80 bg-white text-zinc-500 transition-[color,background-color,border-color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-zinc-400/40 focus-visible:ring-offset-2 active:bg-zinc-100 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-zinc-200/80 aria-disabled:hover:bg-white aria-disabled:hover:text-zinc-500 dark:border-white/8 dark:bg-zinc-900 dark:text-zinc-400 dark:active:bg-zinc-800 dark:focus-visible:ring-zinc-500/40 dark:focus-visible:ring-offset-zinc-900 dark:hover:border-white/16 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100 dark:aria-disabled:hover:border-white/8 dark:aria-disabled:hover:bg-zinc-900 dark:aria-disabled:hover:text-zinc-400";
 
-interface TeamSelectorProps {
+interface TeamSelectorProps
+  extends Omit<
+    ComponentProps<"div">,
+    "children" | "defaultValue" | "onChange"
+  > {
   /** Known people. Seats beyond this list show as open, numbered slots. */
   members?: TeamMember[];
   defaultValue?: number;
-  /** Controlled seat count. Pair it with `onChange`. */
+  /** Controlled seat count. Pair it with `onValueChange`. */
   value?: number;
   /** Smallest allowed seat count. Defaults to 1. */
   min?: number;
   /** Largest allowed seat count, independent of `members`. Defaults to 12. */
   max?: number;
+  onValueChange?: (size: number) => void;
+  /** @deprecated Use `onValueChange`. */
   onChange?: (size: number) => void;
   label?: string;
   /** When set, shows the per-seat price and the monthly total. */
@@ -297,12 +304,14 @@ export default function TeamSelector({
   value,
   min = 1,
   max = 12,
+  onValueChange,
   onChange,
   label = "Team size",
   pricePerSeat,
   currency = "USD",
   locale = "en-US",
   className,
+  ...props
 }: TeamSelectorProps) {
   const labelId = useId();
   const upperBound = Math.max(min, max);
@@ -362,6 +371,7 @@ export default function TeamSelector({
     if (value === undefined) {
       setInternalCount(clamped);
     }
+    onValueChange?.(clamped);
     onChange?.(clamped);
   };
 
@@ -484,6 +494,7 @@ export default function TeamSelector({
 
   return (
     <div
+      {...props}
       className={cn(
         "flex w-full flex-col items-center justify-center",
         className

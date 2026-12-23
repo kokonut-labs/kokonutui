@@ -21,6 +21,7 @@ import {
   useTransform,
 } from "motion/react";
 import {
+  type ComponentProps,
   type ReactNode,
   useCallback,
   useEffect,
@@ -342,16 +343,21 @@ const DEMO_TASKS: DemoTask[] = [
   },
 ];
 
-export interface PromiseToastProps {
+export interface PromiseToastProps
+  extends Omit<ComponentProps<"div">, "children"> {
   className?: string;
 }
 
 /** The demo: three tasks to run, and the toaster they land in. */
-export default function PromiseToast({ className }: PromiseToastProps) {
+export default function PromiseToast({
+  className,
+  ...props
+}: PromiseToastProps) {
   const toaster = usePromiseToast();
 
   return (
     <div
+      {...props}
       className={cn(
         "relative w-full max-w-sm overflow-hidden rounded-[28px] border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         className

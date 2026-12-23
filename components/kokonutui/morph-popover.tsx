@@ -18,19 +18,22 @@ import {
   type Transition,
 } from "motion/react";
 import {
+  type ComponentProps,
   type FormEvent,
   type KeyboardEvent,
   type ReactNode,
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
 
-export interface MorphPopoverProps {
+export interface MorphPopoverProps
+  extends Omit<ComponentProps<"div">, "children" | "onSubmit"> {
   /** The button's label, which slides up to become the panel's title. */
   label?: string;
   icon?: ReactNode;
@@ -113,6 +116,9 @@ export default function MorphPopover({
   align = "start",
   width = 340,
   className,
+  style,
+  ref,
+  ...props
 }: MorphPopoverProps) {
   const id = useId();
   const [phase, setPhase] = useState<Phase>("idle");
@@ -120,6 +126,7 @@ export default function MorphPopover({
   const [shortcut, setShortcut] = useState("Ctrl");
   const [size, setSize] = useState<{ idle: number; sent: number } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const idleSizer = useRef<HTMLSpanElement>(null);
   const sentSizer = useRef<HTMLSpanElement>(null);
@@ -231,9 +238,10 @@ export default function MorphPopover({
     <MotionConfig reducedMotion="user">
       <LayoutGroup id={id}>
         <div
+          {...props}
           className={cn("relative inline-block align-top", className)}
           ref={rootRef}
-          style={{ height: BUTTON_HEIGHT }}
+          style={{ height: BUTTON_HEIGHT, ...style }}
         >
           {/* Off-screen copies that give the closed shapes their widths. */}
           <span

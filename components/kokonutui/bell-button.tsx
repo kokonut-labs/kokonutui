@@ -11,6 +11,7 @@
  */
 
 import {
+  type ComponentProps,
   type PointerEvent,
   useCallback,
   useEffect,
@@ -79,7 +80,11 @@ function RollingNumber({ value }: { value: number }) {
   );
 }
 
-export interface BellButtonProps {
+export interface BellButtonProps
+  extends Omit<
+    ComponentProps<"button">,
+    "children" | "onClick" | "onPointerEnter"
+  > {
   /** `default` shows the label and count, `compact` the label, `icon` the bell alone. */
   variant?: "default" | "compact" | "icon";
   /** Controlled state. */
@@ -102,6 +107,7 @@ export default function BellButton({
   label = "Notify me",
   subscribedLabel = "Subscribed",
   className,
+  ...props
 }: BellButtonProps) {
   const [internal, setInternal] = useState(defaultSubscribed);
   const subscribed = subscribedProp ?? internal;
@@ -293,6 +299,7 @@ export default function BellButton({
     <button
       aria-label={variant === "icon" ? label : undefined}
       aria-pressed={subscribed}
+      {...props}
       className={cn(
         "inline-flex h-11 select-none items-center gap-2.5 rounded-full border font-medium text-sm outline-none transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 dark:ring-offset-zinc-950",
         variant === "default" && "pr-1.5 pl-4",

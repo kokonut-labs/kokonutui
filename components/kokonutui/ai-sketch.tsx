@@ -20,6 +20,7 @@ import {
 } from "motion/react";
 import { getStroke } from "perfect-freehand";
 import {
+  type ComponentProps,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
   useCallback,
@@ -64,7 +65,8 @@ export interface SketchReading {
   caption?: string;
 }
 
-export interface AISketchProps {
+export interface AISketchProps
+  extends Omit<ComponentProps<"div">, "children" | "onKeyDown" | "onChange"> {
   /**
    * Called when the pen rests. Send the sketch to your model and return what
    * it read. Without it, a demo drawing plays first.
@@ -630,6 +632,7 @@ export default function AISketch({
   sendLabel = "Build it",
   height = DEFAULT_HEIGHT,
   className,
+  ...props
 }: AISketchProps) {
   const uid = useId().replace(UNSAFE_ID, "");
   const canvas = useRef<HTMLDivElement>(null);
@@ -807,6 +810,7 @@ export default function AISketch({
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: only adds the undo shortcut; Undo has its own button
     <div
+      {...props}
       className={cn(
         "w-full max-w-lg overflow-hidden rounded-[26px] bg-white text-zinc-900 ring-1 ring-black/[0.07] dark:bg-zinc-900 dark:text-zinc-100 dark:ring-white/[0.08]",
         "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_16px_40px_-20px_rgb(0_0_0/0.2)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]",

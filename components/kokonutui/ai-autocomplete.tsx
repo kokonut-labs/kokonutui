@@ -12,6 +12,7 @@
 
 import {
   type ChangeEvent,
+  type ComponentProps,
   type KeyboardEvent,
   useCallback,
   useEffect,
@@ -389,13 +390,18 @@ function demoSuggest(text: string): Promise<string | null> {
 }
 
 /** An email reply with an assistant finishing your sentences. */
+export interface AIAutocompleteDemoProps
+  extends Omit<ComponentProps<"div">, "children"> {
+  className?: string;
+}
+
 export default function AIAutocompleteDemo({
   className,
-}: {
-  className?: string;
-}) {
+  ...props
+}: AIAutocompleteDemoProps) {
   return (
     <div
+      {...props}
       className={cn(
         "w-full max-w-lg overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950",
         className
