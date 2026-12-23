@@ -1557,12 +1557,12 @@ export const component: Registry = [
     ],
   },
   {
-    name: "liquid-glass",
+    name: "liquid-glass-button",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
     files: [
       {
-        path: "components/kokonutui/liquid-glass.tsx",
+        path: "components/kokonutui/liquid-glass-button.tsx",
         type: "registry:component",
       },
     ],
