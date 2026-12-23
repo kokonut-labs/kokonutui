@@ -886,7 +886,7 @@ function FileChip({ file, onRemove }: { file: File; onRemove: () => void }) {
       </span>
       <button
         aria-label={`Remove ${file.name}`}
-        className="flex size-6 shrink-0 items-center justify-center rounded-full text-black/60 outline-hidden transition-colors duration-150 hover:bg-black/[0.06] hover:text-black focus-visible:ring-2 focus-visible:ring-black/15 dark:text-white/60 dark:focus-visible:ring-white/20 dark:hover:bg-white/10 dark:hover:text-white"
+        className="relative flex size-6 shrink-0 items-center justify-center rounded-full text-black/60 outline-hidden transition-colors duration-150 after:absolute after:-inset-1 after:content-[''] hover:bg-black/[0.06] hover:text-black focus-visible:ring-2 focus-visible:ring-black/15 dark:text-white/60 dark:focus-visible:ring-white/20 dark:hover:bg-white/10 dark:hover:text-white"
         onClick={onRemove}
         type="button"
       >

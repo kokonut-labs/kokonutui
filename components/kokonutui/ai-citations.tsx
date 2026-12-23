@@ -364,7 +364,7 @@ export default function AICitations({
                     aria-describedby={isActive ? previewId : undefined}
                     aria-label={`Sources: ${partSources.map(siteOf).join(", ")}`}
                     className={cn(
-                      "inline-flex h-5 translate-y-[-1px] items-center gap-1 rounded-full py-0 pr-1.5 pl-0.5 align-middle font-medium text-[11px] outline-hidden transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-sky-500/50",
+                      "relative inline-flex h-5 translate-y-[-1px] items-center gap-1 rounded-full py-0 pr-1.5 pl-0.5 align-middle font-medium text-[11px] outline-hidden transition-colors duration-150 after:absolute after:-inset-x-0.5 after:-inset-y-1 after:content-[''] focus-visible:ring-2 focus-visible:ring-sky-500/50",
                       isActive || isLinked
                         ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
                         : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-white/10 dark:text-zinc-300 dark:hover:bg-white/15"

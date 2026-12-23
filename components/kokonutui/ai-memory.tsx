@@ -696,7 +696,7 @@ function MemoryRow({
   };
 
   const icon =
-    "flex size-6 shrink-0 items-center justify-center rounded-full text-zinc-500 outline-hidden transition-colors duration-100 hover:bg-zinc-900/[0.06] hover:text-zinc-800 focus-visible:bg-zinc-900/[0.06] focus-visible:text-zinc-800 active:bg-zinc-900/[0.1] dark:text-zinc-400 dark:active:bg-white/15 dark:focus-visible:bg-white/10 dark:focus-visible:text-zinc-100 dark:hover:bg-white/10 dark:hover:text-zinc-100";
+    "relative after:absolute after:-inset-y-1 after:content-[''] after:inset-x-0 [@media(pointer:coarse)]:size-8 flex size-6 shrink-0 items-center justify-center rounded-full text-zinc-500 outline-hidden transition-colors duration-100 hover:bg-zinc-900/[0.06] hover:text-zinc-800 focus-visible:bg-zinc-900/[0.06] focus-visible:text-zinc-800 active:bg-zinc-900/[0.1] dark:text-zinc-400 dark:active:bg-white/15 dark:focus-visible:bg-white/10 dark:focus-visible:text-zinc-100 dark:hover:bg-white/10 dark:hover:text-zinc-100";
 
   return (
     <motion.li

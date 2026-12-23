@@ -474,7 +474,7 @@ function UploadRow({
         {canRemove && item.status !== "uploading" ? (
           <button
             aria-label={`Remove ${item.name}`}
-            className="flex size-6 shrink-0 items-center justify-center rounded-md text-zinc-500 outline-hidden transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            className="relative flex size-6 shrink-0 items-center justify-center rounded-md text-zinc-500 outline-hidden transition-colors duration-150 after:absolute after:-inset-2 after:content-[''] hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
             onClick={onRemove}
             type="button"
           >

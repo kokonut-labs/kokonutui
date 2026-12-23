@@ -414,7 +414,7 @@ export default function SyncedTranscript({
                   </span>
                   <button
                     aria-label={`Play from ${formatTime(segment.start)}`}
-                    className="rounded text-zinc-500 tabular-nums outline-none transition-colors duration-150 ease-out hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:hover:text-zinc-100"
+                    className="relative rounded text-zinc-500 tabular-nums outline-none transition-colors duration-150 ease-out after:absolute after:-inset-x-2 after:-top-3 after:-bottom-1.5 after:content-[''] hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:hover:text-zinc-100"
                     onClick={() => {
                       seek(segment.start);
                       setFollowing(true);

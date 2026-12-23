@@ -694,7 +694,7 @@ function ContextChip({
       {onRemove && (
         <button
           aria-label={`Remove ${item.label}`}
-          className="relative mr-0.5 flex size-6 items-center justify-center rounded-md text-black/55 outline-hidden transition-colors duration-150 hover:bg-black/5 hover:text-black focus-visible:ring-2 focus-visible:ring-violet-500/50 dark:text-white/55 dark:hover:bg-white/10 dark:hover:text-white"
+          className="relative mr-0.5 flex size-6 items-center justify-center rounded-md text-black/55 outline-hidden transition-colors duration-150 after:absolute after:-inset-1 after:content-[''] hover:bg-black/5 hover:text-black focus-visible:ring-2 focus-visible:ring-violet-500/50 dark:text-white/55 dark:hover:bg-white/10 dark:hover:text-white"
           onClick={onRemove}
           type="button"
         >

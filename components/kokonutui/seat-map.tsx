@@ -571,7 +571,7 @@ function SeatButton({
       aria-label={isTaken ? `${label}, sold` : label}
       aria-pressed={isSelected}
       className={cn(
-        "group/seat relative flex aspect-[1/0.92] items-center justify-center rounded-t-[7px] rounded-b-[4px] outline-none",
+        "group/seat relative flex aspect-[1/0.92] items-center justify-center rounded-t-[7px] rounded-b-[4px] outline-none after:absolute after:-inset-0.5 after:content-['']",
         "transition-[background-color,box-shadow,color] duration-150 ease-out",
         "focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-1 dark:focus-visible:ring-offset-zinc-950",
         isTaken &&

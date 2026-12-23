@@ -375,10 +375,10 @@ export default function ClipTrimmer({
                 aria-valuenow={Math.round(range[part] * 10) / 10}
                 aria-valuetext={`${range[part].toFixed(1)} seconds`}
                 className={cn(
-                  "group absolute -inset-y-[3px] flex w-4 cursor-ew-resize items-center justify-center bg-orange-600 outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950",
+                  "group absolute -inset-y-[3px] flex w-4 cursor-ew-resize items-center justify-center bg-orange-600 outline-none after:absolute after:inset-y-0 after:content-[''] focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950",
                   part === "start"
-                    ? "-left-4 rounded-l-lg"
-                    : "-right-4 rounded-r-lg"
+                    ? "-left-4 rounded-l-lg after:right-0 after:-left-3"
+                    : "-right-4 rounded-r-lg after:-right-3 after:left-0"
                 )}
                 data-part={part}
                 key={part}

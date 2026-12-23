@@ -654,7 +654,7 @@ function ToolSlot({
           aria-label={`More ${tool.label.toLowerCase()}`}
           className={cn(
             "absolute right-[5px] bottom-[5px] flex size-2.5 items-end justify-end",
-            "before:absolute before:-inset-1.5 before:content-['']",
+            "before:absolute before:-inset-[7px] before:content-['']",
             "transition-colors duration-150",
             selected
               ? "text-white/70 hover:text-white dark:text-zinc-900/60 dark:hover:text-zinc-900"
@@ -786,8 +786,10 @@ function DockGrip({
         <button
           aria-label="Move toolbar"
           className={cn(
-            "flex touch-none items-center justify-center rounded-md text-zinc-500 transition-colors duration-150 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200",
-            vertical ? "h-5 w-9" : "h-9 w-5",
+            "relative flex touch-none items-center justify-center rounded-md text-zinc-500 transition-colors duration-150 after:absolute after:content-[''] hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200",
+            vertical
+              ? "h-5 w-9 after:inset-x-0 after:-inset-y-1"
+              : "h-9 w-5 after:-inset-x-1 after:inset-y-0",
             dragging ? "cursor-grabbing" : "cursor-grab",
             FOCUS_RING
           )}

@@ -596,7 +596,7 @@ function StepBar({
   return (
     <button
       aria-label={`${TOOL_NAME[step.tool]}: ${step.label}`}
-      className="absolute top-1/2 h-4 -translate-y-1/2 rounded-[4px] px-px outline-hidden focus-visible:ring-2 focus-visible:ring-zinc-900/40 dark:focus-visible:ring-white/40"
+      className="absolute top-1/2 h-4 -translate-y-1/2 rounded-[4px] px-px outline-hidden after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] focus-visible:ring-2 focus-visible:ring-zinc-900/40 dark:focus-visible:ring-white/40"
       onBlur={() => onHover(false)}
       onClick={onSelect}
       onFocus={() => onHover(true)}

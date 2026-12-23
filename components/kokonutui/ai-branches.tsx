@@ -72,7 +72,7 @@ type Tree = Record<string, Node>;
 const ROOT = "root";
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const ROW = 30;
-const LANE = 18;
+const LANE = 24;
 const PAD = 12;
 const WORD_GAP = /(\s+)/;
 
@@ -598,10 +598,10 @@ function MessageView({
         </p>
       )}
       {!editing && (
-        <div className="flex h-6 items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
+        <div className="flex h-6 items-center gap-0.5 text-zinc-500 dark:text-zinc-400 [@media(pointer:coarse)]:gap-2">
           <button
             aria-label="Edit message"
-            className="flex size-6 items-center justify-center rounded-full opacity-0 transition-[opacity,color,background-color] duration-150 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:opacity-100 group-hover:opacity-100 dark:hover:bg-white/[0.07] dark:hover:text-zinc-200 [@media(hover:none)]:opacity-100"
+            className="relative flex size-6 items-center justify-center rounded-full opacity-0 transition-[opacity,color,background-color] duration-150 after:absolute after:-inset-x-px after:-inset-y-2 after:content-[''] hover:bg-zinc-100 hover:text-zinc-700 focus-visible:opacity-100 group-hover:opacity-100 dark:hover:bg-white/[0.07] dark:hover:text-zinc-200 [@media(hover:none)]:opacity-100 [@media(pointer:coarse)]:after:-inset-x-1"
             onClick={onEdit}
             ref={editRef}
             type="button"
@@ -612,7 +612,7 @@ function MessageView({
             <>
               <button
                 aria-label="Previous version"
-                className="flex size-6 items-center justify-center rounded-full transition-colors duration-150 enabled:hover:bg-zinc-100 enabled:hover:text-zinc-700 disabled:opacity-40 dark:enabled:hover:bg-white/[0.07] dark:enabled:hover:text-zinc-200"
+                className="relative flex size-6 items-center justify-center rounded-full transition-colors duration-150 after:absolute after:-inset-x-px after:-inset-y-2 after:content-[''] enabled:hover:bg-zinc-100 enabled:hover:text-zinc-700 disabled:opacity-40 dark:enabled:hover:bg-white/[0.07] dark:enabled:hover:text-zinc-200 [@media(pointer:coarse)]:after:-inset-x-1"
                 disabled={index === 0}
                 onClick={() => onStep(-1)}
                 ref={prevRef}
@@ -625,7 +625,7 @@ function MessageView({
               </span>
               <button
                 aria-label="Next version"
-                className="flex size-6 items-center justify-center rounded-full transition-colors duration-150 enabled:hover:bg-zinc-100 enabled:hover:text-zinc-700 disabled:opacity-40 dark:enabled:hover:bg-white/[0.07] dark:enabled:hover:text-zinc-200"
+                className="relative flex size-6 items-center justify-center rounded-full transition-colors duration-150 after:absolute after:-inset-x-px after:-inset-y-2 after:content-[''] enabled:hover:bg-zinc-100 enabled:hover:text-zinc-700 disabled:opacity-40 dark:enabled:hover:bg-white/[0.07] dark:enabled:hover:text-zinc-200 [@media(pointer:coarse)]:after:-inset-x-1"
                 disabled={index === siblings.length - 1}
                 onClick={() => onStep(1)}
                 ref={nextRef}
@@ -811,7 +811,7 @@ function Rail({
               <button
                 aria-current={on.has(n.id) ? "step" : undefined}
                 aria-label={`${n.role === "user" ? "You" : "Reply"}: ${n.text.slice(0, 60)}`}
-                className="absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-zinc-900/30 dark:focus-visible:ring-white/30"
+                className="absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-zinc-900/30 dark:focus-visible:ring-white/30"
                 key={n.id}
                 onBlur={() => onHover(null)}
                 onClick={() => onPick(n.id)}
