@@ -162,6 +162,7 @@ export function GlassButton() {
               width: OPEN.width - 12,
               pointerEvents: open ? "auto" : "none",
             }}
+            tabIndex={-1}
             transition={{ duration: open ? 0.22 : 0.1, delay: open ? 0.06 : 0 }}
           >
             {ACTIONS.map(({ id, label, done: answer, icon: Icon }, i) => (
