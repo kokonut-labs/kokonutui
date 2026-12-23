@@ -1,23 +1,24 @@
 {
   "title": "Buttons",
   "pages": [
-    "particle-button",
-    "v0-button",
-    "gradient-button",
+    "liquid-glass-button",
+    "break-glass-button",
+    "cart-button",
+    "pay-button",
+    "save-button",
+    "slide-to-confirm",
+    "undo-button",
+    "morph-popover",
+    "bell-button",
+    "tear-button",
+    "pull-cord",
     "attract-button",
     "hold-button",
+    "particle-button",
     "command-button",
     "switch-button",
     "slide-text-button",
-    "pull-cord",
-    "tear-button",
-    "bell-button",
-    "morph-popover",
-    "undo-button",
-    "slide-to-confirm",
-    "save-button",
-    "cart-button",
-    "pay-button",
-    "break-glass-button"
+    "gradient-button",
+    "v0-button"
   ]
 }

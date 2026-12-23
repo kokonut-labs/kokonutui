@@ -1,0 +1,34 @@
+---
+title: Liquid Glass Button
+description: "A liquid glass button that grows into its own menu when you press it, then shrinks back to say what happened."
+when: "Use it for a small set of actions, such as sharing or exporting. For a form or richer content, use `morph-popover` instead."
+keywords: ["liquid glass", "glass button", "glassmorphism", "ios 26", "apple", "refraction", "backdrop-filter", "share button", "menu"]
+aka: ["liquid glass", "glass button", "share button"]
+icon: Share
+full: false
+---
+
+import LiquidGlassButton from "@/components/kokonutui/liquid-glass-button";
+
+<Preview link="liquid-glass-button" comment={["Motion"]}>
+    <LiquidGlassButton />
+</Preview>
+
+## Your own actions
+
+`done` is what the button says for a moment after a row is picked. The glass shows most over a photo or a page that scrolls.
+
+```tsx
+<LiquidGlassButton
+  actions={[
+    { id: "png", label: "Export PNG", done: "Exported", icon: FileImage },
+    { id: "link", label: "Copy link", done: "Copied", icon: Link2 },
+  ]}
+  label="Export"
+  onSelect={(id) => run(id)}
+/>
+```
+
+## Browser support
+
+Chrome, Edge and other Chromium browsers bend the page behind the glass. Safari and Firefox can't run that filter on a backdrop yet, so they show frosted glass with the same rim, shadow and motion.
