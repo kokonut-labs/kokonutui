@@ -688,14 +688,20 @@ function NotificationContent({
         <div className="shrink-0">{item.icon}</div>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
-            <p className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100">
+            <p
+              className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100"
+              title={item.title}
+            >
               {item.title}
             </p>
             <span className="shrink-0 text-xs text-zinc-400 tabular-nums">
               {item.time}
             </span>
           </div>
-          <p className="line-clamp-2 text-sm text-zinc-500 dark:text-zinc-400">
+          <p
+            className="line-clamp-2 break-words text-sm text-zinc-500 dark:text-zinc-400"
+            title={item.body}
+          >
             {item.body}
           </p>
         </div>

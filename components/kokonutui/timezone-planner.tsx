@@ -789,7 +789,8 @@ export default function TimezonePlanner({
             Find a time
           </h2>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            {day ? day.label : " "} · {people.length} people
+            {day ? day.label : " "} · {people.length}{" "}
+            {people.length === 1 ? "person" : "people"}
           </p>
         </div>
         <button
@@ -1139,7 +1140,10 @@ function PersonRow({
       <RingGlyph count={count} index={index} />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="flex min-w-0 items-baseline gap-1.5">
-          <span className="truncate font-medium text-[13px] text-zinc-900 leading-5 dark:text-zinc-100">
+          <span
+            className="truncate font-medium text-[13px] text-zinc-900 leading-5 dark:text-zinc-100"
+            title={person.city}
+          >
             {person.city}
           </span>
           <span className="shrink-0 text-[11px] text-zinc-400 tabular-nums dark:text-zinc-500">

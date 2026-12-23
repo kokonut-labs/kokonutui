@@ -566,7 +566,9 @@ function LaneLabel({
           )}
         </AnimatePresence>
       </span>
-      <span className="truncate">{lane.name}</span>
+      <span className="truncate" title={lane.name}>
+        {lane.name}
+      </span>
     </button>
   );
 }

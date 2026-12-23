@@ -326,7 +326,10 @@ export default function AICodeRun({
             <span className="rounded-[5px] bg-sky-500/10 px-1 font-medium font-mono text-[10px] text-sky-700 leading-4 dark:bg-sky-400/15 dark:text-sky-300">
               py
             </span>
-            <span className="min-w-0 truncate font-mono text-[11.5px] text-zinc-600 dark:text-zinc-300">
+            <span
+              className="min-w-0 truncate font-mono text-[11.5px] text-zinc-600 dark:text-zinc-300"
+              title={shown.filename}
+            >
               {shown.filename}
             </span>
             <span className="ml-auto flex shrink-0 items-center gap-1.5">
@@ -572,6 +575,7 @@ function Chart({ bars, max }: { bars: CodeRunBar[]; max: number }) {
           <span
             className="min-w-0 flex-1 truncate text-center text-[10px] text-zinc-400 tabular-nums dark:text-zinc-500"
             key={bar.label}
+            title={bar.label}
           >
             {bar.label}
           </span>

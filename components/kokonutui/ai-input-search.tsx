@@ -286,7 +286,7 @@ function SourceAvatar({
           : (source.color ?? `oklch(0.6 0.13 ${hueOf(name)})`),
       }}
     >
-      {source.icon ?? name.charAt(0).toUpperCase()}
+      {source.icon ?? [...name][0]?.toUpperCase()}
     </span>
   );
 }
@@ -363,7 +363,10 @@ function SourceList({ id, sources }: { id: string; sources: SearchSource[] }) {
             }}
           >
             <SourceAvatar size="md" source={source} />
-            <span className="min-w-0 flex-1 truncate text-black/80 dark:text-white/80">
+            <span
+              className="min-w-0 flex-1 truncate text-black/80 dark:text-white/80"
+              title={source.title}
+            >
               {source.title}
             </span>
             <span className="hidden shrink-0 text-black/40 sm:block dark:text-white/40">
@@ -653,6 +656,7 @@ function ToolPill({
                   exit={{ opacity: 0, filter: "blur(2px)", y: -4 }}
                   initial={{ opacity: 0, filter: "blur(2px)", y: 4 }}
                   key={label}
+                  title={label}
                   transition={{ duration: 0.18, ease: EASE_OUT }}
                 >
                   {label}
@@ -723,6 +727,7 @@ function ToolPill({
                                 ? "text-black dark:text-white"
                                 : "text-black/75 dark:text-white/75"
                             )}
+                            title={item.label}
                           >
                             {item.label}
                           </span>
@@ -876,7 +881,9 @@ function FileChip({ file, onRemove }: { file: File; onRemove: () => void }) {
       transition={{ duration: 0.18, ease: EASE_OUT }}
     >
       <FileText aria-hidden="true" className="size-3.5 shrink-0" />
-      <span className="truncate">{file.name}</span>
+      <span className="truncate" title={file.name}>
+        {file.name}
+      </span>
       <button
         aria-label={`Remove ${file.name}`}
         className="flex size-6 shrink-0 items-center justify-center rounded-full text-black/40 outline-hidden transition-colors duration-150 hover:bg-black/[0.06] hover:text-black focus-visible:ring-2 focus-visible:ring-black/15 dark:text-white/40 dark:focus-visible:ring-white/20 dark:hover:bg-white/10 dark:hover:text-white"
@@ -934,7 +941,10 @@ function ToolHeader({
                 tool ? "text-(--tool)" : "text-black/40 dark:text-white/40"
               )}
             />
-            <span className="truncate text-black/60 dark:text-white/60">
+            <span
+              className="truncate text-black/60 dark:text-white/60"
+              title={text}
+            >
               {text}
             </span>
             {left !== undefined && tool?.limit !== undefined && (

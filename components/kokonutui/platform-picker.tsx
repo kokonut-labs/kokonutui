@@ -40,6 +40,11 @@ export interface PlatformPickerProps {
   className?: string;
 }
 
+const fullMessage = (limit: number) =>
+  limit === 1
+    ? "The one account on your plan is in use."
+    : `All ${limit} accounts on your plan are in use.`;
+
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const DEMO_CONNECT_MS = 1100;
 
@@ -146,8 +151,8 @@ export default function PlatformPicker({
         <div className="flex items-center justify-between gap-3 border-black/[0.06] border-t px-5 py-3 text-[13px] dark:border-white/[0.08]">
           <p className="text-zinc-500 tabular-nums dark:text-zinc-400">
             {isFull
-              ? `All ${limit} accounts on your plan are in use.`
-              : `${used} of ${limit} accounts on your plan`}
+              ? fullMessage(limit)
+              : `${used} of ${limit} ${limit === 1 ? "account" : "accounts"} on your plan`}
           </p>
           <span className="flex h-1 w-20 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
             <span
@@ -227,7 +232,10 @@ function PickStep({
             type="button"
           >
             <Tile platform={platform} />
-            <span className="flex-1 truncate font-medium text-[14px] text-zinc-900 dark:text-zinc-100">
+            <span
+              className="flex-1 truncate font-medium text-[14px] text-zinc-900 dark:text-zinc-100"
+              title={platform.name}
+            >
               {platform.name}
             </span>
             {platform.connected ? (

@@ -72,6 +72,9 @@ const DEMO_TEXT = {
   message: "Here’s a draft. Change anything you like before it goes.",
 };
 
+const secondsText = (count: number) =>
+  `${count} ${count === 1 ? "second" : "seconds"}`;
+
 const reasonOf = (error: unknown) =>
   error instanceof Error && error.message
     ? error.message
@@ -185,7 +188,10 @@ export default function AISend({
                       · just now
                     </span>
                   </p>
-                  <p className="mt-0.5 truncate text-[12px] text-zinc-500 dark:text-zinc-400">
+                  <p
+                    className="mt-0.5 truncate text-[12px] text-zinc-500 dark:text-zinc-400"
+                    title={draft.subject}
+                  >
                     {draft.subject}
                   </p>
                 </div>
@@ -269,7 +275,7 @@ export default function AISend({
           </AnimatePresence>
         </AutoHeight>
         <p aria-live="polite" className="sr-only">
-          {status === "pending" ? `Sending in ${left} seconds` : ""}
+          {status === "pending" ? `Sending in ${secondsText(left)}` : ""}
           {status === "sent" ? "Sent" : ""}
         </p>
       </div>

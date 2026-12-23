@@ -298,7 +298,10 @@ export default function FocalPointPicker({
                 />
                 <CropCorners className="inset-1" />
               </span>
-              <span className="mt-1.5 block truncate text-xs text-zinc-500 dark:text-zinc-400">
+              <span
+                className="mt-1.5 block truncate text-xs text-zinc-500 dark:text-zinc-400"
+                title={crop.label}
+              >
                 {crop.label}
               </span>
             </button>

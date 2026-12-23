@@ -529,7 +529,10 @@ function ToastItem({
                 key={toast.title}
                 transition={{ duration: 0.22, ease: EASE_OUT }}
               >
-                <p className="truncate font-medium text-[14px]">
+                <p
+                  className="truncate font-medium text-[14px]"
+                  title={toast.title}
+                >
                   {toast.title}
                 </p>
                 <p className="truncate text-[12.5px] text-zinc-500 tabular-nums dark:text-zinc-400">

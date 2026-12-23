@@ -111,7 +111,7 @@ function refuse(
     return "A video goes on its own. Remove the photos first.";
   }
   if (items.length >= maxFiles) {
-    return `Up to ${maxFiles} photos per post.`;
+    return `Up to ${maxFiles} ${maxFiles === 1 ? "photo" : "photos"} per post.`;
   }
   return null;
 }
@@ -393,7 +393,7 @@ function DropZone({
         or click to choose
       </span>
       <span className="text-[12px] text-zinc-500 dark:text-zinc-400">
-        Up to {maxFiles} images, or 1 video
+        Up to {maxFiles} {maxFiles === 1 ? "image" : "images"}, or 1 video
       </span>
       <input
         accept="image/*,video/*"
@@ -421,6 +421,8 @@ function UploadRow({
   onRemove: () => void;
 }) {
   const Kind = item.isVideo ? Film : ImageIcon;
+  // Some photos can't be drawn here, such as HEIC in Chrome: show the icon.
+  const [unreadable, setUnreadable] = useState(false);
   return (
     <motion.li
       animate={{ opacity: 1, height: "auto" }}
@@ -431,13 +433,15 @@ function UploadRow({
     >
       <div className="flex items-center gap-3 py-1.5">
         <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-zinc-100 text-zinc-400 ring-1 ring-black/[0.06] dark:bg-zinc-800 dark:text-zinc-500 dark:ring-white/[0.08]">
-          {item.preview ? (
+          {item.preview && !unreadable ? (
             // biome-ignore lint/performance/noImgElement: a local blob preview, no image host to optimize.
+            // biome-ignore lint/a11y/noNoninteractiveElementInteractions: onError is not an interaction
             <img
               alt=""
               className="size-full object-cover"
               draggable={false}
               height={36}
+              onError={() => setUnreadable(true)}
               src={item.preview}
               width={36}
             />
@@ -446,7 +450,10 @@ function UploadRow({
           )}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-medium text-[13px] text-zinc-900 leading-5 dark:text-zinc-100">
+          <span
+            className="block truncate font-medium text-[13px] text-zinc-900 leading-5 dark:text-zinc-100"
+            title={item.name}
+          >
             {item.name}
           </span>
           <span className="relative mt-1 block h-[3px] overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">

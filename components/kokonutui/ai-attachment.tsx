@@ -88,6 +88,12 @@ const DEMO_ANSWER: AnswerPart[] = [
 
 const mb = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)} MB`;
 
+const pagesOf = (file: AttachedFile) =>
+  `${file.pages} ${file.pages === 1 ? "page" : "pages"}`;
+
+/** Five rows. Past this, one tile stands for several pages. */
+const MAX_TILES = 60;
+
 const DEMO_PROMPT = "What changed this quarter? Keep it short.";
 
 /** Uploads, then reads a page at a time, for the demo. */
@@ -172,6 +178,7 @@ export default function AIAttachment({
 
   const done = phase === "done";
   const failed = phase === "error";
+  const perTile = Math.max(1, Math.ceil(file.pages / MAX_TILES));
   const secondsTaken = driven ? duration : playback.seconds;
 
   return (
@@ -260,17 +267,20 @@ export default function AIAttachment({
               </div>
 
               <div className="grid grid-cols-12 gap-1 rounded-[18px] bg-white p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.06] sm:gap-1.5 dark:bg-zinc-900 dark:ring-white/[0.08]">
-                {Array.from({ length: file.pages }, (_, i) => (
-                  <Page
-                    index={i}
-                    // biome-ignore lint/suspicious/noArrayIndexKey: pages are a fixed, ordered list
-                    key={i}
-                    lit={lit === i + 1}
-                    pageMs={pageMs}
-                    reduce={Boolean(reduce)}
-                    state={pageState(i, read, phase)}
-                  />
-                ))}
+                {Array.from(
+                  { length: Math.ceil(file.pages / perTile) },
+                  (_, i) => (
+                    <Page
+                      index={i}
+                      // biome-ignore lint/suspicious/noArrayIndexKey: pages are a fixed, ordered list
+                      key={i}
+                      lit={lit !== null && Math.ceil(lit / perTile) === i + 1}
+                      pageMs={pageMs * perTile}
+                      reduce={Boolean(reduce)}
+                      state={pageState(i, Math.floor(read / perTile), phase)}
+                    />
+                  )
+                )}
               </div>
             </motion.div>
           )}
@@ -311,7 +321,7 @@ export default function AIAttachment({
 
 const bandLabel = (phase: Phase, file: AttachedFile, error?: string) => {
   if (phase === "done") {
-    return `Read ${file.pages} pages`;
+    return `Read ${pagesOf(file)}`;
   }
   if (phase === "error") {
     return error ?? `Couldn't read ${file.name}`;
@@ -366,14 +376,17 @@ function FileChip({
         </span>
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium text-[13px] text-zinc-900 dark:text-zinc-100">
+        <span
+          className="block truncate font-medium text-[13px] text-zinc-900 dark:text-zinc-100"
+          title={file.name}
+        >
           {file.name}
         </span>
         <span className="mt-0.5 block truncate text-[11.5px] text-zinc-500 tabular-nums dark:text-zinc-400">
           {uploading ? (
             <motion.span>{sent}</motion.span>
           ) : (
-            `${file.pages} pages · ${mb(file.size)}`
+            `${pagesOf(file)} · ${mb(file.size)}`
           )}
         </span>
       </span>

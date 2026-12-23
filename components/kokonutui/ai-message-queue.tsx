@@ -468,7 +468,10 @@ export default function AIMessageQueue({
         data-state={running ? "running" : "idle"}
       >
         <header className="flex items-center gap-2 border-black/[0.06] border-b px-4 py-3 dark:border-white/[0.08]">
-          <h2 className="min-w-0 flex-1 truncate font-medium text-[13px] text-zinc-900 dark:text-zinc-100">
+          <h2
+            className="min-w-0 flex-1 truncate font-medium text-[13px] text-zinc-900 dark:text-zinc-100"
+            title={title}
+          >
             {title}
           </h2>
           <span
@@ -624,6 +627,7 @@ function AgentBlock({ entry }: { entry: AgentEntry }) {
                   exit={{ y: -10, opacity: 0, filter: "blur(2px)" }}
                   initial={{ y: 10, opacity: 0, filter: "blur(2px)" }}
                   key={entry.step}
+                  title={current}
                   transition={{ duration: 0.25, ease: EASE_OUT }}
                 >
                   {current}
@@ -659,7 +663,10 @@ function AgentBlock({ entry }: { entry: AgentEntry }) {
 function EndLine({ entry }: { entry: AgentEntry }) {
   if (entry.error) {
     return (
-      <span className="min-w-0 truncate text-rose-600 dark:text-rose-400">
+      <span
+        className="min-w-0 truncate text-rose-600 dark:text-rose-400"
+        title={entry.error}
+      >
         {entry.error}
       </span>
     );
@@ -667,13 +674,15 @@ function EndLine({ entry }: { entry: AgentEntry }) {
   if (entry.status === "done") {
     return (
       <span>
-        {entry.steps.length} steps · {entry.seconds}s
+        {entry.steps.length} {entry.steps.length === 1 ? "step" : "steps"} ·{" "}
+        {entry.seconds}s
       </span>
     );
   }
   return (
     <span>
-      Stopped after {entry.step} of {entry.steps.length} steps
+      Stopped after {entry.step} of {entry.steps.length}{" "}
+      {entry.steps.length === 1 ? "step" : "steps"}
     </span>
   );
 }
@@ -949,7 +958,10 @@ function QueueRow({
           value={value}
         />
       ) : (
-        <p className="min-w-0 flex-1 truncate px-1.5 text-[12px] text-zinc-700 dark:text-zinc-200">
+        <p
+          className="min-w-0 flex-1 truncate px-1.5 text-[12px] text-zinc-700 dark:text-zinc-200"
+          title={message.text}
+        >
           {message.text}
         </p>
       )}

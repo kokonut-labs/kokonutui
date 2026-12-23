@@ -32,6 +32,25 @@ export interface SeatTier {
   rows: string[];
 }
 
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+}
+
 export interface SeatMapProps {
   title?: string;
   subtitle?: string;
@@ -45,7 +64,10 @@ export interface SeatMapProps {
   defaultSelected?: string[];
   /** Most seats one booking can hold. */
   maxSeats?: number;
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
+  /** BCP 47 locale for amounts, such as "fr-FR". */
+  locale?: string;
   onChange?: (seats: string[]) => void;
   onContinue?: (seats: string[], total: number) => void;
   className?: string;
@@ -119,7 +141,8 @@ export default function SeatMap({
   accessible = ["A1", "A12"],
   defaultSelected = [],
   maxSeats = 8,
-  currency = "$",
+  currency = "USD",
+  locale = "en-US",
   onChange,
   onContinue,
   className,
@@ -314,8 +337,13 @@ export default function SeatMap({
     .map((size) => `repeat(${size}, minmax(0, 1fr))`)
     .join(" 0.75rem ");
 
-  const money = (value: number) =>
-    `${currency}${value.toLocaleString("en-US")}`;
+  const money = useMemo(
+    () =>
+      moneyFormatter(currency, locale, {
+        trailingZeroDisplay: "stripIfInteger",
+      }),
+    [currency, locale]
+  );
 
   return (
     <div
@@ -326,7 +354,10 @@ export default function SeatMap({
     >
       <div className="flex items-baseline justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate font-semibold text-zinc-900 dark:text-zinc-50">
+          <p
+            className="truncate font-semibold text-zinc-900 dark:text-zinc-50"
+            title={title}
+          >
             {title}
           </p>
           <p className="text-sm text-zinc-500 dark:text-zinc-400">{subtitle}</p>
@@ -602,7 +633,7 @@ function Notice({
 }) {
   let message: string | null = null;
   if (limitHit) {
-    message = `Up to ${maxSeats} seats per booking`;
+    message = `Up to ${maxSeats} ${maxSeats === 1 ? "seat" : "seats"} per booking`;
   }
   if (stranded.length > 0) {
     message = `${stranded.join(", ")} would be left on its own. Try moving over one.`;

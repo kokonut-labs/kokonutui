@@ -524,7 +524,10 @@ function MentionMenu({
                 <MatchedLabel label={source.label} query={query} />
               </span>
               {source.detail && (
-                <span className="min-w-0 flex-1 truncate text-black/40 text-xs dark:text-white/40">
+                <span
+                  className="min-w-0 flex-1 truncate text-black/40 text-xs dark:text-white/40"
+                  title={source.detail}
+                >
                   {source.detail}
                 </span>
               )}
@@ -588,10 +591,13 @@ function ItemIcon({
   } else if (preview) {
     face = (
       // biome-ignore lint/performance/noImgElement: object URL preview, nothing to optimise
+      // biome-ignore lint/a11y/noNoninteractiveElementInteractions: onError is not an interaction
       <img
         alt=""
         className="size-4 rounded-[4px] object-cover ring-1 ring-black/10 dark:ring-white/15"
         height={16}
+        // Some photos can't be drawn here, such as HEIC in Chrome.
+        onError={() => setPreview(null)}
         src={preview}
         width={16}
       />
@@ -681,7 +687,9 @@ function ContextChip({
         type="button"
       >
         <ItemIcon icon={item.icon} image={item.image} read={read} />
-        <span className="max-w-36 truncate">{item.label}</span>
+        <span className="max-w-36 truncate" title={item.label}>
+          {item.label}
+        </span>
       </button>
       {onRemove && (
         <button
@@ -932,7 +940,10 @@ function ModelMenu({
                       {model.name}
                     </span>
                     {model.description && (
-                      <span className="block truncate text-[11px] text-black/45 dark:text-white/45">
+                      <span
+                        className="block truncate text-[11px] text-black/45 dark:text-white/45"
+                        title={model.description}
+                      >
                         {model.description}
                       </span>
                     )}
@@ -974,6 +985,7 @@ function BarStatus({
           "max-w-56 truncate",
           notice.tone === "error" && "text-rose-600 dark:text-rose-400"
         )}
+        title={notice.text}
       >
         {notice.text}
       </span>
@@ -1181,7 +1193,7 @@ function fileProblem(
   if (count >= limits.maxFiles) {
     return {
       code: "max_files",
-      message: `Up to ${limits.maxFiles} files a message`,
+      message: `Up to ${limits.maxFiles} ${limits.maxFiles === 1 ? "file" : "files"} a message`,
     };
   }
   return null;

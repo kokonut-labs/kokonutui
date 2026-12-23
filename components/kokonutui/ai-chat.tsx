@@ -407,7 +407,7 @@ function UserBubble({ text, fresh }: { text: string; fresh: boolean }) {
   return (
     <motion.p
       animate={{ opacity: 1, transform: "translateY(0px)" }}
-      className="max-w-[85%] self-end whitespace-pre-wrap text-pretty rounded-[20px] rounded-br-md bg-gradient-to-b from-zinc-50 to-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug shadow-[inset_0_1px_0_rgb(255_255_255),0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.05] dark:from-zinc-800 dark:to-zinc-800/80 dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] dark:ring-white/[0.06]"
+      className="max-w-[85%] self-end whitespace-pre-wrap text-pretty break-words rounded-[20px] rounded-br-md bg-gradient-to-b from-zinc-50 to-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug shadow-[inset_0_1px_0_rgb(255_255_255),0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.05] dark:from-zinc-800 dark:to-zinc-800/80 dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] dark:ring-white/[0.06]"
       initial={fresh ? { opacity: 0, transform: "translateY(8px)" } : false}
       transition={{ duration: 0.25, ease: EASE_OUT }}
     >
@@ -480,7 +480,7 @@ function Reply({
 }) {
   return (
     <div className="group/reply flex flex-col gap-1.5">
-      <div className="text-pretty text-[15px] text-zinc-800 leading-7 dark:text-zinc-200">
+      <div className="text-pretty break-words text-[15px] text-zinc-800 leading-7 dark:text-zinc-200">
         <StreamedText streaming={streaming} text={message.text} />
       </div>
       <AnimatePresence initial={false}>

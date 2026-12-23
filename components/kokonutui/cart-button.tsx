@@ -436,7 +436,10 @@ export interface CartButtonProps {
   items?: CartItem[];
   /** Starting quantities, by item id. */
   defaultQuantities?: Record<string, number>;
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
+  /** BCP 47 locale for amounts, such as "fr-FR". */
+  locale?: string;
   onCheckout?: (quantities: Record<string, number>) => void;
   className?: string;
 }
@@ -471,16 +474,34 @@ const DEFAULT_ITEMS: CartItem[] = [
   },
 ];
 
-const money = (value: number, currency: string) =>
-  `${currency}${value.toFixed(2)}`;
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+}
 
 export default function CartButton({
   items = DEFAULT_ITEMS,
   defaultQuantities = { croissant: 2 },
-  currency = "$",
+  currency = "USD",
+  locale = "en-US",
   onCheckout,
   className,
 }: CartButtonProps) {
+  const money = moneyFormatter(currency, locale);
   const [quantities, setQuantities] = useState(defaultQuantities);
   const reduceMotion = Boolean(useReducedMotion());
 
@@ -525,12 +546,15 @@ export default function CartButton({
                 <Icon aria-hidden className="size-5" strokeWidth={1.75} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium text-sm text-zinc-900 dark:text-zinc-100">
+                <span
+                  className="block truncate font-medium text-sm text-zinc-900 dark:text-zinc-100"
+                  title={item.name}
+                >
                   {item.name}
                 </span>
                 <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">
                   <span className="text-zinc-700 tabular-nums dark:text-zinc-300">
-                    {money(item.price, currency)}
+                    {money(item.price)}
                   </span>
                   {` · ${item.detail}`}
                 </span>
@@ -555,7 +579,7 @@ export default function CartButton({
             <RollingText
               direction={direction}
               reduceMotion={reduceMotion}
-              text={money(total, currency)}
+              text={money(total)}
             />
           </p>
         </div>

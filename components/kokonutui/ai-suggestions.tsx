@@ -288,6 +288,7 @@ function Ghost({ text }: { text: string | null }) {
           exit={{ opacity: 0, transition: { duration: 0.1 } }}
           initial={{ clipPath: "inset(0 100% 0 0)", opacity: 1 }}
           key={text}
+          title={text}
           transition={{ duration: 0.28, ease: EASE_OUT }}
         >
           {text}

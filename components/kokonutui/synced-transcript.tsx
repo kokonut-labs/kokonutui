@@ -365,7 +365,9 @@ export default function SyncedTranscript({
       <div className="flex items-center justify-between gap-3 px-5 pt-5">
         <div className="min-w-0">
           <p className="text-xs text-zinc-500 dark:text-zinc-400">Transcript</p>
-          <p className="truncate font-medium text-sm">{title}</p>
+          <p className="truncate font-medium text-sm" title={title}>
+            {title}
+          </p>
         </div>
         <button
           aria-label={`Playback speed ${rate}x`}
@@ -400,11 +402,16 @@ export default function SyncedTranscript({
                 <div className="mb-1 flex items-center gap-2 text-xs">
                   <span
                     aria-hidden
-                    className="flex size-5 items-center justify-center rounded-full bg-zinc-100 font-medium text-[10px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+                    className="flex size-5 shrink-0 items-center justify-center rounded-full bg-zinc-100 font-medium text-[10px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
                   >
-                    {segment.speaker.charAt(0)}
+                    {[...segment.speaker][0]}
                   </span>
-                  <span className="font-medium">{segment.speaker}</span>
+                  <span
+                    className="min-w-0 truncate font-medium"
+                    title={segment.speaker}
+                  >
+                    {segment.speaker}
+                  </span>
                   <button
                     aria-label={`Play from ${formatTime(segment.start)}`}
                     className="rounded text-zinc-400 tabular-nums outline-none transition-colors duration-150 ease-out hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-500 dark:hover:text-zinc-100"
@@ -418,7 +425,7 @@ export default function SyncedTranscript({
                   </button>
                 </div>
                 <button
-                  className="block cursor-pointer rounded-sm text-left text-[15px] leading-7 outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"
+                  className="block cursor-pointer rounded-sm text-left text-[15px] leading-7 outline-none [overflow-wrap:anywhere] focus-visible:ring-2 focus-visible:ring-zinc-400"
                   onClick={handleWordClick(segment)}
                   tabIndex={-1}
                   type="button"

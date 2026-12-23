@@ -16,6 +16,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -54,13 +55,35 @@ export interface StayPickerProps {
   getNight?: (date: string) => Night;
   /** Fewest nights one booking can be. */
   minNights?: number;
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
+  /** BCP 47 locale for amounts, such as "fr-FR". */
+  locale?: string;
   onReserve?: (stay: {
     checkIn: string;
     checkOut: string;
     total: number;
   }) => void;
   className?: string;
+}
+
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
 }
 
 /** Days since 1970, so ranges can cross months. */
@@ -205,7 +228,7 @@ function summaryFor(
   if (reserved) {
     return `Booked · ${shortDate(start)} – ${shortDate(end)}`;
   }
-  return `${shortDate(start)} – ${shortDate(end)} · ${end - start} nights`;
+  return `${shortDate(start)} – ${shortDate(end)} · ${end - start} ${end - start === 1 ? "night" : "nights"}`;
 }
 
 /**
@@ -668,7 +691,8 @@ export default function StayPicker({
   month: initialMonth = "2026-11",
   getNight = demoNight,
   minNights = 2,
-  currency = "$",
+  currency = "USD",
+  locale = "en-US",
   onReserve,
   className,
 }: StayPickerProps) {
@@ -846,7 +870,13 @@ export default function StayPicker({
       ? Array.from({ length: end - start }, (_, i) => nightOf(start + i).price)
       : [];
   const total = stayNights.reduce((sum, p) => sum + p, 0);
-  const money = (n: number) => `${currency}${n.toLocaleString("en-US")}`;
+  const money = useMemo(
+    () =>
+      moneyFormatter(currency, locale, {
+        trailingZeroDisplay: "stripIfInteger",
+      }),
+    [currency, locale]
+  );
 
   const spring = reduceMotion
     ? { duration: 0 }

@@ -199,7 +199,10 @@ const DEFAULT_TABS: SwipeTabItem[] = [
             className="flex items-center justify-between gap-3 py-2.5 first:pt-0"
             key={text}
           >
-            <span className="truncate text-sm text-zinc-700 dark:text-zinc-300">
+            <span
+              className="truncate text-sm text-zinc-700 dark:text-zinc-300"
+              title={text}
+            >
               {text}
             </span>
             <span className="shrink-0 text-xs text-zinc-400 tabular-nums">
@@ -225,7 +228,10 @@ const DEFAULT_TABS: SwipeTabItem[] = [
                 style={{ backgroundImage: face(name) }}
               />
             </span>
-            <span className="flex-1 truncate text-sm text-zinc-800 dark:text-zinc-200">
+            <span
+              className="flex-1 truncate text-sm text-zinc-800 dark:text-zinc-200"
+              title={name}
+            >
               {name}
             </span>
             <span className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -297,6 +303,7 @@ export default function SmoothTab({
   const progress = useMotionValue(selected);
 
   const baseId = useId();
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const tablistRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -390,6 +397,19 @@ export default function SmoothTab({
       anim.current?.stop();
     };
   }, [paint, progress]);
+
+  // Keep the selected tab in view when the list is wider than the card.
+  // Set on the scroller itself, so the page never moves.
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    const tab = tabRefs.current[selected];
+    if (scroller && tab) {
+      scroller.scrollTo({
+        left: tab.offsetLeft - (scroller.clientWidth - tab.offsetWidth) / 2,
+        behavior: reducedMotion.current ? "auto" : "smooth",
+      });
+    }
+  }, [selected]);
 
   /** Moves the position to a tab. `velocity` is in tabs per second. */
   const settle = useCallback(
@@ -538,10 +558,14 @@ export default function SmoothTab({
 
   return (
     <div className={cn("flex w-full max-w-md flex-col gap-3", className)}>
-      <div className="flex justify-center">
+      {/* More tabs than fit: the list scrolls sideways inside its pill. */}
+      <div
+        className="mx-auto max-w-full overflow-x-auto overscroll-x-contain rounded-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        ref={scrollerRef}
+      >
         <div
           aria-label={label}
-          className="relative inline-flex max-w-full rounded-full bg-zinc-100 p-1 dark:bg-zinc-900"
+          className="relative inline-flex rounded-full bg-zinc-100 p-1 align-top dark:bg-zinc-900"
           ref={tablistRef}
           role="tablist"
         >

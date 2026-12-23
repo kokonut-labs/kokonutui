@@ -806,11 +806,14 @@ function Module({
         <span className="flex size-4 shrink-0 items-center justify-center [&_svg]:size-4">
           {icon}
         </span>
-        <span className="truncate">{name}</span>
+        <span className="truncate" title={name}>
+          {name}
+        </span>
       </span>
       <span
         className="truncate text-xs text-zinc-600 starting:opacity-0 transition-opacity duration-200 dark:text-zinc-400"
         key={detail}
+        title={detail}
       >
         {detail}
       </span>

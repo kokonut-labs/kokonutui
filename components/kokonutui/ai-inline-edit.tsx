@@ -847,7 +847,10 @@ export default function AIInlineEdit({
             aria-hidden="true"
             className="size-3.5 text-zinc-400 dark:text-zinc-500"
           />
-          <h2 className="min-w-0 flex-1 truncate font-medium text-[13px] text-zinc-900 dark:text-zinc-100">
+          <h2
+            className="min-w-0 flex-1 truncate font-medium text-[13px] text-zinc-900 dark:text-zinc-100"
+            title={title}
+          >
             {title}
           </h2>
           <span className="text-[12px] text-zinc-400 dark:text-zinc-500">
@@ -1111,6 +1114,7 @@ function ReviewBar({
           "min-w-0 truncate text-[12px] text-zinc-500 dark:text-zinc-400",
           count > 1 ? "pl-0.5" : "pl-1"
         )}
+        title={label}
       >
         {label}
       </p>

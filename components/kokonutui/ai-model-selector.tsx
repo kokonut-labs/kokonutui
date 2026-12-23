@@ -129,7 +129,7 @@ function ModelMark({ model }: { model: ModelOption }) {
   }
   return (
     <span className="flex size-full items-center justify-center rounded-full bg-zinc-900 font-semibold text-[9px] text-white dark:bg-white dark:text-zinc-900">
-      {model.name.charAt(0)}
+      {[...model.name][0]}
     </span>
   );
 }
@@ -443,7 +443,10 @@ export default function AIModelSelector({
                             {option.name}
                           </span>
                           {option.description && (
-                            <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">
+                            <span
+                              className="block truncate text-xs text-zinc-500 dark:text-zinc-400"
+                              title={option.description}
+                            >
                               {option.description}
                             </span>
                           )}

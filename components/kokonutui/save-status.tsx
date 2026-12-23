@@ -179,7 +179,10 @@ export default function SaveStatus({
             aria-hidden="true"
             className="size-4 shrink-0 text-zinc-400 dark:text-zinc-500"
           />
-          <span className="min-w-0 truncate font-medium text-[14px]">
+          <span
+            className="min-w-0 truncate font-medium text-[14px]"
+            title={title}
+          >
             {title}
           </span>
           <div className="ml-auto flex items-center gap-1.5">

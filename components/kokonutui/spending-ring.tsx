@@ -49,7 +49,10 @@ export interface SpendingCategory {
 export interface SpendingRingProps {
   title?: string;
   categories?: SpendingCategory[];
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
+  /** BCP 47 locale for amounts, such as "fr-FR". */
+  locale?: string;
   className?: string;
 }
 
@@ -138,10 +141,38 @@ function springStep(
   return Math.abs(state.a - target) < 0.05 && Math.abs(state.v) < 2;
 }
 
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+}
+
+/** Long amounts step down a size so they stay inside the ring. */
+function amountSize(text: string) {
+  if (text.length > 14) {
+    return "text-sm";
+  }
+  return text.length > 10 ? "text-lg" : "text-2xl";
+}
+
 export default function SpendingRing({
   title = "October spending",
   categories = DEFAULT_CATEGORIES,
   currency = "USD",
+  locale = "en-US",
   className,
 }: SpendingRingProps) {
   const [selected, setSelected] = useState(0);
@@ -180,25 +211,17 @@ export default function SpendingRing({
   });
 
   const money = useMemo(
-    () =>
-      new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency,
-        maximumFractionDigits: 2,
-        minimumFractionDigits: 2,
-      }),
-    [currency]
+    () => moneyFormatter(currency, locale),
+    [currency, locale]
   );
   // The legend rounds to whole units.
   const wholeMoney = useMemo(
     () =>
-      new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency,
+      moneyFormatter(currency, locale, {
         maximumFractionDigits: 0,
         minimumFractionDigits: 0,
       }),
-    [currency]
+    [currency, locale]
   );
 
   const paint = useCallback(() => {
@@ -413,9 +436,7 @@ export default function SpendingRing({
     >
       <div className="flex items-baseline justify-between gap-4">
         <p className="text-sm text-zinc-500 dark:text-zinc-400">{title}</p>
-        <p className="font-medium text-sm tabular-nums">
-          {money.format(total)}
-        </p>
+        <p className="font-medium text-sm tabular-nums">{money(total)}</p>
       </div>
 
       <div
@@ -424,7 +445,7 @@ export default function SpendingRing({
         aria-valuemin={1}
         aria-valuenow={selected + 1}
         aria-valuetext={
-          current ? `${current.name}, ${money.format(current.amount)}` : ""
+          current ? `${current.name}, ${money(current.amount)}` : ""
         }
         className={cn(
           "relative mx-auto mt-3 aspect-square w-full max-w-[240px] touch-none select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-4 dark:focus-visible:ring-offset-zinc-950",
@@ -472,15 +493,22 @@ export default function SpendingRing({
 
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
           <div
-            className="starting:translate-y-1 starting:opacity-0 transition-[opacity,translate] duration-200 ease-out"
+            className="max-w-[56%] starting:translate-y-1 starting:opacity-0 transition-[opacity,translate] duration-200 ease-out"
             key={current?.name}
           >
             <p className="flex items-center justify-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-              <span className={cn("size-1.5 rounded-full", current?.dot)} />
-              {current?.name}
+              <span
+                className={cn("size-1.5 shrink-0 rounded-full", current?.dot)}
+              />
+              <span className="truncate">{current?.name}</span>
             </p>
-            <p className="mt-0.5 font-semibold text-2xl tabular-nums tracking-tight">
-              {current ? money.format(current.amount) : ""}
+            <p
+              className={cn(
+                "mt-0.5 font-semibold tabular-nums tracking-tight",
+                amountSize(current ? money(current.amount) : "")
+              )}
+            >
+              {current ? money(current.amount) : ""}
             </p>
             <p className="mt-0.5 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
               {share.toFixed(0)}% of total
@@ -519,9 +547,11 @@ export default function SpendingRing({
                 aria-hidden="true"
                 className={cn("size-2 shrink-0 rounded-full", category.dot)}
               />
-              <span className="min-w-0 flex-1 truncate">{category.name}</span>
+              <span className="min-w-0 flex-1 truncate" title={category.name}>
+                {category.name}
+              </span>
               <span className="tabular-nums">
-                {wholeMoney.format(category.amount)}
+                {wholeMoney(category.amount)}
               </span>
             </button>
           </li>

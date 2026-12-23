@@ -504,7 +504,10 @@ function CallRow({ call, elapsed }: { call: ToolCallItem; elapsed?: number }) {
           {running ? runningLabel(call) : (call.done ?? runningLabel(call))}
         </span>
         {call.detail ? (
-          <span className="min-w-0 truncate font-mono text-[11.5px] text-zinc-400 dark:text-zinc-500">
+          <span
+            className="min-w-0 truncate font-mono text-[11.5px] text-zinc-400 dark:text-zinc-500"
+            title={call.detail}
+          >
             {call.detail}
           </span>
         ) : null}

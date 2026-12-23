@@ -283,7 +283,9 @@ export default function AIHandoff({
                         key={item}
                       >
                         <DrawnCheck delay={0.25 + i * 0.22} />
-                        <span className="min-w-0 truncate">{item}</span>
+                        <span className="min-w-0 truncate" title={item}>
+                          {item}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -367,10 +369,10 @@ export default function AIHandoff({
             >
               <div className="flex items-center gap-3 text-[12px] text-zinc-500 dark:text-zinc-400">
                 <span className="h-px flex-1 bg-black/[0.08] dark:bg-white/10" />
-                <span className="flex items-center gap-2">
+                <span className="flex min-w-0 items-center gap-2">
                   <motion.span
                     className={cn(
-                      "relative flex size-5 items-center justify-center overflow-hidden rounded-full font-semibold text-[9px]",
+                      "relative flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold text-[9px]",
                       agent.tone
                     )}
                     // Shared only for the flight in; once landed it stays put

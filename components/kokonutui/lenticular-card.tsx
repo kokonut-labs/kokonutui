@@ -666,6 +666,7 @@ export default function LenticularCard({
             onClick={() => show(index)}
             role="radio"
             tabIndex={index === current ? 0 : -1}
+            title={frame.title}
             type="button"
           >
             {frame.title}

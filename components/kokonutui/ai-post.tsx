@@ -191,7 +191,10 @@ function Header({ label, targets }: { label: string; targets: PostTarget[] }) {
   const summary = summarize(targets);
   return (
     <div className="flex h-8 items-center justify-between gap-3 px-3 text-[12px] text-zinc-500 dark:text-zinc-400">
-      <span className="truncate font-medium text-zinc-700 dark:text-zinc-300">
+      <span
+        className="truncate font-medium text-zinc-700 dark:text-zinc-300"
+        title={label}
+      >
         {label}
       </span>
       <span className="flex shrink-0 items-center gap-1.5 tabular-nums">
@@ -296,7 +299,10 @@ export default function AIPost({
 
           <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:ring-white/[0.08]">
             {text.caption ? (
-              <p className="line-clamp-4 whitespace-pre-line text-pretty border-black/[0.06] border-b px-4 py-3.5 text-[14px] text-zinc-800 leading-relaxed dark:border-white/[0.08] dark:text-zinc-200">
+              <p
+                className="line-clamp-4 whitespace-pre-line text-pretty border-black/[0.06] border-b px-4 py-3.5 text-[14px] text-zinc-800 leading-relaxed dark:border-white/[0.08] dark:text-zinc-200"
+                title={text.caption}
+              >
                 {text.caption}
               </p>
             ) : null}
@@ -358,7 +364,10 @@ function TargetRow({
           <PlatformMark platform={target.platform} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-medium text-[13.5px] text-zinc-900 capitalize leading-5 dark:text-zinc-100">
+          <span
+            className="block truncate font-medium text-[13.5px] text-zinc-900 capitalize leading-5 dark:text-zinc-100"
+            title={name}
+          >
             {name}
           </span>
           <span className="block truncate text-[12px] text-zinc-500 leading-4 dark:text-zinc-400">

@@ -269,7 +269,9 @@ function StepLog({ lines }: { lines: string[] }) {
             <span className="w-4 select-none text-right text-zinc-300 tabular-nums dark:text-zinc-600">
               {index + 1}
             </span>
-            <span className="truncate">{line}</span>
+            <span className="truncate" title={line}>
+              {line}
+            </span>
           </motion.div>
         ))}
       </div>
@@ -515,7 +517,9 @@ export default function AILoadingState({
           >
             {/* <output> has the implicit role="status", so the current step
                 is announced as it changes. */}
-            <output className="min-w-0 truncate">{title}</output>
+            <output className="min-w-0 truncate" title={title}>
+              {title}
+            </output>
             {isActive && (
               <span className="text-zinc-400 tabular-nums dark:text-zinc-500">
                 {formatDuration(seconds)}
@@ -523,7 +527,7 @@ export default function AILoadingState({
             )}
             {isDone && (
               <span className="text-zinc-400 dark:text-zinc-500">
-                · {steps.length} steps
+                · {steps.length} {steps.length === 1 ? "step" : "steps"}
               </span>
             )}
             <ChevronDown

@@ -11,7 +11,7 @@
  */
 
 import { RefreshCw } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export interface AccountCardProps {
@@ -64,6 +64,10 @@ function posts(count: number) {
   return `${count} ${count === 1 ? "post" : "posts"}`;
 }
 
+function days(count: number) {
+  return `${count} ${count === 1 ? "day" : "days"}`;
+}
+
 /** "Today", "Yesterday" or "N days ago", counted back from the last bar. */
 function dayLabel(index: number, length: number) {
   const back = length - 1 - index;
@@ -76,8 +80,8 @@ function dayLabel(index: number, length: number) {
 function summary(activity: number[]) {
   const total = activity.reduce((sum, count) => sum + count, 0);
   return total === 0
-    ? `No posts in ${activity.length} days`
-    : `${posts(total)} in ${activity.length} days`;
+    ? `No posts in ${days(activity.length)}`
+    : `${posts(total)} in ${days(activity.length)}`;
 }
 
 export default function AccountCard({
@@ -125,7 +129,7 @@ export default function AccountCard({
             {name}
             {followers === undefined
               ? null
-              : ` · ${formatFollowers(followers)} followers`}
+              : ` · ${formatFollowers(followers)} ${followers === 1 ? "follower" : "followers"}`}
           </p>
         </div>
         {actions}
@@ -161,23 +165,42 @@ export default function AccountCard({
   );
 }
 
+/** True once a photo has failed, so the caller can show something else. */
+function useBrokenPhoto(src: string | undefined) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [broken, setBroken] = useState<string>();
+  useEffect(() => {
+    // It failed before React was listening: ask again, so onError hears it.
+    const img = ref.current;
+    if (src && img?.complete && img.naturalWidth === 0) {
+      img.src = src;
+    }
+  }, [src]);
+  return {
+    broken: src !== undefined && broken === src,
+    photo: { ref, onError: () => setBroken(src) },
+  };
+}
+
 function Avatar({ handle, src }: { handle: string; src?: string }) {
-  if (src) {
+  const { broken, photo } = useBrokenPhoto(src);
+  if (src && !broken) {
     return (
       // biome-ignore lint/performance/noImgElement: plain <img> keeps the component framework-agnostic and works with any avatar host.
       <img
         alt=""
-        className="size-10 rounded-full bg-zinc-100 object-cover dark:bg-zinc-800"
+        className="size-10 shrink-0 rounded-full bg-zinc-100 object-cover dark:bg-zinc-800"
         draggable={false}
         height={40}
         src={src}
         width={40}
+        {...photo}
       />
     );
   }
   return (
-    <span className="flex size-10 items-center justify-center rounded-full bg-zinc-100 font-medium text-[14px] text-zinc-500 uppercase dark:bg-zinc-800 dark:text-zinc-400">
-      {handle.replace(LEADING_AT, "").slice(0, 1)}
+    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-zinc-100 font-medium text-[14px] text-zinc-500 uppercase dark:bg-zinc-800 dark:text-zinc-400">
+      {[...handle.replace(LEADING_AT, "")][0]}
     </span>
   );
 }
@@ -281,7 +304,7 @@ function PlatformMark({ platform }: { platform: string }) {
     default:
       return (
         <span className="font-semibold text-[10px] uppercase">
-          {platform.slice(0, 1)}
+          {[...platform][0]}
         </span>
       );
   }

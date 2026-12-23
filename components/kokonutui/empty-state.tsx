@@ -316,7 +316,7 @@ function Row({
             <FolderGit2 aria-hidden="true" className="size-4" />
           ) : (
             <span className="font-semibold text-[14px]">
-              {project.name.charAt(0).toUpperCase()}
+              {[...project.name][0]?.toUpperCase()}
             </span>
           )}
         </motion.span>
@@ -335,7 +335,10 @@ function Row({
               ref={inputRef}
             />
           ) : (
-            <span className="block truncate font-medium text-[14px]">
+            <span
+              className="block truncate font-medium text-[14px]"
+              title={project.name}
+            >
               {project.name}
             </span>
           )}
@@ -347,6 +350,7 @@ function Row({
                 exit={{ opacity: 0, y: -4, filter: "blur(2px)" }}
                 initial={{ opacity: 0, y: 4, filter: "blur(2px)" }}
                 key={meta}
+                title={meta}
                 transition={{ duration: 0.2, ease: EASE_OUT }}
               >
                 {meta}

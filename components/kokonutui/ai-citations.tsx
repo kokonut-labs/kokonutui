@@ -162,7 +162,7 @@ function Monogram({
         className
       )}
     >
-      {siteOf(source).charAt(0)}
+      {[...siteOf(source)][0]}
     </span>
   );
 }
@@ -477,7 +477,10 @@ export default function AICitations({
                           {source.title}
                         </p>
                         {source.snippet && (
-                          <p className="mt-1 line-clamp-3 text-xs text-zinc-500 leading-relaxed dark:text-zinc-400">
+                          <p
+                            className="mt-1 line-clamp-3 text-xs text-zinc-500 leading-relaxed dark:text-zinc-400"
+                            title={source.snippet}
+                          >
                             {source.snippet}
                           </p>
                         )}
@@ -509,7 +512,7 @@ export default function AICitations({
                   />
                 ))}
               </span>
-              {cited.length} sources
+              {cited.length} {cited.length === 1 ? "source" : "sources"}
               <ChevronDown
                 aria-hidden="true"
                 className={cn(
@@ -547,7 +550,10 @@ export default function AICitations({
                           source={source}
                           tint={tints.get(siteOf(source))}
                         />
-                        <span className="min-w-0 flex-1 truncate text-sm text-zinc-800 dark:text-zinc-200">
+                        <span
+                          className="min-w-0 flex-1 truncate text-sm text-zinc-800 dark:text-zinc-200"
+                          title={source.title}
+                        >
                           {source.title}
                         </span>
                         <span className="hidden shrink-0 text-xs text-zinc-400 sm:inline dark:text-zinc-500">

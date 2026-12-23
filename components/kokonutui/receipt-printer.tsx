@@ -55,7 +55,10 @@ export interface ReceiptPrinterProps {
   items?: ReceiptItem[];
   /** Tax rate, 0.08 for 8%. */
   tax?: number;
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
+  /** BCP 47 locale for amounts, such as "fr-FR". */
+  locale?: string;
   /** Print as soon as the printer scrolls into view. */
   autoPrint?: boolean;
   onPrint?: () => void;
@@ -93,6 +96,25 @@ function turn(px: number, py: number, angle: number) {
   return [px * cos - py * sin, px * sin + py * cos];
 }
 
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+}
+
 function Receipt({
   merchant,
   order,
@@ -100,13 +122,26 @@ function Receipt({
   items,
   tax,
   currency,
+  locale,
 }: Required<
   Pick<
     ReceiptPrinterProps,
-    "merchant" | "order" | "date" | "items" | "tax" | "currency"
+    "merchant" | "order" | "date" | "items" | "tax" | "currency" | "locale"
   >
 >) {
-  const money = (n: number) => n.toFixed(2);
+  // Lines print bare numbers with the currency's own decimals; the total
+  // carries the sign.
+  const isCode = CURRENCY_CODE.test(currency);
+  const digits = isCode
+    ? new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency,
+      }).resolvedOptions().maximumFractionDigits
+    : 2;
+  const bare = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
   const subtotal = items.reduce((sum, i) => sum + i.quantity * i.price, 0);
   const taxAmount = subtotal * tax;
   return (
@@ -128,7 +163,7 @@ function Receipt({
             {item.quantity} × {item.name}
           </span>
           <span className="tabular-nums">
-            {money(item.quantity * item.price)}
+            {bare.format(item.quantity * item.price)}
           </span>
         </p>
       ))}
@@ -140,17 +175,16 @@ function Receipt({
       </p>
       <p className="flex justify-between text-zinc-500">
         <span>Subtotal</span>
-        <span className="tabular-nums">{money(subtotal)}</span>
+        <span className="tabular-nums">{bare.format(subtotal)}</span>
       </p>
       <p className="flex justify-between text-zinc-500">
         <span>Tax {Math.round(tax * 100)}%</span>
-        <span className="tabular-nums">{money(taxAmount)}</span>
+        <span className="tabular-nums">{bare.format(taxAmount)}</span>
       </p>
       <p className="mt-1 flex justify-between font-semibold text-[13px]">
         <span>Total</span>
         <span className="tabular-nums">
-          {currency}
-          {money(subtotal + taxAmount)}
+          {moneyFormatter(currency, locale)(subtotal + taxAmount)}
         </span>
       </p>
       <div aria-hidden="true" className="mt-4 flex h-9 justify-center gap-px">
@@ -182,7 +216,8 @@ export default function ReceiptPrinter({
   date = "14 Oct 2026 · 08:42",
   items = DEFAULT_ITEMS,
   tax = 0.08,
-  currency = "$",
+  currency = "USD",
+  locale = "en-US",
   autoPrint = true,
   onPrint,
   onTear,
@@ -731,6 +766,7 @@ export default function ReceiptPrinter({
             currency={currency}
             date={date}
             items={items}
+            locale={locale}
             merchant={merchant}
             order={order}
             tax={tax}

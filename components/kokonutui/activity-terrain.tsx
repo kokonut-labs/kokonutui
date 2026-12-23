@@ -833,6 +833,7 @@ export default function ActivityTerrain({
           <p
             aria-live="polite"
             className="mt-0.5 truncate text-sm text-zinc-500 tabular-nums dark:text-zinc-400"
+            title={readout}
           >
             {readout}
           </p>

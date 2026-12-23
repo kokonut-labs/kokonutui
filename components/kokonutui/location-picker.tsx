@@ -383,6 +383,7 @@ function AddressLine({
                 ? "font-medium text-zinc-900 dark:text-zinc-100"
                 : "text-zinc-500 dark:text-zinc-400"
             )}
+            title={line}
           >
             {line}
           </p>

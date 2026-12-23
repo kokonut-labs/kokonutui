@@ -82,10 +82,32 @@ export interface CardDetails {
   expiry: string;
 }
 
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+}
+
 export interface CardFieldProps {
   /** What the button charges. */
   amount?: number;
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
+  /** BCP 47 locale for amounts, such as "fr-FR". */
+  locale?: string;
   /** Charge the card. Return a promise and the button waits for it. */
   onPay?: (card: CardDetails) => Promise<void> | void;
   /** Shows a "Use test card" link that types 4242… in for you. */
@@ -614,7 +636,8 @@ function PayButton({
  */
 export default function CardField({
   amount = 48,
-  currency = "$",
+  currency = "USD",
+  locale = "en-US",
   onPay,
   testMode = true,
   className,
@@ -854,7 +877,7 @@ export default function CardField({
     ? { duration: 0 }
     : { type: "spring" as const, duration: 0.45, bounce: 0 };
   const fade = { duration: reduceMotion ? 0 : 0.2, ease: EASE_OUT };
-  const money = `${currency}${amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+  const money = moneyFormatter(currency, locale)(amount);
 
   return (
     <div

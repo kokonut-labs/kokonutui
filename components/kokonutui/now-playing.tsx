@@ -1134,10 +1134,16 @@ export function NowPlaying({
               Now playing
             </span>
           </div>
-          <h2 className="mt-2 truncate font-semibold text-base text-zinc-900 dark:text-zinc-50">
+          <h2
+            className="mt-2 truncate font-semibold text-base text-zinc-900 dark:text-zinc-50"
+            title={track.title}
+          >
             {track.title}
           </h2>
-          <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">
+          <p
+            className="truncate text-sm text-zinc-500 dark:text-zinc-400"
+            title={track.artist}
+          >
             {track.artist}
           </p>
           <span

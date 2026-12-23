@@ -605,7 +605,10 @@ function TimelineWidget({ size }: { size: WidgetSize }) {
             ) : null}
           </span>
           <span className="min-w-0 flex-1 text-xs leading-5">
-            <span className="block truncate text-zinc-800 dark:text-zinc-200">
+            <span
+              className="block truncate text-zinc-800 dark:text-zinc-200"
+              title={event.text}
+            >
               {event.text}
             </span>
             {size === "s" ? (
@@ -701,6 +704,7 @@ function NotesWidget({ size }: { size: WidgetSize }) {
                 ? "text-zinc-400 line-through dark:text-zinc-500"
                 : "text-zinc-800 dark:text-zinc-200"
             )}
+            title={note.text}
           >
             {note.text}
           </span>
@@ -938,7 +942,10 @@ function WidgetCell({
           <span aria-hidden className="text-zinc-400 dark:text-zinc-500">
             {item.icon}
           </span>
-          <span className="truncate font-medium text-[13px] text-zinc-600 dark:text-zinc-400">
+          <span
+            className="truncate font-medium text-[13px] text-zinc-600 dark:text-zinc-400"
+            title={item.title}
+          >
             {item.title}
           </span>
           <button

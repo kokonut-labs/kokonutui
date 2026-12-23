@@ -701,7 +701,10 @@ function Alternatives({
             role="option"
             type="button"
           >
-            <span className="min-w-0 flex-1 truncate font-medium text-[13px] text-zinc-900 dark:text-zinc-100">
+            <span
+              className="min-w-0 flex-1 truncate font-medium text-[13px] text-zinc-900 dark:text-zinc-100"
+              title={option.text}
+            >
               {option.text}
             </span>
             <span className="h-1 w-14 shrink-0 overflow-hidden rounded-full bg-zinc-900/[0.07] dark:bg-white/10">

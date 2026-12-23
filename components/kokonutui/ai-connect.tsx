@@ -345,23 +345,26 @@ function CallBand({
         <motion.span
           animate={{ opacity: 1, filter: "blur(0px)" }}
           className={cn(
-            "shrink-0",
+            "min-w-0 truncate",
             step === "done" || step === "skipped"
               ? "text-zinc-600 dark:text-zinc-400"
               : "font-medium text-zinc-900 dark:text-zinc-100",
-            step === "failed" &&
-              "min-w-0 truncate text-rose-600 dark:text-rose-400"
+            step === "failed" && "text-rose-600 dark:text-rose-400"
           )}
           exit={{ opacity: 0, filter: "blur(2px)" }}
           initial={{ opacity: 0, filter: "blur(2px)" }}
           key={label}
+          title={label}
           transition={{ duration: 0.18 }}
         >
           {label}
         </motion.span>
       </AnimatePresence>
       {step !== "skipped" && step !== "failed" && target && (
-        <span className="min-w-0 truncate font-mono text-[11.5px] text-zinc-400 dark:text-zinc-500">
+        <span
+          className="min-w-0 shrink-[3] truncate font-mono text-[11.5px] text-zinc-400 dark:text-zinc-500"
+          title={target}
+        >
           {target}
         </span>
       )}
@@ -370,7 +373,7 @@ function CallBand({
           {paused && (
             <motion.span
               animate={{ opacity: 1 }}
-              className="text-[12px] text-zinc-500 dark:text-zinc-400"
+              className="max-w-28 truncate text-[12px] text-zinc-500 dark:text-zinc-400"
               exit={{ opacity: 0 }}
               initial={{ opacity: 0 }}
               key="paused"
@@ -502,7 +505,7 @@ function AccessCard({
 
       <button
         aria-busy={waiting}
-        className="mt-4 flex h-10 w-full items-center justify-center rounded-full font-medium text-[14px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.16)] outline-hidden transition-[filter,background-color] duration-300 hover:brightness-125 focus-visible:ring-2 focus-visible:ring-zinc-400/60 focus-visible:ring-offset-2 active:brightness-110 disabled:pointer-events-none dark:ring-1 dark:ring-white/15 dark:focus-visible:ring-offset-zinc-900"
+        className="mt-4 flex h-10 w-full items-center justify-center rounded-full px-4 font-medium text-[14px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.16)] outline-hidden transition-[filter,background-color] duration-300 hover:brightness-125 focus-visible:ring-2 focus-visible:ring-zinc-400/60 focus-visible:ring-offset-2 active:brightness-110 disabled:pointer-events-none dark:ring-1 dark:ring-white/15 dark:focus-visible:ring-offset-zinc-900"
         disabled={step !== "blocked"}
         onClick={onConnect}
         style={{ backgroundColor: linked ? "#059669" : appColor }}
@@ -511,7 +514,7 @@ function AccessCard({
         <AnimatePresence initial={false} mode="popLayout">
           <motion.span
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-center gap-2 [&_svg]:size-4"
+            className="flex min-w-0 items-center gap-2 [&_svg]:size-4 [&_svg]:shrink-0"
             exit={{ opacity: 0, y: -6 }}
             initial={{ opacity: 0, y: 6 }}
             key={link}
@@ -560,7 +563,7 @@ function ButtonFace({
     return (
       <>
         <Spinner />
-        Waiting for {app}…
+        <span className="truncate">Waiting for {app}…</span>
       </>
     );
   }
@@ -575,7 +578,7 @@ function ButtonFace({
   return (
     <>
       {logo}
-      Continue with {app}
+      <span className="truncate">Continue with {app}</span>
     </>
   );
 }

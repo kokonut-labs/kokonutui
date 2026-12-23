@@ -276,10 +276,13 @@ function AttachmentChip({
       <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-black/5 text-black/50 dark:bg-white/10 dark:text-white/60">
         {previewUrl ? (
           // biome-ignore lint/performance/noImgElement: object URL preview, nothing to optimise
+          // biome-ignore lint/a11y/noNoninteractiveElementInteractions: onError is not an interaction
           <img
             alt=""
             className="size-full object-cover"
             height={36}
+            // Some photos can't be drawn here, such as HEIC in Chrome.
+            onError={() => setPreviewUrl(null)}
             src={previewUrl}
             width={36}
           />
@@ -288,7 +291,10 @@ function AttachmentChip({
         )}
       </span>
       <span className="min-w-0 flex-1 leading-tight">
-        <span className="block truncate text-black text-xs dark:text-white">
+        <span
+          className="block truncate text-black text-xs dark:text-white"
+          title={file.name}
+        >
           {file.name}
         </span>
         <span className="block text-[10px] text-black/50 tabular-nums dark:text-white/50">
@@ -383,7 +389,10 @@ function CommandMenu({
               <MatchedLabel label={command.label} query={query ?? ""} />
             </span>
             {command.description && (
-              <span className="min-w-0 truncate text-black/40 text-xs dark:text-white/40">
+              <span
+                className="min-w-0 truncate text-black/40 text-xs dark:text-white/40"
+                title={command.description}
+              >
                 {command.description}
               </span>
             )}
@@ -520,7 +529,10 @@ function PromoHeader({
       <span className="flex size-3.5 shrink-0 items-center justify-center text-black dark:text-white [&_svg]:size-3.5">
         {getModelIcon(model)}
       </span>
-      <p className="min-w-0 flex-1 truncate text-black/60 dark:text-white/60">
+      <p
+        className="min-w-0 flex-1 truncate text-black/60 dark:text-white/60"
+        title={text}
+      >
         {text}
       </p>
       {action && canSwitch && (
@@ -660,7 +672,10 @@ function ModelMenu({
                       {model.name}
                     </span>
                     {model.description && (
-                      <span className="block truncate text-[11px] text-black/45 dark:text-white/45">
+                      <span
+                        className="block truncate text-[11px] text-black/45 dark:text-white/45"
+                        title={model.description}
+                      >
                         {model.description}
                       </span>
                     )}

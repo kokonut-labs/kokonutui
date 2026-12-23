@@ -409,7 +409,10 @@ const QueueRow = ({
         <FileThumb item={item} />
 
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium text-[13px] text-zinc-900 leading-5 dark:text-zinc-100">
+          <p
+            className="truncate font-medium text-[13px] text-zinc-900 leading-5 dark:text-zinc-100"
+            title={name}
+          >
             {name}
           </p>
           <p

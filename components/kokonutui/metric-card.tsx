@@ -67,8 +67,30 @@ export interface MetricCardProps {
   periods?: number[];
   defaultPeriod?: number;
   format?: "currency" | "number";
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
+  /** BCP 47 locale for amounts, such as "fr-FR". */
+  locale?: string;
   className?: string;
+}
+
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
 }
 
 interface Span {
@@ -382,7 +404,10 @@ function Breakdown({
                 <span
                   className={cn("size-2 shrink-0 rounded-full", swatch(i))}
                 />
-                <span className="flex-1 truncate text-zinc-600 dark:text-zinc-300">
+                <span
+                  className="flex-1 truncate text-zinc-600 dark:text-zinc-300"
+                  title={name}
+                >
                   {name}
                 </span>
                 <span className="font-medium tabular-nums">
@@ -420,6 +445,7 @@ export default function MetricCard({
   defaultPeriod = 30,
   format = "currency",
   currency = "USD",
+  locale = "en-US",
   className,
 }: MetricCardProps) {
   const clipId = `${useId().replace(/:/g, "")}-lit`;
@@ -443,15 +469,12 @@ export default function MetricCard({
   const shown = useRef<Shape>(info.shape);
   const morph = useRef({ raf: 0 });
 
-  const money = useMemo(
-    () =>
-      new Intl.NumberFormat("en-US", {
-        style: format === "currency" ? "currency" : "decimal",
-        currency,
-        maximumFractionDigits: 0,
-      }),
-    [format, currency]
-  );
+  const money = useMemo(() => {
+    const whole = { minimumFractionDigits: 0, maximumFractionDigits: 0 };
+    return format === "currency"
+      ? moneyFormatter(currency, locale, whole)
+      : moneyFormatter("", locale, whole);
+  }, [format, currency, locale]);
 
   // A new period or segment morphs the lines from where they are now.
   useEffect(() => {
@@ -603,7 +626,7 @@ export default function MetricCard({
   );
   const up = delta >= 0;
   const parts = breakdown(info.current, span, segments.length);
-  const formatted = money.format(value);
+  const formatted = money(value);
   let valueText = `${formatted} in total`;
   if (ranged) {
     valueText = `${caption}: ${formatted}`;
@@ -856,7 +879,7 @@ export default function MetricCard({
 
       <Breakdown
         focus={focus}
-        format={(v) => money.format(v)}
+        format={(v) => money(v)}
         label={label}
         onChoose={chooseSegment}
         parts={parts}

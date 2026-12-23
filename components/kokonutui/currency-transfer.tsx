@@ -128,7 +128,7 @@ const initialsOf = (name: string) =>
     .split(NOT_LETTER)
     .filter(Boolean)
     .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
+    .map((part) => ([...part][0] ?? "").toUpperCase())
     .join("");
 
 /**
@@ -444,10 +444,16 @@ export default function CurrencyTransfer({
           ) : null}
         </span>
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100">
+          <p
+            className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100"
+            title={recipient}
+          >
             {recipient}
           </p>
-          <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+          <p
+            className="truncate text-xs text-zinc-500 dark:text-zinc-400"
+            title={toAccount}
+          >
             {toAccount}
           </p>
         </div>

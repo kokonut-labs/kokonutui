@@ -200,22 +200,26 @@ export default function AITodo({
         <div className="overflow-hidden rounded-[18px] bg-white pb-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)] dark:ring-white/[0.08]">
           <div className="flex h-12 items-center gap-2.5 px-4">
             <Ring done={todos.length - remaining} total={todos.length} />
-            <span className="font-medium text-[14px] text-zinc-900 tracking-[-0.01em] dark:text-zinc-100">
+            <span
+              className="min-w-0 truncate font-medium text-[14px] text-zinc-900 tracking-[-0.01em] dark:text-zinc-100"
+              title={title}
+            >
               {title}
             </span>
-            <span className="ml-auto flex items-center gap-1 text-[12px] text-zinc-500 tabular-nums dark:text-zinc-400">
+            <span className="ml-auto flex shrink-0 items-center gap-1 text-[12px] text-zinc-500 tabular-nums dark:text-zinc-400">
               {finished ? (
                 <span className="text-indigo-600 dark:text-indigo-300">
                   All done
                 </span>
-              ) : (
+              ) : null}
+              {remaining > 0 ? (
                 <>
                   <span className="inline-flex items-center text-zinc-900 dark:text-zinc-100">
                     <Rolling value={todos.length - remaining} />
                   </span>
                   <span>of {todos.length}</span>
                 </>
-              )}
+              ) : null}
             </span>
           </div>
           <div
@@ -224,6 +228,11 @@ export default function AITodo({
           />
 
           <LayoutGroup>
+            {todos.length === 0 ? (
+              <p className="px-4 pt-1.5 pb-3 text-[13px] text-zinc-500 dark:text-zinc-400">
+                No tasks yet
+              </p>
+            ) : null}
             <ul className="px-1.5">
               {left.map((todo) => (
                 <Row
@@ -324,7 +333,7 @@ function Row({ todo, fresh }: { todo: TodoItem; fresh: boolean }) {
           )}
         />
         <Check status={todo.status} />
-        <span className="relative min-w-0">
+        <span className="relative min-w-0 [overflow-wrap:anywhere]">
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
               animate={{ opacity: 1, filter: "blur(0px)" }}
@@ -462,7 +471,7 @@ function Ring({ done, total }: { done: number; total: number }) {
   return (
     <svg
       aria-hidden="true"
-      className="size-[18px] -rotate-90"
+      className="size-[18px] shrink-0 -rotate-90"
       viewBox="0 0 18 18"
     >
       <defs>

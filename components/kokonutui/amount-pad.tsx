@@ -47,8 +47,10 @@ const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "back"];
 export interface AmountPadProps {
   /** Who the money goes to. */
   recipient?: { name: string; handle?: string };
-  /** Currency sign drawn before the amount. */
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
+  /** BCP 47 locale for amounts, such as "fr-FR". */
+  locale?: string;
   /** Largest amount allowed in one go. */
   max?: number;
   /** Shown under the amount until you hit the cap. */
@@ -74,26 +76,72 @@ interface Glyph {
 const toNumber = (chars: Char[]) =>
   Number.parseFloat(chars.map((c) => c.char).join("") || "0");
 
-const money = (value: number, currency: string) =>
-  `${currency}${value.toLocaleString("en-US", {
-    minimumFractionDigits: value % 1 === 0 ? 0 : 2,
-    maximumFractionDigits: 2,
-  })}`;
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+}
+
+interface Notation {
+  sign: string;
+  /** Some locales write the sign after the amount: 20 €. */
+  signAfter: boolean;
+  group: string;
+  point: string;
+  /** Decimals the currency has: 2 for most, 0 for yen or won. */
+  digits: number;
+}
+
+/** How the big amount is written, taken from the locale. */
+function notationOf(currency: string, locale: string): Notation {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, currencyDisplay: "narrowSymbol" }
+      : { minimumFractionDigits: 2 }
+  );
+  const parts = number.formatToParts(1_234_567.89);
+  const of = (type: Intl.NumberFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value;
+  const signAt = parts.findIndex((part) => part.type === "currency");
+  return {
+    sign: of("currency") ?? currency,
+    signAfter: signAt > parts.findIndex((part) => part.type === "integer"),
+    group: of("group") ?? ",",
+    point: of("decimal") ?? ".",
+    digits: number.resolvedOptions().maximumFractionDigits ?? 2,
+  };
+}
 
 /** What typing `key` does to the amount: the new characters, or null if it can't take it. */
 function typeKey(
   chars: Char[],
   key: string,
+  digits: number,
   make: (char: string) => Char
 ): Char[] | null {
   const point = chars.findIndex((c) => c.char === ".");
   if (key === ".") {
-    if (point !== -1) {
+    if (point !== -1 || digits === 0) {
       return null;
     }
     return chars.length === 0 ? [make("0"), make(".")] : [...chars, make(".")];
   }
-  const centsFull = point !== -1 && chars.length - point > 2;
+  const centsFull = point !== -1 && chars.length - point > digits;
   const wholeFull = point === -1 && chars.length >= MAX_WHOLE_DIGITS;
   if (centsFull || wholeFull) {
     return null;
@@ -109,7 +157,7 @@ function typeKey(
  * keyed by the digit they sit in front of, and faint zeros after the point
  * for the cents still to come.
  */
-function layout(chars: Char[]): Glyph[] {
+function layout(chars: Char[], notation: Notation): Glyph[] {
   const point = chars.findIndex((c) => c.char === ".");
   const whole = point === -1 ? chars : chars.slice(0, point);
   const glyphs: Glyph[] = [];
@@ -117,18 +165,26 @@ function layout(chars: Char[]): Glyph[] {
   whole.forEach((c, index) => {
     const fromRight = whole.length - index;
     if (index > 0 && fromRight % 3 === 0) {
-      glyphs.push({ key: `comma-${c.id}`, char: ",", kind: "sep" });
+      glyphs.push({
+        key: `comma-${c.id}`,
+        char: notation.group,
+        kind: "sep",
+      });
     }
     glyphs.push({ key: `d-${c.id}`, char: c.char, kind: "digit" });
   });
 
   if (point !== -1) {
     const cents = chars.slice(point + 1);
-    glyphs.push({ key: `d-${chars[point].id}`, char: ".", kind: "sep" });
+    glyphs.push({
+      key: `d-${chars[point].id}`,
+      char: notation.point,
+      kind: "sep",
+    });
     for (const c of cents) {
       glyphs.push({ key: `d-${c.id}`, char: c.char, kind: "digit" });
     }
-    for (let i = cents.length; i < 2; i++) {
+    for (let i = cents.length; i < notation.digits; i++) {
       glyphs.push({ key: `ghost-${i}`, char: "0", kind: "ghost" });
     }
   }
@@ -137,7 +193,8 @@ function layout(chars: Char[]): Glyph[] {
 
 export default function AmountPad({
   recipient = { name: "Maya Chen", handle: "@maya" },
-  currency = "$",
+  currency = "USD",
+  locale = "en-US",
   max = 2500,
   balance = 3204.18,
   presets = [20, 50, 100],
@@ -157,6 +214,10 @@ export default function AmountPad({
   const fit = useMotionValue(1);
   const shakeX = useMotionValue(0);
 
+  const notation = notationOf(currency, locale);
+  const money = moneyFormatter(currency, locale, {
+    trailingZeroDisplay: "stripIfInteger",
+  });
   const value = toNumber(chars);
   const empty = chars.length === 0;
 
@@ -231,7 +292,7 @@ export default function AmountPad({
       return;
     }
 
-    const next = typeKey(chars, key, make);
+    const next = typeKey(chars, key, notation.digits, make);
     if (!next) {
       refuse(false);
     } else if (toNumber(next) > max) {
@@ -283,7 +344,7 @@ export default function AmountPad({
     }
   };
 
-  const glyphs = layout(chars);
+  const glyphs = layout(chars, notation);
   let sendTone =
     "bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white";
   if (sent !== null) {
@@ -301,9 +362,10 @@ export default function AmountPad({
 
   const initials = recipient.name
     .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2);
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => [...part][0])
+    .join("");
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: typing anywhere in the pad goes to the amount; the keys themselves are buttons.
@@ -316,7 +378,7 @@ export default function AmountPad({
       onKeyDown={onKeyDown}
     >
       <div className="flex items-center gap-3">
-        <span className="relative flex size-9 items-center justify-center overflow-hidden rounded-full bg-orange-100 font-medium text-orange-700 text-xs dark:bg-orange-500/15 dark:text-orange-300">
+        <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-100 font-medium text-orange-700 text-xs dark:bg-orange-500/15 dark:text-orange-300">
           {initials}
           <span
             aria-hidden="true"
@@ -342,7 +404,7 @@ export default function AmountPad({
         ref={frameRef}
       >
         <output aria-live="polite" className="sr-only">
-          {money(value, currency)}
+          {money(value)}
         </output>
         <motion.div
           aria-hidden="true"
@@ -352,13 +414,14 @@ export default function AmountPad({
         >
           <span
             className={cn(
-              "mr-0.5 transition-colors duration-200",
+              "transition-colors duration-200",
+              notation.signAfter ? "order-1 ml-2" : "mr-0.5",
               empty
                 ? "text-zinc-300 dark:text-zinc-700"
                 : "text-zinc-400 dark:text-zinc-500"
             )}
           >
-            {currency}
+            {notation.sign}
           </span>
           <AnimatePresence initial={false} mode="popLayout">
             {empty && (
@@ -418,8 +481,8 @@ export default function AmountPad({
             transition={{ duration: 0.18, ease: EASE_OUT }}
           >
             {capped
-              ? `Up to ${money(max, currency)} per transfer`
-              : `Balance ${currency}${balance.toLocaleString("en-US", { minimumFractionDigits: 2 })}`}
+              ? `Up to ${money(max)} per transfer`
+              : `Balance ${moneyFormatter(currency, locale)(balance)}`}
           </motion.p>
         </AnimatePresence>
       </div>
@@ -432,7 +495,7 @@ export default function AmountPad({
             onClick={() => preset(amount)}
             type="button"
           >
-            {money(amount, currency)}
+            {money(amount)}
           </button>
         ))}
       </div>
@@ -441,10 +504,12 @@ export default function AmountPad({
         {KEYS.map((key) => (
           <button
             aria-label={KEY_LABELS[key] ?? key}
+            // No cents in this currency: the point keeps its place, unseen.
             className={cn(
               "flex h-14 items-center justify-center rounded-2xl font-medium text-2xl text-zinc-900 tabular-nums outline-none",
               "transition-colors duration-100 ease-out hover:bg-zinc-50 active:bg-zinc-100 active:duration-0",
-              "focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-100 dark:active:bg-zinc-800 dark:hover:bg-zinc-900"
+              "focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-100 dark:active:bg-zinc-800 dark:hover:bg-zinc-900",
+              key === "." && notation.digits === 0 && "invisible"
             )}
             key={key}
             onClick={() => press(key)}
@@ -457,7 +522,7 @@ export default function AmountPad({
                 strokeWidth={1.75}
               />
             ) : (
-              key
+              (key === "." && notation.point) || key
             )}
           </button>
         ))}
@@ -485,12 +550,12 @@ export default function AmountPad({
             {sent === null ? (
               <>
                 <ArrowUp aria-hidden className="size-4" />
-                {empty ? "Enter an amount" : `Send ${money(value, currency)}`}
+                {empty ? "Enter an amount" : `Send ${money(value)}`}
               </>
             ) : (
               <>
                 <Check aria-hidden className="size-4" strokeWidth={2.5} />
-                Sent {money(sent, currency)}
+                Sent {money(sent)}
               </>
             )}
           </motion.span>

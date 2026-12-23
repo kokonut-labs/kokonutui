@@ -475,7 +475,10 @@ function DayLanes({ slot, guest }: { slot: ScheduleSlot; guest: string }) {
   const width = (a: number, b: number) => `${((b - a) / DAY_HOURS) * 100}%`;
   const lane = (label: string, spans: Span[]) => (
     <span className="flex h-3 items-center gap-2">
-      <span className="w-10 shrink-0 truncate text-[10.5px] text-zinc-400 dark:text-zinc-500">
+      <span
+        className="w-10 shrink-0 truncate text-[10.5px] text-zinc-400 dark:text-zinc-500"
+        title={label}
+      >
         {label}
       </span>
       <span className="relative h-1.5 flex-1 rounded-full bg-zinc-100 dark:bg-white/[0.06]">

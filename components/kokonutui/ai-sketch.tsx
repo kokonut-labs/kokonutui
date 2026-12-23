@@ -930,6 +930,7 @@ export default function AISketch({
         <p
           aria-live="polite"
           className="mr-1 line-clamp-2 min-h-9 min-w-0 flex-1 content-center text-pretty text-[12px] text-zinc-500 leading-[18px] sm:mr-2 sm:text-[13px] dark:text-zinc-400"
+          title={text}
         >
           {text}
         </p>

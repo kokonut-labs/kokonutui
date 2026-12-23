@@ -117,7 +117,7 @@ function Mark({ url, className }: { url: string; className?: string }) {
         className
       )}
     >
-      {domain[0]}
+      {[...domain][0] ?? "?"}
     </span>
   );
 }
@@ -277,7 +277,7 @@ function Row({ source, index }: { source: Source; index: number }) {
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
             <span className="truncate font-medium text-[13.5px] text-zinc-900 leading-5 dark:text-zinc-100">
-              {source.title ?? domain}
+              {source.title || domain || "Untitled source"}
             </span>
             <ArrowUpRight
               aria-hidden="true"

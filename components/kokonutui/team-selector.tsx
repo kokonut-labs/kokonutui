@@ -64,6 +64,25 @@ const DEFAULT_MEMBERS: TeamMember[] = [
   { id: "member-4", name: "Devon Marsh" },
 ];
 
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+}
+
 interface Seat extends TeamMember {
   isOpen: boolean;
 }
@@ -73,7 +92,7 @@ const getInitials = (name: string) =>
     .split(" ")
     .filter(Boolean)
     .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
+    .map((part) => ([...part][0] ?? "").toUpperCase())
     .join("");
 
 /** Stable hue per name, so the same person always gets the same tint. */
@@ -180,11 +199,29 @@ function RollingText({
   );
 }
 
-function SeatAvatar({ seat, index }: { seat: Seat; index: number }) {
-  const base =
-    "relative flex size-10 items-center justify-center overflow-hidden rounded-full ring-2 ring-white dark:ring-zinc-900";
+/** True once a photo has failed, so the caller can show something else. */
+function useBrokenPhoto(src: string | undefined) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [broken, setBroken] = useState<string>();
+  useEffect(() => {
+    // It failed before React was listening: ask again, so onError hears it.
+    const img = ref.current;
+    if (src && img?.complete && img.naturalWidth === 0) {
+      img.src = src;
+    }
+  }, [src]);
+  return {
+    broken: src !== undefined && broken === src,
+    photo: { ref, onError: () => setBroken(src) },
+  };
+}
 
-  if (seat.avatarUrl) {
+function SeatAvatar({ seat, index }: { seat: Seat; index: number }) {
+  const { broken, photo } = useBrokenPhoto(seat.avatarUrl);
+  const base =
+    "relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-white dark:ring-zinc-900";
+
+  if (seat.avatarUrl && !broken) {
     return (
       // biome-ignore lint/performance/noImgElement: plain <img> keeps the component framework-agnostic and works with any avatar host.
       <img
@@ -194,6 +231,7 @@ function SeatAvatar({ seat, index }: { seat: Seat; index: number }) {
         height={40}
         src={seat.avatarUrl}
         width={40}
+        {...photo}
       />
     );
   }
@@ -246,8 +284,10 @@ interface TeamSelectorProps {
   label?: string;
   /** When set, shows the per-seat price and the monthly total. */
   pricePerSeat?: number;
-  /** ISO 4217 code for the price line. Defaults to "USD". */
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
+  /** BCP 47 locale for amounts, such as "fr-FR". */
+  locale?: string;
   className?: string;
 }
 
@@ -261,6 +301,7 @@ export default function TeamSelector({
   label = "Team size",
   pricePerSeat,
   currency = "USD",
+  locale = "en-US",
   className,
 }: TeamSelectorProps) {
   const labelId = useId();
@@ -435,12 +476,11 @@ export default function TeamSelector({
     ? seats.slice(0, VISIBLE_AVATARS - 1)
     : seats;
 
-  const formatPrice = (amount: number) =>
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: Number.isInteger(pricePerSeat) ? 0 : 2,
-    }).format(amount);
+  const formatPrice = moneyFormatter(currency, locale, {
+    trailingZeroDisplay: Number.isInteger(pricePerSeat)
+      ? "stripIfInteger"
+      : "auto",
+  });
 
   return (
     <div

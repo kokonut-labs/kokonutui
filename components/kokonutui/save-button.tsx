@@ -442,7 +442,10 @@ function Picker({
                   className={cn("size-7 shrink-0 rounded-lg", collection.color)}
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-zinc-900 dark:text-zinc-100">
+                  <span
+                    className="block truncate text-zinc-900 dark:text-zinc-100"
+                    title={collection.name}
+                  >
                     {collection.name}
                   </span>
                   <span className="block text-[11px] text-zinc-400 tabular-nums dark:text-zinc-500">

@@ -442,10 +442,16 @@ function CourierRow({
         {order.courier.slice(0, 1)}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium text-[13.5px] text-zinc-900 dark:text-zinc-100">
+        <span
+          className="block truncate font-medium text-[13.5px] text-zinc-900 dark:text-zinc-100"
+          title={order.courier}
+        >
           {order.courier}
         </span>
-        <span className="block truncate text-[12px] text-zinc-500 dark:text-zinc-400">
+        <span
+          className="block truncate text-[12px] text-zinc-500 dark:text-zinc-400"
+          title={order.vehicle}
+        >
           {order.vehicle}
         </span>
       </span>

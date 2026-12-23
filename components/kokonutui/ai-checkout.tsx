@@ -31,7 +31,10 @@ export interface CheckoutDetails {
   item: CheckoutItem;
   /** Tax rate, e.g. 0.08. */
   taxRate: number;
+  /** Currency code, such as "EUR". A symbol works too and goes in front. */
   currency?: string;
+  /** BCP 47 locale for amounts, such as "fr-FR". */
+  locale?: string;
   /** Last four digits of the saved card. */
   cardLast4: string;
   /** e.g. "Arrives in 2 days". */
@@ -121,6 +124,25 @@ const reason = (error: unknown) =>
     ? error.message
     : "The payment didn’t go through. Try again.";
 
+const CURRENCY_CODE = /^[a-z]{3}$/i;
+
+/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
+function moneyFormatter(
+  currency: string,
+  locale: string,
+  digits?: Intl.NumberFormatOptions
+) {
+  const isCode = CURRENCY_CODE.test(currency);
+  const number = new Intl.NumberFormat(
+    locale,
+    isCode
+      ? { style: "currency", currency, ...digits }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+  );
+  return (value: number) =>
+    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+}
+
 export default function AICheckout({
   prompt,
   message,
@@ -144,11 +166,11 @@ export default function AICheckout({
   const subtotal = item.unitPrice * quantity;
   const tax = Math.round(subtotal * checkout.taxRate);
   const total = subtotal + tax;
-  const money = (cents: number) =>
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: checkout.currency ?? "USD",
-    }).format(cents / 100);
+  const format = moneyFormatter(
+    checkout.currency ?? "USD",
+    checkout.locale ?? "en-US"
+  );
+  const money = (cents: number) => format(cents / 100);
 
   // Holds the drawn check for a beat, then folds into the receipt.
   useEffect(() => {
@@ -238,7 +260,10 @@ export default function AICheckout({
                       <BagStack count={quantity} />
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium text-[14px] text-zinc-900 dark:text-zinc-100">
+                      <p
+                        className="truncate font-medium text-[14px] text-zinc-900 dark:text-zinc-100"
+                        title={item.title}
+                      >
                         {item.title}
                       </p>
                       <p className="mt-0.5 truncate text-[12.5px] text-zinc-500 dark:text-zinc-400">
@@ -631,7 +656,10 @@ function Receipt({
             to {merchant}
           </span>
         </p>
-        <p className="mt-0.5 truncate text-[12px] text-zinc-500 dark:text-zinc-400">
+        <p
+          className="mt-0.5 truncate text-[12px] text-zinc-500 dark:text-zinc-400"
+          title={delivery}
+        >
           {delivery}
         </p>
       </div>

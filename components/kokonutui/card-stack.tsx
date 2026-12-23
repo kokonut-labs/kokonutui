@@ -721,10 +721,16 @@ export default function CardStack({
                     </motion.span>
                     <span className="flex items-end justify-between gap-3 px-1.5 pt-2.5 pb-1">
                       <span className="min-w-0">
-                        <span className="block truncate font-medium text-sm text-zinc-900 dark:text-zinc-100">
+                        <span
+                          className="block truncate font-medium text-sm text-zinc-900 dark:text-zinc-100"
+                          title={card.title}
+                        >
                           {card.title}
                         </span>
-                        <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">
+                        <span
+                          className="block truncate text-xs text-zinc-500 dark:text-zinc-400"
+                          title={card.subtitle}
+                        >
                           {card.subtitle}
                         </span>
                       </span>
@@ -869,7 +875,10 @@ function DeckDetails({
                 <dt className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   {spec.label}
                 </dt>
-                <dd className="truncate text-xs text-zinc-900 dark:text-zinc-100">
+                <dd
+                  className="truncate text-xs text-zinc-900 dark:text-zinc-100"
+                  title={spec.value}
+                >
                   {spec.value}
                 </dd>
               </div>

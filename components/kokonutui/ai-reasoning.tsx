@@ -421,7 +421,7 @@ function SourceChips({
         return (
           <motion.a
             animate={{ opacity: 1, transform: "translateY(0px)" }}
-            className="flex h-6 items-center gap-1.5 rounded-full bg-white pr-2.5 pl-1 text-[12px] text-zinc-600 shadow-[0_1px_2px_rgb(0_0_0/0.05)] outline-hidden ring-1 ring-black/[0.07] transition-colors duration-150 hover:bg-zinc-50 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-teal-500/40 dark:bg-white/[0.04] dark:text-zinc-300 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] dark:ring-white/[0.08] dark:hover:bg-white/[0.08] dark:hover:text-white"
+            className="flex h-6 max-w-full items-center gap-1.5 rounded-full bg-white pr-2.5 pl-1 text-[12px] text-zinc-600 shadow-[0_1px_2px_rgb(0_0_0/0.05)] outline-hidden ring-1 ring-black/[0.07] transition-colors duration-150 hover:bg-zinc-50 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-teal-500/40 dark:bg-white/[0.04] dark:text-zinc-300 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] dark:ring-white/[0.08] dark:hover:bg-white/[0.08] dark:hover:text-white"
             href={source.url}
             initial={
               still ? false : { opacity: 0, transform: "translateY(3px)" }
@@ -433,13 +433,15 @@ function SourceChips({
           >
             <span
               className={cn(
-                "flex size-4 items-center justify-center rounded-full bg-gradient-to-b font-semibold text-[9px] text-white uppercase shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]",
+                "flex size-4 shrink-0 items-center justify-center rounded-full bg-gradient-to-b font-semibold text-[9px] text-white uppercase shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]",
                 tintOf(domain)
               )}
             >
-              {domain[0]}
+              {[...domain][0] ?? "?"}
             </span>
-            {source.title ?? domain}
+            <span className="min-w-0 truncate">
+              {source.title || domain || "Untitled source"}
+            </span>
           </motion.a>
         );
       })}

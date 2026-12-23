@@ -181,7 +181,7 @@ function Field({
 }) {
   const changed = previous !== value;
   return (
-    <div className="min-w-0">
+    <div className="min-w-[calc(25%-0.6rem)] shrink-0">
       <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{label}</p>
       <Flap
         className={cn(
@@ -302,19 +302,21 @@ export default function BoardingPass({ flight, className }: BoardingPassProps) {
         }}
       >
         <div className="p-5">
-          <div className="flex items-center justify-between">
-            <p className="flex items-center gap-2 font-medium text-sm text-zinc-900 dark:text-zinc-100">
-              <span className="flex size-6 items-center justify-center rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
+          <div className="flex items-center justify-between gap-3">
+            <p className="flex min-w-0 items-center gap-2 font-medium text-sm text-zinc-900 dark:text-zinc-100">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
                 <Plane aria-hidden className="size-3.5 -rotate-45" />
               </span>
-              {current.airline}
-              <span className="font-normal text-zinc-400 dark:text-zinc-500">
+              <span className="truncate" title={current.airline}>
+                {current.airline}
+              </span>
+              <span className="shrink-0 font-normal text-zinc-400 dark:text-zinc-500">
                 {current.number}
               </span>
             </p>
             <span
               className={cn(
-                "relative inline-flex h-6 items-center overflow-hidden rounded-full px-2.5 font-medium text-[11px] transition-colors duration-300",
+                "relative inline-flex h-6 shrink-0 items-center overflow-hidden rounded-full px-2.5 font-medium text-[11px] transition-colors duration-300",
                 status.tone
               )}
             >
@@ -337,11 +339,14 @@ export default function BoardingPass({ flight, className }: BoardingPassProps) {
               <p className="font-semibold text-4xl text-zinc-900 tracking-tight dark:text-zinc-50">
                 {current.from.code}
               </p>
-              <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
-                {current.from.city} ·{" "}
+              <p className="flex gap-1 text-xs text-zinc-500 dark:text-zinc-400">
+                <span className="truncate" title={current.from.city}>
+                  {current.from.city}
+                </span>
+                <span aria-hidden="true">·</span>
                 <Flap
                   className={cn(
-                    "tabular-nums transition-colors duration-300 ease-out",
+                    "shrink-0 tabular-nums transition-colors duration-300 ease-out",
                     current.from.time === issued.from.time
                       ? "text-zinc-700 dark:text-zinc-300"
                       : "text-orange-600 dark:text-orange-400"
@@ -351,7 +356,7 @@ export default function BoardingPass({ flight, className }: BoardingPassProps) {
                 />
               </p>
             </div>
-            <div className="mb-5 flex flex-1 items-center gap-1.5 text-zinc-300 dark:text-zinc-700">
+            <div className="mb-5 flex min-w-10 flex-1 items-center gap-1.5 text-zinc-300 dark:text-zinc-700">
               <span className="h-px flex-1 border-current border-t border-dashed" />
               <Plane
                 aria-hidden
@@ -363,23 +368,27 @@ export default function BoardingPass({ flight, className }: BoardingPassProps) {
               <p className="font-semibold text-4xl text-zinc-900 tracking-tight dark:text-zinc-50">
                 {current.to.code}
               </p>
-              <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="flex justify-end gap-1 text-xs text-zinc-500 dark:text-zinc-400">
                 <Flap
                   className={cn(
-                    "tabular-nums transition-colors duration-300 ease-out",
+                    "shrink-0 tabular-nums transition-colors duration-300 ease-out",
                     current.to.time === issued.to.time
                       ? "text-zinc-700 dark:text-zinc-300"
                       : "text-orange-600 dark:text-orange-400"
                   )}
                   reduceMotion={reduceMotion}
                   value={current.to.time}
-                />{" "}
-                · {current.to.city}
+                />
+                <span aria-hidden="true">·</span>
+                <span className="truncate" title={current.to.city}>
+                  {current.to.city}
+                </span>
               </p>
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-4 gap-3">
+          {/* Four even columns; a long gate takes more room and wraps the rest. */}
+          <div className="mt-5 flex flex-wrap gap-x-3 gap-y-1">
             <Field
               label="Gate"
               large
@@ -433,10 +442,10 @@ export default function BoardingPass({ flight, className }: BoardingPassProps) {
         </div>
 
         <div className="flex items-center gap-4 p-5">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-24 flex-1">
             <Barcode seed={`${current.passenger}${current.number}`} />
           </div>
-          <div className="shrink-0 text-right leading-tight">
+          <div className="min-w-0 text-right leading-tight [overflow-wrap:anywhere]">
             <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
               Passenger
             </p>

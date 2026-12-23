@@ -145,6 +145,7 @@ function Title({
       }}
       ref={scope}
       style={{ transformOrigin: "left center" }}
+      title={text}
     >
       {text}
     </motion.span>
@@ -207,11 +208,15 @@ function RowView({
             : "text-zinc-900 dark:text-zinc-100"
         )}
         ref={labelRef}
+        title={row.label}
       >
         {row.label}
       </span>
       {row.detail && (
-        <span className="max-w-[45%] shrink-0 truncate text-sm text-zinc-500 dark:text-zinc-400">
+        <span
+          className="max-w-[45%] shrink-0 truncate text-sm text-zinc-500 dark:text-zinc-400"
+          title={row.detail}
+        >
           {row.detail}
         </span>
       )}
@@ -421,7 +426,9 @@ export function StackPanel({ pages, root, className }: StackPanelProps) {
                 type="button"
               >
                 <ChevronLeft aria-hidden="true" className="size-4 shrink-0" />
-                <span className="truncate">{parent.title}</span>
+                <span className="truncate" title={parent.title}>
+                  {parent.title}
+                </span>
               </motion.button>
             )}
           </AnimatePresence>

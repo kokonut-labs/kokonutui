@@ -274,11 +274,14 @@ function ToolInput({ input }: { input: ToolCall["input"] }) {
     );
   }
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-lg bg-zinc-50 px-3 py-2.5 text-[13px] ring-1 ring-black/5 dark:bg-white/5 dark:ring-white/10">
+    <dl className="grid grid-cols-[fit-content(40%)_minmax(0,1fr)] gap-x-4 gap-y-1.5 rounded-lg bg-zinc-50 px-3 py-2.5 text-[13px] ring-1 ring-black/5 dark:bg-white/5 dark:ring-white/10">
       {Object.entries(input).map(([key, value]) => (
         <div className="contents" key={key}>
-          <dt className="text-zinc-500 dark:text-zinc-400">{key}</dt>
-          <dd className="min-w-0 truncate font-mono text-zinc-900 dark:text-zinc-100">
+          <dt className="break-words text-zinc-500 dark:text-zinc-400">
+            {key}
+          </dt>
+          {/* Never cut: this is what the person is agreeing to. */}
+          <dd className="whitespace-pre-wrap font-mono text-zinc-900 [overflow-wrap:anywhere] dark:text-zinc-100">
             {String(value)}
           </dd>
         </div>
@@ -392,10 +395,10 @@ function ApprovalCard({
       // Focus target when the previous card is decided from the keyboard.
       tabIndex={-1}
     >
-      <header className="mb-2.5 flex items-center gap-2">
+      <header className="mb-2.5 flex items-start gap-2">
         <span
           className={cn(
-            "flex size-4 shrink-0 items-center justify-center",
+            "flex h-5 w-4 shrink-0 items-center justify-center",
             call.destructive
               ? "text-red-600 dark:text-red-400"
               : toolTint(call.tool)
@@ -403,17 +406,19 @@ function ApprovalCard({
         >
           <ToolIcon call={call} />
         </span>
-        <h2
-          className="font-medium text-sm text-zinc-900 dark:text-zinc-100"
-          id={titleId}
-        >
-          {call.title}
-        </h2>
-        <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
-          {call.tool}
-        </span>
+        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
+          <h2
+            className="min-w-0 font-medium text-sm text-zinc-900 [overflow-wrap:anywhere] dark:text-zinc-100"
+            id={titleId}
+          >
+            {call.title}
+          </h2>
+          <span className="min-w-0 font-mono text-xs text-zinc-500 [overflow-wrap:anywhere] dark:text-zinc-400">
+            {call.tool}
+          </span>
+        </div>
         {call.destructive && (
-          <span className="ml-auto rounded-full bg-red-50 px-2 py-0.5 font-medium text-[11px] text-red-600 dark:bg-red-500/10 dark:text-red-400">
+          <span className="shrink-0 rounded-full bg-red-50 px-2 py-0.5 font-medium text-[11px] text-red-600 dark:bg-red-500/10 dark:text-red-400">
             Destructive
           </span>
         )}
@@ -431,7 +436,7 @@ function ApprovalCard({
           </span>
         ) : (
           <label
-            className="flex cursor-pointer select-none items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400"
+            className="flex min-w-0 cursor-pointer select-none items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400"
             htmlFor={alwaysId}
           >
             <input
@@ -443,7 +448,7 @@ function ApprovalCard({
             />
             <span
               aria-hidden="true"
-              className="flex size-4 items-center justify-center rounded-[5px] bg-white ring-1 ring-zinc-300 ring-inset transition-colors duration-150 ease-out peer-checked:bg-zinc-900 peer-checked:ring-zinc-900 peer-focus-visible:outline-2 peer-focus-visible:outline-zinc-400 peer-focus-visible:outline-offset-2 dark:bg-transparent dark:ring-zinc-600 dark:peer-checked:bg-white dark:peer-checked:ring-white"
+              className="flex size-4 shrink-0 items-center justify-center rounded-[5px] bg-white ring-1 ring-zinc-300 ring-inset transition-colors duration-150 ease-out peer-checked:bg-zinc-900 peer-checked:ring-zinc-900 peer-focus-visible:outline-2 peer-focus-visible:outline-zinc-400 peer-focus-visible:outline-offset-2 dark:bg-transparent dark:ring-zinc-600 dark:peer-checked:bg-white dark:peer-checked:ring-white"
             >
               <svg
                 aria-hidden="true"
@@ -466,7 +471,9 @@ function ApprovalCard({
                 />
               </svg>
             </span>
-            Don't ask again for <code className="font-mono">{call.tool}</code>
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              Don't ask again for <code className="font-mono">{call.tool}</code>
+            </span>
           </label>
         )}
         <div className="ml-auto flex items-center gap-1.5">

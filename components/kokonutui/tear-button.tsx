@@ -567,10 +567,16 @@ export default function TearButton({
               )}
               key={line.key}
             >
-              <span className="block truncate font-medium text-sm">
+              <span
+                className="block truncate font-medium text-sm"
+                title={line.title}
+              >
                 {line.title}
               </span>
-              <span className={cn("block truncate text-xs", colors.sub)}>
+              <span
+                className={cn("block truncate text-xs", colors.sub)}
+                title={line.sub}
+              >
                 {line.sub}
               </span>
             </span>

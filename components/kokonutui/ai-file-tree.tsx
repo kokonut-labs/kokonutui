@@ -463,7 +463,9 @@ function Dir({
             className="size-3.5 shrink-0 fill-zinc-400/15 text-zinc-400 dark:fill-zinc-500/20 dark:text-zinc-500"
           />
         )}
-        <span className="min-w-0 truncate">{node.name}</span>
+        <span className="min-w-0 truncate" title={node.name}>
+          {node.name}
+        </span>
         {open ? null : <Counts add={sum.add} del={sum.del} />}
         {!open && sum.writing ? <WritingDot /> : null}
       </button>
@@ -541,6 +543,7 @@ function File({
             file.status === "deleted" &&
               "text-zinc-400 line-through decoration-zinc-300 dark:text-zinc-500 dark:decoration-zinc-600"
           )}
+          title={node.name}
         >
           {node.name}
         </span>

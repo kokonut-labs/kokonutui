@@ -165,7 +165,7 @@ export default function AIPlan({
   if (drafting) {
     status = "Writing the plan";
   } else if (finished) {
-    status = `Done · ${steps.length} steps`;
+    status = `Done · ${steps.length} ${steps.length === 1 ? "step" : "steps"}`;
   } else if (failed) {
     status = "Stopped";
   }
@@ -214,7 +214,10 @@ export default function AIPlan({
                 </svg>
                 Plan
               </span>
-              <span className="block truncate font-medium text-[14px] text-zinc-900 dark:text-zinc-100">
+              <span
+                className="block truncate font-medium text-[14px] text-zinc-900 dark:text-zinc-100"
+                title={shownTitle}
+              >
                 {shownTitle}
               </span>
             </span>
@@ -434,7 +437,7 @@ function Live({
     );
   } else if (finished) {
     key = "done";
-    text = `All ${steps.length} steps done`;
+    text = steps.length === 1 ? "Step done" : `All ${steps.length} steps done`;
   } else if (running) {
     key = `run-${running.id}`;
     text = (
@@ -569,7 +572,7 @@ function Row({
       <div className="min-w-0 flex-1 pt-[9px] pb-2">
         <p
           className={cn(
-            "text-[13.5px] leading-5 transition-colors duration-300",
+            "break-words text-[13.5px] leading-5 transition-colors duration-300",
             step.status === "pending" && "text-zinc-500 dark:text-zinc-400",
             running && "font-medium text-zinc-900 dark:text-zinc-50",
             step.status === "done" && "text-zinc-700 dark:text-zinc-300",

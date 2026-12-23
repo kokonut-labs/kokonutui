@@ -486,6 +486,7 @@ export default function UptimeCard({
       <p
         aria-live="polite"
         className="mt-1 truncate text-sm text-zinc-500 tabular-nums dark:text-zinc-400"
+        title={summary}
       >
         {summary}
       </p>

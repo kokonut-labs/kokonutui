@@ -523,6 +523,7 @@ export default function AIMemory({
                           key={s}
                           layout
                           onClick={() => send(s)}
+                          title={s}
                           transition={{ duration: 0.2, ease: EASE_OUT }}
                           type="button"
                         >

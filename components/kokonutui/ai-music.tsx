@@ -797,12 +797,16 @@ export default function AIMusic({
 
         <div className="flex items-center gap-3 pr-4 pb-4 pl-5">
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium text-[15px] leading-5">
+            <p
+              className="truncate font-medium text-[15px] leading-5"
+              title={title}
+            >
               {title}
             </p>
             <p
               aria-live="polite"
               className="truncate text-[13px] text-zinc-500 leading-5 dark:text-zinc-400"
+              title={line}
             >
               {line}
             </p>
@@ -929,7 +933,10 @@ function RecordLabel({
         Side A
       </span>
       <span className="absolute size-2.5 self-center rounded-full bg-white shadow-[inset_0_1px_2px_rgb(0_0_0/0.4)] [top:calc(50%-5px)] dark:bg-zinc-900" />
-      <span className="line-clamp-2 max-w-[70%] pb-[4%] font-semibold text-[8.5px] leading-[1.15]">
+      <span
+        className="line-clamp-2 max-w-[70%] pb-[4%] font-semibold text-[8.5px] leading-[1.15]"
+        title={title}
+      >
         {title}
       </span>
     </div>

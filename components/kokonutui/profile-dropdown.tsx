@@ -185,7 +185,7 @@ function initialsOf(account: Account) {
   return account.name
     .split(WHITESPACE)
     .slice(0, 2)
-    .map((part) => part[0] ?? "")
+    .map((part) => [...part][0] ?? "")
     .join("")
     .toUpperCase();
 }
@@ -348,6 +348,7 @@ function Identity({
           )}
           key={shared ? "name-shared" : "name-static"}
           layoutId={shared ? `${uid}-name` : undefined}
+          title={account.name}
           transition={transition}
         >
           {account.name}
@@ -359,6 +360,7 @@ function Identity({
           )}
           key={shared ? "email-shared" : "email-static"}
           layoutId={shared ? `${uid}-email` : undefined}
+          title={account.email}
           transition={transition}
         >
           {account.email}
@@ -1119,10 +1121,16 @@ export default function ProfileDropdown({
                           tone={index}
                         />
                         <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="truncate text-zinc-900 dark:text-zinc-100">
+                          <span
+                            className="truncate text-zinc-900 dark:text-zinc-100"
+                            title={entry.name}
+                          >
                             {entry.name}
                           </span>
-                          <span className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+                          <span
+                            className="truncate text-xs text-zinc-500 dark:text-zinc-400"
+                            title={entry.email}
+                          >
                             {entry.email}
                           </span>
                         </span>

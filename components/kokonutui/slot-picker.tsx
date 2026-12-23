@@ -344,7 +344,10 @@ function ConfirmBar({
                   {longDate(day.date)} · {range(start, minutes)}
                 </p>
                 {hostTime && (
-                  <p className="truncate text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
+                  <p
+                    className="truncate text-xs text-zinc-500 tabular-nums dark:text-zinc-400"
+                    title={hostTime}
+                  >
                     {hostTime}
                   </p>
                 )}
@@ -545,7 +548,10 @@ export default function SlotPicker({
           />
         </span>
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100">
+          <p
+            className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100"
+            title={host.title}
+          >
             {host.title}
           </p>
           <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
