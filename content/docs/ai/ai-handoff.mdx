@@ -1,6 +1,7 @@
 ---
 title: AI Handoff
 description: The assistant hands the chat to a person, with what they will see so you don't repeat yourself. The queue counts down and the agent joins the thread.
+when: "Use it when a support chat moves from the assistant to a person. To pass work between agents, use `ai-agent-lanes` instead."
 keywords: ["handoff", "support", "human", "agent", "queue", "escalation", "chat"]
 icon: Headset
 full: false
@@ -9,7 +10,7 @@ full: false
 import AIHandoff from "@/components/kokonutui/ai-handoff";
 import AIHandoffStream from "@/components/mdx/demos/ai-handoff-stream";
 
-<Preview link="ai-handoff">
+<Preview link="ai-handoff" room={[540, 560]}>
     <AIHandoff />
 </Preview>
 

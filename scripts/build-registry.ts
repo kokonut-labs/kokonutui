@@ -133,6 +133,8 @@ interface ComponentInfo {
   name: string;
   title: string;
   description: string;
+  /** What it is for, and which component to use otherwise. */
+  when?: string;
   /** Canonical docs route, e.g. "/docs/buttons/gradient-button" */
   route: string;
 }
@@ -140,6 +142,7 @@ interface ComponentInfo {
 const FRONTMATTER_RE = /^---\n([\s\S]*?)\n---/;
 const TITLE_RE = /title:\s*(.+)/;
 const DESCRIPTION_RE = /description:\s*(.+)/;
+const WHEN_RE = /^when:\s*(.+)/m;
 
 const QUOTED_RE = /^(["'])(.*)\1$/;
 
@@ -148,7 +151,7 @@ const unquote = (value?: string) => value?.trim().replace(QUOTED_RE, "$2");
 
 const extractFrontmatter = (
   content: string
-): { title?: string; description?: string } => {
+): { title?: string; description?: string; when?: string } => {
   const frontmatterMatch = content.match(FRONTMATTER_RE);
   if (!frontmatterMatch) {
     return {};
@@ -157,10 +160,12 @@ const extractFrontmatter = (
   const frontmatter = frontmatterMatch[1];
   const titleMatch = frontmatter.match(TITLE_RE);
   const descriptionMatch = frontmatter.match(DESCRIPTION_RE);
+  const whenMatch = frontmatter.match(WHEN_RE);
 
   return {
     title: unquote(titleMatch?.[1]),
     description: unquote(descriptionMatch?.[1]),
+    when: unquote(whenMatch?.[1]),
   };
 };
 
@@ -192,6 +197,7 @@ const getComponentsInfo = async (): Promise<ComponentInfo[]> => {
             name,
             title: frontmatter.title,
             description: frontmatter.description,
+            when: frontmatter.when,
             route,
           });
         }
@@ -310,7 +316,7 @@ The documentation index for LLMs lives at ${SITE_URL}/llms.txt
 ${components
   .map(
     (page) =>
-      `- ${link(page)} Install: \`npx shadcn@latest add @kokonutui/${page.name}\``
+      `- ${[link(page), page.when].filter(Boolean).join(" ")} Install: \`npx shadcn@latest add @kokonutui/${page.name}\``
   )
   .join("\n")}
 

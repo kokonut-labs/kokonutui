@@ -42,6 +42,12 @@ const pascalCase = (name: string) =>
 const summaryLine = (component: CatalogComponent) =>
   `- ${component.name} (${component.categoryTitle}): ${component.title}. ${component.description}`;
 
+/** The same line with when to use it, for a shortlist to choose from. */
+const choiceLine = (component: CatalogComponent) =>
+  component.when
+    ? `${summaryLine(component)} ${component.when}`
+    : summaryLine(component);
+
 async function describeComponent(requested: string, includeSource: boolean) {
   // An old name answers with the component it was renamed to.
   const name = REGISTRY_ALIASES[requested] ?? requested;
@@ -80,7 +86,7 @@ async function describeComponent(requested: string, includeSource: boolean) {
           `\`${requested}\` was renamed to \`${name}\`. Install it under the new name.`,
           "",
         ]),
-    docs?.description ?? item.description ?? "",
+    docs ? [docs.description, docs.when].join("\n\n") : item.description,
     "",
     docs ? `Docs and live demo: ${docs.url} (as Markdown: ${docs.url}.md)` : "",
     "",
@@ -158,7 +164,7 @@ export async function createKokonutServer(): Promise<McpServer> {
     "search_components",
     {
       title: "Search Kokonut UI components",
-      description: `Find Kokonut UI React components by what they do, e.g. "chat input with model picker" or "hold to confirm". Returns names, categories and one-line descriptions. Leave query empty to list every component. Categories: ${categories.join(", ")}.`,
+      description: `Find Kokonut UI React components by what they do, e.g. "chat input with model picker" or "hold to confirm". Returns names, categories, one-line descriptions, and what each is for with the component to use otherwise. Leave query empty to list every component. Categories: ${categories.join(", ")}.`,
       inputSchema: z.object({
         query: z
           .string()
@@ -195,7 +201,7 @@ export async function createKokonutServer(): Promise<McpServer> {
         [
           `${shown.length} of ${results.length} matching components. Call get_component with a name for its install command and props.`,
           "",
-          ...shown.map(summaryLine),
+          ...shown.map(query.trim() ? choiceLine : summaryLine),
         ].join("\n")
       );
     }

@@ -14,6 +14,8 @@ export interface CatalogComponent {
   name: string;
   title: string;
   description: string;
+  /** What it is for, and which component to use otherwise. */
+  when: string;
   keywords: string[];
   /** Docs folder, e.g. `cards`. */
   category: string;
@@ -64,6 +66,7 @@ export function getCatalog(): CatalogComponent[] {
       name,
       title: page.data.title,
       description: page.data.description ?? "",
+      when: page.data.when ?? "",
       keywords: [...(page.data.aka ?? []), ...(page.data.keywords ?? [])],
       category,
       categoryTitle: titleOf(category),

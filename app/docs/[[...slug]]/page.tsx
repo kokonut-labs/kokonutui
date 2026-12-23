@@ -288,6 +288,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
             docsPath={page.path}
             hasUsage={toc.some((item) => item.url === "#usage")}
             part={part}
+            when={page.data.when}
           />
         ) : null}
         <SponsorLine shown={[part, proCategory].some(Boolean)} />
@@ -341,6 +342,10 @@ export async function generateMetadata(props: {
     description,
     alternates: {
       canonical: `${siteConfig.url}${page.url}`,
+      types:
+        page.url === CHANGELOG_URL
+          ? { "application/rss+xml": "/changelog.xml" }
+          : undefined,
     },
     openGraph: {
       title: `${page.data.title} | ${siteConfig.name}`,

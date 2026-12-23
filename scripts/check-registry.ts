@@ -10,9 +10,12 @@
  * - a file imports a shadcn/ui primitive the entry doesn't list in
  *   `registryDependencies`, or the entry lists one nothing imports,
  * - a file imports another `@/` file the entry doesn't ship,
- * - a file uses a relative import (the shadcn CLI only rewrites `@/`).
+ * - a file uses a relative import (the shadcn CLI only rewrites `@/`),
+ * - a component's docs page has no `when` line, or the line names a component
+ *   the registry doesn't have.
  */
 import { readFileSync } from "node:fs";
+import { glob } from "glob";
 import { registry } from "../registry/index";
 
 const IMPORT_RE =
@@ -89,9 +92,33 @@ for (const entry of registry) {
   }
 }
 
+const WHEN_RE = /^when:\s*(.+)$/m;
+const NAME_IN_CODE_RE = /`([a-z0-9-]+)`/g;
+const PAGE_NAME_RE = /([^/\\]+)\.mdx$/;
+const names = new Set(registry.map((entry) => entry.name));
+
+// The "when" line sends agents from one component to another, so each name in
+// it has to be one they can install.
+for (const file of await glob("content/docs/*/*.mdx")) {
+  const name = file.match(PAGE_NAME_RE)?.[1] ?? "";
+  if (!names.has(name)) {
+    continue;
+  }
+  const when = readFileSync(file, "utf8").match(WHEN_RE)?.[1];
+  if (!when) {
+    problems.push(`${name}: its docs page has no "when" line`);
+    continue;
+  }
+  for (const [, other] of when.matchAll(NAME_IN_CODE_RE)) {
+    if (!names.has(other)) {
+      problems.push(`${name}: "when" names "${other}", which doesn't exist`);
+    }
+  }
+}
+
 if (problems.length > 0) {
   process.stderr.write(
-    `Registry entries don't match their imports:\n${problems
+    `Registry entries don't match their files or docs:\n${problems
       .map((problem) => `  - ${problem}`)
       .join("\n")}\n`
   );

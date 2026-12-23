@@ -54,7 +54,9 @@ function renderNode(node: Node, lines: string[]): void {
   const page = source.getPage(
     node.url.replace(DOCS_PREFIX_REGEX, "").split("/")
   );
-  const description = page?.data.description;
+  const description = [page?.data.description, page?.data.when]
+    .filter(Boolean)
+    .join(" ");
 
   lines.push(
     description
