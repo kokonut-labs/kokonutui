@@ -1,6 +1,8 @@
 {
   "title": "AI",
   "pages": [
+    "ai-todo",
+    "ai-reasoning",
     "ai-vision",
     "ai-sketch",
     "ai-translate",
@@ -8,9 +10,7 @@
     "ai-music",
     "ai-composer",
     "ai-chat",
-    "ai-reasoning",
     "ai-plan",
-    "ai-todo",
     "ai-prompt",
     "ai-input-search",
     "ai-loading",
