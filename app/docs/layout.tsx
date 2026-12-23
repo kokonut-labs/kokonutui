@@ -15,7 +15,7 @@ import { baseOptions } from "../layout.config";
 export const metadata: Metadata = {
   title: {
     template: "%s | Kokonut UI",
-    default: "Kokonut UI: Open-Source AI Components for React",
+    default: "Kokonut UI: Open-Source UI and AI Components for React",
   },
 };
 

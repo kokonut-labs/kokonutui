@@ -101,7 +101,7 @@ export function Brand({ theme }: { theme: Theme }) {
 }
 
 export const SITE_META = [
-  "Components for AI apps",
+  "Components for apps",
   "React, Tailwind CSS, Motion",
   "Free and open source",
 ];
@@ -130,7 +130,7 @@ function Headline({ className }: { className?: string }) {
         "leading-[0.9]"
       )}
     >
-      AI components
+      UI and AI components
       <br />
       that feel right.
     </h1>
@@ -177,8 +177,8 @@ export function CoverFrame({
           </div>
           <div className={cn("col-span-4 flex items-end px-7 pb-6", CELL)}>
             <p className={cn("text-pretty text-[19px] leading-[1.4]", SOFT)}>
-              Open-source React components for AI apps, built with Tailwind CSS,
-              Motion and shadcn/ui.
+              Open-source React components for apps and AI chat, built with
+              Tailwind CSS, Motion and shadcn/ui.
             </p>
           </div>
         </div>

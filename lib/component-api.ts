@@ -26,7 +26,7 @@ export interface ComponentApi {
   /** The component's export name, e.g. `AIToolCalls`. */
   component: string;
   props: ApiField[];
-  /** What the props also accept, e.g. `ButtonHTMLAttributes<...>`. */
+  /** What the props also accept, e.g. `<div>` or `ButtonHTMLAttributes<...>`. */
   extendsFrom: string[];
   types: ApiType[];
 }
@@ -36,6 +36,8 @@ type Declaration = ts.InterfaceDeclaration | ts.TypeAliasDeclaration;
 const DEMO_DEFAULT = /^(DEMO_|demo[A-Z])/;
 const TYPE_NAME = /\b[A-Z][A-Za-z0-9]*\b/g;
 const MAX_TYPES = 8;
+/** `Omit<ComponentProps<"div">, …>` reads as the element it stands for. */
+const ELEMENT_PROPS = /^(?:Omit<\s*)?ComponentProps<"([a-z0-9]+)">/;
 const MAX_DEFAULT_LENGTH = 48;
 const WHITESPACE = /\s+/g;
 
@@ -51,13 +53,15 @@ const squash = (text: string) =>
 
 function jsDocOf(node: ts.Node) {
   const docs = (node as { jsDoc?: ts.JSDoc[] }).jsDoc;
-  const comment = docs?.at(-1)?.comment;
-  if (!comment) {
-    return;
-  }
-  const text =
-    typeof comment === "string" ? comment : ts.getTextOfJSDocComment(comment);
-  return text ? squash(text) : undefined;
+  const text = ts.getTextOfJSDocComment(docs?.at(-1)?.comment);
+  const deprecated = ts.getJSDocDeprecatedTag(node);
+  const notes = [
+    deprecated
+      ? `Deprecated. ${ts.getTextOfJSDocComment(deprecated.comment) ?? ""}`
+      : "",
+    text ?? "",
+  ];
+  return squash(notes.join(" ")) || undefined;
 }
 
 const isDefault = (statement: ts.FunctionDeclaration) =>
@@ -247,7 +251,11 @@ function heritageOf(declaration: Declaration, file: ts.SourceFile) {
     return [];
   }
   return (declaration.heritageClauses ?? []).flatMap((clause) =>
-    clause.types.map((type) => squash(type.getText(file)))
+    clause.types.map((type) => {
+      const text = squash(type.getText(file));
+      const element = text.match(ELEMENT_PROPS)?.[1];
+      return element ? `<${element}>` : text;
+    })
   );
 }
 

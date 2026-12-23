@@ -5,8 +5,9 @@ import XIcon from "@/components/icons/x-icon";
 import { siteConfig } from "@/config/site";
 
 export const baseOptions = (): BaseLayoutProps => ({
+  // No `transparentMode: "top"`: it renders the whole layout again right after
+  // hydration and at the first scroll, which made the demos blink on load.
   nav: {
-    transparentMode: "top",
     title: (
       <div className="flex items-center">
         <Image alt="" className="mr-2" height={24} src="/logo.svg" width={24} />

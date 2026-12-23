@@ -4,6 +4,7 @@ import {
   type ComponentType,
   type LazyExoticComponent,
   lazy,
+  memo,
   type ReactNode,
   Suspense,
   useEffect,
@@ -53,12 +54,12 @@ function load(path: string): Demo {
 
 const subscribe = () => () => undefined;
 
+interface LazyDemoProps extends Record<string, unknown> {
+  demo: string;
+}
+
 /** A docs demo's component, loaded where it renders. See `lib/demo.tsx`. */
-export function LazyDemo({
-  demo,
-  ...props
-}: { demo: string } & Record<string, unknown>) {
-  const Component = load(demo);
+export function LazyDemo(props: LazyDemoProps) {
   // False while hydrating the server HTML, true in a client navigation.
   const navigated = useSyncExternalStore(
     subscribe,
@@ -70,6 +71,20 @@ export function LazyDemo({
   // is in, then fills in: suspending there made React hold the whole page
   // back about 300ms and keep the old page on screen.
   const [canSuspend] = useState(!navigated);
+  return <DemoSlot {...props} canSuspend={canSuspend} />;
+}
+
+/**
+ * Memoized because `navigated` flips right after hydration: rendering the
+ * boundary again while it still waits for its code makes React drop the
+ * server HTML, so the demo blinked and the page under it jumped.
+ */
+const DemoSlot = memo(function DemoSlot({
+  demo,
+  canSuspend,
+  ...props
+}: LazyDemoProps & { canSuspend: boolean }) {
+  const Component = load(demo);
   const [isReady, setReady] = useState(() => ready.has(demo));
 
   useEffect(() => {
@@ -90,4 +105,4 @@ export function LazyDemo({
   // The boundary is always there so the server HTML and the hydrating tree
   // have the same shape, whichever of the three renders.
   return <Suspense fallback={null}>{content}</Suspense>;
-}
+});

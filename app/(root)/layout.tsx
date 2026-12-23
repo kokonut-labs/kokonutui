@@ -5,7 +5,7 @@ import { Footer } from "@/components/layout/footer";
 export const metadata: Metadata = {
   title: {
     template: "%s | Kokonut UI - Open Source Components",
-    default: "Kokonut UI: Open-Source AI Components for React",
+    default: "Kokonut UI: Open-Source UI and AI Components for React",
   },
 };
 

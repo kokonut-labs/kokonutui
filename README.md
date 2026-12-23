@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://kokonutui.com">
-    <img alt="Kokonut UI: AI components that feel right" src="app/opengraph-image.png" width="800">
+    <img alt="Kokonut UI: UI and AI components that feel right" src="app/opengraph-image.png" width="800">
   </a>
 </p>
 
