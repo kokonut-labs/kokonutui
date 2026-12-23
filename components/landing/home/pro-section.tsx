@@ -54,7 +54,9 @@ export function ProSection() {
   const templates = PRO_TEMPLATE_LIST.filter((t) => t.poster).slice(0, 3);
 
   return (
-    <section aria-labelledby="pro" className="pt-32 md:pt-40">
+    // Without data-nosnippet, Google quotes this pitch as the free site's own
+    // description.
+    <section aria-labelledby="pro" className="pt-32 md:pt-40" data-nosnippet="">
       <div
         className={cn(
           "grid grid-cols-1 gap-4 border-t pt-6 pb-6 sm:grid-cols-2 md:pb-8 lg:grid-cols-3",

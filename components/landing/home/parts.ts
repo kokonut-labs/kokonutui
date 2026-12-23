@@ -9,6 +9,8 @@ export interface Part {
   name: string;
   title: string;
   description?: string;
+  /** What people search for, when the title and description don't say it. */
+  term?: string;
   url: string;
   category: string;
   categorySlug: string;
@@ -57,6 +59,7 @@ export function getParts(): Part[] {
         name: item.name,
         title: item.title,
         description: item.description,
+        term: item.term,
         url: item.url,
         category: category.title,
         categorySlug: category.slug,

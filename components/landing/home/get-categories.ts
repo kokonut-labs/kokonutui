@@ -1,4 +1,5 @@
 import { isProPeekUrl } from "@/lib/pro-peeks";
+import { searchTerm } from "@/lib/search-name";
 import { source } from "@/lib/source";
 import type { Category, CategoryItem } from "./data";
 
@@ -31,6 +32,9 @@ export function getCategories(): Category[] {
         title: page?.data.title ?? String(child.name),
         url: child.url,
         description: page?.data.description,
+        term: page
+          ? searchTerm(page.data.title, page.data.description, page.data.aka)
+          : undefined,
       });
     }
 

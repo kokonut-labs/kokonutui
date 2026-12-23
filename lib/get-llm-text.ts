@@ -88,6 +88,7 @@ export async function getLLMText(page: Page): Promise<string> {
     `# ${page.data.title}`,
     "",
     page.data.description ? `> ${page.data.description}\n` : "",
+    page.data.aka ? `Also called: ${page.data.aka.join(", ")}.\n` : "",
     page.data.when ? `${page.data.when}\n` : "",
     `Source: ${siteConfig.url}${page.url}`,
     "",
