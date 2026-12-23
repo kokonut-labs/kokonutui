@@ -391,6 +391,18 @@ export async function ComponentGuide({
         No provider, font or global CSS to set up: the file works as soon as it
         lands.
       </p>
+      {part.categorySlug === "ai" ? (
+        <p>
+          Building a whole chat? See{" "}
+          <Link href="/docs/ai-chat-ui">how to build an AI chat UI</Link> from
+          these parts, <Link href="/docs/ai-sdk">wire it to the AI SDK</Link>,
+          or read how the{" "}
+          <Link href="/compare/best-ai-chat-ui-libraries">
+            AI chat UI libraries for React
+          </Link>{" "}
+          compare.
+        </p>
+      ) : null}
     </>
   );
 }

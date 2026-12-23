@@ -1,0 +1,82 @@
+---
+title: Best animated React component libraries in 2026
+description: Seven free animated component libraries for React and Tailwind CSS, what each one is good at, how many components it has and what its licence allows. Checked in December 2026.
+keywords: ["best animated react component library", "animated react components", "react animation components", "animated ui library react", "tailwind animated components", "motion components react", "framer motion components", "react bits alternative", "magic ui alternative", "aceternity ui alternative", "animate ui", "cult ui", "motion primitives", "2026"]
+---
+
+import CardStack from "@/components/kokonutui/card-stack";
+
+All seven are free and work next to shadcn/ui. The difference is what they animate: a hero that has to stop the scroll, the basic controls you already have, or the parts of a working app. We make Kokonut UI, so it comes first here. Each section says when that library is the one to pick, ours included.
+
+## The short answer
+
+| If you want | Use |
+| --- | --- |
+| App parts you touch: AI chat, inputs, cards, confirmations | Kokonut UI |
+| Text effects, cursor effects and WebGL backgrounds | React Bits |
+| Landing page details: marquees, device frames, beams, shiny buttons | Magic UI |
+| Dramatic hero sections and full marketing templates | Aceternity UI |
+| Your existing shadcn/ui components, but animated | Animate UI |
+| A mix of textured cards, shader heroes and small widgets | Cult UI |
+| A few low-level motion pieces to build with | Motion Primitives |
+
+## At a glance
+
+| | Free components | Licence | Paid plan |
+| --- | --- | --- | --- |
+| [Kokonut UI](/docs) | 130+ | MIT | [Pro](https://kokonutui.pro/?utm_source=kokonutui.com&utm_medium=compare), $159 lifetime |
+| [React Bits](https://reactbits.dev) | 239 | MIT + Commons Clause | React Bits Pro, from $129 |
+| [Magic UI](https://magicui.design) | 150+ listed, 80 in its registry | MIT | Magic UI Pro, $199 once |
+| [Aceternity UI](https://ui.aceternity.com) | 100+ | Its own, no resale of the source | All-Access, $199 lifetime or $169 for a year |
+| [Animate UI](https://animate-ui.com) | Not listed | MIT + Commons Clause | None listed |
+| [Cult UI](https://www.cult-ui.com) | 154 | MIT | Separate paid products |
+| [Motion Primitives](https://motion-primitives.com) | Not listed | MIT | None listed |
+
+Counts and prices as listed on each site or in its repository in December 2026.
+
+**What the Commons Clause changes:** you can still use the components in any app or client site, paid or not. You can't sell or redistribute the components themselves, which matters if you're building a template or a UI kit to sell. Plain MIT has no such limit.
+
+## Kokonut UI
+
+Kokonut UI animates the parts of an app people use: a deck you flick through, a button you hold to confirm, a prompt box, a diff you approve. More than 40 of its components are for AI chat and agents, and the rest are [inputs](/docs/inputs), [buttons](/docs/buttons), [cards](/docs/cards), [navigation](/docs/navigation), [text](/docs/texts) and [backgrounds](/docs/backgrounds). Pick it when you're building an app and want its controls to feel good to use. For a large set of pure effects, React Bits has more.
+
+<Preview link="card-stack">
+    <CardStack />
+</Preview>
+
+## React Bits
+
+The widest set of pure effects: 33 text animations, 67 backgrounds, plus cursor, hover and scroll effects. Every piece comes in JavaScript or TypeScript, with plain CSS or Tailwind, so it's also the one to use without Tailwind. Pick it for a portfolio or a launch page. [Kokonut UI vs React Bits](/compare/kokonut-ui-vs-react-bits) goes deeper.
+
+## Magic UI
+
+Finishing touches for a landing page: logo marquees, animated beams between icons, iPhone and Safari frames, number tickers, border beams. They're small and drop into a page that already works. Pick it when the page is built and feels flat. [Kokonut UI vs Magic UI](/compare/kokonut-ui-vs-magic-ui) goes deeper.
+
+## Aceternity UI
+
+Big, cinematic sections: spotlights, 3D cards, scroll-driven heroes, with paid blocks and templates on top. Pick it when the first screen has to impress. [Kokonut UI vs Aceternity UI](/compare/kokonut-ui-vs-aceternity-ui) goes deeper.
+
+## Animate UI
+
+It animates what you already have. Its accordions, tabs, switches, checkboxes and other primitives replace the ones from Radix UI, Base UI or React Aria, and one command does it for every shadcn/ui component in a project. Pick it to add motion to an existing app without changing its look.
+
+## Cult UI
+
+A personal, varied collection: textured buttons and cards, a dynamic island, a family drawer, shader-based heroes, polls and voting widgets. Pick it when you like its taste, because the pieces share a style more than a purpose.
+
+## Motion Primitives
+
+A small set of building blocks on Motion for people who want to compose their own effects. Its repository still says it's in beta, so expect changes. Pick it when you'd rather assemble than install something finished.
+
+## Before you add one
+
+1. **Count the packages.** Some effects bring three.js or GSAP. Check a component's dependencies before you install it for a single headline.
+2. **Turn on reduced motion** in your system settings and look again. Support varies from one component to the next, in every library here.
+3. **Pick one strong effect per screen.** Two animated backgrounds and a glowing button compete with your words.
+4. **Mix freely.** They all work in the same project, so you can take a hero from one and the app's controls from another.
+
+```bash
+npx shadcn@latest add @kokonutui/card-stack @kokonutui/hold-button
+```
+
+If you're choosing for more than animation, see [the best shadcn registries](/compare/best-shadcn-registries).

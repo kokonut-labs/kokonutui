@@ -57,6 +57,8 @@ const docs = defineDocs({
        * almost no prose, so title + description alone miss these terms.
        */
       keywords: z.array(z.string()).optional(),
+      /** The title in search results, when the page's own is too short to say what it's about. */
+      seoTitle: z.string().optional(),
       /**
        * What people call the component when they search or prompt for it
        * ("swipeable card stack" for Throw Deck). The first leads the page

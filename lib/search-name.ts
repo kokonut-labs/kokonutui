@@ -1,9 +1,33 @@
-/** Each word starts with a capital; the rest stays, so "AI" and "3D" hold. */
+// "iOS": a small first letter that is part of the name.
+const BRAND_CASE = /^[a-z][A-Z]/;
+
+/** The rest of the word stays, so "AI", "3D" and "iOS" hold. */
+function capitalize(word: string) {
+  return BRAND_CASE.test(word)
+    ? word
+    : word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+/** Each word starts with a capital. */
 function titleCase(text: string) {
-  return text
-    .split(" ")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+  return text.split(" ").map(capitalize).join(" ");
+}
+
+/**
+ * The term to show beside a component's name, "iOS picker" next to Wheel
+ * Picker. Nothing when the name or the description under it already says it.
+ */
+export function searchTerm(
+  title: string,
+  description = "",
+  aka: string[] = []
+) {
+  const [term] = aka;
+  const shown = `${title}\n${description}`.toLowerCase();
+  if (!term || shown.includes(term.toLowerCase())) {
+    return;
+  }
+  return capitalize(term);
 }
 
 /**

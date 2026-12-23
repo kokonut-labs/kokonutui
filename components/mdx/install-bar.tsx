@@ -57,6 +57,7 @@ export function InstallBar({
   dependencies,
   showSource = true,
   source,
+  docsUrl,
 }: {
   name: string;
   prePath: string;
@@ -65,12 +66,14 @@ export function InstallBar({
   showSource?: boolean;
   /** The component's source, read with the page so Copy code is instant. */
   source?: string;
+  /** The component's docs page, for a demo shown somewhere else. */
+  docsUrl?: string;
 }) {
   const [manager, setManager] = usePackageManager();
   const [via, setVia] = useInstallVia();
   const { copied, copy } = useCopy();
   const pathname = usePathname();
-  const markdownUrl = `${pathname}.md`;
+  const markdownUrl = `${docsUrl ?? pathname}.md`;
   const agent = via === "agent";
   const command = agent
     ? componentPrompt(name)

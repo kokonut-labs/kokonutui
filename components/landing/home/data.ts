@@ -5,6 +5,8 @@
 export interface CategoryItem {
   description?: string;
   name: string;
+  /** What people search for, when the title and description don't say it. */
+  term?: string;
   title: string;
   url: string;
 }

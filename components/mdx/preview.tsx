@@ -9,6 +9,8 @@ export interface PreviewPart {
   dependencies: string[];
   /** The component's source, so Copy code needs no round trip. */
   source?: string;
+  /** Its docs page, when the demo is on another one. */
+  url?: string;
 }
 
 export interface PreviewProps {
@@ -57,6 +59,7 @@ export function Preview({
     >
       <InstallBar
         dependencies={part?.dependencies}
+        docsUrl={part?.url}
         name={name}
         prePath={PRE_PATH}
         showSource={!isBlock}
