@@ -407,9 +407,7 @@ export default function AICitations({
                     />
                     {siteOf(first)}
                     {partSources.length > 1 && (
-                      <span className="opacity-80">
-                        +{partSources.length - 1}
-                      </span>
+                      <span>+{partSources.length - 1}</span>
                     )}
                   </button>
                 </span>

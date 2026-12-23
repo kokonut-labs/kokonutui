@@ -121,8 +121,8 @@ const TONES = {
     paper: "bg-red-600 text-white",
     chip: "bg-white/15",
     chipDone: "bg-white text-red-600",
-    sub: "text-white/90",
-    stub: "text-white/90",
+    sub: "text-white",
+    stub: "text-white",
     perforation: "border-white/40",
   },
 } as const;

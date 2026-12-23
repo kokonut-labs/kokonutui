@@ -704,7 +704,7 @@ function NotesWidget({ size }: { size: WidgetSize }) {
             className={cn(
               "truncate",
               note.done
-                ? "text-zinc-400 line-through dark:text-zinc-500"
+                ? "text-zinc-500 line-through dark:text-zinc-400"
                 : "text-zinc-800 dark:text-zinc-200"
             )}
             title={note.text}

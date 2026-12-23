@@ -767,7 +767,7 @@ function ToolPill({
               animate={{ opacity: 1, filter: "blur(0px)" }}
               aria-label={`Remove ${tool.label}`}
               className={cn(
-                "flex size-6 shrink-0 items-center justify-center rounded-full text-black/60 outline-hidden dark:text-white/60",
+                "relative flex size-6 shrink-0 items-center justify-center rounded-full text-black/60 outline-hidden after:absolute after:-inset-1 after:content-[''] dark:text-white/60",
                 "transition-[background-color,color] duration-150",
                 EASE_OUT_CSS,
                 "hover:bg-black/[0.06] hover:text-black dark:hover:bg-white/10 dark:hover:text-white",
