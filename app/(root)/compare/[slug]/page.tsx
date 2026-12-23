@@ -30,7 +30,11 @@ async function CompareDemo(props: PreviewProps) {
   return (
     <Preview
       {...props}
-      part={part ? { dependencies: part.dependencies, source } : undefined}
+      part={
+        part
+          ? { dependencies: part.dependencies, source, url: part.url }
+          : undefined
+      }
     />
   );
 }
@@ -177,13 +181,19 @@ export async function generateMetadata(
     notFound();
   }
 
+  // "Kokonut UI vs X" already names the site, so it skips the suffix.
+  const { title } = page.data;
+  const fullTitle = title.includes(siteConfig.name)
+    ? title
+    : `${title} | ${siteConfig.name}`;
+
   return {
-    title: page.data.title,
+    title: { absolute: fullTitle },
     description: page.data.description,
     keywords: page.data.keywords,
     alternates: { canonical: page.url },
     openGraph: {
-      title: `${page.data.title} | ${siteConfig.name}`,
+      title: fullTitle,
       description: page.data.description,
       url: page.url,
       siteName: siteConfig.name,
@@ -193,7 +203,7 @@ export async function generateMetadata(
     twitter: {
       card: "summary_large_image",
       creator: "@dorianbaffier",
-      title: `${page.data.title} | ${siteConfig.name}`,
+      title: fullTitle,
       description: page.data.description,
     },
   };

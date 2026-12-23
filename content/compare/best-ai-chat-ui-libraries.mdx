@@ -1,39 +1,23 @@
 ---
 title: Best AI chat UI libraries for React in 2026
-description: Six ways to build an AI chat or agent interface in React in 2026, from shadcn/ui's AI Elements and assistant-ui to CopilotKit, prompt-kit and Kokonut UI, and which one fits which job.
+description: Six ways to build an AI chat or agent interface in React in 2026, from Kokonut UI and shadcn/ui's AI Elements to assistant-ui, CopilotKit and prompt-kit, and which one fits which job.
 keywords: ["best ai chat ui library", "ai chat ui library", "react ai chat library", "chatbot ui library", "ai chat components react", "agent ui library", "assistant-ui alternative", "ai elements alternative", "shadcn ai chat", "2026"]
 ---
 
-There's no single best AI chat UI library. There are two kinds, and most apps need one of each: a **runtime** that handles messages, streaming and tools, and **parts** that people see and touch. The list below says which kind each one is. We make Kokonut UI, so it's on the list; we've tried to be plain about where the others are the better choice. Checked in December 2026.
+There's no single best AI chat UI library. There are two kinds, and most apps need one of each: a **runtime** that handles messages, streaming and tools, and **parts** that people see and touch. The list below says which kind each one is. We make Kokonut UI, so it comes first here; we've tried to be plain about where the others are the better choice. Checked in December 2026.
 
 ## The short answer
 
 | If you want | Use |
 | --- | --- |
+| Finished, animated parts for agent moments (approvals, diffs, reasoning, handoff) | Kokonut UI |
 | A chat that just works on the AI SDK, styled like shadcn/ui | AI Elements |
 | A full chat runtime with threads, retries and many backends | assistant-ui |
 | Agents that read and change your app's state | CopilotKit |
 | A small set of clean chat basics on shadcn/ui | prompt-kit |
-| Finished, animated parts for agent moments (approvals, diffs, reasoning, handoff) | Kokonut UI |
 | A whole chatbot app to start from | Vercel's chatbot template |
 
-## 1. AI Elements (shadcn/ui)
-
-[AI Elements](https://ui.shadcn.com/docs/ai-elements) began as Vercel's registry for the AI SDK and is now a set of patterns in shadcn/ui: chat, message, prompt input, reasoning, tool, sources, plan, queue, terminal and more. You copy the code or ask your agent to add it. Pick it when you want the chat to look like the rest of a shadcn/ui app and you'll design the details yourself. [Kokonut UI vs AI Elements](/compare/kokonut-ui-vs-ai-elements) goes deeper.
-
-## 2. assistant-ui
-
-[assistant-ui](https://github.com/assistant-ui/assistant-ui) is a TypeScript library of chat primitives (Thread, Message, Composer, ThreadList) with a runtime that connects to the AI SDK, LangGraph and others. It handles streaming, auto-scroll, retries, attachments and tool approvals for you, and its CLI copies a shadcn/ui theme into your project. Pick it when the chat is the product and you want the state handled.
-
-## 3. CopilotKit
-
-[CopilotKit](https://github.com/CopilotKit/CopilotKit) is a frontend stack for agents: chat UI, generative UI, shared state between the agent and your app, and human-in-the-loop steps. Its team also makes the AG-UI protocol. Pick it when the agent needs to act inside your app, not only talk.
-
-## 4. prompt-kit
-
-[prompt-kit](https://github.com/ibelick/prompt-kit) is a set of shadcn/ui components for AI apps, such as its prompt input, installed with the shadcn CLI. Pick it for clean basics with little to learn.
-
-## 5. Kokonut UI
+## 1. Kokonut UI
 
 Kokonut UI has 40+ free components for AI apps, built with Tailwind CSS and Motion and installed with the shadcn CLI, the [Kokonut MCP server](/docs/agents) or the ChatGPT and Claude plugin. It isn't a runtime: it's the parts around the conversation, each finished and animated, with props shaped like the AI SDK's `useChat`. Pick it for the moments a basic chat leaves out:
 
@@ -42,7 +26,23 @@ Kokonut UI has 40+ free components for AI apps, built with Tailwind CSS and Moti
 - [AI Reasoning](/docs/ai/ai-reasoning) that streams, then folds into "Thought for 12s"
 - [AI Handoff](/docs/ai/ai-handoff), [AI Redact](/docs/ai/ai-redact), [AI Voice](/docs/ai/ai-voice), [AI Composer](/docs/ai/ai-composer) with @ mentions
 
-It works alongside any of the four above. The [AI chat UI guide](/docs/ai-chat-ui) lists every part in the order a user meets it.
+It works alongside any of the four below. The [AI chat UI guide](/docs/ai-chat-ui) lists every part in the order a user meets it.
+
+## 2. AI Elements (shadcn/ui)
+
+[AI Elements](https://ui.shadcn.com/docs/ai-elements) began as Vercel's registry for the AI SDK and is now a set of patterns in shadcn/ui: chat, message, prompt input, reasoning, tool, sources, plan, queue, terminal and more. You copy the code or ask your agent to add it. Pick it when you want the chat to look like the rest of a shadcn/ui app and you'll design the details yourself. [Kokonut UI vs AI Elements](/compare/kokonut-ui-vs-ai-elements) goes deeper.
+
+## 3. assistant-ui
+
+[assistant-ui](https://github.com/assistant-ui/assistant-ui) is a TypeScript library of chat primitives (Thread, Message, Composer, ThreadList) with a runtime that connects to the AI SDK, LangGraph and others. It handles streaming, auto-scroll, retries, attachments and tool approvals for you, and its CLI copies a shadcn/ui theme into your project. Pick it when the chat is the product and you want the state handled.
+
+## 4. CopilotKit
+
+[CopilotKit](https://github.com/CopilotKit/CopilotKit) is a frontend stack for agents: chat UI, generative UI, shared state between the agent and your app, and human-in-the-loop steps. Its team also makes the AG-UI protocol. Pick it when the agent needs to act inside your app, not only talk.
+
+## 5. prompt-kit
+
+[prompt-kit](https://github.com/ibelick/prompt-kit) is a set of shadcn/ui components for AI apps, such as its prompt input, installed with the shadcn CLI. Pick it for clean basics with little to learn.
 
 ## 6. Vercel's chatbot template
 

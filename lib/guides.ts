@@ -12,6 +12,14 @@ export const GUIDES = [
     label: "Best AI chat UI libraries",
     href: "/compare/best-ai-chat-ui-libraries",
   },
+  {
+    label: "Best animated libraries",
+    href: "/compare/best-animated-react-component-libraries",
+  },
+  {
+    label: "Best shadcn registries",
+    href: "/compare/best-shadcn-registries",
+  },
   { label: "shadcn/ui alternatives", href: "/compare/shadcn-ui-alternatives" },
   {
     label: "Kokonut vs AI Elements",
@@ -22,6 +30,7 @@ export const GUIDES = [
     href: "/compare/kokonut-ui-vs-aceternity-ui",
   },
   { label: "Kokonut vs React Bits", href: "/compare/kokonut-ui-vs-react-bits" },
+  { label: "Kokonut vs Magic UI", href: "/compare/kokonut-ui-vs-magic-ui" },
   { label: "All comparisons", href: "/compare" },
   { label: "Brand facts", href: "/brand-facts" },
 ] as const;

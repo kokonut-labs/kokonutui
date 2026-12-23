@@ -14,14 +14,14 @@ import AIToolApproval from "@/components/kokonutui/ai-tool-approval";
 
 ## At a glance
 
-| | AI Elements | Kokonut UI |
+| | Kokonut UI | AI Elements |
 | --- | --- | --- |
-| What it is | Patterns built from shadcn/ui components | 130+ components, 40+ of them for AI apps |
-| Made by | shadcn/ui (formerly Vercel's AI SDK team) | Dorian Baffier |
-| How you add it | Copy the pattern's code, or ask your agent | `npx shadcn@latest add @kokonutui/<name>`, the [Kokonut MCP server](/docs/agents), or the ChatGPT and Claude plugin |
-| Look | Plain shadcn/ui, styled by your theme | Finished design with Motion animations, light and dark |
-| AI SDK | Built around `useChat` and its message parts | Props shaped like `useChat`; several parts take AI SDK states as they are |
-| Price | Free | Free, MIT. Optional [Pro](https://kokonutui.pro/?utm_source=kokonutui.com&utm_medium=compare) for more |
+| What it is | 130+ components, 40+ of them for AI apps | Patterns built from shadcn/ui components |
+| Made by | Dorian Baffier | shadcn/ui (formerly Vercel's AI SDK team) |
+| How you add it | `npx shadcn@latest add @kokonutui/<name>`, the [Kokonut MCP server](/docs/agents), or the ChatGPT and Claude plugin | Copy the pattern's code, or ask your agent |
+| Look | Finished design with Motion animations, light and dark | Plain shadcn/ui, styled by your theme |
+| AI SDK | Props shaped like `useChat`; several parts take AI SDK states as they are | Built around `useChat` and its message parts |
+| Price | Free, MIT. Optional [Pro](https://kokonutui.pro/?utm_source=kokonutui.com&utm_medium=compare) for more | Free |
 
 ## Where they overlap
 
@@ -38,9 +38,9 @@ Both have a prompt input, a model selector, reasoning, sources, inline citations
 
 ## Which to pick
 
-Pick **AI Elements** when you want the thread, messages and tool rendering to look exactly like the rest of a shadcn/ui app, and you'll design the details yourself.
-
 Pick **Kokonut UI** when you want the moments around the chat (approvals, diffs, voice, handoff, loading) finished and animated today.
+
+Pick **AI Elements** when you want the thread, messages and tool rendering to look exactly like the rest of a shadcn/ui app, and you'll design the details yourself.
 
 Use **both** for most products. They're both shadcn registries, so they install into the same `components/` folder and share your Tailwind theme. The [shadcn chat guide](/docs/shadcn-chat) shows a thread built from shadcn's messages with Kokonut parts inside them, and the [AI SDK guide](/docs/ai-sdk) wires them to `useChat`.
 

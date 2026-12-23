@@ -9,7 +9,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCategories } from "@/components/landing/home/get-categories";
 import { getParts } from "@/components/landing/home/parts";
-import { LEAF, LINE, META, MONO } from "@/components/landing/home/styles";
+import { INK, LEAF, LINE, META, MONO } from "@/components/landing/home/styles";
 import { KeptFreeBy } from "@/components/landing/products/kept-free-by";
 import TocProBanner from "@/components/landing/toc-pro-banner";
 import { CategoryIndex } from "@/components/mdx/category-index";
@@ -94,6 +94,25 @@ function ogImagePath(slug: string[] = []) {
   return ["/docs-og", ...slug, "image.png"].join("/");
 }
 
+/**
+ * Home, Docs, the category, then the page. The docs index is the "Docs" crumb
+ * itself, and a category page is its own.
+ */
+function crumbsFor({ data, slugs, url }: (typeof source)["$inferPage"]) {
+  const crumbs = [
+    { name: "Home", url: "" },
+    { name: "Docs", url: "/docs" },
+  ];
+  const category = slugs.length === 2 ? source.getPage([slugs[0]]) : undefined;
+  if (category) {
+    crumbs.push({ name: category.data.title, url: category.url });
+  }
+  if (slugs.length > 0) {
+    crumbs.push({ name: data.title, url });
+  }
+  return crumbs;
+}
+
 /** The sponsor line, closing every component page. */
 function SponsorLine({ shown }: { shown: boolean }) {
   if (!shown) {
@@ -126,31 +145,12 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
     "@graph": [
       {
         "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: siteConfig.url,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Docs",
-            item: `${siteConfig.url}/docs`,
-          },
-          // The docs index is the "Docs" crumb itself, so it stops at two.
-          ...(page.url === "/docs"
-            ? []
-            : [
-                {
-                  "@type": "ListItem",
-                  position: 3,
-                  name: page.data.title,
-                  item: pageUrl,
-                },
-              ]),
-        ],
+        itemListElement: crumbsFor(page).map((crumb, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: crumb.name,
+          item: `${siteConfig.url}${crumb.url}`,
+        })),
       },
       {
         "@type": "TechArticle",
@@ -249,6 +249,9 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
       <DocsTitle className="font-semibold text-4xl tracking-[-0.03em]">
         {page.data.title}
       </DocsTitle>
+      {part?.term ? (
+        <p className={cn("-mt-2 font-medium text-lg", INK)}>{part.term}</p>
+      ) : null}
       <DocsDescription className="max-w-[62ch] text-black/60 text-lg leading-relaxed dark:text-white/60">
         {page.data.description}
       </DocsDescription>
@@ -323,7 +326,7 @@ export async function generateMetadata(props: {
   const isCategory = getCategories().some(
     (c) => `/docs/${c.slug}` === page.url
   );
-  let title = page.data.title;
+  let title = page.data.seoTitle ?? page.data.title;
   if (isComponent) {
     title = `${searchName(page.data.title, page.data.aka)} - React Component`;
   } else if (isCategory) {

@@ -43,7 +43,7 @@ export function CategoryIndex({ category }: { category: string }) {
               {part.code}
             </span>
             <span className="flex min-w-0 flex-col gap-1">
-              <span className="flex items-baseline gap-3">
+              <span className="flex flex-wrap items-baseline gap-x-3">
                 <span
                   className={cn(
                     "font-medium text-[15px] tracking-[-0.01em] underline-offset-4 group-hover:underline",
@@ -52,6 +52,9 @@ export function CategoryIndex({ category }: { category: string }) {
                 >
                   {part.title}
                 </span>
+                {part.term ? (
+                  <span className={cn("text-[14px]", SOFT)}>{part.term}</span>
+                ) : null}
                 {part.isNew || part.updated ? (
                   <span className={cn(MONO, "text-[11px]", LEAF)}>
                     {part.isNew ? "New" : "Updated"}
