@@ -977,7 +977,7 @@ function ActionSearchBar({
             aria-controls={open ? listboxId : undefined}
             aria-expanded={open}
             autoComplete="off"
-            className="h-full min-w-0 flex-1 bg-transparent text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+            className="h-full min-w-0 flex-1 bg-transparent text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:text-base"
             id={inputId}
             onChange={handleChange}
             onKeyDown={handleKeyDown}
@@ -1062,14 +1062,14 @@ function ActionSearchBar({
                           >
                             <span
                               aria-hidden="true"
-                              className="flex size-4 shrink-0 items-center justify-center text-zinc-400 group-aria-selected/row:text-zinc-700 dark:text-zinc-500 dark:group-aria-selected/row:text-zinc-200"
+                              className="flex size-4 shrink-0 items-center justify-center text-zinc-500 group-aria-selected/row:text-zinc-700 dark:text-zinc-400 dark:group-aria-selected/row:text-zinc-200"
                             >
                               {row.item.icon}
                             </span>
                             <span className="min-w-0 flex-1 truncate">
                               {row.path.map((p) => (
                                 <span
-                                  className="text-zinc-400 dark:text-zinc-500"
+                                  className="text-zinc-500 dark:text-zinc-400"
                                   key={p.id}
                                 >
                                   {p.label}

@@ -694,7 +694,7 @@ function NotificationContent({
             >
               {item.title}
             </p>
-            <span className="shrink-0 text-xs text-zinc-400 tabular-nums">
+            <span className="shrink-0 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
               {item.time}
             </span>
           </div>

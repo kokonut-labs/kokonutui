@@ -681,7 +681,7 @@ function DefaultContent() {
       <h2 className="font-semibold text-4xl tracking-tight sm:text-5xl">
         Behind the curtain
       </h2>
-      <p className="max-w-sm text-base text-zinc-500 dark:text-zinc-400">
+      <p className="max-w-sm text-base text-zinc-600 dark:text-zinc-400">
         A pleated curtain in a light breeze. Sweep the cursor through it, or
         grab a fold and pull.
       </p>

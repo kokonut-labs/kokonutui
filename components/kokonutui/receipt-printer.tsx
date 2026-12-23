@@ -149,8 +149,8 @@ function Receipt({
       <p className="text-center font-semibold text-xs tracking-[0.2em]">
         {merchant.toUpperCase()}
       </p>
-      <p className="text-center text-zinc-500">{date}</p>
-      <p className="text-center text-zinc-500">Order {order}</p>
+      <p className="text-center text-zinc-600">{date}</p>
+      <p className="text-center text-zinc-600">Order {order}</p>
       <p
         aria-hidden="true"
         className="my-[7px] overflow-hidden whitespace-nowrap text-zinc-400"
@@ -173,11 +173,11 @@ function Receipt({
       >
         {"- ".repeat(40)}
       </p>
-      <p className="flex justify-between text-zinc-500">
+      <p className="flex justify-between text-zinc-600">
         <span>Subtotal</span>
         <span className="tabular-nums">{bare.format(subtotal)}</span>
       </p>
-      <p className="flex justify-between text-zinc-500">
+      <p className="flex justify-between text-zinc-600">
         <span>Tax {Math.round(tax * 100)}%</span>
         <span className="tabular-nums">{bare.format(taxAmount)}</span>
       </p>
@@ -196,7 +196,7 @@ function Receipt({
           />
         ))}
       </div>
-      <p className="mt-3 text-center text-zinc-500">Thank you, come again</p>
+      <p className="mt-3 text-center text-zinc-600">Thank you, come again</p>
     </div>
   );
 }

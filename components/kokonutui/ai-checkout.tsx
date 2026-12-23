@@ -240,7 +240,7 @@ export default function AICheckout({
                 key="order"
                 transition={{ duration: 0.2 }}
               >
-                <div className="flex h-8 items-center justify-between px-3 text-[12px] text-zinc-500 dark:text-zinc-400">
+                <div className="flex h-8 items-center justify-between px-3 text-[12px] text-zinc-600 dark:text-zinc-400">
                   <span className="font-medium text-zinc-700 dark:text-zinc-300">
                     {checkout.merchant}
                   </span>
@@ -300,7 +300,7 @@ export default function AICheckout({
                     <span className="whitespace-nowrap tabular-nums tracking-wide">
                       •••• {checkout.cardLast4}
                     </span>
-                    <span className="hidden truncate text-zinc-400 sm:inline dark:text-zinc-500">
+                    <span className="hidden truncate text-zinc-600 sm:inline dark:text-zinc-400">
                       · {checkout.delivery}
                     </span>
                   </span>
@@ -645,7 +645,7 @@ function Receipt({
 }) {
   return (
     <div className="flex items-center gap-3 rounded-[18px] bg-white px-3.5 py-3 ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:ring-white/[0.08]">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-400">
         <Check aria-hidden="true" className="size-4" strokeWidth={2.5} />
       </span>
       <div className="min-w-0 flex-1">

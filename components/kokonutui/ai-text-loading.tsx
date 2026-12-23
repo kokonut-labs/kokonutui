@@ -154,7 +154,7 @@ export default function AITextLoading({
       {showElapsed && (
         <span
           aria-hidden="true"
-          className="font-medium text-base text-neutral-400 tabular-nums dark:text-neutral-500"
+          className="font-medium text-base text-neutral-500 tabular-nums dark:text-neutral-400"
         >
           {seconds}s
         </span>

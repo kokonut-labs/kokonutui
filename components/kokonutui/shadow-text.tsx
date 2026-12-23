@@ -304,7 +304,7 @@ export default function ShadowTextDemo() {
       >
         Get Lumen
       </a>
-      <p className="absolute bottom-4 left-5 font-mono text-[11px] text-zinc-500 tabular-nums">
+      <p className="absolute bottom-4 left-5 font-mono text-[11px] text-zinc-600 tabular-nums dark:text-zinc-400">
         {time ? `Shadows set for ${time}` : null}
       </p>
     </div>

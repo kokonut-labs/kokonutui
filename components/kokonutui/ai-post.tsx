@@ -190,7 +190,7 @@ function shownText(
 function Header({ label, targets }: { label: string; targets: PostTarget[] }) {
   const summary = summarize(targets);
   return (
-    <div className="flex h-8 items-center justify-between gap-3 px-3 text-[12px] text-zinc-500 dark:text-zinc-400">
+    <div className="flex h-8 items-center justify-between gap-3 px-3 text-[12px] text-zinc-600 dark:text-zinc-400">
       <span
         className="truncate font-medium text-zinc-700 dark:text-zinc-300"
         title={label}
@@ -244,7 +244,7 @@ function Actions({
           ) : null}
           {onPostNow ? (
             <button
-              className="h-8 rounded-full bg-blue-600 px-3.5 font-medium text-[12.5px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(29_78_216/0.35)] outline-hidden transition-colors duration-150 hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 active:bg-blue-800 dark:bg-blue-500 dark:active:bg-blue-700 dark:focus-visible:ring-offset-zinc-900 dark:hover:bg-blue-600"
+              className="h-8 rounded-full bg-blue-600 px-3.5 font-medium text-[12.5px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(29_78_216/0.35)] outline-hidden transition-colors duration-150 hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 active:bg-blue-800 dark:bg-blue-600 dark:active:bg-blue-800 dark:focus-visible:ring-offset-zinc-900 dark:hover:bg-blue-700"
               onClick={onPostNow}
               type="button"
             >
@@ -445,7 +445,7 @@ function Status({ target }: { target: PostTarget }): ReactNode {
         <>
           <Check
             aria-hidden="true"
-            className="size-3.5 text-emerald-600 dark:text-emerald-400"
+            className="size-3.5 text-emerald-700 dark:text-emerald-400"
             strokeWidth={2.5}
           />
           <span className="text-zinc-500 tabular-nums dark:text-zinc-400">

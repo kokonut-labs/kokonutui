@@ -269,8 +269,8 @@ function priceTone(edge: boolean, cheap: boolean, booked: boolean) {
     return "text-white/70 dark:text-zinc-900/60";
   }
   return cheap
-    ? "text-emerald-600 dark:text-emerald-400"
-    : "text-zinc-400 dark:text-zinc-500";
+    ? "text-emerald-700 dark:text-emerald-400"
+    : "text-zinc-500 dark:text-zinc-400";
 }
 
 function DayCell({
@@ -666,7 +666,7 @@ function StatusLine({
         <motion.p
           animate={{ opacity: 1, y: 0 }}
           className={cn(
-            note && "text-orange-600 dark:text-orange-400",
+            note && "text-orange-700 dark:text-orange-400",
             !note && reserved && "text-emerald-700 dark:text-emerald-400",
             !(note || reserved) && "text-zinc-500 dark:text-zinc-400"
           )}
@@ -971,7 +971,7 @@ export default function StayPicker({
                   </div>
                 </div>
 
-                <div className="mt-3 grid grid-cols-7 text-center text-[11px] text-zinc-400 dark:text-zinc-500">
+                <div className="mt-3 grid grid-cols-7 text-center text-[11px] text-zinc-500 dark:text-zinc-400">
                   {WEEKDAYS.map((d) => (
                     <span key={d}>{d}</span>
                   ))}

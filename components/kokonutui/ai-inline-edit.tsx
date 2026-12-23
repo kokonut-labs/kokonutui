@@ -853,7 +853,7 @@ export default function AIInlineEdit({
           >
             {title}
           </h2>
-          <span className="text-[12px] text-zinc-400 dark:text-zinc-500">
+          <span className="text-[12px] text-zinc-500 dark:text-zinc-400">
             Draft
           </span>
         </header>
@@ -922,7 +922,7 @@ export default function AIInlineEdit({
                       <Dots />
                       <p className="min-w-0 flex-1 truncate text-[13px] text-zinc-600 dark:text-zinc-300">
                         Rewriting
-                        <span className="text-zinc-400 dark:text-zinc-500">
+                        <span className="text-zinc-500 dark:text-zinc-400">
                           {" "}
                           · {label}
                         </span>
@@ -1193,7 +1193,7 @@ function DiffRun({
               "transition-[color,text-decoration-color] duration-150",
               discarding
                 ? "text-inherit no-underline decoration-transparent"
-                : "text-zinc-400 decoration-red-500/60 dark:text-zinc-500 dark:decoration-red-400/60"
+                : "text-zinc-500 decoration-red-500/60 dark:text-zinc-400 dark:decoration-red-400/60"
             )}
           >
             {join(done)}

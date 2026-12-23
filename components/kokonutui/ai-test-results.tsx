@@ -472,7 +472,7 @@ function SuiteIcon({ status }: { status: TestStatus }) {
       <motion.svg
         animate={{ rotate: 360 }}
         aria-hidden="true"
-        className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+        className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400"
         fill="none"
         transition={{
           duration: 0.7,
@@ -573,7 +573,7 @@ function Suite({ suite }: { suite: TestSuite }) {
         >
           {suite.name}
         </span>
-        <span className="ml-auto shrink-0 text-[11.5px] text-zinc-400 tabular-nums dark:text-zinc-500">
+        <span className="ml-auto shrink-0 text-[11.5px] text-zinc-500 tabular-nums dark:text-zinc-400">
           {failures.length > 0 ? (
             <span className="text-rose-600 dark:text-rose-400">
               {failures.length} of {suite.tests.length} failed
@@ -612,7 +612,7 @@ function Test({ test }: { test: TestCase }) {
     pass: "text-emerald-500 dark:text-emerald-400",
     fail: "text-rose-500",
     skip: "text-zinc-300 dark:text-zinc-600",
-    running: "text-zinc-400",
+    running: "text-zinc-500 dark:text-zinc-400",
     pending: "text-zinc-300 dark:text-zinc-600",
   }[test.status];
   const Icon = {

@@ -487,7 +487,7 @@ function MentionMenu({
       initial={{ opacity: 0 }}
       transition={{ duration: 0.12, ease: EASE_OUT }}
     >
-      <p className="px-2.5 pt-1.5 pb-1 text-[11px] text-black/40 dark:text-white/40">
+      <p className="px-2.5 pt-1.5 pb-1 text-[11px] text-black/60 dark:text-white/60">
         Add context
       </p>
       <div aria-label="Context" id={id} role="listbox">
@@ -517,7 +517,7 @@ function MentionMenu({
                   "size-4 shrink-0",
                   active
                     ? "text-violet-600 dark:text-violet-400"
-                    : "text-black/40 dark:text-white/45"
+                    : "text-black/60 dark:text-white/60"
                 )}
               />
               <span className="shrink-0 text-black/80 text-sm dark:text-white/85">
@@ -525,13 +525,13 @@ function MentionMenu({
               </span>
               {source.detail && (
                 <span
-                  className="min-w-0 flex-1 truncate text-black/40 text-xs dark:text-white/40"
+                  className="min-w-0 flex-1 truncate text-black/60 text-xs dark:text-white/60"
                   title={source.detail}
                 >
                   {source.detail}
                 </span>
               )}
-              <span className="ml-auto flex shrink-0 items-center gap-1 text-[11px] text-black/40 tabular-nums dark:text-white/40">
+              <span className="ml-auto flex shrink-0 items-center gap-1 text-[11px] text-black/60 tabular-nums dark:text-white/60">
                 {added ? (
                   <>
                     <Check aria-hidden="true" className="size-3" />
@@ -545,7 +545,7 @@ function MentionMenu({
           );
         })}
       </div>
-      <div className="mt-1 hidden items-center gap-3 border-black/5 border-t px-2.5 pt-1.5 pb-1 text-[11px] text-black/40 sm:flex dark:border-white/5 dark:text-white/40">
+      <div className="mt-1 hidden items-center gap-3 border-black/5 border-t px-2.5 pt-1.5 pb-1 text-[11px] text-black/60 sm:flex dark:border-white/5 dark:text-white/60">
         <span className="flex items-center gap-1">
           <Kbd>↑</Kbd>
           <Kbd>↓</Kbd>
@@ -694,7 +694,7 @@ function ContextChip({
       {onRemove && (
         <button
           aria-label={`Remove ${item.label}`}
-          className="relative mr-0.5 flex size-6 items-center justify-center rounded-md text-black/35 outline-hidden transition-colors duration-150 hover:bg-black/5 hover:text-black focus-visible:ring-2 focus-visible:ring-violet-500/50 dark:text-white/35 dark:hover:bg-white/10 dark:hover:text-white"
+          className="relative mr-0.5 flex size-6 items-center justify-center rounded-md text-black/55 outline-hidden transition-colors duration-150 hover:bg-black/5 hover:text-black focus-visible:ring-2 focus-visible:ring-violet-500/50 dark:text-white/55 dark:hover:bg-white/10 dark:hover:text-white"
           onClick={onRemove}
           type="button"
         >
@@ -922,7 +922,7 @@ function ModelMenu({
               onValueChange={(name: string) => onSelect(name)}
               value={selected}
             >
-              <Menu.GroupLabel className="px-2 pt-1.5 pb-1 text-[11px] text-black/40 dark:text-white/40">
+              <Menu.GroupLabel className="px-2 pt-1.5 pb-1 text-[11px] text-black/60 dark:text-white/60">
                 Model
               </Menu.GroupLabel>
               {models.map((model) => (
@@ -941,7 +941,7 @@ function ModelMenu({
                     </span>
                     {model.description && (
                       <span
-                        className="block truncate text-[11px] text-black/45 dark:text-white/45"
+                        className="block truncate text-[11px] text-black/60 dark:text-white/60"
                         title={model.description}
                       >
                         {model.description}
@@ -1070,7 +1070,7 @@ function ContextBar({
           {barMode === "hint" && (
             <motion.p
               animate={{ opacity: 1, filter: "blur(0px)" }}
-              className="flex h-full items-center gap-1.5 pl-2 text-black/45 text-xs dark:text-white/45"
+              className="flex h-full items-center gap-1.5 pl-2 text-black/60 text-xs dark:text-white/60"
               exit={{ opacity: 0, filter: "blur(2px)" }}
               initial={{ opacity: 0, filter: "blur(2px)" }}
               key="hint"
@@ -1125,7 +1125,7 @@ function ContextBar({
       </div>
       <div
         aria-live="polite"
-        className="relative shrink-0 text-[11px] text-black/45 tabular-nums dark:text-white/45"
+        className="relative shrink-0 text-[11px] text-black/60 tabular-nums dark:text-white/60"
       >
         <AnimatePresence initial={false} mode="popLayout">
           <motion.span

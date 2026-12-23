@@ -153,9 +153,9 @@ function GaugeText({
         <p className="font-medium text-sm">{label}</p>
         <p className="mt-3 font-semibold text-6xl tabular-nums tracking-tight">
           <span ref={percentRef}>{Math.round(value)}</span>
-          <span className="ml-0.5 font-medium text-3xl opacity-60">%</span>
+          <span className="ml-0.5 font-medium text-3xl opacity-75">%</span>
         </p>
-        <p className="mt-1 text-sm tabular-nums opacity-60">
+        <p className="mt-1 text-sm tabular-nums opacity-75">
           <span ref={usedRef}>{used}</span> of {total} {unit} used
         </p>
       </div>

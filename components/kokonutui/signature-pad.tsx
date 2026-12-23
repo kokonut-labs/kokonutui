@@ -479,12 +479,12 @@ export default function SignaturePad({
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-6 bottom-12 flex items-end gap-2 border-zinc-300 border-b pb-1.5 dark:border-zinc-700"
         >
-          <span className="text-lg text-zinc-400 leading-none dark:text-zinc-600">
+          <span className="text-lg text-zinc-500 leading-none dark:text-zinc-400">
             ×
           </span>
           <span
             className={cn(
-              "text-sm text-zinc-400 transition-[opacity,filter] duration-200 ease-out dark:text-zinc-600",
+              "text-sm text-zinc-500 transition-[opacity,filter] duration-200 ease-out dark:text-zinc-400",
               empty ? "opacity-100 blur-0" : "opacity-0 blur-[2px]"
             )}
           >
@@ -505,7 +505,10 @@ export default function SignaturePad({
         />
       </div>
       <div className="flex items-center justify-between gap-3 border-zinc-200 border-t px-4 py-2.5 dark:border-zinc-800">
-        <p aria-live="polite" className="truncate text-sm text-zinc-500">
+        <p
+          aria-live="polite"
+          className="truncate text-sm text-zinc-500 dark:text-zinc-400"
+        >
           {count ? "Signed" : "Draw your signature"}
         </p>
         <div className="flex shrink-0 gap-1">

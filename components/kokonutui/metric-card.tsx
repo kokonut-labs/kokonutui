@@ -413,7 +413,7 @@ function Breakdown({
                 <span className="font-medium tabular-nums">
                   {format(parts[i] ?? 0)}
                 </span>
-                <span className="w-10 text-right text-zinc-400 tabular-nums dark:text-zinc-500">
+                <span className="w-10 text-right text-zinc-500 tabular-nums dark:text-zinc-400">
                   {share.toFixed(0)}%
                 </span>
               </button>
@@ -675,7 +675,7 @@ export default function MetricCard({
                 "relative w-10 rounded-full py-1 font-medium tabular-nums outline-none transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-zinc-400",
                 days === period
                   ? "text-zinc-900 dark:text-zinc-50"
-                  : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                  : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
               )}
               key={days}
               onClick={() => choosePeriod(days)}
@@ -696,7 +696,7 @@ export default function MetricCard({
           className={cn(
             "shrink-0 font-medium",
             up
-              ? "text-emerald-600 dark:text-emerald-400"
+              ? "text-emerald-700 dark:text-emerald-400"
               : "text-rose-600 dark:text-rose-400"
           )}
         >
@@ -708,7 +708,7 @@ export default function MetricCard({
         >
           {caption}
           {event && (
-            <span className="text-orange-600 dark:text-orange-400">
+            <span className="text-orange-700 dark:text-orange-400">
               {" "}
               · {event.label}
             </span>
@@ -868,7 +868,7 @@ export default function MetricCard({
         />
       </div>
 
-      <div className="mt-2 flex justify-between text-xs text-zinc-400 tabular-nums dark:text-zinc-500">
+      <div className="mt-2 flex justify-between text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
         <span>{firstDay ? formatShort(firstDay.date) : ""}</span>
         <span className="flex items-center gap-1.5">
           <span className="h-px w-3 border-zinc-300 border-t border-dashed dark:border-zinc-700" />

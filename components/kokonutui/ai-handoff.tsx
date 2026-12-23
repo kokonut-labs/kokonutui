@@ -248,7 +248,7 @@ export default function AIHandoff({
                 key="card"
                 transition={{ duration: 0.2 }}
               >
-                <div className="flex h-8 items-center gap-2 px-3 text-[12px] text-zinc-500 dark:text-zinc-400">
+                <div className="flex h-8 items-center gap-2 px-3 text-[12px] text-zinc-600 dark:text-zinc-400">
                   <Headset aria-hidden="true" className="size-3.5" />
                   <span className="min-w-0 truncate">
                     Handing over to{" "}
@@ -273,7 +273,7 @@ export default function AIHandoff({
                 </div>
 
                 <div className="rounded-[18px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:ring-white/[0.08]">
-                  <p className="px-3.5 pt-3 font-medium text-[11.5px] text-zinc-400 dark:text-zinc-500">
+                  <p className="px-3.5 pt-3 font-medium text-[11.5px] text-zinc-500 dark:text-zinc-400">
                     They’ll see this, so you won’t repeat yourself
                   </p>
                   <ul className="space-y-1.5 px-3.5 pt-2 pb-3 text-[13px]">
@@ -317,7 +317,7 @@ export default function AIHandoff({
                         </motion.span>
                       ))}
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-[12px] text-zinc-500 dark:text-zinc-400">
+                    <span className="min-w-0 flex-1 truncate text-[12px] text-zinc-600 dark:text-zinc-400">
                       {picking ? `${agent.name} picked it up` : waitHint}
                     </span>
                   </div>
@@ -342,7 +342,7 @@ export default function AIHandoff({
             ) : (
               <motion.div
                 animate={{ opacity: 1, filter: "blur(0px)" }}
-                className="flex h-9 items-center gap-2 px-3 text-[12.5px] text-zinc-500 dark:text-zinc-400"
+                className="flex h-9 items-center gap-2 px-3 text-[12.5px] text-zinc-600 dark:text-zinc-400"
                 initial={{ opacity: 0, filter: "blur(3px)" }}
                 key="folded"
                 transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.1 }}
@@ -478,7 +478,7 @@ function DrawnCheck({ delay }: { delay: number }) {
     <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-500/15">
       <svg
         aria-hidden="true"
-        className="size-2.5 text-emerald-600 dark:text-emerald-400"
+        className="size-2.5 text-emerald-700 dark:text-emerald-400"
         fill="none"
         viewBox="0 0 16 16"
       >

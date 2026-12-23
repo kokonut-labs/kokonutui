@@ -1061,7 +1061,7 @@ export default function AvatarPicker({
               <span className="max-w-[180px] truncate font-medium">
                 {displayName.trim() || "Anonymous"}
               </span>
-              <span className="font-mono text-zinc-400 tabular-nums dark:text-zinc-500">
+              <span className="font-mono text-zinc-500 tabular-nums dark:text-zinc-400">
                 No. {pad3(shownVariant)}
               </span>
             </div>
@@ -1147,7 +1147,7 @@ export default function AvatarPicker({
           </label>
           <input
             autoComplete="name"
-            className="h-10 w-full rounded-lg border border-zinc-200 bg-transparent px-3 text-sm outline-none transition-colors duration-150 ease-out placeholder:text-zinc-400 focus-visible:border-zinc-400 focus-visible:ring-2 focus-visible:ring-zinc-900/10 dark:border-zinc-800 dark:focus-visible:border-zinc-600 dark:focus-visible:ring-zinc-100/10"
+            className="h-10 w-full rounded-lg border border-zinc-200 bg-transparent px-3 text-sm outline-none transition-colors duration-150 ease-out placeholder:text-zinc-400 focus-visible:border-zinc-400 focus-visible:ring-2 focus-visible:ring-zinc-900/10 dark:border-zinc-800 dark:focus-visible:border-zinc-600 dark:focus-visible:ring-zinc-100/10 [@media(pointer:coarse)]:text-base"
             id={`${uid}-display-name`}
             maxLength={32}
             onChange={(e) => setName(e.target.value)}

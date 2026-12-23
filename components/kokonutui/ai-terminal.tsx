@@ -259,11 +259,11 @@ function CommandRow({
   return (
     <div className="flex h-11 items-center gap-2.5 px-3.5">
       <StatusIcon failed={failed} state={state} />
-      <span className="shrink-0 rounded-md bg-zinc-100 px-1.5 font-mono text-[11px] text-zinc-500 leading-5 dark:bg-white/[0.06] dark:text-zinc-400">
+      <span className="shrink-0 rounded-md bg-zinc-100 px-1.5 font-mono text-[11px] text-zinc-600 leading-5 dark:bg-white/[0.06] dark:text-zinc-400">
         {cwd}
       </span>
       <code className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-zinc-900 dark:text-zinc-100">
-        <span className="text-emerald-600 dark:text-emerald-400">❯ </span>
+        <span className="text-emerald-700 dark:text-emerald-400">❯ </span>
         {command}
         {typing ? (
           <span className="ml-px inline-block h-[14px] w-[7px] translate-y-[2px] bg-emerald-500 dark:bg-emerald-400" />
@@ -492,7 +492,7 @@ function Footer({
           "font-mono tabular-nums",
           failed
             ? "text-rose-600 dark:text-rose-400"
-            : "text-emerald-600 dark:text-emerald-400"
+            : "text-emerald-700 dark:text-emerald-400"
         )}
       >
         exit {exitCode}
@@ -508,7 +508,7 @@ function Footer({
       <span className="flex min-w-0 items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
         {status}
         {elapsed === null ? null : (
-          <span className="font-mono text-[11px] text-zinc-400 tabular-nums dark:text-zinc-500">
+          <span className="font-mono text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
             · {elapsed.toFixed(1)}s
           </span>
         )}
@@ -551,7 +551,7 @@ function Footer({
             <Check
               aria-hidden="true"
               className={cn(
-                "absolute inset-0 size-3.5 text-emerald-600 transition-[opacity,filter] duration-200 dark:text-emerald-400",
+                "absolute inset-0 size-3.5 text-emerald-700 transition-[opacity,filter] duration-200 dark:text-emerald-400",
                 !copied && "opacity-0 blur-[2px]"
               )}
               strokeWidth={2.5}
@@ -605,7 +605,7 @@ function StatusIcon({
                 state === "input-streaming" ? { rotate: 0 } : { rotate: 360 }
               }
               aria-hidden="true"
-              className="size-3.5 text-emerald-600 dark:text-emerald-400"
+              className="size-3.5 text-emerald-700 dark:text-emerald-400"
               fill="none"
               transition={{
                 duration: 0.7,

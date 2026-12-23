@@ -136,7 +136,7 @@ const Paragraph = memo(function Paragraph({
             "transition-colors duration-150 ease-out",
             word.index <= active
               ? "text-zinc-900 dark:text-zinc-100"
-              : "text-zinc-400 dark:text-zinc-500"
+              : "text-zinc-500 dark:text-zinc-400"
           )}
           data-index={word.index}
           key={word.index}
@@ -414,7 +414,7 @@ export default function SyncedTranscript({
                   </span>
                   <button
                     aria-label={`Play from ${formatTime(segment.start)}`}
-                    className="rounded text-zinc-400 tabular-nums outline-none transition-colors duration-150 ease-out hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-500 dark:hover:text-zinc-100"
+                    className="rounded text-zinc-500 tabular-nums outline-none transition-colors duration-150 ease-out hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:hover:text-zinc-100"
                     onClick={() => {
                       seek(segment.start);
                       setFollowing(true);

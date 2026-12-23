@@ -330,7 +330,7 @@ const FileThumb = ({ item }: { item: QueueItem }) => {
 const DoneCheck = ({ reduceMotion }: { reduceMotion: boolean | null }) => (
   <svg
     aria-hidden="true"
-    className="size-4 text-emerald-600 dark:text-emerald-400"
+    className="size-4 text-emerald-700 dark:text-emerald-400"
     fill="none"
     viewBox="0 0 16 16"
   >
@@ -364,7 +364,7 @@ const statusLine = (item: QueueItem): string => {
 };
 
 const iconButton =
-  "flex size-7 shrink-0 items-center justify-center rounded-md text-zinc-400 outline-none transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-900/20 active:bg-zinc-200 dark:text-zinc-500 dark:active:bg-zinc-700 dark:focus-visible:ring-white/25 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
+  "flex size-7 shrink-0 items-center justify-center rounded-md text-zinc-500 outline-none transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-900/20 active:bg-zinc-200 dark:text-zinc-400 dark:active:bg-zinc-700 dark:focus-visible:ring-white/25 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
 
 const QueueRow = ({
   item,

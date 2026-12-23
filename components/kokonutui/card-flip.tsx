@@ -597,7 +597,7 @@ function TicketFront() {
       </div>
 
       <div className="mt-6">
-        <p className="font-medium text-orange-600 text-xs tabular-nums dark:text-orange-400">
+        <p className="font-medium text-orange-700 text-xs tabular-nums dark:text-orange-400">
           {TICKET.edition}
         </p>
         <h2 className="mt-1 font-semibold text-[26px] leading-[1.05] tracking-tight">

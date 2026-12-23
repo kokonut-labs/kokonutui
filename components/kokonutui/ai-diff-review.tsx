@@ -276,7 +276,7 @@ function Hunk({ hunk }: { hunk: DiffHunk }) {
             key={index}
             transition={{ duration: 0.2, ease: EASE_OUT }}
           >
-            <span className="w-9 shrink-0 select-none pr-2 text-right text-zinc-400 tabular-nums dark:text-zinc-600">
+            <span className="w-9 shrink-0 select-none pr-2 text-right text-zinc-500 tabular-nums dark:text-zinc-400">
               {lineNumber}
             </span>
             <span className="w-4 shrink-0 select-none text-center opacity-60">
@@ -413,7 +413,7 @@ function FileRow({
                 "text-zinc-400 line-through decoration-zinc-300 dark:text-zinc-500 dark:decoration-zinc-600"
             )}
           >
-            <span className="text-zinc-400 dark:text-zinc-500">{dir}</span>
+            <span className="text-zinc-500 dark:text-zinc-400">{dir}</span>
             <span
               className={cn(
                 decision !== "rejected" && "text-zinc-900 dark:text-zinc-100"
@@ -444,10 +444,10 @@ function FileRow({
               key="counts"
             >
               <span className="font-mono text-[11px] tabular-nums">
-                <span className="text-emerald-600 dark:text-emerald-400">
+                <span className="text-emerald-700 dark:text-emerald-400">
                   +{added}
                 </span>{" "}
-                <span className="text-red-600 dark:text-red-400">
+                <span className="text-red-700 dark:text-red-400">
                   −{removed}
                 </span>
               </span>
@@ -462,7 +462,7 @@ function FileRow({
               >
                 <button
                   aria-label={`Reject ${file.path}`}
-                  className="flex size-7 items-center justify-center rounded-full text-zinc-400 outline-hidden transition-colors duration-150 hover:bg-red-50 hover:text-red-600 focus-visible:ring-2 focus-visible:ring-zinc-400/50 active:bg-red-100 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                  className="flex size-7 items-center justify-center rounded-full text-zinc-500 outline-hidden transition-colors duration-150 hover:bg-red-50 hover:text-red-600 focus-visible:ring-2 focus-visible:ring-zinc-400/50 active:bg-red-100 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
                   onClick={() => decideFrom("rejected")}
                   type="button"
                 >
@@ -470,7 +470,7 @@ function FileRow({
                 </button>
                 <button
                   aria-label={`Accept ${file.path}`}
-                  className="flex size-7 items-center justify-center rounded-full text-zinc-400 outline-hidden transition-colors duration-150 hover:bg-emerald-50 hover:text-emerald-600 focus-visible:ring-2 focus-visible:ring-zinc-400/50 active:bg-emerald-100 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
+                  className="flex size-7 items-center justify-center rounded-full text-zinc-500 outline-hidden transition-colors duration-150 hover:bg-emerald-50 hover:text-emerald-600 focus-visible:ring-2 focus-visible:ring-zinc-400/50 active:bg-emerald-100 dark:text-zinc-400 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
                   onClick={() => decideFrom("accepted")}
                   ref={takeFocus("accept")}
                   type="button"
@@ -491,15 +491,15 @@ function FileRow({
                 className={cn(
                   "text-xs",
                   decision === "accepted"
-                    ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-zinc-400 dark:text-zinc-500"
+                    ? "text-emerald-700 dark:text-emerald-400"
+                    : "text-zinc-500 dark:text-zinc-400"
                 )}
               >
                 {decision === "accepted" ? "Accepted" : "Reverted"}
               </span>
               <button
                 aria-label={`Undo for ${file.path}`}
-                className="flex size-7 items-center justify-center rounded-full text-zinc-400 outline-hidden transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:hover:bg-white/10 dark:hover:text-zinc-200"
+                className="flex size-7 items-center justify-center rounded-full text-zinc-500 outline-hidden transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-200"
                 data-undo=""
                 onClick={() => decideFrom("pending")}
                 ref={takeFocus("undo")}
@@ -630,10 +630,10 @@ export default function AIDiffReview({
               layout="position"
               transition={SWAP_IN}
             >
-              <span className="text-emerald-600 dark:text-emerald-400">
+              <span className="text-emerald-700 dark:text-emerald-400">
                 +{totals.added}
               </span>{" "}
-              <span className="text-red-600 dark:text-red-400">
+              <span className="text-red-700 dark:text-red-400">
                 −{totals.removed}
               </span>
             </motion.span>
@@ -722,7 +722,7 @@ export default function AIDiffReview({
               {files.length === 0 && (
                 <motion.li
                   animate={{ height: 44, opacity: 1 }}
-                  className="flex items-center overflow-hidden px-3 text-sm text-zinc-400"
+                  className="flex items-center overflow-hidden px-3 text-sm text-zinc-500 dark:text-zinc-400"
                   exit={{ height: 0, opacity: 0 }}
                   initial={{ height: 0, opacity: 0 }}
                   key="waiting"

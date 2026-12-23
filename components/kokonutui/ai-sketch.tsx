@@ -103,7 +103,7 @@ const UNSAFE_ID = /[^\w-]/g;
 
 const KINDS: Record<ShapeKind, { color: string; name: string }> = {
   box: { color: "text-sky-600 dark:text-sky-400", name: "box" },
-  circle: { color: "text-emerald-600 dark:text-emerald-400", name: "circle" },
+  circle: { color: "text-emerald-700 dark:text-emerald-400", name: "circle" },
   diamond: { color: "text-orange-600 dark:text-orange-400", name: "diamond" },
   triangle: { color: "text-violet-600 dark:text-violet-400", name: "triangle" },
 };
@@ -1198,7 +1198,7 @@ function ShapeLabel({
       <input
         aria-label="Shape name"
         autoComplete="off"
-        className="absolute bg-transparent px-1 text-center font-medium text-[16px] text-zinc-900 outline-hidden sm:text-[13px] dark:text-zinc-100"
+        className="absolute bg-transparent px-1 text-center font-medium text-[13px] text-zinc-900 outline-hidden dark:text-zinc-100 [@media(pointer:coarse)]:text-base"
         defaultValue={shape.label}
         maxLength={24}
         onBlur={(e) => onName(e.target.value.trim())}

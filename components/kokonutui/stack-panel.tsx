@@ -179,7 +179,7 @@ function Page({
             ))}
           </ul>
           {section.footer && (
-            <p className="mt-1.5 px-3 text-xs text-zinc-400 leading-5 dark:text-zinc-500">
+            <p className="mt-1.5 px-3 text-xs text-zinc-500 leading-5 dark:text-zinc-400">
               {section.footer}
             </p>
           )}

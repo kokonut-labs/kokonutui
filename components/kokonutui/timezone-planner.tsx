@@ -127,10 +127,10 @@ const STATUS_LABEL: Record<Status, string> = {
 };
 
 const STATUS_TEXT: Record<Status, string> = {
-  working: "text-emerald-600 dark:text-emerald-400",
+  working: "text-emerald-700 dark:text-emerald-400",
   early: "text-zinc-500 dark:text-zinc-400",
   late: "text-zinc-500 dark:text-zinc-400",
-  asleep: "text-zinc-400 dark:text-zinc-500",
+  asleep: "text-zinc-500 dark:text-zinc-400",
 };
 
 interface Day {
@@ -944,7 +944,7 @@ export default function TimezonePlanner({
           className={cn(
             "ml-auto transition-colors duration-150",
             everyone
-              ? "text-emerald-600 dark:text-emerald-400"
+              ? "text-emerald-700 dark:text-emerald-400"
               : "text-zinc-500 dark:text-zinc-400"
           )}
         >
@@ -1146,7 +1146,7 @@ function PersonRow({
           >
             {person.city}
           </span>
-          <span className="shrink-0 text-[11px] text-zinc-400 tabular-nums dark:text-zinc-500">
+          <span className="shrink-0 text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
             {index === 0 ? "You" : shift}
           </span>
         </span>
@@ -1161,7 +1161,7 @@ function PersonRow({
         <span
           className={cn(
             "text-[11px] leading-4 transition-colors duration-150",
-            status ? STATUS_TEXT[status] : "text-zinc-400"
+            status ? STATUS_TEXT[status] : "text-zinc-500 dark:text-zinc-400"
           )}
         >
           {status ? STATUS_LABEL[status] : " "}

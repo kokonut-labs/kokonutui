@@ -340,7 +340,7 @@ function Breakdown({
           style={{ left: `${compactAt * 100}%` }}
         />
       </div>
-      <p className="mt-1.5 text-right text-[11px] text-zinc-400 dark:text-zinc-500">
+      <p className="mt-1.5 text-right text-[11px] text-zinc-500 dark:text-zinc-400">
         Compacts at {Math.round(compactAt * 100)}%
       </p>
 
@@ -363,7 +363,7 @@ function Breakdown({
               <span className="ml-auto text-zinc-500 tabular-nums dark:text-zinc-400">
                 <Tweened format={formatTokens} value={segment.tokens} />
               </span>
-              <span className="w-9 text-right text-zinc-400 tabular-nums dark:text-zinc-500">
+              <span className="w-9 text-right text-zinc-500 tabular-nums dark:text-zinc-400">
                 <Tweened
                   format={percent}
                   value={(segment.tokens / limit) * 100}
@@ -381,7 +381,7 @@ function Breakdown({
           <span className="ml-auto text-zinc-500 tabular-nums dark:text-zinc-400">
             <Tweened format={formatTokens} value={free} />
           </span>
-          <span className="w-9 text-right text-zinc-400 tabular-nums dark:text-zinc-500">
+          <span className="w-9 text-right text-zinc-500 tabular-nums dark:text-zinc-400">
             <Tweened format={percent} value={(free / limit) * 100} />
           </span>
         </li>

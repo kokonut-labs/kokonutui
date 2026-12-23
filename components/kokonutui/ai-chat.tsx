@@ -505,11 +505,11 @@ function Reply({
 }
 
 const iconButton = cn(
-  "group/tip relative flex size-7 items-center justify-center rounded-full text-zinc-400 outline-hidden",
+  "group/tip relative flex size-7 items-center justify-center rounded-full text-zinc-500 outline-hidden",
   "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
   "hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-indigo-500/40",
   "disabled:pointer-events-none disabled:opacity-40",
-  "dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+  "dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
 );
 
 /** A small label that shows after a beat when the pointer rests on a button. */
@@ -876,7 +876,7 @@ function Composer({
         >
           <textarea
             aria-label="Message"
-            className="min-h-8 flex-1 resize-none bg-transparent py-[5px] text-[16px] text-zinc-900 leading-[22px] caret-indigo-500 outline-hidden placeholder:text-zinc-400 sm:text-[14px] dark:text-zinc-100 dark:placeholder:text-zinc-500"
+            className="min-h-8 flex-1 resize-none bg-transparent py-[5px] text-[14px] text-zinc-900 leading-[22px] caret-indigo-500 outline-hidden placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:text-base"
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder={placeholder}
@@ -887,7 +887,7 @@ function Composer({
           <span
             aria-hidden="true"
             className={cn(
-              "mb-[7px] hidden h-[18px] items-center rounded-[5px] bg-zinc-50 px-1.5 font-sans text-[10.5px] text-zinc-400 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] transition-opacity duration-150 sm:flex dark:bg-white/[0.05] dark:text-zinc-500 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)] [@media(pointer:coarse)]:hidden",
+              "mb-[7px] hidden h-[18px] items-center rounded-[5px] bg-zinc-50 px-1.5 font-sans text-[10.5px] text-zinc-500 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] transition-opacity duration-150 sm:flex dark:bg-white/[0.05] dark:text-zinc-400 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)] [@media(pointer:coarse)]:hidden",
               canSend ? "opacity-100" : "opacity-0"
             )}
           >

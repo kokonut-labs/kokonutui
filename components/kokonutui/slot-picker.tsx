@@ -256,7 +256,7 @@ function DayStrip({
                 "text-[10px] tabular-nums leading-[14px]",
                 full
                   ? "text-zinc-400 dark:text-zinc-600"
-                  : "text-emerald-600 dark:text-emerald-400"
+                  : "text-emerald-700 dark:text-emerald-400"
               )}
             >
               {full ? "Full" : `${free || 0}h free`}
@@ -568,7 +568,7 @@ export default function SlotPicker({
               "relative z-10 h-8 flex-1 rounded-full font-medium text-xs tabular-nums outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-zinc-400",
               d === minutes
                 ? "text-zinc-900 dark:text-zinc-50"
-                : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                : "text-zinc-600 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
             )}
             key={d}
             onClick={() => pickMinutes(d)}
@@ -604,7 +604,7 @@ export default function SlotPicker({
         >
           {hours.map((t) => (
             <span
-              className="absolute right-0 -translate-y-1/2 text-[10px] text-zinc-400 tabular-nums dark:text-zinc-500"
+              className="absolute right-0 -translate-y-1/2 text-[10px] text-zinc-500 tabular-nums dark:text-zinc-400"
               key={t}
               style={{ top: (t - from) * PX }}
             >

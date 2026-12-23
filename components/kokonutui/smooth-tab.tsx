@@ -137,7 +137,7 @@ function rubberBand(raw: number, last: number): number {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg bg-zinc-100 px-3 py-2.5 dark:bg-zinc-900">
-      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{label}</p>
+      <p className="text-[11px] text-zinc-600 dark:text-zinc-400">{label}</p>
       <p className="mt-0.5 font-medium text-sm text-zinc-900 tabular-nums dark:text-zinc-100">
         {value}
       </p>
@@ -205,7 +205,7 @@ const DEFAULT_TABS: SwipeTabItem[] = [
             >
               {text}
             </span>
-            <span className="shrink-0 text-xs text-zinc-400 tabular-nums">
+            <span className="shrink-0 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
               {time}
             </span>
           </li>
@@ -251,7 +251,7 @@ const DEFAULT_TABS: SwipeTabItem[] = [
           <p className="font-medium text-sm text-zinc-900 dark:text-zinc-100">
             Pro plan
           </p>
-          <p className="text-sm text-zinc-500 tabular-nums dark:text-zinc-400">
+          <p className="text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
             $20 / month
           </p>
         </div>
@@ -578,7 +578,7 @@ export default function SmoothTab({
                 aria-selected={isSelected}
                 className={cn(
                   "relative flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-medium text-sm",
-                  "text-zinc-500 transition-colors duration-150 ease-out hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100",
+                  "text-zinc-600 transition-colors duration-150 ease-out hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100",
                   "outline-none focus-visible:outline-2 focus-visible:outline-zinc-400 focus-visible:outline-offset-2"
                 )}
                 id={tabId(i)}

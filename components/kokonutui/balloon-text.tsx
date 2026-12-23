@@ -1191,7 +1191,7 @@ export default function BalloonTextDemo({
         </label>
         <input
           autoComplete="off"
-          className="h-9 min-w-0 flex-1 rounded-full bg-transparent px-3.5 text-base text-zinc-900 outline-none placeholder:text-zinc-500 focus-visible:bg-zinc-100 sm:text-sm dark:text-zinc-100 dark:focus-visible:bg-zinc-800"
+          className="h-9 min-w-0 flex-1 rounded-full bg-transparent px-3.5 text-sm text-zinc-900 outline-none placeholder:text-zinc-500 focus-visible:bg-zinc-100 dark:text-zinc-100 dark:focus-visible:bg-zinc-800 [@media(pointer:coarse)]:text-base"
           id={id}
           maxLength={MAX_LETTERS}
           onChange={(event) => setText(event.target.value)}

@@ -714,7 +714,7 @@ const PILL = "h-14 px-7 font-medium text-lg tracking-tight";
 const OUTLINE =
   "border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100";
 const SOLID = "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900";
-const ACCENT = "bg-orange-500 text-white";
+const ACCENT = "bg-orange-500 text-zinc-950";
 
 const DEFAULT_SHAPES: HeroShape[] = [
   { id: "pull-cord", content: "Pull Cord", className: cn(PILL, SOLID) },

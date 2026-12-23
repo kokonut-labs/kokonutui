@@ -65,7 +65,7 @@ const STARTERS: Suggestion[] = [
   {
     text: "Plan a slow Saturday in Seochon",
     icon: <MapIcon />,
-    tint: "text-emerald-600 dark:text-emerald-400",
+    tint: "text-emerald-700 dark:text-emerald-400",
   },
   {
     text: "Find barefoot lifting shoes under ₩150,000",
@@ -236,7 +236,7 @@ export default function AISuggestions({
             <span className="relative min-w-0 flex-1">
               <input
                 aria-label="Message"
-                className="w-full bg-transparent text-[16px] text-zinc-900 outline-hidden placeholder:text-zinc-400 sm:text-[14px] dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                className="w-full bg-transparent text-[14px] text-zinc-900 outline-hidden placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:text-base"
                 onChange={(e) => setValue(e.target.value)}
                 onKeyDown={(e) => {
                   // ⌥1 to ⌥9 (Alt elsewhere) pick the chip with that number.
@@ -284,7 +284,7 @@ function Ghost({ text }: { text: string | null }) {
         <motion.span
           animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 flex max-w-full items-center truncate text-[16px] text-zinc-400 sm:text-[14px] dark:text-zinc-500"
+          className="pointer-events-none absolute inset-y-0 left-0 flex max-w-full items-center truncate text-[14px] text-zinc-400 dark:text-zinc-500 [@media(pointer:coarse)]:text-base"
           exit={{ opacity: 0, transition: { duration: 0.1 } }}
           initial={{ clipPath: "inset(0 100% 0 0)", opacity: 1 }}
           key={text}
@@ -378,7 +378,7 @@ function Chips({
                     aria-hidden="true"
                     className={cn(
                       "flex size-3.5 items-center justify-center [&_svg]:size-3.5",
-                      suggestion.tint ?? "text-zinc-400"
+                      suggestion.tint ?? "text-zinc-500 dark:text-zinc-400"
                     )}
                   >
                     {suggestion.icon}
@@ -406,7 +406,7 @@ function Key({ n, mac }: { n: number; mac: boolean }) {
       className="-mr-1 grid grid-cols-[0fr] transition-[grid-template-columns] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-has-[input:focus-visible]/sugg:grid-cols-[1fr] [@media(pointer:coarse)]:hidden"
     >
       <span className="overflow-hidden">
-        <span className="ml-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-zinc-50 px-1 text-[10.5px] text-zinc-400 tabular-nums shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] dark:bg-white/[0.05] dark:text-zinc-500 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)]">
+        <span className="ml-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-zinc-50 px-1 text-[10.5px] text-zinc-500 tabular-nums shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] dark:bg-white/[0.05] dark:text-zinc-400 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)]">
           {mac ? `⌥${n}` : `Alt+${n}`}
         </span>
       </span>
@@ -455,7 +455,7 @@ function DemoTurn({
       <div className="flex items-start justify-between gap-3">
         <button
           aria-label="Start over"
-          className="flex size-7 shrink-0 items-center justify-center rounded-full text-zinc-400 outline-hidden transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+          className="flex size-7 shrink-0 items-center justify-center rounded-full text-zinc-500 outline-hidden transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
           onClick={onReset}
           type="button"
         >

@@ -1080,7 +1080,7 @@ export default function AI3DModel({
           >
             <input
               aria-label="Change the model"
-              className="min-w-0 flex-1 bg-transparent text-[16px] outline-hidden placeholder:text-zinc-500 sm:text-[14px] dark:placeholder:text-zinc-400"
+              className="min-w-0 flex-1 bg-transparent text-[14px] outline-hidden placeholder:text-zinc-500 dark:placeholder:text-zinc-400 [@media(pointer:coarse)]:text-base"
               onChange={(e) => {
                 setValue(e.target.value);
                 setNote("");

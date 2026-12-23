@@ -673,7 +673,7 @@ export default function StatusIslandDemo({
         ))}
       </div>
       {tasks.length === 0 ? (
-        <p className="text-sm text-zinc-400 dark:text-zinc-500">
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
           Start a task, then hover the island
         </p>
       ) : null}

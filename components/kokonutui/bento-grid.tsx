@@ -939,7 +939,7 @@ function WidgetCell({
 
       <div className="relative flex h-full flex-col p-4 pt-3">
         <div className="mb-2 flex h-7 shrink-0 items-center gap-2">
-          <span aria-hidden className="text-zinc-400 dark:text-zinc-500">
+          <span aria-hidden className="text-zinc-500 dark:text-zinc-400">
             {item.icon}
           </span>
           <span
@@ -953,8 +953,8 @@ function WidgetCell({
             aria-label={`Move ${item.title} (${SIZE_LABEL[size]})`}
             aria-pressed={lifted}
             className={cn(
-              "-mr-2 ml-auto flex size-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-zinc-400 outline-none",
-              "transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
+              "-mr-2 ml-auto flex size-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-zinc-500 outline-none",
+              "transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
               "focus-visible:ring-(--wg-accent) focus-visible:ring-2",
               lifted &&
                 "cursor-grabbing bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
@@ -989,7 +989,7 @@ function WidgetCell({
       <button
         aria-label={`Resize ${item.title}, ${shownSpan} of ${columns} columns`}
         className={cn(
-          "absolute right-0 bottom-0 flex size-7 cursor-ew-resize touch-none items-end justify-end rounded-br-2xl p-1.5 text-zinc-400 outline-none dark:text-zinc-500",
+          "absolute right-0 bottom-0 flex size-7 cursor-ew-resize touch-none items-end justify-end rounded-br-2xl p-1.5 text-zinc-500 outline-none dark:text-zinc-400",
           "opacity-0 transition-opacity duration-150 focus-visible:opacity-100 group-hover/cell:opacity-100 [@media(hover:none)]:opacity-70",
           "hover:text-zinc-700 focus-visible:text-(--wg-accent) dark:hover:text-zinc-200"
         )}

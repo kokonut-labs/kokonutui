@@ -227,8 +227,8 @@ const totals = (
 };
 
 const BADGE: Record<FileChangeStatus, { letter: string; className: string }> = {
-  added: { letter: "A", className: "text-emerald-600 dark:text-emerald-400" },
-  modified: { letter: "M", className: "text-sky-600 dark:text-sky-400" },
+  added: { letter: "A", className: "text-emerald-700 dark:text-emerald-400" },
+  modified: { letter: "M", className: "text-sky-700 dark:text-sky-400" },
   deleted: { letter: "D", className: "text-rose-600 dark:text-rose-400" },
   renamed: { letter: "R", className: "text-violet-600 dark:text-violet-400" },
 };
@@ -248,7 +248,7 @@ function iconOf(name: string) {
   if (ext === "css") {
     return { Icon: FileCode2, tint: "text-fuchsia-500 dark:text-fuchsia-400" };
   }
-  return { Icon: FileText, tint: "text-zinc-400 dark:text-zinc-500" };
+  return { Icon: FileText, tint: "text-zinc-500 dark:text-zinc-400" };
 }
 
 /** ↑ and ↓ move between rows while focus is inside the tree. */
@@ -316,12 +316,12 @@ export default function AIFileTree({
             <span className="font-medium text-[13.5px] text-zinc-900 dark:text-zinc-100">
               Changed files
             </span>
-            <span className="text-[12.5px] text-zinc-400 tabular-nums dark:text-zinc-500">
+            <span className="text-[12.5px] text-zinc-500 tabular-nums dark:text-zinc-400">
               {files.length}
             </span>
             <span className="ml-auto flex gap-1.5 font-mono text-[11.5px] tabular-nums">
               {all.add > 0 ? (
-                <span className="text-emerald-600 dark:text-emerald-400">
+                <span className="text-emerald-700 dark:text-emerald-400">
                   +{all.add}
                 </span>
               ) : null}
@@ -354,7 +354,7 @@ export default function AIFileTree({
               selected={selected}
             />
           </ul>
-          <div className="flex h-9 items-center gap-3 border-black/[0.06] border-t px-3.5 text-[11.5px] text-zinc-400 dark:border-white/[0.06] dark:text-zinc-500">
+          <div className="flex h-9 items-center gap-3 border-black/[0.06] border-t px-3.5 text-[11.5px] text-zinc-500 dark:border-white/[0.06] dark:text-zinc-400">
             <span className="min-w-0 truncate">
               {writing ? (
                 <Shimmer>{`Writing ${writing.path.split("/").at(-1)}`}</Shimmer>
@@ -573,7 +573,7 @@ function Counts({ add, del }: { add: number; del: number }) {
     <span className="ml-auto flex shrink-0 items-center gap-2 pl-2">
       <span className="flex gap-1 font-mono text-[11px] tabular-nums">
         {add > 0 ? (
-          <span className="text-emerald-600 dark:text-emerald-400">+{add}</span>
+          <span className="text-emerald-700 dark:text-emerald-400">+{add}</span>
         ) : null}
         {del > 0 ? (
           <span className="text-rose-600 dark:text-rose-400">−{del}</span>

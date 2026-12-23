@@ -535,7 +535,7 @@ function LaneLabel({
         active
           ? "bg-zinc-100 font-medium text-zinc-900 dark:bg-white/[0.08] dark:text-zinc-100"
           : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100",
-        !started && "opacity-50"
+        !started && "[&_svg]:opacity-50"
       )}
       onClick={onSelect}
       type="button"
@@ -643,7 +643,7 @@ function StepTip({
       style={{ ...anchor, top: top + 4 }}
       transition={{ duration: 0.14, ease: EASE_OUT }}
     >
-      <p className="flex items-center justify-between gap-2 text-[11px] text-zinc-400">
+      <p className="flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
         <span>{TOOL_NAME[step.tool]}</span>
         <span className="font-mono tabular-nums">
           {formatTime(Math.min(now, step.end) - step.start)}
@@ -651,7 +651,7 @@ function StepTip({
       </p>
       <p className="mt-0.5 font-medium text-white">{step.label}</p>
       {step.result && (
-        <p className="mt-1 text-zinc-400">
+        <p className="mt-1 text-zinc-500 dark:text-zinc-400">
           {finished ? step.result : "Waiting for results…"}
         </p>
       )}
@@ -761,7 +761,7 @@ function Scrubber({
   );
   return (
     <div className="relative min-w-0 flex-1 pt-1 pb-3">
-      <div className="relative h-4 text-[10px] text-zinc-400 tabular-nums dark:text-zinc-500">
+      <div className="relative h-4 text-[10px] text-zinc-500 tabular-nums dark:text-zinc-400">
         {ticks.map((t) => (
           <span
             className="absolute -translate-x-1/2 font-mono first:translate-x-0"
@@ -867,7 +867,7 @@ function Transcript({
       ) : (
         <ol className="space-y-1.5">
           {steps.length === 0 && (
-            <li className="text-[12px] text-zinc-400 dark:text-zinc-500">
+            <li className="text-[12px] text-zinc-500 dark:text-zinc-400">
               Not started yet
             </li>
           )}
@@ -886,13 +886,13 @@ function Transcript({
                       : "animate-pulse bg-teal-600 motion-reduce:animate-none dark:bg-teal-400"
                   )}
                 />
-                <span className="w-14 shrink-0 text-zinc-400 dark:text-zinc-500">
+                <span className="w-14 shrink-0 text-zinc-500 dark:text-zinc-400">
                   {TOOL_NAME[step.tool]}
                 </span>
                 <span className="min-w-0 text-zinc-700 dark:text-zinc-300">
                   {step.label}
                   {finished && step.result && (
-                    <span className="text-zinc-400 dark:text-zinc-500">
+                    <span className="text-zinc-500 dark:text-zinc-400">
                       {" "}
                       → {step.result}
                     </span>

@@ -385,7 +385,7 @@ export default function SeatMap({
             vectorEffect="non-scaling-stroke"
           />
         </svg>
-        <p className="text-center text-[10px] text-zinc-400 tracking-[0.2em] dark:text-zinc-500">
+        <p className="text-center text-[10px] text-zinc-500 tracking-[0.2em] dark:text-zinc-400">
           SCREEN
         </p>
       </div>
@@ -404,7 +404,7 @@ export default function SeatMap({
         <legend className="sr-only">Seats</legend>
         {tiers.map((tier, tierIndex) => (
           <div className={cn(tierIndex > 0 && "mt-3")} key={tier.name}>
-            <p className="mb-1.5 flex items-center gap-2 text-[11px] text-zinc-400 dark:text-zinc-500">
+            <p className="mb-1.5 flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
               <span className="h-px flex-1 bg-zinc-100 dark:bg-zinc-900" />
               {tier.name} · {money(tier.price)}
               <span className="h-px flex-1 bg-zinc-100 dark:bg-zinc-900" />
@@ -412,7 +412,7 @@ export default function SeatMap({
             <div className="space-y-1">
               {tier.rows.map((row) => (
                 <div className="flex items-center gap-2" key={row}>
-                  <span className="w-3 text-center font-medium text-[10px] text-zinc-400 dark:text-zinc-500">
+                  <span className="w-3 text-center font-medium text-[10px] text-zinc-500 dark:text-zinc-400">
                     {row}
                   </span>
                   <div
@@ -444,7 +444,7 @@ export default function SeatMap({
                       );
                     })}
                   </div>
-                  <span className="w-3 text-center font-medium text-[10px] text-zinc-400 dark:text-zinc-500">
+                  <span className="w-3 text-center font-medium text-[10px] text-zinc-500 dark:text-zinc-400">
                     {row}
                   </span>
                 </div>
@@ -473,7 +473,7 @@ export default function SeatMap({
             {picked.length === 0 && (
               <motion.p
                 animate={{ opacity: 1 }}
-                className="text-sm text-zinc-400 leading-7 dark:text-zinc-500"
+                className="text-sm text-zinc-500 leading-7 dark:text-zinc-400"
                 exit={{ opacity: 0, transition: { duration: 0.08 } }}
                 initial={{ opacity: 0 }}
                 key="empty"
@@ -577,7 +577,7 @@ function SeatButton({
         isTaken &&
           "cursor-not-allowed bg-[repeating-linear-gradient(135deg,var(--tw-gradient-from)_0_2px,transparent_2px_4px)] from-zinc-200 dark:from-zinc-800",
         !(isTaken || isSelected) &&
-          "cursor-pointer bg-zinc-100 text-zinc-400 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)] hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-500 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)] dark:hover:bg-zinc-800",
+          "cursor-pointer bg-zinc-100 text-zinc-500 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)] hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-400 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)] dark:hover:bg-zinc-800",
         isSelected &&
           "cursor-pointer bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900",
         isStranded &&
@@ -647,7 +647,7 @@ function Notice({
         {message && (
           <motion.p
             animate={{ opacity: 1, y: 0 }}
-            className="text-orange-600 text-xs dark:text-orange-400"
+            className="text-orange-700 text-xs dark:text-orange-400"
             exit={{ opacity: 0, y: -4 }}
             initial={{ opacity: 0, y: 4 }}
             key={message}

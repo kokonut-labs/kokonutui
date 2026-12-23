@@ -480,7 +480,7 @@ export default function AIMessageQueue({
               "flex items-center gap-1.5",
               running
                 ? "text-blue-600 dark:text-blue-400"
-                : "text-zinc-400 dark:text-zinc-500"
+                : "text-zinc-500 dark:text-zinc-400"
             )}
           >
             <span
@@ -587,7 +587,7 @@ export default function AIMessageQueue({
               />
             </div>
           </div>
-          <p className="flex h-7 items-center gap-1 px-2 text-[11px] text-zinc-400 dark:text-zinc-500">
+          <p className="flex h-7 items-center gap-1 px-2 text-[11px] text-zinc-500 dark:text-zinc-400">
             {running ? (
               <>
                 <CornerDownLeft aria-hidden="true" className="size-3" />
@@ -634,7 +634,7 @@ function AgentBlock({ entry }: { entry: AgentEntry }) {
                 </motion.span>
               </AnimatePresence>
             </span>
-            <span className="shrink-0 text-zinc-400 tabular-nums dark:text-zinc-500">
+            <span className="shrink-0 text-zinc-500 tabular-nums dark:text-zinc-400">
               {entry.live
                 ? `${entry.seconds}s`
                 : `${entry.step + 1}/${entry.steps.length} · ${entry.seconds}s`}
@@ -893,7 +893,7 @@ function QueueRow({
   };
 
   const icon =
-    "flex size-6 shrink-0 items-center justify-center rounded-full text-zinc-400 outline-hidden transition-colors duration-100 hover:bg-zinc-900/[0.06] hover:text-zinc-800 focus-visible:bg-zinc-900/[0.06] active:bg-zinc-900/[0.1] dark:active:bg-white/15 focus-visible:text-zinc-800 dark:text-zinc-500 dark:focus-visible:bg-white/10 dark:focus-visible:text-zinc-100 dark:hover:bg-white/10 dark:hover:text-zinc-100";
+    "flex size-6 shrink-0 items-center justify-center rounded-full text-zinc-500 outline-hidden transition-colors duration-100 hover:bg-zinc-900/[0.06] hover:text-zinc-800 focus-visible:bg-zinc-900/[0.06] active:bg-zinc-900/[0.1] dark:active:bg-white/15 focus-visible:text-zinc-800 dark:text-zinc-400 dark:focus-visible:bg-white/10 dark:focus-visible:text-zinc-100 dark:hover:bg-white/10 dark:hover:text-zinc-100";
 
   return (
     <Reorder.Item
@@ -933,7 +933,7 @@ function QueueRow({
           transition={{ duration: 0.4, ease: EASE_OUT }}
         />
       )}
-      <span className="w-3.5 shrink-0 text-center text-[11px] text-zinc-400 tabular-nums dark:text-zinc-500">
+      <span className="w-3.5 shrink-0 text-center text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
         {index + 1}
       </span>
       {editing ? (

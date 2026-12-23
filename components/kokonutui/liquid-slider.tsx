@@ -571,7 +571,9 @@ export default function LiquidSlider({
         </p>
         <p className="mt-0.5 font-medium text-2xl tabular-nums tracking-tight">
           {formatValue(value)}
-          <span className="ml-1 text-base text-zinc-400">{unit}</span>
+          <span className="ml-1 text-base text-zinc-500 dark:text-zinc-400">
+            {unit}
+          </span>
         </p>
       </div>
 

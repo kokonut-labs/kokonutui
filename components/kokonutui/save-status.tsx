@@ -194,7 +194,7 @@ export default function SaveStatus({
                 "flex size-8 items-center justify-center rounded-full outline-hidden transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-zinc-400/50",
                 online
                   ? "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 active:bg-zinc-200 dark:text-zinc-400 dark:active:bg-zinc-800 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
-                  : "bg-orange-500/10 text-orange-600 dark:text-orange-400"
+                  : "bg-orange-500/10 text-orange-700 dark:text-orange-400"
               )}
               onClick={toggle}
               title={online ? "Go offline" : "Go online"}
@@ -221,7 +221,7 @@ export default function SaveStatus({
 
         <textarea
           aria-label={title}
-          className="block h-36 w-full resize-none bg-transparent px-4 py-3 text-[16px] leading-relaxed outline-hidden placeholder:text-zinc-400 sm:text-[15px]"
+          className="block h-36 w-full resize-none bg-transparent px-4 py-3 text-[15px] leading-relaxed outline-hidden placeholder:text-zinc-400 [@media(pointer:coarse)]:text-base"
           onChange={(event) => onType(event.target.value)}
           onKeyDown={onKeyDown}
           placeholder="Start typing…"

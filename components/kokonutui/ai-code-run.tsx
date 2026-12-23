@@ -168,7 +168,7 @@ const highlight = (line: string): ReactNode[] => {
     }
     let tone = "text-blue-600 dark:text-blue-400";
     if (m[1]) {
-      tone = "text-zinc-400 dark:text-zinc-500";
+      tone = "text-zinc-500 dark:text-zinc-400";
     } else if (m[2]) {
       tone = "text-emerald-700 dark:text-emerald-400";
     } else if (m[3]) {
@@ -322,7 +322,7 @@ export default function AICodeRun({
         ) : null}
 
         <AutoHeight className="rounded-[22px] bg-black/[0.04] dark:bg-white/[0.06]">
-          <div className="flex h-8 items-center gap-2 pr-1 pl-3 text-[12px] text-zinc-500 dark:text-zinc-400">
+          <div className="flex h-8 items-center gap-2 pr-1 pl-3 text-[12px] text-zinc-600 dark:text-zinc-400">
             <span className="rounded-[5px] bg-sky-500/10 px-1 font-medium font-mono text-[10px] text-sky-700 leading-4 dark:bg-sky-400/15 dark:text-sky-300">
               py
             </span>
@@ -395,7 +395,7 @@ export default function AICodeRun({
                       <span
                         className={cn(
                           "relative whitespace-pre text-zinc-800 transition-opacity duration-200 dark:text-zinc-200",
-                          !ran && i !== current && line.trim() && "opacity-55"
+                          !ran && i !== current && line.trim() && "opacity-75"
                         )}
                       >
                         {highlight(line)}
@@ -573,7 +573,7 @@ function Chart({ bars, max }: { bars: CodeRunBar[]; max: number }) {
       <figcaption className="mt-1.5 flex gap-1.5 sm:gap-2">
         {bars.map((bar) => (
           <span
-            className="min-w-0 flex-1 truncate text-center text-[10px] text-zinc-400 tabular-nums dark:text-zinc-500"
+            className="min-w-0 flex-1 truncate text-center text-[10px] text-zinc-500 tabular-nums dark:text-zinc-400"
             key={bar.label}
             title={bar.label}
           >

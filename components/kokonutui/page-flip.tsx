@@ -680,7 +680,7 @@ function Course({
           </li>
         ))}
       </ul>
-      <p className="mt-auto text-center text-[3cqw] text-zinc-400 tabular-nums dark:text-zinc-500">
+      <p className="mt-auto text-center text-[3cqw] text-zinc-500 tabular-nums dark:text-zinc-400">
         {page}
       </p>
     </div>
@@ -709,7 +709,7 @@ const DEFAULT_PAGES: ReactNode[] = [
     <p className="mt-[3cqw] text-[3.4cqw] uppercase tracking-[0.3em] opacity-70">
       Spring menu
     </p>
-    <p className="absolute bottom-[8cqw] text-[3cqw] opacity-60">
+    <p className="absolute bottom-[8cqw] text-[3cqw] opacity-80">
       Turn the corner
     </p>
   </div>,
@@ -732,7 +732,7 @@ const DEFAULT_PAGES: ReactNode[] = [
       <dt className="text-zinc-500 dark:text-zinc-400">Chef</dt>
       <dd>Camille Arnaud</dd>
     </dl>
-    <p className="mt-auto text-center text-[3cqw] text-zinc-400 dark:text-zinc-500">
+    <p className="mt-auto text-center text-[3cqw] text-zinc-500 dark:text-zinc-400">
       1
     </p>
   </div>,

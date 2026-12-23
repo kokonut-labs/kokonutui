@@ -276,7 +276,7 @@ function EffortTrack({
               "relative flex flex-1 items-center justify-center text-xs transition-colors duration-150",
               index === value
                 ? "font-medium text-zinc-900 dark:text-white"
-                : "text-zinc-500 dark:text-zinc-400"
+                : "text-zinc-600 dark:text-zinc-400"
             )}
             key={level.id}
           >
@@ -388,7 +388,7 @@ export default function AIModelSelector({
               <ModelMark model={model} />
             </span>
             <span className="font-medium">{model.name}</span>
-            <span className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
+            <span className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
               <EffortGlyph count={model.efforts.length} level={level} />
               {effort?.label}
             </span>
@@ -487,7 +487,7 @@ export default function AIModelSelector({
                     >
                       Effort
                     </p>
-                    <p className="text-[11px] text-zinc-400 dark:text-zinc-500 [@media(hover:none)]:hidden">
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 [@media(hover:none)]:hidden">
                       ← → to adjust
                     </p>
                   </div>

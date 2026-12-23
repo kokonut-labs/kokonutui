@@ -187,7 +187,7 @@ function Field({
         className={cn(
           "font-semibold text-zinc-900 tabular-nums tracking-tight transition-colors duration-300 ease-out dark:text-zinc-50",
           large ? "text-xl" : "text-base",
-          changed && "text-orange-600 dark:text-orange-400"
+          changed && "text-orange-700 dark:text-orange-400"
         )}
         reduceMotion={reduceMotion}
         value={value}
@@ -310,7 +310,7 @@ export default function BoardingPass({ flight, className }: BoardingPassProps) {
               <span className="truncate" title={current.airline}>
                 {current.airline}
               </span>
-              <span className="shrink-0 font-normal text-zinc-400 dark:text-zinc-500">
+              <span className="shrink-0 font-normal text-zinc-500 dark:text-zinc-400">
                 {current.number}
               </span>
             </p>
@@ -349,7 +349,7 @@ export default function BoardingPass({ flight, className }: BoardingPassProps) {
                     "shrink-0 tabular-nums transition-colors duration-300 ease-out",
                     current.from.time === issued.from.time
                       ? "text-zinc-700 dark:text-zinc-300"
-                      : "text-orange-600 dark:text-orange-400"
+                      : "text-orange-700 dark:text-orange-400"
                   )}
                   reduceMotion={reduceMotion}
                   value={current.from.time}
@@ -374,7 +374,7 @@ export default function BoardingPass({ flight, className }: BoardingPassProps) {
                     "shrink-0 tabular-nums transition-colors duration-300 ease-out",
                     current.to.time === issued.to.time
                       ? "text-zinc-700 dark:text-zinc-300"
-                      : "text-orange-600 dark:text-orange-400"
+                      : "text-orange-700 dark:text-orange-400"
                   )}
                   reduceMotion={reduceMotion}
                   value={current.to.time}
@@ -452,7 +452,7 @@ export default function BoardingPass({ flight, className }: BoardingPassProps) {
             <p className="font-medium text-sm text-zinc-900 dark:text-zinc-100">
               {current.passenger}
             </p>
-            <p className="mt-1 text-[11px] text-zinc-400 tabular-nums dark:text-zinc-500">
+            <p className="mt-1 text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
               {current.date}
             </p>
           </div>

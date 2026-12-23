@@ -219,7 +219,7 @@ export default function AIAttachment({
                       <motion.svg
                         animate={{ opacity: 1 }}
                         aria-hidden="true"
-                        className="size-3.5 text-emerald-600 dark:text-emerald-400"
+                        className="size-3.5 text-emerald-700 dark:text-emerald-400"
                         fill="none"
                         initial={{ opacity: 0 }}
                         key="done"
@@ -261,7 +261,7 @@ export default function AIAttachment({
                     {bandLabel(phase, file, error)}
                   </motion.span>
                 </AnimatePresence>
-                <span className="ml-auto shrink-0 font-mono text-[11px] text-zinc-400 tabular-nums dark:text-zinc-500">
+                <span className="ml-auto shrink-0 font-mono text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
                   {bandCount(phase, read, file.pages, secondsTaken)}
                 </span>
               </div>
@@ -371,7 +371,7 @@ function FileChip({
     <div className="flex w-60 max-w-[85%] items-center gap-2.5 rounded-2xl bg-white p-2 pr-3 ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10">
       <span className="relative flex h-10 w-8 shrink-0 items-end justify-center rounded-[6px] bg-red-50 pb-1 ring-1 ring-red-500/15 dark:bg-red-500/10">
         <span className="absolute top-0 right-0 size-2 rounded-bl-[3px] bg-red-500/20" />
-        <span className="font-bold text-[7.5px] text-red-600 tracking-wide dark:text-red-400">
+        <span className="font-bold text-[8px] text-red-700 tracking-wide dark:text-red-400">
           PDF
         </span>
       </span>

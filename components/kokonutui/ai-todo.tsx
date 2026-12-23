@@ -341,7 +341,7 @@ function Row({ todo, fresh }: { todo: TodoItem; fresh: boolean }) {
                 "block text-pretty text-[13.5px] leading-5 transition-colors duration-300",
                 active && "font-medium",
                 todo.status === "pending" && "text-zinc-600 dark:text-zinc-300",
-                complete && "text-zinc-400 dark:text-zinc-500"
+                complete && "text-zinc-500 dark:text-zinc-400"
               )}
               exit={{ opacity: 0, filter: "blur(2px)" }}
               initial={{ opacity: 0, filter: "blur(2px)" }}

@@ -362,7 +362,7 @@ function CallBand({
       </AnimatePresence>
       {step !== "skipped" && step !== "failed" && target && (
         <span
-          className="min-w-0 shrink-[3] truncate font-mono text-[11.5px] text-zinc-400 dark:text-zinc-500"
+          className="min-w-0 shrink-[3] truncate font-mono text-[11.5px] text-zinc-600 dark:text-zinc-400"
           title={target}
         >
           {target}
@@ -373,7 +373,7 @@ function CallBand({
           {paused && (
             <motion.span
               animate={{ opacity: 1 }}
-              className="max-w-28 truncate text-[12px] text-zinc-500 dark:text-zinc-400"
+              className="max-w-28 truncate text-[12px] text-zinc-600 dark:text-zinc-400"
               exit={{ opacity: 0 }}
               initial={{ opacity: 0 }}
               key="paused"
@@ -480,12 +480,12 @@ function AccessCard({
             className={cn(
               "flex items-center gap-2",
               scope.denied
-                ? "text-zinc-400 dark:text-zinc-500"
+                ? "text-zinc-500 dark:text-zinc-400"
                 : "text-zinc-700 dark:text-zinc-300"
             )}
             key={scope.label}
           >
-            <span className="flex size-4 shrink-0 items-center justify-center text-zinc-400 dark:text-zinc-500">
+            <span className="flex size-4 shrink-0 items-center justify-center text-zinc-500 dark:text-zinc-400">
               {scope.icon ?? <Check className="size-3.5" />}
             </span>
             <span
@@ -667,7 +667,7 @@ function StateIcon({ step }: { step: Step }) {
   let key = "spin";
   if (step === "done") {
     icon = (
-      <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+      <Check className="size-3.5 text-emerald-700 dark:text-emerald-400" />
     );
     key = "done";
   } else if (

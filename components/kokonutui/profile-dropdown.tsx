@@ -594,10 +594,10 @@ function LinkItem({
 }) {
   const inner = (
     <>
-      <span className="text-zinc-400 dark:text-zinc-500">{item.icon}</span>
+      <span className="text-zinc-500 dark:text-zinc-400">{item.icon}</span>
       <span className="flex-1">{item.label}</span>
       {item.value ? (
-        <span className="text-xs text-zinc-400 dark:text-zinc-500">
+        <span className="text-xs text-zinc-500 dark:text-zinc-400">
           {item.value}
         </span>
       ) : null}
@@ -995,7 +995,7 @@ export default function ProfileDropdown({
                   />
                   {account.plan ? (
                     <motion.span
-                      className="shrink-0 pt-0.5 text-xs text-zinc-400 dark:text-zinc-500"
+                      className="shrink-0 pt-0.5 text-xs text-zinc-500 dark:text-zinc-400"
                       style={{ opacity: bodyOpacity }}
                     >
                       {account.plan}
@@ -1150,7 +1150,7 @@ export default function ProfileDropdown({
                     tabIndex={-1}
                     type="button"
                   >
-                    <span className="grid size-7 place-items-center rounded-full border border-zinc-300 border-dashed text-zinc-400 dark:border-zinc-700 dark:text-zinc-500">
+                    <span className="grid size-7 place-items-center rounded-full border border-zinc-300 border-dashed text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
                       <Plus className="size-3.5" />
                     </span>
                     Add account

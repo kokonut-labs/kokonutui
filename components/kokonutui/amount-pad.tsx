@@ -391,7 +391,7 @@ export default function AmountPad({
           <p className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100">
             {recipient.name}
             {recipient.handle && (
-              <span className="ml-1.5 font-normal text-zinc-400 dark:text-zinc-500">
+              <span className="ml-1.5 font-normal text-zinc-500 dark:text-zinc-400">
                 {recipient.handle}
               </span>
             )}
@@ -418,7 +418,7 @@ export default function AmountPad({
               notation.signAfter ? "order-1 ml-2" : "mr-0.5",
               empty
                 ? "text-zinc-300 dark:text-zinc-700"
-                : "text-zinc-400 dark:text-zinc-500"
+                : "text-zinc-500 dark:text-zinc-400"
             )}
           >
             {notation.sign}
@@ -442,7 +442,7 @@ export default function AmountPad({
                 className={cn(
                   "inline-block",
                   glyph.kind === "ghost" && "text-zinc-300 dark:text-zinc-700",
-                  glyph.kind === "sep" && "text-zinc-400 dark:text-zinc-500"
+                  glyph.kind === "sep" && "text-zinc-500 dark:text-zinc-400"
                 )}
                 exit={{
                   opacity: 0,

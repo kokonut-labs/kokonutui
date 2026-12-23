@@ -1147,7 +1147,7 @@ export function NowPlaying({
             {track.artist}
           </p>
           <span
-            className="mt-2 inline-block font-mono text-[11px] text-zinc-400 tabular-nums dark:text-zinc-500"
+            className="mt-2 inline-block font-mono text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400"
             ref={rpmRef}
           >
             {autoPlay ? "33⅓ rpm" : "0 rpm"}

@@ -285,11 +285,11 @@ function Row({ source, index }: { source: Source; index: number }) {
             />
           </span>
           <span className="block truncate text-[12.5px] text-zinc-500 leading-5 dark:text-zinc-400">
-            <span className="text-zinc-400 dark:text-zinc-500">{domain}</span>
+            <span className="text-zinc-500 dark:text-zinc-400">{domain}</span>
             {source.snippet ? ` · ${source.snippet}` : null}
           </span>
         </span>
-        <span className="mt-px flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-zinc-50 px-1 text-[10.5px] text-zinc-400 tabular-nums shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] transition-colors duration-150 group-hover/row:text-zinc-700 dark:bg-white/[0.05] dark:text-zinc-500 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)] dark:group-hover/row:text-zinc-200">
+        <span className="mt-px flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-zinc-50 px-1 text-[10.5px] text-zinc-500 tabular-nums shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] transition-colors duration-150 group-hover/row:text-zinc-700 dark:bg-white/[0.05] dark:text-zinc-400 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)] dark:group-hover/row:text-zinc-200">
           {index + 1}
         </span>
       </a>

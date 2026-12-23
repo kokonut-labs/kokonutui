@@ -195,7 +195,7 @@ function StepIcon({ status }: { status: AgentStepStatus }) {
           {status === "done" && (
             <svg
               aria-hidden="true"
-              className="size-3.5 text-emerald-600 dark:text-emerald-400"
+              className="size-3.5 text-emerald-700 dark:text-emerald-400"
               fill="none"
               viewBox="0 0 16 16"
             >
@@ -388,7 +388,7 @@ function useStepTimes(steps: AgentStep[]) {
 }
 
 const LABEL_COLORS: Record<AgentStepStatus, string> = {
-  pending: "text-zinc-400 dark:text-zinc-500",
+  pending: "text-zinc-500 dark:text-zinc-400",
   running: "text-zinc-900 dark:text-zinc-100",
   done: "text-zinc-500 dark:text-zinc-400",
   error: "text-red-600 dark:text-red-400",
@@ -442,7 +442,7 @@ function StepRow({
           {time !== undefined && (
             <motion.span
               animate={{ opacity: 1 }}
-              className="ml-auto shrink-0 text-xs text-zinc-400 tabular-nums dark:text-zinc-500"
+              className="ml-auto shrink-0 text-xs text-zinc-500 tabular-nums dark:text-zinc-400"
               initial={{ opacity: 0 }}
               transition={{ duration: 0.2, ease: EASE_OUT }}
             >
@@ -521,12 +521,12 @@ export default function AILoadingState({
               {title}
             </output>
             {isActive && (
-              <span className="text-zinc-400 tabular-nums dark:text-zinc-500">
+              <span className="text-zinc-500 tabular-nums dark:text-zinc-400">
                 {formatDuration(seconds)}
               </span>
             )}
             {isDone && (
-              <span className="text-zinc-400 dark:text-zinc-500">
+              <span className="text-zinc-500 dark:text-zinc-400">
                 · {steps.length} {steps.length === 1 ? "step" : "steps"}
               </span>
             )}

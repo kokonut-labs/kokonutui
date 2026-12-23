@@ -798,7 +798,7 @@ function EditChips({
             </span>
             <button
               aria-label={`Back to ${slot.options[0].text}`}
-              className="flex size-4 items-center justify-center rounded-full text-zinc-400 transition-colors duration-100 hover:bg-zinc-200 hover:text-zinc-700 dark:hover:bg-white/10 dark:hover:text-zinc-100"
+              className="flex size-4 items-center justify-center rounded-full text-zinc-500 transition-colors duration-100 hover:bg-zinc-200 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100"
               onClick={() => onRevert(slot)}
               type="button"
             >

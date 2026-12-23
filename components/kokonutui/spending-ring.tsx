@@ -517,8 +517,8 @@ export default function SpendingRing({
               className={cn(
                 "mt-0.5 text-xs tabular-nums",
                 change > 0 && "text-rose-600 dark:text-rose-400",
-                change < 0 && "text-emerald-600 dark:text-emerald-400",
-                change === 0 && "text-zinc-400 dark:text-zinc-500"
+                change < 0 && "text-emerald-700 dark:text-emerald-400",
+                change === 0 && "text-zinc-500 dark:text-zinc-400"
               )}
             >
               {change === 0

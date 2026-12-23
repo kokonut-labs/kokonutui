@@ -145,12 +145,19 @@ export default function AIPlan({
   const reach = current >= 0 ? current : done - 1;
 
   const [open, setOpen] = useState(true);
+  // Once you fold or open it yourself, finishing leaves it that way.
+  const touched = useRef(false);
   useEffect(() => {
     if (!finished) {
+      touched.current = false;
       setOpen(true);
       return;
     }
-    const fold = setTimeout(() => setOpen(false), 1200);
+    const fold = setTimeout(() => {
+      if (!touched.current) {
+        setOpen(false);
+      }
+    }, 1200);
     return () => clearTimeout(fold);
   }, [finished]);
 
@@ -184,12 +191,14 @@ export default function AIPlan({
             aria-controls={listId}
             aria-expanded={open}
             className="flex w-full items-end gap-3 rounded-[18px] px-4 pt-3.5 pb-3 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-orange-500/40"
-            disabled={!finished}
-            onClick={() => setOpen((o) => !o)}
+            onClick={() => {
+              touched.current = true;
+              setOpen((o) => !o);
+            }}
             type="button"
           >
             <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1.5 text-[11.5px] text-zinc-400 dark:text-zinc-500">
+              <span className="flex items-center gap-1.5 text-[11.5px] text-zinc-500 dark:text-zinc-400">
                 <svg
                   aria-hidden="true"
                   className="size-3 text-orange-500 dark:text-orange-400"
@@ -251,15 +260,13 @@ export default function AIPlan({
                   {drafting ? <Shimmer>{status}</Shimmer> : status}
                 </motion.span>
               </AnimatePresence>
-              {finished ? (
-                <ChevronRight
-                  aria-hidden="true"
-                  className={cn(
-                    "size-3.5 text-zinc-400 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
-                    open && "rotate-90"
-                  )}
-                />
-              ) : null}
+              <ChevronRight
+                aria-hidden="true"
+                className={cn(
+                  "size-3.5 text-zinc-400 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                  open && "rotate-90"
+                )}
+              />
             </span>
           </button>
 
@@ -442,7 +449,7 @@ function Live({
     key = `run-${running.id}`;
     text = (
       <>
-        <span className="font-mono text-[11px] text-orange-600 tabular-nums dark:text-orange-400">
+        <span className="font-mono text-[11px] text-orange-700 tabular-nums dark:text-orange-400">
           {at + 1}
         </span>
         <Shimmer>{running.detail ?? running.title}</Shimmer>
@@ -604,8 +611,8 @@ function Node({ status, index }: { status: PlanStepStatus; index: number }) {
           shell,
           "bg-white font-medium text-[11px] tabular-nums dark:bg-zinc-900",
           status === "running"
-            ? "text-orange-600 shadow-[0_0_0_4px_rgb(249_115_22/0.1)] ring-1 ring-orange-500/30 dark:text-orange-300 dark:shadow-[0_0_0_4px_rgb(251_146_60/0.12),0_0_16px_rgb(251_146_60/0.25)]"
-            : "text-zinc-400 outline-dashed outline-1 outline-zinc-300 -outline-offset-1 dark:text-zinc-500 dark:outline-zinc-600",
+            ? "text-orange-700 shadow-[0_0_0_4px_rgb(249_115_22/0.1)] ring-1 ring-orange-500/30 dark:text-orange-300 dark:shadow-[0_0_0_4px_rgb(251_146_60/0.12),0_0_16px_rgb(251_146_60/0.25)]"
+            : "text-zinc-500 outline-dashed outline-1 outline-zinc-300 -outline-offset-1 dark:text-zinc-400 dark:outline-zinc-600",
           status === "done" || status === "error" ? "opacity-0" : "opacity-100"
         )}
       >

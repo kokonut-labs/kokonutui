@@ -488,7 +488,7 @@ export default function AIMemory({
                             {message.replaced
                               ? "Memory updated"
                               : "Saved to memory"}
-                            <span className="text-zinc-400 dark:text-zinc-500">
+                            <span className="text-zinc-500 dark:text-zinc-400">
                               {" "}
                               · {message.savedText}
                             </span>
@@ -569,7 +569,7 @@ export default function AIMemory({
               <h2 className="font-medium text-[13px] text-zinc-900 dark:text-zinc-100">
                 Memory
               </h2>
-              <span className="text-[12px] text-zinc-400 tabular-nums dark:text-zinc-500">
+              <span className="text-[12px] text-zinc-500 tabular-nums dark:text-zinc-400">
                 {live.length}
               </span>
               <Switch on={enabled} onToggle={() => setEnabled((e) => !e)} />
@@ -582,7 +582,7 @@ export default function AIMemory({
             >
               {groups.map((group) => (
                 <div key={group}>
-                  <p className="px-2 pb-1 text-[11px] text-zinc-400 dark:text-zinc-500">
+                  <p className="px-2 pb-1 text-[11px] text-zinc-500 dark:text-zinc-400">
                     {group}
                   </p>
                   <ul>
@@ -696,7 +696,7 @@ function MemoryRow({
   };
 
   const icon =
-    "flex size-6 shrink-0 items-center justify-center rounded-full text-zinc-400 outline-hidden transition-colors duration-100 hover:bg-zinc-900/[0.06] hover:text-zinc-800 focus-visible:bg-zinc-900/[0.06] focus-visible:text-zinc-800 active:bg-zinc-900/[0.1] dark:text-zinc-500 dark:active:bg-white/15 dark:focus-visible:bg-white/10 dark:focus-visible:text-zinc-100 dark:hover:bg-white/10 dark:hover:text-zinc-100";
+    "flex size-6 shrink-0 items-center justify-center rounded-full text-zinc-500 outline-hidden transition-colors duration-100 hover:bg-zinc-900/[0.06] hover:text-zinc-800 focus-visible:bg-zinc-900/[0.06] focus-visible:text-zinc-800 active:bg-zinc-900/[0.1] dark:text-zinc-400 dark:active:bg-white/15 dark:focus-visible:bg-white/10 dark:focus-visible:text-zinc-100 dark:hover:bg-white/10 dark:hover:text-zinc-100";
 
   return (
     <motion.li
@@ -719,7 +719,7 @@ function MemoryRow({
         {editing ? (
           <input
             aria-label="Edit memory"
-            className="h-6 min-w-0 flex-1 rounded-md bg-white px-1.5 text-[12.5px] text-zinc-900 outline-hidden ring-1 ring-black/10 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-white/15"
+            className="h-6 min-w-0 flex-1 rounded-md bg-white px-1.5 text-[12.5px] text-zinc-900 outline-hidden ring-1 ring-black/10 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-white/15 [@media(pointer:coarse)]:text-base"
             onBlur={save}
             onChange={(event) => setValue(event.target.value)}
             onKeyDown={(event) => {
@@ -747,13 +747,13 @@ function MemoryRow({
                 "bg-no-repeat transition-[background-size,color] duration-[400ms] ease-[cubic-bezier(0.23,1,0.32,1)]",
                 "bg-[length:0%_1px] bg-[linear-gradient(currentColor,currentColor)] bg-[position:0_55%]",
                 replaced
-                  ? "bg-[length:100%_1px] text-zinc-400 dark:text-zinc-500"
+                  ? "bg-[length:100%_1px] text-zinc-500 dark:text-zinc-400"
                   : "text-zinc-700 dark:text-zinc-200"
               )}
             >
               {row.text}
             </span>
-            <span className="ml-1.5 whitespace-nowrap text-[11px] text-zinc-400 dark:text-zinc-500">
+            <span className="ml-1.5 whitespace-nowrap text-[11px] text-zinc-500 dark:text-zinc-400">
               {replaced ? "Replaced" : row.saved}
             </span>
           </p>
@@ -761,7 +761,7 @@ function MemoryRow({
         {row.state === "new" && !editing && (
           <Check
             aria-label="Just saved"
-            className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+            className="size-3.5 shrink-0 text-emerald-700 dark:text-emerald-400"
           />
         )}
         {!(replaced || editing) && (

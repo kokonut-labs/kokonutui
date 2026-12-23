@@ -398,7 +398,7 @@ export default function AICitations({
                     />
                     {siteOf(first)}
                     {partSources.length > 1 && (
-                      <span className="opacity-60">
+                      <span className="opacity-80">
                         +{partSources.length - 1}
                       </span>
                     )}
@@ -543,7 +543,7 @@ export default function AICitations({
                         rel="noopener noreferrer"
                         target="_blank"
                       >
-                        <span className="w-3 shrink-0 text-right text-xs text-zinc-400 tabular-nums">
+                        <span className="w-3 shrink-0 text-right text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
                           {index + 1}
                         </span>
                         <Monogram
@@ -556,7 +556,7 @@ export default function AICitations({
                         >
                           {source.title}
                         </span>
-                        <span className="hidden shrink-0 text-xs text-zinc-400 sm:inline dark:text-zinc-500">
+                        <span className="hidden shrink-0 text-xs text-zinc-500 sm:inline dark:text-zinc-400">
                           {hostOf(source.url)}
                         </span>
                         <ArrowUpRight

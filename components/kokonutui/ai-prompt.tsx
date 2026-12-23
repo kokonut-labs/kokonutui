@@ -303,7 +303,7 @@ function AttachmentChip({
       </span>
       <button
         aria-label={`Remove ${file.name}`}
-        className="flex size-6 shrink-0 items-center justify-center rounded-full text-black/40 transition-colors duration-150 hover:bg-black/5 hover:text-black focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-blue-500 dark:text-white/40 dark:hover:bg-white/10 dark:hover:text-white"
+        className="flex size-6 shrink-0 items-center justify-center rounded-full text-black/60 transition-colors duration-150 hover:bg-black/5 hover:text-black focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-blue-500 dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white"
         onClick={onRemove}
         type="button"
       >
@@ -390,7 +390,7 @@ function CommandMenu({
             </span>
             {command.description && (
               <span
-                className="min-w-0 truncate text-black/40 text-xs dark:text-white/40"
+                className="min-w-0 truncate text-black/60 text-xs dark:text-white/60"
                 title={command.description}
               >
                 {command.description}
@@ -399,7 +399,7 @@ function CommandMenu({
           </div>
         ))}
       </div>
-      <div className="mt-1 flex items-center gap-3 border-black/5 border-t px-2 pt-1.5 pb-1 text-[11px] text-black/40 dark:border-white/5 dark:text-white/40">
+      <div className="mt-1 flex items-center gap-3 border-black/5 border-t px-2 pt-1.5 pb-1 text-[11px] text-black/60 dark:border-white/5 dark:text-white/60">
         <span className="flex items-center gap-1">
           <Kbd>↑</Kbd>
           <Kbd>↓</Kbd>
@@ -542,7 +542,7 @@ function PromoHeader({
             "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
             "focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-blue-500",
             inUse
-              ? "text-black/40 dark:text-white/40"
+              ? "text-black/60 dark:text-white/60"
               : "text-black hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
           )}
           disabled={inUse}
@@ -609,7 +609,7 @@ const menuItem =
   "relative flex cursor-default select-none items-center rounded-sm text-sm outline-none transition-colors data-disabled:pointer-events-none data-highlighted:bg-zinc-100 data-highlighted:text-zinc-900 data-disabled:opacity-50 dark:data-highlighted:bg-zinc-800 dark:data-highlighted:text-zinc-50";
 
 const menuLabel =
-  "px-2 pt-1.5 pb-1 text-[11px] text-black/40 dark:text-white/40";
+  "px-2 pt-1.5 pb-1 text-[11px] text-black/60 dark:text-white/60";
 
 function ModelMenu({
   models,
@@ -673,7 +673,7 @@ function ModelMenu({
                     </span>
                     {model.description && (
                       <span
-                        className="block truncate text-[11px] text-black/45 dark:text-white/45"
+                        className="block truncate text-[11px] text-black/60 dark:text-white/60"
                         title={model.description}
                       >
                         {model.description}
@@ -749,7 +749,7 @@ function EffortMenu({
                         {effort}
                       </span>
                       {EFFORT_HINTS[effort] && (
-                        <span className="block truncate text-[11px] text-black/45 dark:text-white/45">
+                        <span className="block truncate text-[11px] text-black/60 dark:text-white/60">
                           {EFFORT_HINTS[effort]}
                         </span>
                       )}

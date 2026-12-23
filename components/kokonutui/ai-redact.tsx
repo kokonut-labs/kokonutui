@@ -413,7 +413,7 @@ export default function AIRedact({
           ref={threadRef}
         >
           {messages.length === 0 && (
-            <p className="mx-auto max-w-72 pt-16 text-center text-[12px] text-zinc-400 leading-relaxed dark:text-zinc-500">
+            <p className="mx-auto max-w-72 pt-16 text-center text-[12px] text-zinc-500 leading-relaxed dark:text-zinc-400">
               Names, emails, numbers and keys are swapped for placeholders
               before anything leaves the browser. Replies are filled back in
               here.
@@ -492,7 +492,7 @@ export default function AIRedact({
             <div className="flex items-end gap-2 p-2">
               <div className="flex min-h-7 min-w-0 flex-1 flex-wrap items-center gap-1">
                 {tokens.length === 0 && (
-                  <span className="px-1 text-[11px] text-zinc-400 dark:text-zinc-500">
+                  <span className="px-1 text-[11px] text-zinc-500 dark:text-zinc-400">
                     Nothing to mask
                   </span>
                 )}
@@ -521,7 +521,7 @@ export default function AIRedact({
           </div>
           <p
             aria-live="polite"
-            className="flex h-7 items-center px-2 text-[11px] text-zinc-400 dark:text-zinc-500"
+            className="flex h-7 items-center px-2 text-[11px] text-zinc-500 dark:text-zinc-400"
           >
             {masking.length > 0
               ? `${masking.length} ${masking.length === 1 ? "item" : "items"} will be masked. Click one to send it as is.`
@@ -604,7 +604,7 @@ function TokenChip({
       className={cn(
         "flex h-6 items-center gap-1 rounded-full px-1.5 font-mono text-[10.5px] ring-1 transition-colors duration-150",
         kept &&
-          "text-zinc-400 ring-black/[0.06] hover:text-zinc-600 active:bg-zinc-900/[0.05] dark:text-zinc-500 dark:ring-white/[0.08] dark:active:bg-white/[0.06] dark:hover:text-zinc-300",
+          "text-zinc-500 ring-black/[0.06] hover:text-zinc-600 active:bg-zinc-900/[0.05] dark:text-zinc-400 dark:ring-white/[0.08] dark:active:bg-white/[0.06] dark:hover:text-zinc-300",
         !kept &&
           "bg-white text-zinc-700 ring-black/[0.08] dark:bg-zinc-900 dark:text-zinc-200 dark:ring-white/10",
         !(kept || locked) &&
@@ -725,7 +725,7 @@ function ViewSwitch({
             "relative h-6 rounded-full px-2.5 transition-colors duration-150",
             model === option.value
               ? "text-zinc-900 dark:text-zinc-100"
-              : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+              : "text-zinc-600 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
           )}
           key={option.label}
           onClick={() => onChange(option.value)}

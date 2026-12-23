@@ -250,7 +250,7 @@ export default function AIOrderStatus({
         ) : null}
 
         <div className="rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/[0.06]">
-          <div className="flex h-8 items-center justify-between px-3 text-[12px] text-zinc-500 dark:text-zinc-400">
+          <div className="flex h-8 items-center justify-between px-3 text-[12px] text-zinc-600 dark:text-zinc-400">
             <span className="truncate">
               <span className="font-medium text-zinc-700 dark:text-zinc-300">
                 {order.merchant}

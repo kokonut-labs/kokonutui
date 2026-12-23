@@ -598,7 +598,7 @@ function MessageView({
         </p>
       )}
       {!editing && (
-        <div className="flex h-6 items-center gap-0.5 text-zinc-400 dark:text-zinc-500">
+        <div className="flex h-6 items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
           <button
             aria-label="Edit message"
             className="flex size-6 items-center justify-center rounded-full opacity-0 transition-[opacity,color,background-color] duration-150 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:opacity-100 group-hover:opacity-100 dark:hover:bg-white/[0.07] dark:hover:text-zinc-200 [@media(hover:none)]:opacity-100"

@@ -547,7 +547,7 @@ export default function AI_Voice({
           className={cn(
             "relative font-mono text-sm tabular-nums transition-colors duration-300",
             mode === "idle"
-              ? "text-black/30 dark:text-white/30"
+              ? "text-black/55 dark:text-white/55"
               : "text-black/70 dark:text-white/70"
           )}
         >

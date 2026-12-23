@@ -268,7 +268,7 @@ function ErrorHeader({
           )}
         </span>
         {shownDuration === undefined ? null : (
-          <span className="ml-auto font-mono text-[11px] text-zinc-400 tabular-nums dark:text-zinc-500">
+          <span className="ml-auto font-mono text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
             {shownDuration} ms
           </span>
         )}
@@ -277,7 +277,7 @@ function ErrorHeader({
         <span className="font-semibold text-rose-600 dark:text-rose-400">
           {error.name}
         </span>
-        <span className="text-zinc-400 dark:text-zinc-500">: </span>
+        <span className="text-zinc-500 dark:text-zinc-400">: </span>
         <span className="text-zinc-800 dark:text-zinc-200">
           {error.message}
         </span>
@@ -300,7 +300,7 @@ function Kbd({ children }: { children: string }) {
   return (
     <span
       aria-hidden="true"
-      className="flex h-[18px] items-center rounded-[5px] bg-white/[0.14] px-1 font-sans text-[10.5px] text-white/70 dark:bg-black/[0.08] dark:text-zinc-900/60 [@media(pointer:coarse)]:hidden"
+      className="flex h-[18px] items-center rounded-[5px] bg-white/[0.14] px-1 font-sans text-[10.5px] text-white/80 dark:bg-black/[0.08] dark:text-zinc-900/75 [@media(pointer:coarse)]:hidden"
     >
       {children}
     </span>
@@ -348,7 +348,7 @@ function Actions({
       className="flex h-11 items-center gap-1 border-black/[0.06] border-t pr-1.5 pl-3.5 dark:border-white/[0.06]"
       ref={bar}
     >
-      <span className="mr-auto text-[12px] text-zinc-400 tabular-nums dark:text-zinc-500">
+      <span className="mr-auto text-[12px] text-zinc-500 tabular-nums dark:text-zinc-400">
         {frames} {frames === 1 ? "frame" : "frames"}
       </span>
       {retry ? (
@@ -413,7 +413,7 @@ function OwnFrame({
         <span className="shrink-0 font-mono text-[12px] text-zinc-900 dark:text-zinc-100">
           {frame.fn}
         </span>
-        <span className="min-w-0 truncate font-mono text-[11.5px] text-zinc-400 dark:text-zinc-500">
+        <span className="min-w-0 truncate font-mono text-[11.5px] text-zinc-500 dark:text-zinc-400">
           {dirName(frame.file) ? `${dirName(frame.file)}/` : ""}
           <span className="text-zinc-600 dark:text-zinc-300">
             {fileName(frame.file)}
@@ -468,7 +468,7 @@ function Source({
                   "shrink-0 select-none border-l-2 pr-3 pl-2.5 text-right tabular-nums",
                   hit
                     ? "border-rose-500 text-rose-500"
-                    : "border-transparent text-zinc-300 dark:text-zinc-600"
+                    : "border-transparent text-zinc-500 dark:text-zinc-400"
                 )}
                 style={{ minWidth: `${width + 2.5}ch` }}
               >
@@ -529,7 +529,7 @@ function LibraryFrames({ frames }: { frames: StackFrame[] }) {
     <li className="list-none">
       <button
         aria-expanded={open}
-        className="flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-[12px] text-zinc-400 outline-hidden transition-colors duration-150 hover:bg-zinc-50 hover:text-zinc-600 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-500 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-300"
+        className="flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-[12px] text-zinc-500 outline-hidden transition-colors duration-150 hover:bg-zinc-50 hover:text-zinc-600 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-300"
         onClick={() => setOpen((o) => !o)}
         type="button"
       >
@@ -550,7 +550,7 @@ function LibraryFrames({ frames }: { frames: StackFrame[] }) {
           ))}
         </span>
         {frames.length} library {frames.length === 1 ? "frame" : "frames"}
-        <span className="truncate text-zinc-300 dark:text-zinc-600">
+        <span className="truncate text-zinc-500 dark:text-zinc-400">
           · {owners.join(", ")}
         </span>
       </button>
@@ -571,7 +571,7 @@ function LibraryFrames({ frames }: { frames: StackFrame[] }) {
                 <span className="shrink-0 text-zinc-500 dark:text-zinc-400">
                   {frame.fn}
                 </span>
-                <span className="min-w-0 truncate text-zinc-300 dark:text-zinc-600">
+                <span className="min-w-0 truncate text-zinc-500 dark:text-zinc-400">
                   {frame.file}:{frame.line}
                 </span>
               </li>

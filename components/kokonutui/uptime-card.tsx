@@ -477,7 +477,7 @@ export default function UptimeCard({
             affected
           </p>
         ) : (
-          <p className="flex items-center gap-1.5 text-emerald-600 text-sm dark:text-emerald-400">
+          <p className="flex items-center gap-1.5 text-emerald-700 text-sm dark:text-emerald-400">
             <CircleCheck aria-hidden className="size-4" />
             All systems operational
           </p>
@@ -551,7 +551,7 @@ export default function UptimeCard({
             </div>
           </div>
         ))}
-        <div className="mt-2 flex justify-between text-xs text-zinc-400 dark:text-zinc-500">
+        <div className="mt-2 flex justify-between text-xs text-zinc-500 dark:text-zinc-400">
           <span>{days} days ago</span>
           <span>Today</span>
         </div>
@@ -616,7 +616,7 @@ export default function UptimeCard({
                         key={`${update.time}-${update.label}`}
                       >
                         <span className="absolute top-[7px] -left-[3.5px] size-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500" />
-                        <span className="text-zinc-400 tabular-nums dark:text-zinc-500">
+                        <span className="text-zinc-500 tabular-nums dark:text-zinc-400">
                           {update.time}
                         </span>{" "}
                         <span className="font-medium">{update.label}</span>

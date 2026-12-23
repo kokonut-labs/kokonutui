@@ -429,7 +429,7 @@ export default function ClipTrimmer({
                     "mt-0.5 text-[10px] tabular-nums transition-colors duration-150 ease-out",
                     snapped === s
                       ? "text-orange-700 dark:text-orange-400"
-                      : "text-zinc-400 dark:text-zinc-500"
+                      : "text-zinc-500 dark:text-zinc-400"
                   )}
                 >
                   {s}s

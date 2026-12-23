@@ -241,7 +241,7 @@ function SeatAvatar({ seat, index }: { seat: Seat; index: number }) {
       <span
         className={cn(
           base,
-          "bg-white font-medium text-[11px] text-zinc-400 tabular-nums outline-dashed outline-1 outline-zinc-300 -outline-offset-3 dark:bg-zinc-900 dark:text-zinc-500 dark:outline-zinc-700"
+          "bg-white font-medium text-[11px] text-zinc-500 tabular-nums outline-dashed outline-1 outline-zinc-300 -outline-offset-3 dark:bg-zinc-900 dark:text-zinc-400 dark:outline-zinc-700"
         )}
       >
         {index + 1}
@@ -591,7 +591,7 @@ export default function TeamSelector({
                 offset={rollOffset}
                 text={String(count)}
               />
-              <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
+              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 {unit}
               </span>
             </motion.div>

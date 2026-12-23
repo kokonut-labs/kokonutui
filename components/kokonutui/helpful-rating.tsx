@@ -267,7 +267,7 @@ export default function HelpfulRating({
                     </motion.div>
                     <textarea
                       aria-label="Anything else?"
-                      className="mt-1 block h-20 w-full resize-none rounded-xl bg-zinc-100 px-3 py-2 text-[16px] outline-hidden placeholder:text-zinc-400 focus-visible:ring-2 focus-visible:ring-zinc-400/50 sm:text-[14px] dark:bg-zinc-900 dark:placeholder:text-zinc-500"
+                      className="mt-1 block h-20 w-full resize-none rounded-xl bg-zinc-100 px-3 py-2 text-[14px] outline-hidden placeholder:text-zinc-400 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:bg-zinc-900 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:text-base"
                       onChange={(event) => setNote(event.target.value)}
                       placeholder="Anything else? (optional)"
                       value={note}

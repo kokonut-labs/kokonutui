@@ -151,7 +151,7 @@ const inkFor = (tool: string) => {
   if (BOOK_TOOL.test(tool)) {
     return "text-orange-600 dark:text-orange-400";
   }
-  return "text-zinc-400 dark:text-zinc-500";
+  return "text-zinc-500 dark:text-zinc-400";
 };
 
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
@@ -275,12 +275,15 @@ function summarize(
  * answer. A reply that was already done when it mounted starts folded.
  */
 function useFold(finished: boolean) {
+  // Once you fold or open it yourself, finishing leaves it that way.
+  const touched = useRef(false);
   const [doneAtMount] = useState(finished);
   const [open, setOpen] = useState(!doneAtMount);
   const [answered, setAnswered] = useState(doneAtMount);
 
   useEffect(() => {
     if (!finished) {
+      touched.current = false;
       setAnswered(false);
       return;
     }
@@ -288,13 +291,20 @@ function useFold(finished: boolean) {
       return;
     }
     const fold = setTimeout(() => {
-      setOpen(false);
+      if (!touched.current) {
+        setOpen(false);
+      }
       setAnswered(true);
     }, FOLD_DELAY);
     return () => clearTimeout(fold);
   }, [finished, answered]);
 
-  return { doneAtMount, open, setOpen, answered };
+  const toggle = () => {
+    touched.current = true;
+    setOpen((o) => !o);
+  };
+
+  return { doneAtMount, open, toggle, answered };
 }
 
 export default function AIToolCalls({
@@ -308,7 +318,7 @@ export default function AIToolCalls({
   const calls = useCalls(callsProp ?? DEMO_CALLS);
   const { elapsed } = useTimings(calls);
   const { finished, summary, total, active } = summarize(calls, elapsed);
-  const { doneAtMount, open, setOpen, answered } = useFold(finished);
+  const { doneAtMount, open, toggle, answered } = useFold(finished);
   // The demo brings its own question and answer; a real reply only shows
   // what it's given, since the app draws the conversation around it.
   const shownPrompt = withDemo(prompt, isDemo, DEMO_PROMPT);
@@ -331,8 +341,7 @@ export default function AIToolCalls({
             aria-controls={listId}
             aria-expanded={open}
             className="group flex h-7 items-center gap-2 rounded-md text-[13px] outline-hidden focus-visible:ring-2 focus-visible:ring-zinc-400/50"
-            disabled={!finished}
-            onClick={() => setOpen((o) => !o)}
+            onClick={toggle}
             type="button"
           >
             <AnimatePresence initial={false} mode="popLayout">
@@ -374,19 +383,17 @@ export default function AIToolCalls({
               </motion.span>
             </AnimatePresence>
             {total === undefined ? null : (
-              <span className="font-mono text-[11.5px] text-zinc-400 tabular-nums dark:text-zinc-500">
+              <span className="font-mono text-[11.5px] text-zinc-500 tabular-nums dark:text-zinc-400">
                 {seconds(total)}
               </span>
             )}
-            {finished && (
-              <ChevronRight
-                aria-hidden="true"
-                className={cn(
-                  "size-3.5 text-zinc-400 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] dark:text-zinc-500",
-                  open && "rotate-90"
-                )}
-              />
-            )}
+            <ChevronRight
+              aria-hidden="true"
+              className={cn(
+                "size-3.5 text-zinc-400 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] dark:text-zinc-500",
+                open && "rotate-90"
+              )}
+            />
           </button>
 
           <AnimatePresence initial={false}>
@@ -505,7 +512,7 @@ function CallRow({ call, elapsed }: { call: ToolCallItem; elapsed?: number }) {
         </span>
         {call.detail ? (
           <span
-            className="min-w-0 truncate font-mono text-[11.5px] text-zinc-400 dark:text-zinc-500"
+            className="min-w-0 truncate font-mono text-[11.5px] text-zinc-500 dark:text-zinc-400"
             title={call.detail}
           >
             {call.detail}
@@ -518,7 +525,7 @@ function CallRow({ call, elapsed }: { call: ToolCallItem; elapsed?: number }) {
               className={cn(
                 "block",
                 running &&
-                  "font-mono text-[11.5px] text-zinc-400 dark:text-zinc-500",
+                  "font-mono text-[11.5px] text-zinc-500 dark:text-zinc-400",
                 !running && error && "text-rose-600 dark:text-rose-400",
                 !(running || error) && "text-zinc-600 dark:text-zinc-300"
               )}

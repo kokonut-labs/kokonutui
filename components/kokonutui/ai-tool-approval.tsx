@@ -224,7 +224,7 @@ function useDemoCalls(enabled: boolean) {
 function toolTint(tool: string) {
   const name = tool.toLowerCase();
   if (TERMINAL_TOOL.test(name)) {
-    return "text-emerald-600 dark:text-emerald-400";
+    return "text-emerald-700 dark:text-emerald-400";
   }
   if (FILE_TOOL.test(name)) {
     return "text-violet-600 dark:text-violet-400";
@@ -266,7 +266,10 @@ function ToolInput({ input }: { input: ToolCall["input"] }) {
   if (typeof input === "string") {
     return (
       <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg bg-zinc-50 px-3 py-2.5 font-mono text-[13px] text-zinc-900 leading-relaxed ring-1 ring-black/5 dark:bg-white/5 dark:text-zinc-100 dark:ring-white/10">
-        <span aria-hidden="true" className="select-none text-zinc-400">
+        <span
+          aria-hidden="true"
+          className="select-none text-zinc-500 dark:text-zinc-400"
+        >
           ${" "}
         </span>
         {input}
@@ -431,7 +434,7 @@ function ApprovalCard({
       )}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {call.destructive ? (
-          <span className="text-xs text-zinc-400 dark:text-zinc-500">
+          <span className="text-xs text-zinc-500 dark:text-zinc-400">
             Asks every time
           </span>
         ) : (
@@ -531,7 +534,7 @@ function StatusIcon({ state }: { state: ToolCallState }) {
     return (
       <svg
         aria-hidden="true"
-        className="size-3.5 text-emerald-600 dark:text-emerald-400"
+        className="size-3.5 text-emerald-700 dark:text-emerald-400"
         fill="none"
         viewBox="0 0 16 16"
       >
@@ -629,7 +632,7 @@ function TraceLine({ call }: { call: ToolCall }) {
           className={cn(
             "shrink-0",
             state === "output-denied"
-              ? "text-zinc-400 dark:text-zinc-500"
+              ? "text-zinc-500 dark:text-zinc-400"
               : "text-zinc-600 dark:text-zinc-300"
           )}
         >

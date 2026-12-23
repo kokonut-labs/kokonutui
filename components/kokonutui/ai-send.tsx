@@ -165,7 +165,7 @@ export default function AISend({
               >
                 <motion.span
                   animate={{ scale: 1 }}
-                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white dark:bg-blue-500"
+                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white dark:bg-blue-600"
                   initial={{ scale: 0.6 }}
                   transition={{
                     type: "spring",
@@ -207,7 +207,7 @@ export default function AISend({
                     <span className="text-zinc-900 dark:text-zinc-100">
                       {draft.toName}
                     </span>{" "}
-                    <span className="text-zinc-400 dark:text-zinc-500">
+                    <span className="text-zinc-500 dark:text-zinc-400">
                       {draft.toEmail}
                     </span>
                   </Field>
@@ -222,7 +222,7 @@ export default function AISend({
                 </label>
                 <textarea
                   className={cn(
-                    "field-sizing-content block w-full resize-none border-black/[0.06] border-t bg-transparent px-4 pt-3 pb-4 text-[14px] text-zinc-800 leading-6 caret-blue-500 outline-hidden transition-opacity duration-200 dark:border-white/[0.08] dark:text-zinc-200 dark:caret-blue-400",
+                    "field-sizing-content block w-full resize-none border-black/[0.06] border-t bg-transparent px-4 pt-3 pb-4 text-[14px] text-zinc-800 leading-6 caret-blue-500 outline-hidden transition-opacity duration-200 dark:border-white/[0.08] dark:text-zinc-200 dark:caret-blue-400 [@media(pointer:coarse)]:text-base",
                     status !== "draft" && "opacity-50"
                   )}
                   id={id}
@@ -317,7 +317,7 @@ function SendButton({
         disabled && !pending && "opacity-50",
         pending
           ? "bg-zinc-100 text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-200"
-          : "bg-blue-600 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(29_78_216/0.35)] hover:bg-blue-700 active:bg-blue-800 dark:bg-blue-500 dark:active:bg-blue-700 dark:hover:bg-blue-600"
+          : "bg-blue-600 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(29_78_216/0.35)] hover:bg-blue-700 active:bg-blue-800 dark:bg-blue-600 dark:active:bg-blue-800 dark:hover:bg-blue-700"
       )}
       disabled={pending || disabled}
       onClick={onSend}

@@ -555,7 +555,7 @@ export default function SpoilerText({ className }: { className?: string }) {
                 <span className="font-medium text-sm text-zinc-900 dark:text-zinc-100">
                   {message.name}
                 </span>
-                <span className="text-xs text-zinc-400 tabular-nums dark:text-zinc-500">
+                <span className="text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
                   {message.time}
                 </span>
               </p>

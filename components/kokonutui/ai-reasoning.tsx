@@ -195,12 +195,15 @@ function useSeconds(streaming: boolean, given?: number) {
 
 /** Folds the chain a beat after thinking ends; stays open while it runs. */
 function useFold(streaming: boolean) {
+  // Once you fold or open it yourself, finishing leaves it that way.
+  const touched = useRef(false);
   const [doneAtMount] = useState(!streaming);
   const [open, setOpen] = useState(streaming);
   const [answered, setAnswered] = useState(!streaming);
 
   useEffect(() => {
     if (streaming) {
+      touched.current = false;
       setOpen(true);
       setAnswered(false);
       return;
@@ -209,13 +212,20 @@ function useFold(streaming: boolean) {
       return;
     }
     const fold = setTimeout(() => {
-      setOpen(false);
+      if (!touched.current) {
+        setOpen(false);
+      }
       setAnswered(true);
     }, FOLD_DELAY);
     return () => clearTimeout(fold);
   }, [streaming, answered]);
 
-  return { doneAtMount, open, setOpen, answered };
+  const toggle = () => {
+    touched.current = true;
+    setOpen((o) => !o);
+  };
+
+  return { doneAtMount, open, toggle, answered };
 }
 
 export default function AIReasoning({
@@ -232,7 +242,7 @@ export default function AIReasoning({
   const steps = stepsProp ?? demo.steps;
   const streaming = isDemo ? demo.streaming : streamingProp;
   const seconds = useSeconds(streaming, secondsProp);
-  const { doneAtMount, open, setOpen, answered } = useFold(streaming);
+  const { doneAtMount, open, toggle, answered } = useFold(streaming);
   const shownPrompt = prompt ?? (isDemo ? DEMO_PROMPT : undefined);
   const shownAnswer = answer ?? (isDemo ? DEMO_ANSWER : undefined);
 
@@ -257,7 +267,7 @@ export default function AIReasoning({
           <Header
             bodyId={bodyId}
             lookups={searches}
-            onToggle={() => setOpen((o) => !o)}
+            onToggle={toggle}
             open={open}
             seconds={seconds}
             streaming={streaming}
@@ -344,7 +354,6 @@ function Header({
       aria-controls={bodyId}
       aria-expanded={open}
       className="group flex h-7 items-center gap-2 rounded-md text-[13px] outline-hidden focus-visible:ring-2 focus-visible:ring-teal-500/40"
-      disabled={streaming}
       onClick={onToggle}
       type="button"
     >
@@ -379,24 +388,22 @@ function Header({
         </motion.span>
       </AnimatePresence>
       {streaming && seconds !== undefined ? (
-        <span className="font-mono text-[11.5px] text-zinc-400 tabular-nums dark:text-zinc-500">
+        <span className="font-mono text-[11.5px] text-zinc-500 tabular-nums dark:text-zinc-400">
           {Math.floor(seconds)}s
         </span>
       ) : null}
       {!streaming && lookups > 0 ? (
-        <span className="text-zinc-400 dark:text-zinc-500">
+        <span className="text-zinc-500 dark:text-zinc-400">
           · {lookups} {lookups === 1 ? "lookup" : "lookups"}
         </span>
       ) : null}
-      {streaming ? null : (
-        <ChevronRight
-          aria-hidden="true"
-          className={cn(
-            "size-3.5 text-zinc-400 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] dark:text-zinc-500",
-            open && "rotate-90"
-          )}
-        />
-      )}
+      <ChevronRight
+        aria-hidden="true"
+        className={cn(
+          "size-3.5 text-zinc-400 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] dark:text-zinc-500",
+          open && "rotate-90"
+        )}
+      />
     </button>
   );
 }
@@ -662,7 +669,7 @@ function Step({
                 "min-w-0 truncate",
                 live
                   ? "text-zinc-500 dark:text-zinc-400"
-                  : "text-zinc-400 dark:text-zinc-500"
+                  : "text-zinc-500 dark:text-zinc-400"
               )}
             >
               {live ? <Shimmer>{step.text}</Shimmer> : step.text}

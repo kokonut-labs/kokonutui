@@ -267,7 +267,7 @@ export default function AIUpload({
         ) : null}
 
         <div className="rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/[0.06]">
-          <div className="flex h-8 items-center justify-between gap-3 px-3 text-[12px] text-zinc-500 dark:text-zinc-400">
+          <div className="flex h-8 items-center justify-between gap-3 px-3 text-[12px] text-zinc-600 dark:text-zinc-400">
             <span className="font-medium text-zinc-700 dark:text-zinc-300">
               Media
             </span>
@@ -320,7 +320,7 @@ export default function AIUpload({
                   : "Nothing is posted until you confirm in the chat."}
               </p>
               <button
-                className="h-8 shrink-0 rounded-full bg-blue-600 px-3.5 font-medium text-[12.5px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(29_78_216/0.35)] outline-hidden transition-[background-color,opacity] duration-150 hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 active:bg-blue-800 disabled:pointer-events-none disabled:opacity-50 dark:bg-blue-500 dark:active:bg-blue-700 dark:focus-visible:ring-offset-zinc-900 dark:hover:bg-blue-600"
+                className="h-8 shrink-0 rounded-full bg-blue-600 px-3.5 font-medium text-[12.5px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(29_78_216/0.35)] outline-hidden transition-[background-color,opacity] duration-150 hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 active:bg-blue-800 disabled:pointer-events-none disabled:opacity-50 dark:bg-blue-600 dark:active:bg-blue-800 dark:focus-visible:ring-offset-zinc-900 dark:hover:bg-blue-700"
                 disabled={sent || isUploading || urls.length === 0}
                 onClick={use}
                 type="button"
@@ -432,7 +432,7 @@ function UploadRow({
       transition={{ duration: 0.22, ease: EASE_OUT }}
     >
       <div className="flex items-center gap-3 py-1.5">
-        <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-zinc-100 text-zinc-400 ring-1 ring-black/[0.06] dark:bg-zinc-800 dark:text-zinc-500 dark:ring-white/[0.08]">
+        <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-zinc-100 text-zinc-600 ring-1 ring-black/[0.06] dark:bg-zinc-800 dark:text-zinc-400 dark:ring-white/[0.08]">
           {item.preview && !unreadable ? (
             // biome-ignore lint/performance/noImgElement: a local blob preview, no image host to optimize.
             // biome-ignore lint/a11y/noNoninteractiveElementInteractions: onError is not an interaction
@@ -474,7 +474,7 @@ function UploadRow({
         {canRemove && item.status !== "uploading" ? (
           <button
             aria-label={`Remove ${item.name}`}
-            className="flex size-6 shrink-0 items-center justify-center rounded-md text-zinc-400 outline-hidden transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            className="flex size-6 shrink-0 items-center justify-center rounded-md text-zinc-500 outline-hidden transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
             onClick={onRemove}
             type="button"
           >
@@ -512,7 +512,7 @@ function RowStatus({ item }: { item: UploadItem }) {
     <>
       <Check
         aria-hidden="true"
-        className="size-3 text-emerald-600 dark:text-emerald-400"
+        className="size-3 text-emerald-700 dark:text-emerald-400"
         strokeWidth={2.5}
       />
       {formatSize(item.size)}

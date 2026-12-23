@@ -221,7 +221,7 @@ export default function AISchedule({
         ) : null}
 
         <div className="rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/[0.06]">
-          <div className="flex h-8 items-center justify-between px-3 text-[12px] text-zinc-500 dark:text-zinc-400">
+          <div className="flex h-8 items-center justify-between px-3 text-[12px] text-zinc-600 dark:text-zinc-400">
             <span className="truncate">
               <span className="font-medium text-zinc-700 dark:text-zinc-300">
                 {duration}
@@ -335,7 +335,7 @@ function Footnote({ error }: { error?: string }) {
   }
   return (
     <motion.span
-      className="flex min-w-0 flex-1 items-center gap-3 text-[11.5px] text-zinc-500 dark:text-zinc-400"
+      className="flex min-w-0 flex-1 items-center gap-3 text-[11.5px] text-zinc-600 dark:text-zinc-400"
       exit={{ opacity: 0, filter: "blur(3px)" }}
       key="legend"
       transition={{ duration: 0.2 }}
@@ -386,8 +386,8 @@ function SlotRow({
             className={cn(
               "py-px font-semibold text-[8.5px] uppercase tracking-wider transition-colors duration-200",
               checked
-                ? "bg-red-500 text-white"
-                : "bg-zinc-100 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-300"
+                ? "bg-red-600 text-white"
+                : "bg-zinc-100 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300"
             )}
           >
             {slot.month}
@@ -410,7 +410,7 @@ function SlotRow({
               {booked ? title : `${slot.weekday} · ${slot.time}`}
             </motion.span>
           </AnimatePresence>
-          <span className="mt-0.5 block truncate text-[12px] text-zinc-500 dark:text-zinc-400">
+          <span className="mt-0.5 block truncate text-[12px] text-zinc-600 dark:text-zinc-400">
             {booked
               ? `${slot.weekday} · ${slot.time}`
               : (slot.note ?? "Open for both")}
@@ -476,7 +476,7 @@ function DayLanes({ slot, guest }: { slot: ScheduleSlot; guest: string }) {
   const lane = (label: string, spans: Span[]) => (
     <span className="flex h-3 items-center gap-2">
       <span
-        className="w-10 shrink-0 truncate text-[10.5px] text-zinc-400 dark:text-zinc-500"
+        className="w-10 shrink-0 truncate text-[10.5px] text-zinc-600 dark:text-zinc-400"
         title={label}
       >
         {label}
@@ -508,7 +508,7 @@ function DayLanes({ slot, guest }: { slot: ScheduleSlot; guest: string }) {
           />
         </span>
       </span>
-      <span className="relative ml-12 h-3 text-[10px] text-zinc-400 tabular-nums leading-3 dark:text-zinc-500">
+      <span className="relative ml-12 h-3 text-[10px] text-zinc-600 tabular-nums leading-3 dark:text-zinc-400">
         {[9, 12, 15].map((h) => (
           <span
             className="absolute top-0 -translate-x-1/2"
@@ -563,7 +563,7 @@ function DrawnCheck() {
   return (
     <svg
       aria-hidden="true"
-      className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+      className="size-3.5 shrink-0 text-emerald-700 dark:text-emerald-400"
       fill="none"
       viewBox="0 0 16 16"
     >

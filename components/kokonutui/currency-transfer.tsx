@@ -299,7 +299,7 @@ function TxnId({ id }: { id: string }) {
         <CheckIcon
           className={cn(
             icon,
-            "text-emerald-600 dark:text-emerald-400",
+            "text-emerald-700 dark:text-emerald-400",
             copied ? "opacity-100" : "opacity-0 blur-[2px]"
           )}
           strokeWidth={3}
@@ -528,7 +528,7 @@ export default function CurrencyTransfer({
                   className={cn(
                     "text-sm leading-5 transition-colors duration-200 ease-out",
                     state === "pending"
-                      ? "text-zinc-400 dark:text-zinc-500"
+                      ? "text-zinc-500 dark:text-zinc-400"
                       : "text-zinc-900 dark:text-zinc-100",
                     state === "failed" && "text-red-600 dark:text-red-400"
                   )}
@@ -545,7 +545,7 @@ export default function CurrencyTransfer({
                   className={cn(
                     "mt-0.5 text-xs tabular-nums transition-colors duration-200 ease-out",
                     state === "pending"
-                      ? "text-zinc-400 dark:text-zinc-500"
+                      ? "text-zinc-500 dark:text-zinc-400"
                       : "text-zinc-500 dark:text-zinc-400"
                   )}
                 >
@@ -576,7 +576,7 @@ export default function CurrencyTransfer({
 
       <div className="mt-5 flex items-center justify-between border-zinc-100 border-t pt-4 text-xs dark:border-zinc-800">
         <TxnId id={txnId} />
-        <span className="text-zinc-400 dark:text-zinc-500">
+        <span className="text-zinc-500 dark:text-zinc-400">
           Rate locked {timestamp}
         </span>
       </div>

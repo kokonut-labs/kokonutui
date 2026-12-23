@@ -369,7 +369,7 @@ function SourceList({ id, sources }: { id: string; sources: SearchSource[] }) {
             >
               {source.title}
             </span>
-            <span className="hidden shrink-0 text-black/40 sm:block dark:text-white/40">
+            <span className="hidden shrink-0 text-black/60 sm:block dark:text-white/60">
               {source.domain}
             </span>
             <span className="w-5 shrink-0 text-right text-[11px] text-black/30 tabular-nums dark:text-white/30">
@@ -447,7 +447,7 @@ function Trace({
                 "block truncate",
                 finished
                   ? "text-black/60 dark:text-white/60"
-                  : "text-black/45 dark:text-white/45"
+                  : "text-black/60 dark:text-white/60"
               )}
               exit={{ opacity: 0, filter: "blur(2px)", y: -6 }}
               initial={{ opacity: 0, filter: "blur(2px)", y: 6 }}
@@ -456,7 +456,7 @@ function Trace({
             >
               {label}
               {phase === "working" && sources.length > 0 && (
-                <span className="text-black/35 tabular-nums dark:text-white/35">
+                <span className="text-black/55 tabular-nums dark:text-white/55">
                   {" "}
                   · {sources.length}
                 </span>
@@ -464,7 +464,7 @@ function Trace({
             </motion.span>
           </AnimatePresence>
         </span>
-        <span className="shrink-0 text-black/35 tabular-nums dark:text-white/35">
+        <span className="shrink-0 text-black/55 tabular-nums dark:text-white/55">
           {seconds(elapsed)}
         </span>
         <AnimatePresence initial={false}>
@@ -685,7 +685,7 @@ function ToolPill({
                 finalFocus={finalFocus}
                 onKeyDown={onMenuKeyDown}
               >
-                <div className="flex items-center justify-between px-2 pt-1.5 pb-1 text-[11px] text-black/40 dark:text-white/40">
+                <div className="flex items-center justify-between px-2 pt-1.5 pb-1 text-[11px] text-black/60 dark:text-white/60">
                   <span>Tools</span>
                   <span>Press 1–{tools.length}</span>
                 </div>
@@ -736,7 +736,7 @@ function ToolPill({
                           )}
                         </span>
                         {item.hint && (
-                          <span className="block truncate text-[11px] text-black/40 dark:text-white/40">
+                          <span className="block truncate text-[11px] text-black/60 dark:text-white/60">
                             {spent ? "None left today" : item.hint}
                           </span>
                         )}
@@ -765,7 +765,7 @@ function ToolPill({
               animate={{ opacity: 1, filter: "blur(0px)" }}
               aria-label={`Remove ${tool.label}`}
               className={cn(
-                "flex size-6 shrink-0 items-center justify-center rounded-full text-black/40 outline-hidden dark:text-white/45",
+                "flex size-6 shrink-0 items-center justify-center rounded-full text-black/60 outline-hidden dark:text-white/60",
                 "transition-[background-color,color] duration-150",
                 EASE_OUT_CSS,
                 "hover:bg-black/[0.06] hover:text-black dark:hover:bg-white/10 dark:hover:text-white",
@@ -886,7 +886,7 @@ function FileChip({ file, onRemove }: { file: File; onRemove: () => void }) {
       </span>
       <button
         aria-label={`Remove ${file.name}`}
-        className="flex size-6 shrink-0 items-center justify-center rounded-full text-black/40 outline-hidden transition-colors duration-150 hover:bg-black/[0.06] hover:text-black focus-visible:ring-2 focus-visible:ring-black/15 dark:text-white/40 dark:focus-visible:ring-white/20 dark:hover:bg-white/10 dark:hover:text-white"
+        className="flex size-6 shrink-0 items-center justify-center rounded-full text-black/60 outline-hidden transition-colors duration-150 hover:bg-black/[0.06] hover:text-black focus-visible:ring-2 focus-visible:ring-black/15 dark:text-white/60 dark:focus-visible:ring-white/20 dark:hover:bg-white/10 dark:hover:text-white"
         onClick={onRemove}
         type="button"
       >
@@ -938,7 +938,7 @@ function ToolHeader({
               aria-hidden="true"
               className={cn(
                 "size-3.5 shrink-0",
-                tool ? "text-(--tool)" : "text-black/40 dark:text-white/40"
+                tool ? "text-(--tool)" : "text-black/60 dark:text-white/60"
               )}
             />
             <span
@@ -948,7 +948,7 @@ function ToolHeader({
               {text}
             </span>
             {left !== undefined && tool?.limit !== undefined && (
-              <span className="flex shrink-0 items-center gap-1.5 text-black/40 tabular-nums dark:text-white/40">
+              <span className="flex shrink-0 items-center gap-1.5 text-black/60 tabular-nums dark:text-white/60">
                 <RunsLeft left={left} limit={tool.limit} />
                 {left} left
               </span>

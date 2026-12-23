@@ -96,7 +96,7 @@ export default function EmptyState({
           <div className="flex h-14 items-center justify-between border-zinc-200 border-b px-4 dark:border-zinc-800">
             <span className="flex items-center gap-1.5 font-medium text-[14px]">
               Projects
-              <span className="text-zinc-400 tabular-nums dark:text-zinc-500">
+              <span className="text-zinc-500 tabular-nums dark:text-zinc-400">
                 <Roll value={projects.length} />
               </span>
             </span>
@@ -324,7 +324,7 @@ function Row({
           {editing ? (
             <input
               aria-label="Project name"
-              className="w-full rounded-md bg-transparent font-medium text-[16px] outline-hidden ring-1 ring-zinc-300 ring-offset-2 ring-offset-white sm:text-[14px] dark:ring-zinc-700 dark:ring-offset-zinc-950"
+              className="w-full rounded-md bg-transparent font-medium text-[14px] outline-hidden ring-1 ring-zinc-300 ring-offset-2 ring-offset-white dark:ring-zinc-700 dark:ring-offset-zinc-950 [@media(pointer:coarse)]:text-base"
               defaultValue={project.name}
               onBlur={(event) => onRename(event.currentTarget.value)}
               onKeyDown={(event) => {
@@ -361,7 +361,7 @@ function Row({
       </motion.span>
       <button
         aria-label={`Delete ${project.name}`}
-        className="flex size-8 shrink-0 items-center justify-center rounded-full text-zinc-400 outline-hidden transition-[opacity,color] duration-150 hover:text-rose-500 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-zinc-400/50 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+        className="flex size-8 shrink-0 items-center justify-center rounded-full text-zinc-500 outline-hidden transition-[opacity,color] duration-150 hover:text-rose-500 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-400 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
         disabled={importing}
         onClick={onDelete}
         type="button"

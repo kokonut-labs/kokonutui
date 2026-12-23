@@ -492,7 +492,7 @@ export default function MarkingMenu({
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
               Press and hold anywhere, or flick
             </p>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
               Right click opens it too
             </p>
           </div>
@@ -592,7 +592,7 @@ export default function MarkingMenu({
                     "absolute top-1/2 left-1/2 -mt-5 -ml-5 flex size-10 items-center justify-center rounded-full transition-colors duration-150 ease-out",
                     isSelected
                       ? "text-zinc-900 dark:text-white"
-                      : "text-zinc-400 dark:text-zinc-500"
+                      : "text-zinc-500 dark:text-zinc-400"
                   )}
                   id={`${menuId}-${item.id}`}
                   initial={{

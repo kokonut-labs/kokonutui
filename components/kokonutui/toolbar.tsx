@@ -658,7 +658,7 @@ function ToolSlot({
             "transition-colors duration-150",
             selected
               ? "text-white/70 hover:text-white dark:text-zinc-900/60 dark:hover:text-zinc-900"
-              : "text-zinc-400 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-50"
+              : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
           )}
           onClick={() => onFlyout(flyout.open ? null : tool.id)}
           onPointerDown={hint.hide}
@@ -786,7 +786,7 @@ function DockGrip({
         <button
           aria-label="Move toolbar"
           className={cn(
-            "flex touch-none items-center justify-center rounded-md text-zinc-400 transition-colors duration-150 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-200",
+            "flex touch-none items-center justify-center rounded-md text-zinc-500 transition-colors duration-150 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200",
             vertical ? "h-5 w-9" : "h-9 w-5",
             dragging ? "cursor-grabbing" : "cursor-grab",
             FOCUS_RING
