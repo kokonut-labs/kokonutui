@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Gallery } from "@/components/landing/home/gallery";
+import { galleryProps } from "@/components/landing/home/gallery-parts";
 import { getParts } from "@/components/landing/home/parts";
 import { siteConfig } from "@/config/site";
 import "@/components/landing/home/home.css";
@@ -12,5 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <Gallery parts={getParts()} />;
+  return <Gallery {...galleryProps(getParts())} />;
 }

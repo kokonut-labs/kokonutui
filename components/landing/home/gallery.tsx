@@ -15,8 +15,14 @@ import GithubIcon from "@/components/icons/github-icon";
 import { KeptFreeBy } from "@/components/landing/products/kept-free-by";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
+import {
+  type CategoryLink,
+  EXHIBIT,
+  type GalleryPart as Part,
+  SHELF,
+  WALLS,
+} from "./gallery-parts";
 import { Fit, LIVE, LiveFallback, useNearViewport } from "./live";
-import type { Part } from "./parts";
 import { PluginNews } from "./plugin-news";
 import { ProSection } from "./pro-section";
 import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
@@ -26,82 +32,6 @@ import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
  * quiet walls of live parts with no chrome on them, just a name under each
  * that links to its page. Nothing on the page moves on its own.
  */
-
-/** The part in the middle of the shelf, under the headline. */
-const EXHIBIT = "ai-composer";
-
-/**
- * Under the headline, one row of live parts across the whole width: the
- * composer in the middle and more either side, running off the edges of the
- * screen. `room` is the height (px) that shows a part at its own size, and
- * `width` the column it gets.
- */
-const SHELF = [
-  { name: "ai-loading", room: 180, width: 360 },
-  { name: "smooth-tab", room: 280, width: 340 },
-  { name: "now-playing", room: 264, width: 280 },
-  { name: EXHIBIT, room: 191, width: 576 },
-  { name: "ai-voice", room: 200, width: 280 },
-  { name: "ai-tool-calls", room: 220, width: 360 },
-  { name: "ai-token-alternatives", room: 270, width: 360 },
-];
-
-/**
- * Two walls under the shelf, split the way the headline is: AI first, each
- * part a turn in a chat, then UI. Three curated columns each; `room` is the
- * height (px) that shows a part at its own size (for a chat part, its
- * card's), so nothing shifts as the parts load. Narrower screens read them
- * row by row. Parts the shelf already shows aren't repeated here.
- */
-const WALLS: Wall[] = [
-  {
-    id: "ai",
-    title: "AI Components",
-    columns: [
-      [
-        { name: "ai-connect", room: 488 },
-        { name: "ai-checkout", room: 492 },
-        { name: "ai-attachment", room: 424 },
-      ],
-      [
-        { name: "ai-code-run", room: 672 },
-        { name: "ai-send", room: 544 },
-      ],
-      [
-        { name: "ai-schedule", room: 524 },
-        { name: "ai-handoff", room: 440 },
-        { name: "ai-order-status", room: 520 },
-      ],
-    ],
-  },
-  {
-    id: "ui",
-    title: "UI Components",
-    columns: [
-      [
-        { name: "spending-ring", room: 430 },
-        { name: "liquid-slider", room: 370 },
-        { name: "uptime-card", room: 370 },
-      ],
-      [
-        { name: "receipt-printer", room: 490 },
-        { name: "amount-pad", room: 420 },
-        { name: "slide-to-confirm", room: 160 },
-      ],
-      [
-        { name: "boarding-pass", room: 350 },
-        { name: "stay-picker", room: 500 },
-        { name: "metric-card", room: 470 },
-      ],
-    ],
-  },
-];
-
-interface Wall {
-  id: string;
-  title: string;
-  columns: { name: string; room: number }[][];
-}
 
 /**
  * Parts drawn as a turn in a conversation (a user bubble, then the reply).
@@ -133,7 +63,13 @@ if (typeof window !== "undefined") {
   }
 }
 
-export function Gallery({ parts }: { parts: Part[] }) {
+export function Gallery({
+  parts,
+  categories,
+}: {
+  parts: Part[];
+  categories: CategoryLink[];
+}) {
   const byName = new Map(parts.map((p) => [p.name, p]));
   const pick: PickPart = (name) => {
     const part = byName.get(name);
@@ -153,7 +89,6 @@ export function Gallery({ parts }: { parts: Part[] }) {
     const part = pick(item.name);
     return part ? [{ ...item, part }] : [];
   });
-  const categories = categoriesOf(parts);
 
   if (!exhibit) {
     return null;
@@ -715,25 +650,6 @@ function Closing({ categories }: { categories: CategoryLink[] }) {
       </div>
     </section>
   );
-}
-
-interface CategoryLink {
-  title: string;
-  url: string;
-}
-
-/** One link per docs category, AI first, in docs order otherwise. */
-function categoriesOf(parts: Part[]): CategoryLink[] {
-  const seen = new Map<string, CategoryLink>();
-  for (const part of parts) {
-    if (!seen.has(part.categorySlug)) {
-      seen.set(part.categorySlug, {
-        title: part.category,
-        url: `/docs/${part.categorySlug}`,
-      });
-    }
-  }
-  return [...seen.values()];
 }
 
 /* Layout helpers ------------------------------------------------------- */
