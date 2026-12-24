@@ -107,7 +107,7 @@ bun install
 bun run dev
 ```
 
-Components live in `components/kokonutui/`, their docs in `content/docs/<category>/`, and their registry entries in `registry/registry-components.ts`. Run `bun x ultracite fix` before committing. The registry JSON in `public/r/` is rebuilt by CI on merge, so you don't need to commit it.
+The [contributing guide](CONTRIBUTING.md) covers how to add a component and what to run before a pull request. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately, as described in the [security policy](SECURITY.md).
 
 ## Sponsor
 
