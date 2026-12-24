@@ -11,7 +11,12 @@
  */
 
 import { Plane } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useInView,
+  useReducedMotion,
+} from "motion/react";
 import {
   type ComponentProps,
   useEffect,
@@ -270,9 +275,11 @@ export default function BoardingPass({
   const cardRef = useRef<HTMLDivElement>(null);
   const tearRef = useRef<HTMLDivElement>(null);
   const [tearY, setTearY] = useState(0);
+  const inView = useInView(cardRef);
 
+  // The demo's changes wait while the pass is off screen.
   useEffect(() => {
-    if (flight) {
+    if (flight || !inView) {
       return;
     }
     const id = window.setInterval(
@@ -280,7 +287,7 @@ export default function BoardingPass({
       3200
     );
     return () => window.clearInterval(id);
-  }, [flight]);
+  }, [flight, inView]);
 
   useLayoutEffect(() => {
     const measure = () => {
