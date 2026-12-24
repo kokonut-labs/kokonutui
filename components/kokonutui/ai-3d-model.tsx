@@ -464,63 +464,79 @@ async function createScene({
   onBuilt,
   onMeasure,
 }: SceneOptions): Promise<Scene> {
-  const THREE = await import("three");
+  // Named one by one, so your bundler drops the rest of three.js.
+  const {
+    BufferAttribute,
+    BufferGeometry,
+    Color,
+    DirectionalLight,
+    DoubleSide,
+    Group,
+    Mesh,
+    MeshPhysicalMaterial,
+    NeutralToneMapping,
+    PMREMGenerator,
+    PerspectiveCamera,
+    PlaneGeometry,
+    Points,
+    Scene,
+    ShaderMaterial,
+    Vector3,
+    WebGLRenderer,
+  } = await import("three");
   const { RoomEnvironment } = await import(
     "three/addons/environments/RoomEnvironment.js"
   );
 
-  const renderer = new THREE.WebGLRenderer({
+  const renderer = new WebGLRenderer({
     canvas,
     alpha: true,
     antialias: true,
   });
   const density = Math.min(2, window.devicePixelRatio || 1);
   renderer.setPixelRatio(density);
-  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMapping = NeutralToneMapping;
 
-  const scene = new THREE.Scene();
+  const scene = new Scene();
   const room = new RoomEnvironment();
-  const baker = new THREE.PMREMGenerator(renderer);
+  const baker = new PMREMGenerator(renderer);
   const light = baker.fromScene(room, 0.03);
   scene.environment = light.texture;
   scene.environmentIntensity = 0.62;
-  const key = new THREE.DirectionalLight("#fff4e6", 1.9);
+  const key = new DirectionalLight("#fff4e6", 1.9);
   key.position.set(-3, 4, 3.5);
   scene.add(key);
 
-  const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 40);
-  const stand = new THREE.Group();
-  const model = new THREE.Group();
+  const camera = new PerspectiveCamera(24, 1, 0.1, 40);
+  const stand = new Group();
+  const model = new Group();
   stand.add(model);
   scene.add(stand);
 
   const cell = { value: 2 * density };
-  const ink = { value: new THREE.Color("#18181b") };
+  const ink = { value: new Color("#18181b") };
   const shared: Record<string, IUniform> = {
     uBuild: { value: still ? 2 : -0.5 },
     uPour: { value: -1 },
     uHeight: { value: 28 },
     uCell: cell,
-    uFrom: { value: new THREE.Color(CLAY) },
-    uTo: { value: new THREE.Color(CLAY) },
+    uFrom: { value: new Color(CLAY) },
+    uTo: { value: new Color(CLAY) },
     uFromShine: { value: 0 },
     uToShine: { value: 0 },
   };
 
-  const geometry = new THREE.BufferGeometry();
+  const geometry = new BufferGeometry();
   const size = ROWS * (AROUND + 1) * 3;
   for (const name of ["position", "normal"]) {
-    geometry.setAttribute(
-      name,
-      new THREE.BufferAttribute(new Float32Array(size), 3)
-    );
+    geometry.setAttribute(name, new BufferAttribute(new Float32Array(size), 3));
   }
   geometry.setIndex(meshIndex());
 
-  const material = new THREE.MeshPhysicalMaterial({
+  const material = new MeshPhysicalMaterial({
     roughness: 0.8,
     clearcoat: 0,
-    side: THREE.DoubleSide,
+    side: DoubleSide,
   });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shared);
@@ -553,11 +569,11 @@ async function createScene({
         "float roughnessFactor = mix(roughness, 0.16, shine);"
       );
   };
-  const mesh = new THREE.Mesh(geometry, material);
+  const mesh = new Mesh(geometry, material);
   mesh.frustumCulled = false;
   model.add(mesh);
 
-  const dots = new THREE.BufferGeometry();
+  const dots = new BufferGeometry();
   const seeds = Float32Array.from({ length: POINTS }, () => Math.random());
   const heights = Float32Array.from({ length: POINTS }, () => Math.random());
   const cloud = new Float32Array(POINTS * 3);
@@ -571,12 +587,12 @@ async function createScene({
   }
   dots.setAttribute(
     "position",
-    new THREE.BufferAttribute(new Float32Array(POINTS * 3), 3)
+    new BufferAttribute(new Float32Array(POINTS * 3), 3)
   );
-  dots.setAttribute("aFrom", new THREE.BufferAttribute(cloud, 3));
-  dots.setAttribute("aAt", new THREE.BufferAttribute(heights, 1));
-  dots.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
-  const dotMaterial = new THREE.ShaderMaterial({
+  dots.setAttribute("aFrom", new BufferAttribute(cloud, 3));
+  dots.setAttribute("aAt", new BufferAttribute(heights, 1));
+  dots.setAttribute("aSeed", new BufferAttribute(seeds, 1));
+  const dotMaterial = new ShaderMaterial({
     vertexShader: POINTS_VERTEX,
     fragmentShader: POINTS_FRAGMENT,
     transparent: true,
@@ -590,19 +606,19 @@ async function createScene({
       uShow: { value: 0 },
     },
   });
-  const points = new THREE.Points(dots, dotMaterial);
+  const points = new Points(dots, dotMaterial);
   points.frustumCulled = false;
   points.visible = !still;
   model.add(points);
 
-  const shadowMaterial = new THREE.ShaderMaterial({
+  const shadowMaterial = new ShaderMaterial({
     vertexShader: SHADOW_VERTEX,
     fragmentShader: SHADOW_FRAGMENT,
     transparent: true,
     depthWrite: false,
     uniforms: { uInk: ink, uShow: { value: 0 }, uCell: cell },
   });
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), shadowMaterial);
+  const shadow = new Mesh(new PlaneGeometry(1, 1), shadowMaterial);
   shadow.rotation.x = -Math.PI / 2;
   shadow.renderOrder = -1;
   stand.add(shadow);
@@ -689,7 +705,7 @@ async function createScene({
     draw(0);
   });
 
-  const measure = new THREE.Vector3();
+  const measure = new Vector3();
   const levelOf = (y: number) => {
     measure.set(0, y, 0).applyMatrix4(stand.matrixWorld).project(camera);
     return (1 - measure.y) / 2;
@@ -788,7 +804,7 @@ async function createScene({
       const { STLExporter } = await import(
         "three/addons/exporters/STLExporter.js"
       );
-      const solid = new THREE.Mesh(geometry.clone());
+      const solid = new Mesh(geometry.clone());
       if (goal) {
         shapeMesh(solid.geometry, goal);
       }
