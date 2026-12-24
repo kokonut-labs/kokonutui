@@ -318,3 +318,11 @@ button {
 [data-vaul-drawer][data-vaul-drawer-direction="bottom"]::after {
   height: 0px !important;
 }
+
+/* The closed phone menu stays in the page, only invisible, so its links
+   counted as on screen and Next prefetched about 20 docs pages on every
+   visit. Clipped, they count as off screen until the menu opens. Not
+   display: none, which would lose the scroll to the active row. */
+#nd-sidebar-mobile.invisible {
+  clip-path: inset(100%);
+}

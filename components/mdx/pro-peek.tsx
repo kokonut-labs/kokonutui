@@ -94,7 +94,6 @@ export function ProPeek({ name }: { name: string }) {
               height={still.height}
               sizes="(min-width: 1024px) 808px, 100vw"
               src={peekStill(peek.name, "light")}
-              unoptimized
               width={still.width}
             />
             <Image
@@ -103,7 +102,6 @@ export function ProPeek({ name }: { name: string }) {
               height={still.height}
               sizes="(min-width: 1024px) 808px, 100vw"
               src={peekStill(peek.name, "dark")}
-              unoptimized
               width={still.width}
             />
             <span

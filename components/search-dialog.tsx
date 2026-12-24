@@ -1,7 +1,6 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { useDocsSearch } from "fumadocs-core/search/client";
 import { oramaStaticClient } from "fumadocs-core/search/client/orama-static";
 import type { SharedProps } from "fumadocs-ui/contexts/search";
 import {
@@ -402,6 +401,38 @@ function remoteSections(
 
 const APPLE = /Mac|iPhone|iPad/;
 
+/**
+ * What the index finds for `search`, keeping the last results until the next
+ * ones land. Fumadocs' own hook also loads a Markdown parser on the first
+ * letter, to format results this dialog draws itself.
+ */
+function useIndexSearch(search: string) {
+  const [records, setRecords] = useState<IndexRecord[]>();
+  useEffect(() => {
+    if (!search) {
+      setRecords(undefined);
+      return;
+    }
+    let current = true;
+    // The letter is drawn first; fast typing skips the searches in between.
+    const timer = window.setTimeout(async () => {
+      try {
+        const results = await client.search(search);
+        if (current) {
+          setRecords(results as IndexRecord[]);
+        }
+      } catch {
+        // Offline: the titles from the page list still match.
+      }
+    }, 20);
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [search]);
+  return records;
+}
+
 export default function StaticSearchDialog({
   open,
   onOpenChange,
@@ -409,7 +440,8 @@ export default function StaticSearchDialog({
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const data = usePalette();
-  const { search, setSearch, query } = useDocsSearch({ client });
+  const [search, setSearch] = useState("");
+  const records = useIndexSearch(search);
   const [scope, setScope] = useState<PaletteCategory | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const [active, setActive] = useState(0);
@@ -489,8 +521,6 @@ export default function StaticSearchDialog({
   }, [resolvedTheme, setTheme]);
 
   const term = search.trim().toLowerCase();
-  const records =
-    query.data === "empty" ? undefined : (query.data as IndexRecord[]);
 
   const sections = useMemo<Section[]>(() => {
     if (!term) {

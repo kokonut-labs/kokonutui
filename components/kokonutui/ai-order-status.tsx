@@ -16,6 +16,7 @@ import {
   animate,
   MotionConfig,
   motion,
+  useInView,
   useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
@@ -156,7 +157,8 @@ function useEta(
   order: DeliveryOrder,
   status: OrderStatus | undefined,
   minuteMs: number,
-  reduce: boolean
+  reduce: boolean,
+  inView: boolean
 ) {
   const driven = status !== undefined;
   const [counted, setMinutes] = useState(order.minutes);
@@ -175,9 +177,10 @@ function useEta(
     return () => controls.stop();
   }, [driven, arrived, order.progress, progress, reduce]);
 
-  // Demo: counts the ETA down, and moves the courier with it.
+  // Demo: counts the ETA down, and moves the courier with it. It waits while
+  // the card is off screen.
   useEffect(() => {
-    if (arrived || driven) {
+    if (arrived || driven || !inView) {
       return;
     }
     const t = setTimeout(() => {
@@ -191,7 +194,7 @@ function useEta(
       });
     }, minuteMs);
     return () => clearTimeout(t);
-  }, [minutes, arrived, minuteMs, order, progress, reduce, driven]);
+  }, [minutes, arrived, minuteMs, order, progress, reduce, driven, inView]);
 
   return { minutes, arrived, progress };
 }
@@ -211,11 +214,14 @@ export default function AIOrderStatus({
   const driven = status !== undefined;
   const isDemo = !driven && order === DEMO_ORDER;
   const shown = shownText({ prompt, message, delivered }, isDemo);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(cardRef);
   const { minutes, arrived, progress } = useEta(
     order,
     status,
     minuteMs,
-    Boolean(reduce)
+    Boolean(reduce),
+    inView
   );
   const x = useMotionValue(START.x);
   const y = useMotionValue(START.y);
@@ -253,7 +259,10 @@ export default function AIOrderStatus({
           </p>
         ) : null}
 
-        <div className="rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/[0.06]">
+        <div
+          className="rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/[0.06]"
+          ref={cardRef}
+        >
           <div className="flex h-8 items-center justify-between px-3 text-[12px] text-zinc-600 dark:text-zinc-400">
             <span className="truncate">
               <span className="font-medium text-zinc-700 dark:text-zinc-300">

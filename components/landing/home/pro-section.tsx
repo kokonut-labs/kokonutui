@@ -142,7 +142,6 @@ export function ProSection() {
                       fill
                       sizes="(min-width: 1024px) 400px, 50vw"
                       src={showcaseStill(item.name, "light")}
-                      unoptimized
                     />
                     <Image
                       alt=""
@@ -150,7 +149,6 @@ export function ProSection() {
                       fill
                       sizes="(min-width: 1024px) 400px, 50vw"
                       src={showcaseStill(item.name, "dark")}
-                      unoptimized
                     />
                   </span>
                   <span className="flex flex-col gap-1 px-4 pt-1 pb-4">

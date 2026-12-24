@@ -41,6 +41,7 @@ import {
   formatReleaseDate,
   releaseAnchor,
 } from "@/lib/changelog";
+import { pageNeighbours } from "@/lib/docs-tree";
 import { readComponentSource } from "@/lib/get-llm-text";
 import { isProPeekUrl } from "@/lib/pro-peeks";
 import { metaDescription, searchName } from "@/lib/search-name";
@@ -204,6 +205,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   return (
     <DocsPage
       breadcrumb={{ enabled: !(part || proCategory) }}
+      footer={{ items: pageNeighbours(page.url) }}
       full={page.data.full}
       tableOfContent={tableOfContent}
       tableOfContentPopover={{ enabled: hasHeadings }}

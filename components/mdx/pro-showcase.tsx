@@ -121,7 +121,6 @@ export function ProShowcase({ group }: { group: string }) {
               fill
               sizes="(min-width: 640px) 420px, 100vw"
               src={showcaseStill(item.name, "light")}
-              unoptimized
             />
             <Image
               alt=""
@@ -129,7 +128,6 @@ export function ProShowcase({ group }: { group: string }) {
               fill
               sizes="(min-width: 640px) 420px, 100vw"
               src={showcaseStill(item.name, "dark")}
-              unoptimized
             />
           </div>
           <div className="flex flex-1 flex-col gap-1.5 px-3.5 pt-3 pb-4">
