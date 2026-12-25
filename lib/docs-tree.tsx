@@ -1,11 +1,9 @@
 import type * as PageTree from "fumadocs-core/page-tree";
 import { findNeighbour } from "fumadocs-core/page-tree";
-import { getParts } from "@/components/landing/home/parts";
+import { getParts, type Part } from "@/components/landing/home/parts";
 import { LEAF, MONO } from "@/components/landing/home/styles";
 import { isRecentlyUpdatedPage } from "@/lib/changelog";
-import { isProPeekUrl } from "@/lib/pro-peeks";
-import { PRO_SHOWCASE_PAGE } from "@/lib/pro-showcase";
-import { PRO_TEMPLATES_PAGE } from "@/lib/pro-templates";
+import { proPage } from "@/lib/search-palette";
 import { source } from "@/lib/source";
 import { cn } from "@/lib/utils";
 
@@ -27,23 +25,15 @@ function tagged(name: PageTree.Node["name"], tag: string, color = LEAF) {
 }
 
 /** A folder's tag: how many of its pages are new, else how many updated. */
-function folderTag(
-  children: PageTree.Node[],
-  tags: Map<string, "New" | "Updated">
-) {
-  let added = 0;
-  let updated = 0;
-  for (const child of children) {
-    const tag = child.type === "page" ? tags.get(child.url) : undefined;
-    if (tag === "New") {
-      added += 1;
-    } else if (tag === "Updated") {
-      updated += 1;
-    }
-  }
+function folderTag(children: PageTree.Node[], parts: Map<string, Part>) {
+  const inside = children.map((child) =>
+    child.type === "page" ? parts.get(child.url) : undefined
+  );
+  const added = inside.filter((part) => part?.isNew).length;
   if (added > 0) {
     return `${added} new`;
   }
+  const updated = inside.filter((part) => part?.updated).length;
   return updated > 0 ? `${updated} updated` : undefined;
 }
 
@@ -54,22 +44,13 @@ function folderTag(
  * category page tags each one.
  */
 function withCodes(tree: PageTree.Root): PageTree.Root {
-  const parts = getParts();
-  const codes = new Map(parts.map((part) => [part.url, part.code]));
-  const tags = new Map<string, "New" | "Updated">();
-  for (const part of parts) {
-    if (part.isNew) {
-      tags.set(part.url, "New");
-    } else if (part.updated) {
-      tags.set(part.url, "Updated");
-    }
-  }
+  const parts = new Map(getParts().map((part) => [part.url, part]));
 
   const visit = (node: PageTree.Node): PageTree.Node => {
     if (node.type === "folder") {
       // Folders start open, and still carry the count of new or updated
       // parts inside.
-      const tag = folderTag(node.children, tags);
+      const tag = folderTag(node.children, parts);
       return {
         ...node,
         defaultOpen: true,
@@ -79,19 +60,14 @@ function withCodes(tree: PageTree.Root): PageTree.Root {
     }
     // Templates and the Pro peeks are Pro, and the sidebar says so before
     // anyone clicks; the pages themselves stay on this site.
-    if (
-      node.type === "page" &&
-      (node.url === PRO_TEMPLATES_PAGE ||
-        node.url === PRO_SHOWCASE_PAGE ||
-        isProPeekUrl(node.url))
-    ) {
+    if (node.type === "page" && proPage(node.url)) {
       return { ...node, name: tagged(node.name, "PRO", "text-[#FF2D55]") };
     }
     // Guide pages with news, like the Agents page when the MCP server landed.
     if (node.type === "page" && isRecentlyUpdatedPage(node.url)) {
       return { ...node, name: tagged(node.name, "Updated") };
     }
-    const code = node.type === "page" ? codes.get(node.url) : undefined;
+    const code = node.type === "page" ? parts.get(node.url)?.code : undefined;
     if (!code || node.type !== "page") {
       return node;
     }

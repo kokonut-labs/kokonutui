@@ -68,6 +68,11 @@ interface Frame {
   text?: string;
 }
 
+const done = [
+  search("output-available", "quiet hotels Alfama Lisbon"),
+  read("output-available"),
+];
+
 const START: Frame[] = [
   { parts: [] },
   { parts: [search("input-streaming", "quiet hotels")] },
@@ -79,25 +84,8 @@ const START: Frame[] = [
       read("input-available"),
     ],
   },
-  {
-    parts: [
-      search("output-available", "quiet hotels Alfama Lisbon"),
-      read("output-available"),
-      rooms("input-available"),
-    ],
-  },
-  {
-    parts: [
-      search("output-available", "quiet hotels Alfama Lisbon"),
-      read("output-available"),
-      rooms("input-available"),
-    ],
-  },
-];
-
-const done = [
-  search("output-available", "quiet hotels Alfama Lisbon"),
-  read("output-available"),
+  { parts: [...done, rooms("input-available")] },
+  { parts: [...done, rooms("input-available")] },
 ];
 
 const SCRIPTS: Record<"ok" | "error", Frame[]> = {

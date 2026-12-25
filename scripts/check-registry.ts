@@ -35,9 +35,7 @@ const packageName = (specifier: string) =>
 const problems: string[] = [];
 
 for (const entry of registry) {
-  const paths = (entry.files ?? []).map((file) =>
-    typeof file === "string" ? file : file.path
-  );
+  const paths = entry.files.map((file) => file.path);
   const shipped = new Set(
     paths.map((path) => `@/${path.replace(EXTENSION_RE, "")}`)
   );

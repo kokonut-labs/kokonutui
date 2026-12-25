@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/layout/legal-page";
 import { getBrandFacts } from "@/lib/brand-facts";
+import { UPDATED_FORMAT } from "@/lib/changelog";
 
 export const metadata: Metadata = {
   title: "Brand facts",
@@ -9,20 +10,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/brand-facts" },
 };
 
-const UPDATED = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
 export default function BrandFactsPage() {
   const facts = getBrandFacts();
 
   return (
     <LegalPage
       title="Brand facts"
-      updated={UPDATED.format(new Date(facts.updated))}
+      updated={UPDATED_FORMAT.format(new Date(facts.updated))}
     >
       <p>{facts.summary}</p>
       <p>

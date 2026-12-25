@@ -1,24 +1,17 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { cacheLife } from "next/cache";
-import { readComponentSource } from "@/lib/get-llm-text";
+import { getComponentApi } from "@/lib/component-api";
 
 const DOCS_DIR = path.join(process.cwd(), "content/docs");
 
-const DEFAULT_EXPORT = /export default (?:function |class )?([A-Z]\w*)/;
 const WORD_END = /[\s/]/;
 // Props the docs demos set for their own stage: spacing, opening the menu
 // on load, faking a slow or failing upload. A real page wouldn't copy them.
 const DEMO_ONLY_PROPS =
   /\s+(?:className="[^"]*"|defaultOpen|simulateFailure|uploadDelay=\{[^}]*\})(?=[\s/])/g;
-const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 const IMPORT_LINE = /^import (.+) from "(.+)";?$/gm;
 const BINDING = /[A-Za-z_$][\w$]*/g;
-
-/** The name a component file exports by default, when it has one. */
-function defaultExportName(source: string) {
-  return DEFAULT_EXPORT.exec(source)?.[1];
-}
 
 /** Where the tag opened before `from` closes: its `>` outside any braces. */
 function tagEnd(mdx: string, from: number) {
@@ -77,8 +70,8 @@ export async function getComponentUsage(name: string, docsPath: string) {
   "use cache";
   cacheLife("max");
 
-  const source = await readComponentSource(name).catch(() => undefined);
-  const exported = source ? defaultExportName(source) : undefined;
+  const api = await getComponentApi(name).catch(() => undefined);
+  const exported = api?.component;
   if (!exported) {
     return;
   }
@@ -91,7 +84,7 @@ export async function getComponentUsage(name: string, docsPath: string) {
   ).exec(mdx)?.[1];
 
   let example = `<${exported} />`;
-  if (imported && IDENTIFIER.test(imported)) {
+  if (imported) {
     const use = firstUse(mdx, imported);
     if (use) {
       const start = mdx.indexOf(use);

@@ -17,7 +17,7 @@ export interface ProPeek {
   };
 }
 
-const PRO_URL = "https://kokonutui.pro";
+export const PRO_URL = "https://kokonutui.pro";
 
 export const PRO_PEEKS: ProPeek[] = [
   {

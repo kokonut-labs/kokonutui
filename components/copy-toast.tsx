@@ -124,11 +124,7 @@ function useLatestCopy() {
       if (!shown.current) {
         return;
       }
-      if (document.hidden) {
-        stop();
-      } else {
-        start();
-      }
+      start();
     };
     listeners.add(show);
     document.addEventListener("visibilitychange", onVisibility);
@@ -181,12 +177,7 @@ export function CopyToast() {
               <span className="font-medium text-[13px]">
                 {copied.pending ? "Copying" : "Copied"}
               </span>
-              {copied.detail ? (
-                <Detail
-                  className="text-white/55 dark:text-black/50"
-                  copied={copied}
-                />
-              ) : null}
+              {copied.detail ? <Detail copied={copied} /> : null}
             </motion.div>
           ) : null}
         </AnimatePresence>
@@ -196,7 +187,7 @@ export function CopyToast() {
 }
 
 /** The copied line, cross-faded when a new copy comes in. */
-function Detail({ copied, className }: { copied: Copied; className: string }) {
+function Detail({ copied }: { copied: Copied }) {
   return (
     <span className="grid min-w-0 max-w-[230px]">
       <AnimatePresence initial={false}>
@@ -204,8 +195,7 @@ function Detail({ copied, className }: { copied: Copied; className: string }) {
           animate={{ opacity: 1, y: 0 }}
           className={cn(
             MONO,
-            "col-start-1 row-start-1 truncate text-[11.5px] leading-4",
-            className
+            "col-start-1 row-start-1 truncate text-[11.5px] text-white/55 leading-4 dark:text-black/50"
           )}
           exit={{ opacity: 0, y: -3 }}
           initial={{ opacity: 0, y: 3 }}

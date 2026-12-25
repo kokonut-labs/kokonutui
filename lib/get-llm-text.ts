@@ -4,16 +4,14 @@ import { renderPlaceholder } from "fumadocs-core/mdx-plugins/remark-llms.runtime
 import { cacheLife } from "next/cache";
 import { siteConfig } from "@/config/site";
 import { apiToMarkdown, getComponentApi } from "@/lib/component-api";
-import { BLOCK_RENDERERS } from "@/lib/llm-blocks";
+import { BLOCK_RENDERERS, fence } from "@/lib/llm-blocks";
 import type { source } from "@/lib/source";
 
 const COMPONENTS_DIR = path.join(process.cwd(), "components/kokonutui");
 
 /**
- * Reads a component's source directly rather than going through the
- * `"use server"` action in `lib/action.ts` — a Server Action call would opt
- * these routes out of static generation. The docs pages use it too, so Copy
- * code has the source without a round trip.
+ * Reads a component's source, for the Markdown pages, the MCP server and Copy
+ * code on the docs pages.
  */
 export async function readComponentSource(name: string): Promise<string> {
   "use cache";
@@ -44,10 +42,7 @@ async function renderPreview({ attributes }: PlaceholderArgs): Promise<string> {
   const parts = [
     "## Installation",
     "",
-    "```bash",
-    `npx shadcn@latest add @kokonutui/${link}`,
-    "```",
-    "",
+    fence("bash", `npx shadcn@latest add @kokonutui/${link}`),
   ];
 
   const api = await getComponentApi(link).catch(() => undefined);
@@ -57,7 +52,7 @@ async function renderPreview({ attributes }: PlaceholderArgs): Promise<string> {
 
   try {
     const code = await readComponentSource(link);
-    parts.push("## Source", "", "```tsx", code.trim(), "```", "");
+    parts.push("## Source", "", fence("tsx", code.trim()));
   } catch {
     // Some previews point at demo-only components with no registry source;
     // the install command above is still useful on its own.
@@ -81,17 +76,14 @@ export async function getLLMText(page: Page): Promise<string> {
     ...BLOCK_RENDERERS,
     Preview: renderPreview,
     PreviewClient: renderPreview,
-    PreviewTemplate: renderPreview,
   });
 
   const header = [
     `# ${page.data.title}`,
-    "",
     page.data.description ? `> ${page.data.description}\n` : "",
     page.data.aka ? `Also called: ${page.data.aka.join(", ")}.\n` : "",
     page.data.when ? `${page.data.when}\n` : "",
     `Source: ${siteConfig.url}${page.url}`,
-    "",
   ]
     .filter((line) => line !== "")
     .join("\n");

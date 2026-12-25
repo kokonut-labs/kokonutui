@@ -1,4 +1,4 @@
-import { getProPeek } from "@/lib/pro-peeks";
+import { getProPeek, PRO_URL } from "@/lib/pro-peeks";
 
 // A wider look at Kokonut UI Pro than the ten peeks spread through the docs:
 // one page of stills, grouped the way Pro's own docs are. The stills come
@@ -19,8 +19,6 @@ export interface ShowcaseGroup {
   title: string;
   items: ShowcaseItem[];
 }
-
-const PRO_URL = "https://kokonutui.pro";
 
 export const PRO_SHOWCASE_PAGE = "/docs/pro";
 

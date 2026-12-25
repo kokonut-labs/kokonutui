@@ -1,6 +1,7 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
+import type { SortedResult } from "fumadocs-core/search";
 import { oramaStaticClient } from "fumadocs-core/search/client/orama-static";
 import type { SharedProps } from "fumadocs-ui/contexts/search";
 import {
@@ -281,14 +282,6 @@ function highlight(text: string, query: string): ReactNode {
   );
 }
 
-interface IndexRecord {
-  id: string;
-  url: string;
-  type: "page" | "heading" | "text";
-  content: string;
-  breadcrumbs?: string[];
-}
-
 const MATCHES_PER_PAGE = 3;
 
 interface Group {
@@ -297,7 +290,7 @@ interface Group {
 }
 
 /** A page the palette list doesn't know, like a guide kept out of the sidebar. */
-function pageFromRecord(url: string, record: IndexRecord): PalettePage {
+function pageFromRecord(url: string, record: SortedResult): PalettePage {
   const title =
     record.type === "page"
       ? record.content
@@ -314,7 +307,7 @@ function isKeywordList(text: string) {
 
 /** A heading or line of a guide that matched, or null when it adds nothing. */
 function matchRow(
-  record: IndexRecord,
+  record: SortedResult,
   group: Group,
   query: string
 ): Row | null {
@@ -351,7 +344,7 @@ function matchRow(
  * guides also show the headings and lines that matched, indented under it.
  */
 function remoteSections(
-  records: IndexRecord[],
+  records: SortedResult[],
   data: PaletteData | undefined,
   query: string,
   scope: PaletteCategory | null
@@ -407,7 +400,7 @@ const APPLE = /Mac|iPhone|iPad/;
  * letter, to format results this dialog draws itself.
  */
 function useIndexSearch(search: string) {
-  const [records, setRecords] = useState<IndexRecord[]>();
+  const [records, setRecords] = useState<SortedResult[]>();
   useEffect(() => {
     if (!search) {
       setRecords(undefined);
@@ -419,7 +412,7 @@ function useIndexSearch(search: string) {
       try {
         const results = await client.search(search);
         if (current) {
-          setRecords(results as IndexRecord[]);
+          setRecords(results);
         }
       } catch {
         // Offline: the titles from the page list still match.
@@ -737,11 +730,7 @@ export default function StaticSearchDialog({
           enterScope(null);
           return;
         }
-        if (next) {
-          onOpenChange(true);
-        } else {
-          close();
-        }
+        close();
       }}
       open={open}
     >
@@ -832,22 +821,16 @@ export default function StaticSearchDialog({
           >
             {visible.length === 0 && (
               <p className="flex h-full min-h-32 flex-col items-center justify-center gap-1 px-3 pb-6 text-center text-[13px] text-black/45 dark:text-white/45">
-                {term ? (
-                  <>
-                    <span>
-                      No results for{" "}
-                      <span className="text-black dark:text-white">
-                        “{search.trim()}”
-                      </span>
-                      {scope && <> in {scope.title}</>}
-                    </span>
-                    <span className="text-[12px] text-black/35 dark:text-white/35">
-                      Try a component name, a category or what it does
-                    </span>
-                  </>
-                ) : (
-                  "Loading"
-                )}
+                <span>
+                  No results for{" "}
+                  <span className="text-black dark:text-white">
+                    “{search.trim()}”
+                  </span>
+                  {scope && <> in {scope.title}</>}
+                </span>
+                <span className="text-[12px] text-black/35 dark:text-white/35">
+                  Try a component name, a category or what it does
+                </span>
               </p>
             )}
             {visible.map((section) => (

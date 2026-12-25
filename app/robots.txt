@@ -10,38 +10,16 @@ Content-Signal: ai-train=yes, search=yes, ai-input=yes
 # Structured docs for LLMs: https://kokonutui.com/llms.txt
 # Every docs page is also available as Markdown by appending .md
 User-Agent: GPTBot
-Allow: /
-
 User-Agent: OAI-SearchBot
-Allow: /
-
 User-Agent: ChatGPT-User
-Allow: /
-
 User-Agent: ClaudeBot
-Allow: /
-
 User-Agent: Claude-User
-Allow: /
-
 User-Agent: Claude-SearchBot
-Allow: /
-
 User-Agent: anthropic-ai
-Allow: /
-
 User-Agent: PerplexityBot
-Allow: /
-
 User-Agent: Perplexity-User
-Allow: /
-
 User-Agent: Google-Extended
-Allow: /
-
 User-Agent: Meta-WebIndexer
-Allow: /
-
 User-Agent: Meta-ExternalAgent
 Allow: /
 

@@ -82,7 +82,7 @@ function Entry({
 }
 
 /**
- * Prototype B's stage: the sponsor line at twice its size, with the open
+ * The sponsor line at its real size, with the open
  * slot filled by whatever the visitor types into the bar below it. On
  * arrival it types "Your product" into the slot behind a red caret, so the
  * first thing anyone sees is a product that isn't there yet, in red, beside

@@ -4,13 +4,11 @@ description: "A typewriter effect that makes the odd typo and corrects it, erase
 when: "Use it for a few short phrases in a hero. For an AI reply that streams in, use `ai-chat` instead."
 keywords: ["typewriter", "typing effect", "caret", "typos", "text selection", "hero heading"]
 aka: ["typewriter effect", "typing animation"]
-icon: CaseUpper
-full: false
 ---
 
 
 import TypeWriter from "@/components/kokonutui/type-writer";
 
-<PreviewClient link="type-writer" comment={["Motion"]}>
+<PreviewClient link="type-writer">
     <TypeWriter deleteMode="select" typos={0.06} />
 </PreviewClient>

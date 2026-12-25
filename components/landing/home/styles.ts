@@ -31,9 +31,13 @@ export const FOCUS_INSET =
   "outline-none focus-visible:ring-2 focus-visible:ring-black/30 focus-visible:ring-inset dark:focus-visible:ring-white/40";
 
 /** Inline style for one step of a `.home-enter` cascade. */
-export function enter(index: number, delayMs = 0): CSSProperties {
-  return {
-    "--enter-index": index,
-    "--enter-delay": `${delayMs}ms`,
-  } as CSSProperties;
+export function enter(index: number): CSSProperties {
+  return { "--enter-index": index } as CSSProperties;
 }
+
+/** An underlined link inside a line of text. */
+export const LINK = cn(
+  "underline decoration-black/25 underline-offset-4 hover:text-black hover:decoration-black/60 dark:decoration-white/30 dark:hover:text-white dark:hover:decoration-white/70",
+  EASE_COLORS,
+  FOCUS
+);

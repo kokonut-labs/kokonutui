@@ -8,29 +8,17 @@ import { readMetrics, wrap } from "./measure";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-type Theme = "light" | "dark";
-
 /**
  * The catalog's palette, written out for next/og: it draws flexboxes, so the
  * hairline grid is a 1px gap over the line color, as on the site.
  */
 const PALETTE = {
-  light: {
-    page: "#ffffff",
-    line: "rgba(0,0,0,0.13)",
-    ink: "#000000",
-    soft: "rgba(0,0,0,0.6)",
-    meta: "rgba(0,0,0,0.5)",
-    leaf: "#1FA834",
-  },
-  dark: {
-    page: "#000000",
-    line: "rgba(255,255,255,0.14)",
-    ink: "#ffffff",
-    soft: "rgba(255,255,255,0.6)",
-    meta: "rgba(255,255,255,0.5)",
-    leaf: "#3BB44B",
-  },
+  page: "#ffffff",
+  line: "rgba(0,0,0,0.13)",
+  ink: "#000000",
+  soft: "rgba(0,0,0,0.6)",
+  meta: "rgba(0,0,0,0.5)",
+  leaf: "#1FA834",
 };
 
 const FONT_DIR = join(process.cwd(), "lib/og/fonts");
@@ -90,7 +78,6 @@ export interface DocsImageInput {
   pro?: boolean;
   /** How many components the library has, for pages that aren't one. */
   count: number;
-  theme?: Theme;
 }
 
 /**
@@ -107,11 +94,10 @@ export async function docsImage({
   part,
   pro = false,
   count,
-  theme = "light",
 }: DocsImageInput) {
   const title = spellKeys(rawTitle);
   const description = rawDescription && spellKeys(rawDescription);
-  const c = PALETTE[theme];
+  const c = PALETTE;
   const { fonts, regular, semibold } = await loadFonts();
   const mono = { fontFamily: "Geist Mono" };
   const cell = {
@@ -192,7 +178,7 @@ export async function docsImage({
       >
         <div style={{ display: "flex", height: 54, gap: 1 }}>
           <div style={{ ...cell, flex: 1, gap: 10 }}>
-            <OgLogo dark={theme === "dark"} size={24} />
+            <OgLogo size={24} />
             <span style={{ fontSize: 18, fontWeight: 500 }}>
               {oneLine("Kokonut UI")}
             </span>

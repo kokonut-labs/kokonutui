@@ -1,7 +1,7 @@
 "use client";
 
 import AIInlineEdit from "@/components/kokonutui/ai-inline-edit";
-import { StreamPlate, useScript } from "@/components/mdx/stream-plate";
+import { StreamPlate, useScript, wait } from "@/components/mdx/stream-plate";
 
 const PARAGRAPHS = [
   "In order to make exports faster, we have basically rewritten the way that reports are generated on the server.",
@@ -18,15 +18,6 @@ const FIXES: [RegExp, string][] = [
   [/\bthe way that\b/gi, "how"],
   [/\bsplit up into\b/gi, "split into"],
 ];
-
-const wait = (ms: number, signal: AbortSignal) =>
-  new Promise<void>((resolve, reject) => {
-    const t = setTimeout(resolve, ms);
-    signal.addEventListener("abort", () => {
-      clearTimeout(t);
-      reject(signal.reason);
-    });
-  });
 
 /** Keeps a capital at the start when the selection had one. */
 const caseLike = (text: string, like: string) =>

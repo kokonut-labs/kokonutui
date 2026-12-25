@@ -25,6 +25,14 @@ export interface Release {
   library?: { note: string; prs: number[] }[];
 }
 
+/** The date style of "Updated 1 January 2026" lines. */
+export const UPDATED_FORMAT = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 /**
  * A component counts as new if it shipped within this many days of the latest
  * release. Measured from the changelog, not the clock, so pages stay static

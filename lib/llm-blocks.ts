@@ -34,7 +34,7 @@ const attr = ({ attributes }: Args, name: string) => {
   return typeof value === "string" ? value : undefined;
 };
 
-const fence = (language: string, code: string, title?: string) =>
+export const fence = (language: string, code: string, title?: string) =>
   [
     title ? `\`\`\`${language} title="${title}"` : `\`\`\`${language}`,
     code,

@@ -26,15 +26,14 @@ import {
   SetupChoice,
 } from "@/components/mdx/docs-blocks";
 import { AgentsLink, KokonutMcp } from "@/components/mdx/kokonut-mcp";
+import { plateFor } from "@/components/mdx/plate-for";
 import { Preview, type PreviewProps } from "@/components/mdx/preview";
 import { PreviewClient } from "@/components/mdx/preview-client";
-import PreviewTemplate from "@/components/mdx/preview-template";
 import { ProNext } from "@/components/mdx/pro-next";
 import { ProPeek } from "@/components/mdx/pro-peek";
 import { ProShowcase, ProShowcaseIntro } from "@/components/mdx/pro-showcase";
 import { ProTemplates } from "@/components/mdx/pro-templates";
 import { UsedIn } from "@/components/mdx/used-in";
-import WhatIncluded from "@/components/mdx/what-included";
 import { siteConfig } from "@/config/site";
 import {
   CHANGELOG_URL,
@@ -42,41 +41,22 @@ import {
   releaseAnchor,
 } from "@/lib/changelog";
 import { pageNeighbours } from "@/lib/docs-tree";
-import { readComponentSource } from "@/lib/get-llm-text";
 import { isProPeekUrl } from "@/lib/pro-peeks";
 import { metaDescription, searchName } from "@/lib/search-name";
 import { source } from "@/lib/source";
 import { usedInFor } from "@/lib/used-in";
 import { cn } from "@/lib/utils";
 
-/**
- * The packages a demo's registry entry installs, shown on its plate, and its
- * source for Copy code. The source is public, so it ships with the page
- * rather than being fetched on click.
- */
-async function plateFor({ link, isBlock }: PreviewProps) {
-  const name = link.split("/").at(-1);
-  const part = getParts().find((p) => p.name === name);
-  if (!(part && name)) {
-    return;
-  }
-  const source = isBlock
-    ? undefined
-    : await readComponentSource(name).catch(() => undefined);
-  return { dependencies: part.dependencies, source };
-}
-
 /** "This component is used in …", right under the demo of a component a real app ships. */
 function UsedInLine({ link }: Pick<PreviewProps, "link">) {
-  const name = link.split("/").at(-1);
-  const app = usedInFor(name);
-  return app && name ? <UsedIn app={app} slug={name} /> : null;
+  const app = usedInFor(link);
+  return app ? <UsedIn app={app} slug={link} /> : null;
 }
 
 async function DocsPreview(props: PreviewProps) {
   return (
     <>
-      <Preview {...props} part={await plateFor(props)} />
+      <Preview {...props} part={await plateFor(props.link)} />
       <UsedInLine link={props.link} />
     </>
   );
@@ -85,7 +65,7 @@ async function DocsPreview(props: PreviewProps) {
 async function DocsPreviewClient(props: PreviewProps) {
   return (
     <>
-      <PreviewClient {...props} part={await plateFor(props)} />
+      <PreviewClient {...props} part={await plateFor(props.link)} />
       <UsedInLine link={props.link} />
     </>
   );
@@ -275,13 +255,11 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
             SetupChoice,
             Preview: DocsPreview,
             PreviewClient: DocsPreviewClient,
-            PreviewTemplate,
             ProPeek,
             ProShowcase,
             ProShowcaseIntro,
             ProTemplates,
             Release,
-            WhatIncluded,
           }}
         />
         {part && !proCategory ? (

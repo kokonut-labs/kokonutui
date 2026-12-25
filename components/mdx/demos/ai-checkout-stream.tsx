@@ -4,7 +4,7 @@ import { Gift } from "lucide-react";
 import AICheckout, {
   type CheckoutDetails,
 } from "@/components/kokonutui/ai-checkout";
-import { StreamPlate, useScript } from "@/components/mdx/stream-plate";
+import { StreamPlate, useScript, wait } from "@/components/mdx/stream-plate";
 
 /** What a `prepare_order` tool would return. */
 const ORDER: CheckoutDetails = {
@@ -22,8 +22,6 @@ const ORDER: CheckoutDetails = {
   cardLast4: "1881",
   delivery: "Arrives Friday",
 };
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function AICheckoutStream() {
   const { play, run, key } = useScript([0]);

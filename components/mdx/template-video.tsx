@@ -10,7 +10,7 @@ interface TemplateVideoProps {
 
 /**
  * A still until the reader points at its card, then the template's own
- * walkthrough plays. Nothing autoplays, so eight videos never load at once,
+ * walkthrough plays. Nothing autoplays, so the videos never load at once,
  * and with reduced motion it stays a still.
  */
 export function TemplateVideo({ alt, poster, src }: TemplateVideoProps) {

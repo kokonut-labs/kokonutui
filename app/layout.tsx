@@ -4,7 +4,6 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { ThemeProvider } from "next-themes";
 import { CopyToast } from "@/components/copy-toast";
 import LazySearchDialog, {
   SearchIntent,
@@ -15,7 +14,6 @@ import { cn } from "@/lib/utils";
 
 const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-geist",
 });
 
 // Codes, labels and commands are set in a monospace face, on the homepage
@@ -120,14 +118,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        className={cn(
-          geist.variable,
-          geistMono.variable,
-          geist.className,
-          "antialiased"
-        )}
-      >
+      <body className={cn(geistMono.variable, geist.className, "antialiased")}>
         <script
           // biome-ignore lint/security/noDangerouslySetInnerHtml: static schema.org JSON-LD built from siteConfig
           dangerouslySetInnerHTML={{ __html: structuredData }}
@@ -136,14 +127,7 @@ export default function RootLayout({
         <RootProvider
           search={{ SearchDialog: LazySearchDialog, preload: false }}
         >
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            disableTransitionOnChange
-            enableSystem
-          >
-            {children}
-          </ThemeProvider>
+          {children}
         </RootProvider>
         <SearchIntent />
         <CopyToast />

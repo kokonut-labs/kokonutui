@@ -10,7 +10,7 @@
     "lib/demo.tsx"
   ],
   "project": ["**/*.{ts,tsx,mdx}", "!.agents/**"],
-  "ignoreDependencies": ["tailwindcss", "tw-animate-css"],
+  "ignoreDependencies": ["tailwindcss"],
   "compilers": {
     "mdx": true
   },

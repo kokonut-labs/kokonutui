@@ -8,6 +8,7 @@ import { jsx, jsxs } from "react/jsx-runtime";
 import { codeToHast } from "shiki/bundle/web";
 import { getParts, type Part } from "@/components/landing/home/parts";
 import { DocsPre } from "@/components/mdx/code-block";
+import { codeLabel } from "@/components/mdx/code-label";
 import {
   type ApiField,
   type ComponentApi,
@@ -43,19 +44,6 @@ async function Code({ code, lang }: { code: string; lang: string }) {
       ),
     },
   });
-}
-
-const LABEL_LENGTH = 60;
-
-/** Names the code region after its first line, as the MDX blocks are. */
-function codeLabel(code: string) {
-  const first = code.trim().split("\n", 1)[0].trim();
-  if (!first) {
-    return "Code";
-  }
-  return first.length > LABEL_LENGTH
-    ? `Code: ${first.slice(0, LABEL_LENGTH)}…`
-    : `Code: ${first}`;
 }
 
 /** "a", "a and b", "a, b and c", each item drawn by `render`. */
@@ -197,13 +185,7 @@ function formatTypeCode(code: string) {
  * `(query, { tool, signal }) => Promise<void>` needs the width, and the
  * description reads as a sentence under it.
  */
-function FieldList({
-  fields,
-  withDefaults,
-}: {
-  fields: ApiField[];
-  withDefaults: boolean;
-}) {
+function FieldList({ fields }: { fields: ApiField[] }) {
   return (
     <div className="not-prose my-6 border-black/[0.08] border-t dark:border-white/10">
       {fields.map((field) => (
@@ -226,7 +208,7 @@ function FieldList({
               <code className="break-words font-mono text-[#0550ae] text-[12.5px] dark:text-[#79c0ff]">
                 {field.type}
               </code>
-              {withDefaults && field.defaultValue ? (
+              {field.defaultValue ? (
                 <span className="text-[12px] text-black/45 dark:text-white/45">
                   Default{" "}
                   <code className="font-mono text-black/70 dark:text-white/70">
@@ -253,9 +235,7 @@ function ApiTables({ api }: { api: ComponentApi }) {
   return (
     <>
       <h2 id="props">Props</h2>
-      {api.props.length > 0 ? (
-        <FieldList fields={api.props} withDefaults />
-      ) : null}
+      {api.props.length > 0 ? <FieldList fields={api.props} /> : null}
       {api.extendsFrom.length > 0 ? (
         <p>
           Also takes every prop of{" "}
@@ -274,7 +254,7 @@ function ApiTables({ api }: { api: ComponentApi }) {
             </p>
           ) : null}
           {type.fields ? (
-            <FieldList fields={type.fields} withDefaults={false} />
+            <FieldList fields={type.fields} />
           ) : (
             <Code code={formatTypeCode(type.code ?? "")} lang="ts" />
           )}

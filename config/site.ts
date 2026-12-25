@@ -9,8 +9,6 @@ export const siteConfig = {
   },
 };
 
-export type SiteConfig = typeof siteConfig;
-
 // The browser bar takes the page's own background, white or black.
 export const META_THEME_COLORS = {
   light: "#ffffff",

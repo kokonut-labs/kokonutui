@@ -1,3 +1,4 @@
+import type { Category } from "./data";
 import type { Part } from "./parts";
 
 /** The part in the middle of the shelf, under the headline. */
@@ -81,31 +82,14 @@ export interface CategoryLink {
   url: string;
 }
 
-/** One link per docs category, AI first, in docs order otherwise. */
-function categoriesOf(parts: Part[]): CategoryLink[] {
-  const seen = new Map<string, CategoryLink>();
-  for (const part of parts) {
-    if (!seen.has(part.categorySlug)) {
-      seen.set(part.categorySlug, {
-        title: part.category,
-        url: `/docs/${part.categorySlug}`,
-      });
-    }
-  }
-  return [...seen.values()];
-}
-
 /** The fields the page draws; the rest of a part stays on the server. */
-export type GalleryPart = Pick<
-  Part,
-  "name" | "title" | "url" | "category" | "categorySlug"
->;
+export type GalleryPart = Pick<Part, "name" | "title" | "url" | "category">;
 
 /**
  * What the homepage sends to the browser: the parts it shows and the category
  * links, instead of the whole catalog.
  */
-export function galleryProps(parts: Part[]) {
+export function galleryProps(parts: Part[], categories: Category[]) {
   const shown = new Set(
     [...SHELF, ...WALLS.flatMap((wall) => wall.columns.flat())].map(
       (item) => item.name
@@ -115,14 +99,15 @@ export function galleryProps(parts: Part[]) {
     parts: parts
       .filter((part) => shown.has(part.name))
       .map(
-        ({ name, title, url, category, categorySlug }): GalleryPart => ({
+        ({ name, title, url, category }): GalleryPart => ({
           name,
           title,
           url,
           category,
-          categorySlug,
         })
       ),
-    categories: categoriesOf(parts),
+    categories: categories.map(
+      ({ slug, title }): CategoryLink => ({ title, url: `/docs/${slug}` })
+    ),
   };
 }

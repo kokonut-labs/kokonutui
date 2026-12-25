@@ -9,6 +9,7 @@ import {
 } from "react";
 import { announceCopy } from "@/components/copy-toast";
 import { cn } from "@/lib/utils";
+import { codeLabel } from "./code-label";
 
 /**
  * Fenced code in the docs, drawn as a plate: square, hairline, no shadow, on
@@ -36,14 +37,18 @@ export function DocsPre({
         "docs-code my-6 rounded-none border-black/[0.13] bg-white shadow-none dark:border-white/[0.14] dark:bg-black",
         props.className
       )}
-      viewportProps={{ "aria-label": label ?? codeLabel(props) }}
+      viewportProps={{
+        "aria-label":
+          label ??
+          (props.title
+            ? `Code: ${props.title}`
+            : codeLabel(textOf(props.children))),
+      }}
     >
       <Pre>{props.children}</Pre>
     </CodeBlock>
   );
 }
-
-const LABEL_LENGTH = 60;
 
 function textOf(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") {
@@ -56,19 +61,6 @@ function textOf(node: ReactNode): string {
     return textOf(node.props.children);
   }
   return "";
-}
-
-function codeLabel({ title, children }: ComponentProps<"pre">) {
-  if (title) {
-    return `Code: ${title}`;
-  }
-  const firstLine = textOf(children).trim().split("\n", 1)[0].trim();
-  if (!firstLine) {
-    return "Code";
-  }
-  return firstLine.length > LABEL_LENGTH
-    ? `Code: ${firstLine.slice(0, LABEL_LENGTH)}…`
-    : `Code: ${firstLine}`;
 }
 
 /**
