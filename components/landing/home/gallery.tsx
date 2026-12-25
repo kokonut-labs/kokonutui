@@ -3,6 +3,7 @@
 import { MotionConfig } from "motion/react";
 import Link from "next/link";
 import {
+  type CSSProperties,
   type ReactNode,
   type RefObject,
   Suspense,
@@ -31,7 +32,7 @@ import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
  * Parts drawn as a turn in a conversation (a user bubble, then the reply).
  * Each sits in a thin card, so it reads as a slice of a chat.
  */
-const IN_CHAT = new Set([
+export const IN_CHAT = new Set([
   "ai-attachment",
   "ai-checkout",
   "ai-code-run",
@@ -154,7 +155,7 @@ function ChatCard({
  * The shelf scrolls sideways (wheel, trackpad or swipe) and opens on the
  * composer. Its parts land from the middle out.
  */
-function Shelf({
+export function Shelf({
   items,
 }: {
   items: { name: string; room: number; width: number; part: Part }[];
@@ -200,7 +201,14 @@ function Shelf({
   );
 }
 
-function Hero({ children }: { children: ReactNode }) {
+export function Hero({
+  children,
+  title,
+}: {
+  children?: ReactNode;
+  /** In place of the headline. */
+  title?: ReactNode;
+}) {
   return (
     <section
       aria-label="Kokonut UI"
@@ -213,8 +221,12 @@ function Hero({ children }: { children: ReactNode }) {
         )}
         style={enter(0)}
       >
-        UI and AI components <br className="hidden sm:block" />
-        for building apps.
+        {title ?? (
+          <>
+            UI and AI components <br className="hidden sm:block" />
+            for building apps.
+          </>
+        )}
       </h1>
       <p
         className="home-enter mt-6 max-w-[560px] text-pretty text-[17px] leading-[1.5] tracking-[-0.01em] sm:text-[19px]"
@@ -244,9 +256,11 @@ function Hero({ children }: { children: ReactNode }) {
         placement="kept-free-by"
         style={enter(3)}
       />
-      <div className="mt-14 flex w-full justify-center md:mt-10">
-        {children}
-      </div>
+      {children ? (
+        <div className="mt-14 flex w-full justify-center md:mt-10">
+          {children}
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -274,14 +288,17 @@ function InlineLink({ href, children }: { href: string; children: ReactNode }) {
  * below moves, and the figure only enters once the part is there: the part
  * and its caption arrive together instead of a caption under a gap.
  */
-function Exhibit({
+export function Exhibit({
   part,
   room,
   order,
   hints = false,
   card = false,
+  eager = false,
 }: {
   part: Part;
+  /** Mount it before it's on screen, for a part that waits off to the side. */
+  eager?: boolean;
   /** Sit it in a thin chat card as tall as its room. */
   card?: boolean;
   /** Height (px) the part takes, held before and while it loads. */
@@ -308,7 +325,7 @@ function Exhibit({
         ref={ref}
         style={{ minHeight: room }}
       >
-        {near ? (
+        {near || eager ? (
           <Suspense fallback={null}>
             {card ? (
               <ChatCard height={room}>
@@ -442,7 +459,7 @@ function LiveNote() {
  * face sinks into on press (translate, never scale). Browse is the ink key,
  * Star on GitHub the light one.
  */
-function PushActions() {
+export function PushActions() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-3 pb-1">
       <Link className={cn(PUSH, PUSH_INK)} href="/docs">
@@ -489,7 +506,7 @@ const PUSH_SOFT = cn(
   "dark:active:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08),0_1px_0_0_#262626]"
 );
 
-interface WallItem {
+export interface WallItem {
   name: string;
   part: Part;
   room: number;
@@ -499,7 +516,13 @@ interface WallItem {
  * Three columns as curated on wide screens. Narrower, the parts are read row
  * by row and poured shortest-column-first into two columns, or one.
  */
-function WallGrid({ columns: curated }: { columns: WallItem[][] }) {
+export function WallGrid({
+  columns: curated,
+  bleed,
+}: {
+  columns: WallItem[][];
+  bleed?: boolean;
+}) {
   const count = useColumnCount();
   const columns =
     count === curated.length ? curated : balance(byRows(curated), count);
@@ -515,6 +538,7 @@ function WallGrid({ columns: curated }: { columns: WallItem[][] }) {
         <div className="flex flex-col gap-y-16 md:gap-y-[72px]" key={i}>
           {column.map((item) => (
             <Tile
+              bleed={bleed}
               card={IN_CHAT.has(item.name)}
               key={item.name}
               part={item.part}
@@ -527,14 +551,20 @@ function WallGrid({ columns: curated }: { columns: WallItem[][] }) {
   );
 }
 
-function Tile({
+export function Tile({
   part,
   room,
+  narrow = room,
   card,
+  bleed = false,
 }: {
   part: Part;
   room: number;
+  /** Its room below the desktop layout, where a wide part stacks. */
+  narrow?: number;
   card: boolean;
+  /** Let the part's shadow run past its box instead of being cut there. */
+  bleed?: boolean;
 }) {
   const { ref, near } = useNearViewport<HTMLDivElement>();
   const { Component: Demo } = LIVE[part.name];
@@ -545,16 +575,30 @@ function Tile({
   );
   return (
     <figure className="relative">
-      <div className="relative" ref={ref} style={{ height: room }}>
+      <div
+        className="relative h-(--narrow) lg:h-(--room)"
+        ref={ref}
+        style={
+          { "--room": `${room}px`, "--narrow": `${narrow}px` } as CSSProperties
+        }
+      >
         {near && card ? <ChatCard height={room}>{demo}</ChatCard> : null}
-        {near && !card ? <Fit>{demo}</Fit> : null}
+        {near && !card ? (
+          <Fit
+            className={
+              bleed ? "-inset-x-5 -top-5 -bottom-12 px-5 pt-5 pb-12" : undefined
+            }
+          >
+            {demo}
+          </Fit>
+        ) : null}
       </div>
       <Caption part={part} />
     </figure>
   );
 }
 
-function Caption({
+export function Caption({
   part,
   aside,
 }: {
@@ -563,7 +607,7 @@ function Caption({
   aside?: ReactNode;
 }) {
   return (
-    <figcaption className="mt-5 flex items-baseline justify-between gap-3 text-[14px]">
+    <figcaption className="relative mt-5 flex items-baseline justify-between gap-3 text-[14px]">
       <Link
         className={cn(
           "font-medium text-black/70 tracking-[-0.01em] hover:text-black dark:text-white/70 dark:hover:text-white",
@@ -583,7 +627,7 @@ function Caption({
   );
 }
 
-function Closing({ categories }: { categories: CategoryLink[] }) {
+export function Closing({ categories }: { categories: CategoryLink[] }) {
   return (
     <section
       aria-labelledby="closing-title"

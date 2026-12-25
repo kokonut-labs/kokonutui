@@ -71,7 +71,7 @@ export const WALLS: Wall[] = [
   },
 ];
 
-interface Wall {
+export interface Wall {
   id: string;
   title: string;
   columns: { name: string; room: number }[][];
@@ -89,12 +89,15 @@ export type GalleryPart = Pick<Part, "name" | "title" | "url" | "category">;
  * What the homepage sends to the browser: the parts it shows and the category
  * links, instead of the whole catalog.
  */
-export function galleryProps(parts: Part[], categories: Category[]) {
-  const shown = new Set(
-    [...SHELF, ...WALLS.flatMap((wall) => wall.columns.flat())].map(
-      (item) => item.name
-    )
-  );
+export function galleryProps(
+  parts: Part[],
+  categories: Category[],
+  items: { name: string }[] = [
+    ...SHELF,
+    ...WALLS.flatMap((wall) => wall.columns.flat()),
+  ]
+) {
+  const shown = new Set(items.map((item) => item.name));
   return {
     parts: parts
       .filter((part) => shown.has(part.name))

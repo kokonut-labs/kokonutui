@@ -44,6 +44,79 @@ function live<M extends { default: unknown }>(
   };
 }
 
+/**
+ * Presses a part's main button once, a second after it comes into view, for a
+ * part that rests empty. Skipped if the visitor got there first.
+ */
+function PressOnce({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) {
+      return;
+    }
+    let timer = 0;
+    // The part moves focus along as its buttons swap. Nobody pressed this one,
+    // so focus goes back to where it was until the visitor does something.
+    let before: Element | null = null;
+    const keepFocus = () => {
+      if (before instanceof HTMLElement && before !== document.body) {
+        before.focus({ preventScroll: true });
+      } else if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+    };
+    const release = () => {
+      el.removeEventListener("focusin", keepFocus);
+      window.removeEventListener("pointerdown", release, true);
+      window.removeEventListener("keydown", release, true);
+    };
+    const press = () => {
+      stop();
+      before = document.activeElement;
+      el.addEventListener("focusin", keepFocus);
+      window.addEventListener("pointerdown", release, true);
+      window.addEventListener("keydown", release, true);
+      Array.from(el.querySelectorAll("button"))
+        .find((button) => button.textContent?.trim() === label)
+        ?.click();
+    };
+    const stop = () => {
+      clearTimeout(timer);
+      observer.disconnect();
+      el.removeEventListener("pointerdown", stop);
+      el.removeEventListener("focusin", stop);
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        clearTimeout(timer);
+        if (entry.isIntersecting) {
+          timer = window.setTimeout(press, 1000);
+        }
+      },
+      { threshold: 0.4 }
+    );
+    observer.observe(el);
+    el.addEventListener("pointerdown", stop);
+    el.addEventListener("focusin", stop);
+    return () => {
+      stop();
+      release();
+    };
+  }, [label]);
+  return (
+    <div className="flex w-full justify-center" ref={box}>
+      {children}
+    </div>
+  );
+}
+
 export const LIVE: Record<string, LiveEntry> = {
   "slide-to-confirm": live(
     () => import("@/components/kokonutui/slide-to-confirm"),
@@ -151,6 +224,181 @@ export const LIVE: Record<string, LiveEntry> = {
   "ai-token-alternatives": live(
     () => import("@/components/kokonutui/ai-token-alternatives"),
     ({ default: C }) => <C />
+  ),
+  "ai-image-generator": live(
+    () => import("@/components/kokonutui/ai-image-generator"),
+    ({ default: C }) => (
+      <PressOnce label="Generate">
+        <C />
+      </PressOnce>
+    )
+  ),
+  "ai-voice-agent": live(
+    () => import("@/components/kokonutui/ai-voice-agent"),
+    ({ default: C }) => <C />
+  ),
+  "ai-music": live(
+    () => import("@/components/kokonutui/ai-music"),
+    ({ default: C }) => <C />
+  ),
+  "ai-translate": live(
+    () => import("@/components/kokonutui/ai-translate"),
+    ({ default: C }) => <C />
+  ),
+  "ai-vision": live(
+    () => import("@/components/kokonutui/ai-vision"),
+    ({ default: C }) => <C />
+  ),
+  "product-card": live(
+    () => import("@/components/kokonutui/product-card"),
+    ({ default: C }) => <C />
+  ),
+  "scratch-card": live(
+    () => import("@/components/kokonutui/scratch-card"),
+    ({ default: C }) => <C />
+  ),
+  "event-card": live(
+    () => import("@/components/kokonutui/event-card"),
+    ({ default: C }) => <C />
+  ),
+  "event-calendar": live(
+    () => import("@/components/kokonutui/event-calendar"),
+    ({ default: C }) => <C />
+  ),
+  "line-chart": live(
+    () => import("@/components/kokonutui/line-chart"),
+    ({ default: C }) => <C />
+  ),
+  "bar-chart": live(
+    () => import("@/components/kokonutui/bar-chart"),
+    ({ default: C }) => <C />
+  ),
+  "radar-chart": live(
+    () => import("@/components/kokonutui/radar-chart"),
+    ({ default: C }) => <C />
+  ),
+  "sankey-chart": live(
+    () => import("@/components/kokonutui/sankey-chart"),
+    ({ default: C }) => <C />
+  ),
+  "data-table": live(
+    () => import("@/components/kokonutui/data-table"),
+    ({ default: C }) => <C />
+  ),
+  "kanban-board": live(
+    () => import("@/components/kokonutui/kanban-board"),
+    ({ default: C }) => <C />
+  ),
+  "pricing-table": live(
+    () => import("@/components/kokonutui/pricing-table"),
+    ({ default: C }) => <C />
+  ),
+  "star-rating": live(
+    () => import("@/components/kokonutui/star-rating"),
+    ({ default: C }) => <C />
+  ),
+  "pomodoro-timer": live(
+    () => import("@/components/kokonutui/pomodoro-timer"),
+    ({ default: C }) => <C />
+  ),
+  "color-palette": live(
+    () => import("@/components/kokonutui/color-palette"),
+    ({ default: C }) => <C />
+  ),
+  "color-picker": live(
+    () => import("@/components/kokonutui/color-picker"),
+    ({ default: C }) => <C />
+  ),
+  "toggle-switch": live(
+    () => import("@/components/kokonutui/toggle-switch"),
+    ({ default: C }) => <C />
+  ),
+  "radio-group": live(
+    () => import("@/components/kokonutui/radio-group"),
+    ({ default: C }) => <C />
+  ),
+  checkbox: live(
+    () => import("@/components/kokonutui/checkbox"),
+    ({ default: C }) => <C />
+  ),
+  "tag-picker": live(
+    () => import("@/components/kokonutui/tag-picker"),
+    ({ default: C }) => <C />
+  ),
+  "phone-input": live(
+    () => import("@/components/kokonutui/phone-input"),
+    ({ default: C }) => <C />
+  ),
+  "download-progress": live(
+    () => import("@/components/kokonutui/download-progress"),
+    ({ default: C }) => <C />
+  ),
+  "notification-center": live(
+    () => import("@/components/kokonutui/notification-center"),
+    ({ default: C }) => <C />
+  ),
+  "skeleton-loader": live(
+    () => import("@/components/kokonutui/skeleton-loader"),
+    ({ default: C }) => <C />
+  ),
+  "product-tour": live(
+    () => import("@/components/kokonutui/product-tour"),
+    ({ default: C }) => <C />
+  ),
+  "emoji-reactions": live(
+    () => import("@/components/kokonutui/emoji-reactions"),
+    ({ default: C }) => <C />
+  ),
+  "before-after-slider": live(
+    () => import("@/components/kokonutui/before-after-slider"),
+    ({ default: C }) => <C />
+  ),
+  globe: live(
+    () => import("@/components/kokonutui/globe"),
+    ({ default: C }) => <C />
+  ),
+  "text-marquee": live(
+    () => import("@/components/kokonutui/text-marquee"),
+    ({ default: C }) => <C />
+  ),
+  "logo-marquee": live(
+    () => import("@/components/kokonutui/logo-marquee"),
+    ({ default: C }) => <C />
+  ),
+  accordion: live(
+    () => import("@/components/kokonutui/accordion"),
+    ({ default: C }) => <C />
+  ),
+  "animated-beam": live(
+    () => import("@/components/kokonutui/animated-beam"),
+    ({ default: C }) => <C />
+  ),
+  timeline: live(
+    () => import("@/components/kokonutui/timeline"),
+    ({ default: C }) => <C />
+  ),
+  "curved-tab-bar": live(
+    () => import("@/components/kokonutui/curved-tab-bar"),
+    ({ default: C }) => <C />
+  ),
+  "countdown-timer": live(
+    () => import("@/components/mdx/demos/countdown-timer-demo"),
+    ({ default: C }) => <C />
+  ),
+  "curved-text": live(
+    () => import("@/components/mdx/demos/curved-text-demo"),
+    ({ default: C }) => <C />
+  ),
+  "video-player": live(
+    () => import("@/components/kokonutui/video-player"),
+    ({ default: C }) => (
+      <C
+        duration={48}
+        poster="/media/five-days.jpg"
+        src="/media/five-days.mp4"
+        title="Five days off the map"
+      />
+    )
   ),
 };
 
