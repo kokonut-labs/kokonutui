@@ -1599,6 +1599,17 @@ export const component: Registry = [
     ],
   },
   {
+    name: "globe",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/globe.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
     name: "3d-marquee",
     type: "registry:component",
     files: [
