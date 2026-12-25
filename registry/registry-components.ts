@@ -1687,4 +1687,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "curved-tab-bar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/curved-tab-bar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
