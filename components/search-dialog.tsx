@@ -46,7 +46,20 @@ import { cn } from "@/lib/utils";
 
 // Static search: downloads the build-time Orama index from /api/search once,
 // then every keystroke is resolved in-browser — no server round-trips.
-const client = oramaStaticClient();
+let client = oramaStaticClient();
+let failures = 0;
+
+async function searchIndex(query: string) {
+  try {
+    return await client.search(query);
+  } catch (error) {
+    // The client keeps a failed download for its address, so the next search
+    // asks under a new one.
+    failures += 1;
+    client = oramaStaticClient({ from: `/api/search?retry=${failures}` });
+    throw error;
+  }
+}
 
 /* Data ------------------------------------------------------------------ */
 
@@ -54,13 +67,18 @@ let palette: Promise<PaletteData> | undefined;
 
 /** The page list behind the empty state and the instant first results. */
 function loadPalette() {
-  palette ??= fetch("/api/search/palette").then((response) => {
-    if (!response.ok) {
+  palette ??= fetch("/api/search/palette")
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`Palette data: ${response.status}`);
+      }
+      return response.json() as Promise<PaletteData>;
+    })
+    .catch((error) => {
+      // Not kept, so the next call tries again.
       palette = undefined;
-      throw new Error(`Palette data: ${response.status}`);
-    }
-    return response.json() as Promise<PaletteData>;
-  });
+      throw error;
+    });
   return palette;
 }
 
@@ -71,7 +89,7 @@ loadPalette().catch(() => {
 });
 // An empty search downloads and loads the full index, so the first keystroke
 // searches it right away instead of waiting on the download.
-Promise.resolve(client.search("")).catch(() => {
+searchIndex("").catch(() => {
   // Retried on the first keystroke.
 });
 
@@ -410,7 +428,7 @@ function useIndexSearch(search: string) {
     // The letter is drawn first; fast typing skips the searches in between.
     const timer = window.setTimeout(async () => {
       try {
-        const results = await client.search(search);
+        const results = await searchIndex(search);
         if (current) {
           setRecords(results);
         }
@@ -464,7 +482,11 @@ export default function StaticSearchDialog({
   };
 
   const go = (url: string) => {
-    rememberPage(url.split("#")[0]);
+    const page = url.split("#")[0];
+    // Recent lists components and guides, not categories.
+    if (data?.pages[page]) {
+      rememberPage(page);
+    }
     router.push(url);
     close();
   };
@@ -581,7 +603,12 @@ export default function StaticSearchDialog({
         .map(categoryRow),
       ...commands.filter(
         (row) =>
-          score(String(row.title), term) + score(String(row.detail), term) > 0
+          score(String(row.title), term) +
+            score(
+              typeof row.detail === "string" ? row.detail : undefined,
+              term
+            ) >
+          0
       ),
     ];
     return [...found, { id: "commands", label: "Commands", rows: extra }];

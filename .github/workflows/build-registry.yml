@@ -7,6 +7,10 @@ on:
         paths:
             - "components/kokonutui/**"
             - "registry/**"
+            - "hooks/**"
+            - "lib/utils.ts"
+            - "config/site.ts"
+            - "public/mcp/icon.png"
             - "content/docs/**"
             - "lib/pro-peeks.ts"
             - "public/.well-known/agent-skills/**/SKILL.md"
@@ -21,6 +25,10 @@ on:
         paths:
             - "components/kokonutui/**"
             - "registry/**"
+            - "hooks/**"
+            - "lib/utils.ts"
+            - "config/site.ts"
+            - "public/mcp/icon.png"
             - "content/docs/**"
             - "lib/pro-peeks.ts"
             - "public/.well-known/agent-skills/**/SKILL.md"

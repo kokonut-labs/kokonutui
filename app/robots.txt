@@ -6,7 +6,8 @@ Disallow: /api/
 # licensed and meant to be installed by agents, so every use is permitted.
 Content-Signal: ai-train=yes, search=yes, ai-input=yes
 
-# AI assistants and crawlers are welcome.
+# AI assistants and crawlers are welcome. A crawler named here follows only
+# this group, so it repeats the rules above.
 # Structured docs for LLMs: https://kokonutui.com/llms.txt
 # Every docs page is also available as Markdown by appending .md
 User-Agent: GPTBot
@@ -22,5 +23,7 @@ User-Agent: Google-Extended
 User-Agent: Meta-WebIndexer
 User-Agent: Meta-ExternalAgent
 Allow: /
+Disallow: /api/
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
 
 Sitemap: https://kokonutui.com/sitemap.xml

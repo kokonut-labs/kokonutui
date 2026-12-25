@@ -12,7 +12,7 @@ interface ToolPart {
   toolCallId: string;
   state: ToolCallState;
   input?: { query?: string; url?: string; hotel?: string };
-  output?: { count?: number; price?: string };
+  output?: { count?: number; pages?: number; price?: string };
   errorText?: string;
 }
 
@@ -52,7 +52,7 @@ const read = (state: ToolCallState): ToolPart => ({
   toolCallId: "call_2",
   state,
   input: { url: "memmo-alfama.com/rooms" },
-  output: state === "output-available" ? { count: 1 } : undefined,
+  output: state === "output-available" ? { pages: 1 } : undefined,
 });
 const rooms = (state: ToolCallState, errorText?: string): ToolPart => ({
   type: "tool-check_availability",

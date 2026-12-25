@@ -34,18 +34,23 @@ if [[ "${VERCEL_ENV:-}" == "preview" && -z "${VERCEL_GIT_PULL_REQUEST_ID:-}" ]];
   skip "preview for ${VERCEL_GIT_COMMIT_REF:-unknown branch} has no pull request"
 fi
 
-# Shallow clones may not have the parent commit; build to be safe.
-changed="$(git diff --name-only HEAD^ HEAD 2>/dev/null)" ||
-  build "could not diff against the parent commit"
+# The bot's own commit is judged alone: the merge build before it may still be
+# running, so the last deployed commit can be older than the merge.
+author="$(git log -1 --format=%an 2>/dev/null)"
+own="$(git diff --name-only HEAD^ HEAD 2>/dev/null)"
+if [[ "$author" == "github-actions[bot]" && -n "$own" ]] &&
+  ! grep -qvE '^(registry\.json|public/r/|public/\.well-known/agent-skills/|plugins/|\.claude-plugin/)' <<<"$own"; then
+  skip "registry bot commit; the merge build already generated these files"
+fi
+
+# A push can hold several commits, so compare with the last deployed one when
+# Vercel names it. Shallow clones may not have either; build to be safe.
+base="${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}"
+changed="$(git diff --name-only "$base" HEAD 2>/dev/null)" ||
+  build "could not diff against $base"
 
 if [[ -z "$changed" ]]; then
   build "empty diff"
-fi
-
-author="$(git log -1 --format=%an 2>/dev/null)"
-if [[ "$author" == "github-actions[bot]" ]] &&
-  ! grep -qvE '^(registry\.json|public/r/|public/\.well-known/agent-skills/)' <<<"$changed"; then
-  skip "registry bot commit; the merge build already generated these files"
 fi
 
 if ! grep -qvE '^(\.github/|\.claude/|[^/]+\.md$)' <<<"$changed"; then

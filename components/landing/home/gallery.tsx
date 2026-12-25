@@ -465,7 +465,7 @@ const PUSH = cn(
   "relative inline-flex h-11 select-none items-center justify-center rounded-2xl px-6 font-medium text-[15px] tracking-[-0.01em]",
   "transition-[translate,box-shadow,background-color] duration-150 ease-out active:duration-75 motion-reduce:transition-[background-color]",
   // Pointed at, the key rises 2px off its base (the base stays put); pressed, it sinks.
-  "motion-reduce:hover:translate-y-0 [@media(hover:hover)]:hover:-translate-y-0.5",
+  "hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",
   "focus-visible:outline-2 focus-visible:outline-neutral-950 focus-visible:outline-offset-4 dark:focus-visible:outline-white"
 );
 const PUSH_INK = cn(

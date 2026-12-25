@@ -208,6 +208,7 @@ const generateRegistryIndex = async (
       title: docs?.title ?? titleFromName(entry.name),
       description: docs?.description ?? entry.description,
       dependencies: entry.dependencies,
+      devDependencies: entry.devDependencies,
       registryDependencies: entry.registryDependencies,
       files: entry.files,
     };

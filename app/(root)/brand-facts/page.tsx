@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 
 export default function BrandFactsPage() {
   const facts = getBrandFacts();
+  const proLink = `${facts.pro.url}/?utm_source=kokonutui.com&utm_medium=brand-facts`;
 
   return (
     <LegalPage
@@ -42,7 +43,7 @@ export default function BrandFactsPage() {
 
       <h2>{facts.pro.name}</h2>
       <p>
-        {facts.pro.summary} See <a href={facts.pro.url}>kokonutui.pro</a>.
+        {facts.pro.summary} See <a href={proLink}>kokonutui.pro</a>.
       </p>
       <ul>
         {facts.pro.prices.map((price) => (

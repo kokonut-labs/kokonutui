@@ -17,7 +17,10 @@ export default function PrivacyPage() {
         the Kokonut UI MCP server at <code>https://kokonutui.com/mcp</code>.
         Kokonut UI is free and run by Dorian Baffier. Kokonut UI Pro, at
         kokonutui.pro, has{" "}
-        <a href="https://kokonutui.pro/privacy-policy">its own policy</a>.
+        <a href="https://kokonutui.pro/privacy-policy?utm_source=kokonutui.com&utm_medium=privacy">
+          its own policy
+        </a>
+        .
       </p>
 
       <h2>The short version</h2>

@@ -13,6 +13,7 @@ import {
   type ApiField,
   type ComponentApi,
   getComponentApi,
+  propsOfNote,
 } from "@/lib/component-api";
 import { getComponentUsage } from "@/lib/component-usage";
 import { readComponentSource } from "@/lib/get-llm-text";
@@ -235,6 +236,11 @@ function ApiTables({ api }: { api: ComponentApi }) {
   return (
     <>
       <h2 id="props">Props</h2>
+      {api.propsOf ? (
+        <p>
+          <Prose text={propsOfNote(api, "`")} />
+        </p>
+      ) : null}
       {api.props.length > 0 ? <FieldList fields={api.props} /> : null}
       {api.extendsFrom.length > 0 ? (
         <p>

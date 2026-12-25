@@ -11,8 +11,8 @@
  *   `registryDependencies`, or the entry lists one nothing imports,
  * - a file imports another `@/` file the entry doesn't ship,
  * - a file uses a relative import (the shadcn CLI only rewrites `@/`),
- * - a component's docs page has no `when` line, or the line names a component
- *   the registry doesn't have.
+ * - a component has no docs page, its page has no `when` line, or the line names
+ *   a component the registry doesn't have.
  */
 import { readFileSync } from "node:fs";
 import { glob } from "glob";
@@ -95,6 +95,12 @@ const NAME_IN_CODE_RE = /`([a-z0-9-]+)`/g;
 const PAGE_NAME_RE = /([^/\\]+)\.mdx$/;
 const names = new Set(registry.map((entry) => entry.name));
 
+const undocumented = new Set(
+  registry
+    .filter((entry) => entry.type === "registry:component")
+    .map((entry) => entry.name)
+);
+
 // The "when" line sends agents from one component to another, so each name in
 // it has to be one they can install.
 for (const file of await glob("content/docs/*/*.mdx")) {
@@ -102,6 +108,7 @@ for (const file of await glob("content/docs/*/*.mdx")) {
   if (!names.has(name)) {
     continue;
   }
+  undocumented.delete(name);
   const when = readFileSync(file, "utf8").match(WHEN_RE)?.[1];
   if (!when) {
     problems.push(`${name}: its docs page has no "when" line`);
@@ -112,6 +119,10 @@ for (const file of await glob("content/docs/*/*.mdx")) {
       problems.push(`${name}: "when" names "${other}", which doesn't exist`);
     }
   }
+}
+
+for (const name of undocumented) {
+  problems.push(`${name}: has no docs page in content/docs/`);
 }
 
 if (problems.length > 0) {
