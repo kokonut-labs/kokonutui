@@ -1610,4 +1610,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "emoji-reactions",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/emoji-reactions.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
