@@ -1643,4 +1643,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "status-menu",
+    type: "registry:component",
+    dependencies: ["@base-ui/react", "lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/status-menu.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

@@ -6,6 +6,7 @@
     "tooltip",
     "context-menu",
     "hover-card",
-    "export-dialog"
+    "export-dialog",
+    "status-menu"
   ]
 }

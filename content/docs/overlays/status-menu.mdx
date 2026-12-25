@@ -1,0 +1,36 @@
+---
+title: Status Menu
+description: "A React status dropdown whose button tries on each status as you move through the menu. Keys 1 to 5 pick one."
+when: "Use it to set the status of a task, an order or a ticket. For several settings at once, use `dropdown-menu` instead."
+keywords: ["status menu", "status dropdown", "select", "dropdown", "task status", "progress ring", "issue tracker", "kanban", "keyboard shortcuts"]
+aka: ["status dropdown", "status picker", "task status select"]
+icon: CircleDashed
+full: false
+---
+
+import StatusMenu from "@/components/kokonutui/status-menu";
+
+<Preview link="status-menu" comment={["Base UI", "Motion"]}>
+    <div className="flex h-[260px] w-full items-start justify-center px-4 pt-4">
+        <div className="flex w-full max-w-md items-center justify-between gap-4 rounded-3xl bg-white p-3 pl-5 text-zinc-900 shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_2px_8px_-2px_rgb(0_0_0/0.06)] dark:bg-zinc-900 dark:text-zinc-100 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]">
+            <span className="min-w-0 truncate font-medium text-sm">Book the photographer</span>
+            <StatusMenu />
+        </div>
+    </div>
+</Preview>
+
+## Your own statuses
+
+`progress` fills the ring from 0 to 1, and 1 turns it into a tick. The number keys follow the order of the list.
+
+```tsx
+<StatusMenu
+  onValueChange={(id) => update({ status: id })}
+  statuses={[
+    { id: "new", label: "New", progress: 0, color: "#8b8b93", dashed: true },
+    { id: "packed", label: "Packed", progress: 0.5, color: "#ea580c" },
+    { id: "sent", label: "Sent", progress: 1, color: "#059669" },
+  ]}
+  value={order.status}
+/>
+```
