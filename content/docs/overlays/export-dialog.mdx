@@ -1,0 +1,36 @@
+---
+title: Export Dialog
+description: "A React export dialog where the page turns into the PDF, CSV or PNG you pick, then fills in while the file is made."
+when: "Use it when people download a report, a chart or a table in more than one format. For a question before leaving a form, use `dialog` instead."
+keywords: ["export dialog", "download modal", "dialog", "export pdf", "export csv", "export png", "file format", "progress", "modal"]
+aka: ["export modal", "download dialog", "export to pdf"]
+icon: FileDown
+full: false
+---
+
+import ExportDialogDemo from "@/components/kokonutui/export-dialog";
+
+<Preview link="export-dialog" comment={["Base UI", "Motion"]}>
+    <ExportDialogDemo />
+</Preview>
+
+## Your own export
+
+Make the file in `onExport`. The dialog waits for it, offers a retry if it throws, and aborts `signal` when the person cancels or closes it.
+
+```tsx
+import { ExportDialog } from "@/components/kokonutui/export-dialog";
+
+<ExportDialog
+  fileName="Q3 revenue"
+  onExport={async ({ format, range, signal }) => {
+    const file = await fetch(`/api/export?format=${format}&range=${range}`, { signal });
+    download(await file.blob());
+  }}
+  onOpenChange={setOpen}
+  open={open}
+  pages={12}
+/>
+```
+
+The drawing stops just short of full until your promise resolves.

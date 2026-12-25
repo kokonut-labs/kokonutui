@@ -5,6 +5,7 @@
     "dropdown-menu",
     "tooltip",
     "context-menu",
-    "hover-card"
+    "hover-card",
+    "export-dialog"
   ]
 }
