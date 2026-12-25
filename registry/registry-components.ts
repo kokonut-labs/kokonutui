@@ -1621,4 +1621,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "hover-card",
+    type: "registry:component",
+    dependencies: ["@base-ui/react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/hover-card.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

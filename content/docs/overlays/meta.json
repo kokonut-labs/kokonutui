@@ -4,6 +4,7 @@
     "dialog",
     "dropdown-menu",
     "tooltip",
-    "context-menu"
+    "context-menu",
+    "hover-card"
   ]
 }
