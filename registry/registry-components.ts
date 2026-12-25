@@ -1592,6 +1592,17 @@ export const component: Registry = [
     ],
   },
   {
+    name: "interactive-walkthrough",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/interactive-walkthrough.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
     name: "inline-alert",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
