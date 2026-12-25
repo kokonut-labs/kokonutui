@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getParts } from "@/components/landing/home/parts";
-import { CoverFrame, type Theme } from "@/components/og/frames";
+import { CoverFrame } from "@/components/og/cover";
+import type { Theme } from "@/components/og/frames";
 
 export const metadata: Metadata = { robots: "noindex, nofollow" };
 
 const THEMES: Theme[] = ["light", "dark"];
-/** The cover's order: ask for it, pay in the chat, follow the delivery. */
-const FEATURED = ["ai-input-search", "ai-checkout", "ai-order-status"];
-/** The part the install line names. */
-const INSTALL = "ai-checkout";
 
 export function generateStaticParams() {
   return THEMES.map((theme) => ({ theme }));
@@ -28,28 +25,7 @@ export default async function CoverImage({
   if (!THEMES.includes(theme as Theme)) {
     notFound();
   }
-  const parts = getParts();
-  const featured = FEATURED.flatMap((name) => {
-    const part = parts.find((p) => p.name === name);
-    return part
-      ? [
-          {
-            code: part.code,
-            name: part.name,
-            title: part.title,
-            category: part.category,
-            dependencies: part.dependencies,
-          },
-        ]
-      : [];
-  });
-  return (
-    <CoverFrame
-      categories={new Set(parts.map((p) => p.categorySlug)).size}
-      count={parts.length}
-      install={INSTALL}
-      parts={featured}
-      theme={theme as Theme}
-    />
-  );
+  // Rounded down to the ten, so the image stays true as the library grows.
+  const count = `${Math.floor(getParts().length / 10) * 10}+`;
+  return <CoverFrame count={count} theme={theme as Theme} />;
 }
