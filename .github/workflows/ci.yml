@@ -35,6 +35,8 @@ jobs:
       - name: Generate route types
         run: bunx next typegen
 
+      # tsc is TypeScript 7 (@typescript/native). The typescript package stays
+      # on 5: Next and lib/component-api.ts use its JS API, which 7 lacks.
       - run: bunx tsc --noEmit
 
   lint:
