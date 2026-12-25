@@ -1620,6 +1620,16 @@ export const component: Registry = [
     ],
   },
   {
+    name: "animated-beam",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/animated-beam.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
     name: "3d-marquee",
     type: "registry:component",
     files: [
