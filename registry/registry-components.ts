@@ -1640,4 +1640,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "tree-view",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/tree-view.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

@@ -5,6 +5,7 @@
     "kanban-board",
     "kitchen-display",
     "event-calendar",
-    "agenda-calendar"
+    "agenda-calendar",
+    "tree-view"
   ]
 }
