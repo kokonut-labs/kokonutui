@@ -1588,4 +1588,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "phone-input",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/phone-input.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
