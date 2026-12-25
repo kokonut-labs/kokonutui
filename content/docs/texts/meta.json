@@ -18,6 +18,7 @@
     "scroll-text-reveal",
     "blur-text",
     "curved-text",
-    "ribbon-marquee"
+    "ribbon-marquee",
+    "countdown-timer"
   ]
 }

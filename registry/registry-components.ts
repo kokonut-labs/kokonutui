@@ -1643,4 +1643,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "countdown-timer",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/countdown-timer.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
