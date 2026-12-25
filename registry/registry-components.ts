@@ -1610,4 +1610,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "tag-picker",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/tag-picker.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

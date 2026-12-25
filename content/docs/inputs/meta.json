@@ -22,6 +22,7 @@
     "patch-cable",
     "otp-input",
     "phone-input",
-    "email-tag-input"
+    "email-tag-input",
+    "tag-picker"
   ]
 }
