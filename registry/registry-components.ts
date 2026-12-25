@@ -1654,4 +1654,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "stepper",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/stepper.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

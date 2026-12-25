@@ -8,6 +8,7 @@
     "breadcrumb-switcher",
     "editable-breadcrumb",
     "pagination",
+    "stepper",
     "morphic-navbar",
     "toolbar",
     "smooth-tab",

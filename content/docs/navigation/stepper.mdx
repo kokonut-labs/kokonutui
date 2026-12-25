@@ -1,0 +1,31 @@
+---
+title: Stepper
+description: "A React stepper made of tiles. The current step opens to show its name, fills as people answer, then closes to a check."
+when: "Use it for a short form or checkout of three to five steps. For longer lists with a line of detail each, use `vertical-stepper` instead."
+keywords: ["stepper", "multi step form", "progress steps", "wizard", "checkout steps", "onboarding"]
+aka: ["progress steps", "step indicator", "multi-step form"]
+icon: ListChecks
+full: false
+---
+
+import StepperDemo from "@/components/mdx/demos/stepper-demo";
+
+<Preview link="stepper">
+    <StepperDemo />
+</Preview>
+
+## Usage
+
+You hold the step and tell it how much of that step is filled in, from 0 to 1. Finished tiles can be pressed to go back. Set `value` to `steps.length` when everything is done.
+
+```tsx
+<Stepper
+  onValueChange={setStep}
+  progress={answered / questions.length}
+  steps={[
+    { id: "size", title: "Size", hint: "Cup and temperature", icon: CupSoda },
+    { id: "pickup", title: "Pickup", hint: "Where and when", icon: MapPin },
+  ]}
+  value={step}
+/>
+```
