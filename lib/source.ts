@@ -33,6 +33,7 @@ const llmsOptions: LLMsOptions = {
     "AgentEndpoints",
     "Release",
     "SetupChoice",
+    "CategoryIndex",
   ],
   // Heading ids would print as `[#slug]` after every heading.
   headingIds: false,

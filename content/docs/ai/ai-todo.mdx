@@ -26,7 +26,11 @@ import AITodo, { type TodoItem } from "@/components/kokonutui/ai-todo";
 export function TodoPart({ message }: { message: UIMessage }) {
   const call = message.parts
     .filter(isToolUIPart)
-    .findLast((part) => part.type === "tool-todo_write");
+    // While a new list is still streaming in, keep showing the last one.
+    .findLast(
+      (part) =>
+        part.type === "tool-todo_write" && part.state !== "input-streaming"
+    );
 
   const todos = (call?.input as { todos?: Omit<TodoItem, "id">[] } | undefined)
     ?.todos;

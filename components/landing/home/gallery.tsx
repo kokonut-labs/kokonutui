@@ -466,7 +466,7 @@ const PUSH = cn(
   "transition-[translate,box-shadow,background-color] duration-150 ease-out active:duration-75 motion-reduce:transition-[background-color]",
   // Pointed at, the key rises 2px off its base (the base stays put); pressed, it sinks.
   "motion-reduce:hover:translate-y-0 [@media(hover:hover)]:hover:-translate-y-0.5",
-  "outline-none focus-visible:outline-2 focus-visible:outline-neutral-950 focus-visible:outline-offset-4 dark:focus-visible:outline-white"
+  "focus-visible:outline-2 focus-visible:outline-neutral-950 focus-visible:outline-offset-4 dark:focus-visible:outline-white"
 );
 const PUSH_INK = cn(
   "bg-neutral-900 text-white hover:bg-neutral-800",

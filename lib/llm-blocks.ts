@@ -163,6 +163,17 @@ const setupChoice: Renderer = () =>
     "",
   ].join("\n");
 
+const categoryIndex: Renderer = (args) => {
+  const category = attr(args, "category");
+  const rows = getParts()
+    .filter((part) => part.categorySlug === category)
+    .map(
+      (part) =>
+        `- [${part.title}](${siteConfig.url}${part.url}.md)${part.description ? `: ${part.description}` : ""}`
+    );
+  return `${rows.join("\n")}\n`;
+};
+
 const proTemplates: Renderer = () =>
   PRO_TEMPLATE_LIST.map(
     (t) =>
@@ -219,6 +230,7 @@ export const BLOCK_RENDERERS: Record<string, Renderer> = {
   AgentEndpoints: agentEndpoints,
   Release: release,
   SetupChoice: setupChoice,
+  CategoryIndex: categoryIndex,
   ProTemplates: proTemplates,
   ProPeek: proPeek,
   ProShowcase: proShowcase,

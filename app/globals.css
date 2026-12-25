@@ -76,9 +76,12 @@
   }
 }
 
-button {
-  outline: none;
-  cursor: pointer;
+/* In a layer, so a component's own focus outline and cursor win. */
+@layer base {
+  button {
+    outline: none;
+    cursor: pointer;
+  }
 }
 
 /*
