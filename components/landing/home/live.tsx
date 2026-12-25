@@ -118,60 +118,17 @@ function PressOnce({
 }
 
 export const LIVE: Record<string, LiveEntry> = {
-  "slide-to-confirm": live(
-    () => import("@/components/kokonutui/slide-to-confirm"),
-    ({ default: C }) => <C className="w-[320px]" />
-  ),
-  "ai-loading": live(
-    () => import("@/components/kokonutui/ai-loading"),
-    ({ default: C }) => <C className="w-full max-w-[400px]" />
-  ),
-  "ai-tool-calls": live(
-    () => import("@/components/kokonutui/ai-tool-calls"),
-    ({ default: C }) => <C />
-  ),
   "ai-checkout": live(
     () => import("@/components/kokonutui/ai-checkout"),
-    ({ default: C }) => <C />
-  ),
-  "ai-order-status": live(
-    () => import("@/components/kokonutui/ai-order-status"),
-    // Slower than the docs demo, so the courier is still on the road once
-    // you've read the headline.
-    ({ default: C }) => <C minuteMs={2400} />
-  ),
-  "receipt-printer": live(
-    () => import("@/components/kokonutui/receipt-printer"),
-    // The order AI Checkout takes in the chat, so the receipt adds up to the
-    // same $41.04.
-    ({ default: C }) => (
-      <C
-        date="26 Nov 2026 · 09:14"
-        items={[{ name: "Ethiopia Guji", quantity: 2, price: 19 }]}
-        merchant="Northside Roasters"
-        order="#2207"
-      />
-    )
-  ),
-  "spending-ring": live(
-    () => import("@/components/kokonutui/spending-ring"),
     ({ default: C }) => <C />
   ),
   "boarding-pass": live(
     () => import("@/components/kokonutui/boarding-pass"),
     ({ default: C }) => <C />
   ),
-  "stay-picker": live(
-    () => import("@/components/kokonutui/stay-picker"),
-    ({ default: C }) => <C />
-  ),
   "ai-handoff": live(
     () => import("@/components/kokonutui/ai-handoff"),
     ({ default: C }) => <C className="w-full max-w-[360px]" />
-  ),
-  "amount-pad": live(
-    () => import("@/components/kokonutui/amount-pad"),
-    ({ default: C }) => <C />
   ),
   "ai-schedule": live(
     () => import("@/components/kokonutui/ai-schedule"),
@@ -181,48 +138,12 @@ export const LIVE: Record<string, LiveEntry> = {
     () => import("@/components/kokonutui/ai-connect"),
     ({ default: C }) => <C />
   ),
-  "ai-code-run": live(
-    () => import("@/components/kokonutui/ai-code-run"),
-    ({ default: C }) => <C />
-  ),
-  "ai-attachment": live(
-    () => import("@/components/kokonutui/ai-attachment"),
-    ({ default: C }) => <C />
-  ),
-  "ai-send": live(
-    () => import("@/components/kokonutui/ai-send"),
-    ({ default: C }) => <C className="w-full max-w-[360px]" />
-  ),
-  "metric-card": live(
-    () => import("@/components/kokonutui/metric-card"),
-    ({ default: C }) => <C />
-  ),
   "ai-composer": live(
     () => import("@/components/kokonutui/ai-composer"),
     ({ default: C }) => <C className="w-full" />
   ),
   "ai-voice": live(
     () => import("@/components/kokonutui/ai-voice"),
-    ({ default: C }) => <C />
-  ),
-  "uptime-card": live(
-    () => import("@/components/kokonutui/uptime-card"),
-    ({ default: C }) => <C />
-  ),
-  "smooth-tab": live(
-    () => import("@/components/kokonutui/smooth-tab"),
-    ({ default: C }) => <C />
-  ),
-  "liquid-slider": live(
-    () => import("@/components/kokonutui/liquid-slider"),
-    ({ default: C }) => <C />
-  ),
-  "now-playing": live(
-    () => import("@/components/kokonutui/now-playing"),
-    ({ default: C }) => <C />
-  ),
-  "ai-token-alternatives": live(
-    () => import("@/components/kokonutui/ai-token-alternatives"),
     ({ default: C }) => <C />
   ),
   "ai-image-generator": live(
@@ -273,26 +194,6 @@ export const LIVE: Record<string, LiveEntry> = {
     () => import("@/components/kokonutui/bar-chart"),
     ({ default: C }) => <C />
   ),
-  "radar-chart": live(
-    () => import("@/components/kokonutui/radar-chart"),
-    ({ default: C }) => <C />
-  ),
-  "sankey-chart": live(
-    () => import("@/components/kokonutui/sankey-chart"),
-    ({ default: C }) => <C />
-  ),
-  "data-table": live(
-    () => import("@/components/kokonutui/data-table"),
-    ({ default: C }) => <C />
-  ),
-  "kanban-board": live(
-    () => import("@/components/kokonutui/kanban-board"),
-    ({ default: C }) => <C />
-  ),
-  "pricing-table": live(
-    () => import("@/components/kokonutui/pricing-table"),
-    ({ default: C }) => <C />
-  ),
   "star-rating": live(
     () => import("@/components/kokonutui/star-rating"),
     ({ default: C }) => <C />
@@ -305,28 +206,8 @@ export const LIVE: Record<string, LiveEntry> = {
     () => import("@/components/kokonutui/color-palette"),
     ({ default: C }) => <C />
   ),
-  "color-picker": live(
-    () => import("@/components/kokonutui/color-picker"),
-    ({ default: C }) => <C />
-  ),
   "toggle-switch": live(
     () => import("@/components/kokonutui/toggle-switch"),
-    ({ default: C }) => <C />
-  ),
-  "radio-group": live(
-    () => import("@/components/kokonutui/radio-group"),
-    ({ default: C }) => <C />
-  ),
-  checkbox: live(
-    () => import("@/components/kokonutui/checkbox"),
-    ({ default: C }) => <C />
-  ),
-  "tag-picker": live(
-    () => import("@/components/kokonutui/tag-picker"),
-    ({ default: C }) => <C />
-  ),
-  "phone-input": live(
-    () => import("@/components/kokonutui/phone-input"),
     ({ default: C }) => <C />
   ),
   "download-progress": live(
@@ -337,68 +218,9 @@ export const LIVE: Record<string, LiveEntry> = {
     () => import("@/components/kokonutui/notification-center"),
     ({ default: C }) => <C />
   ),
-  "skeleton-loader": live(
-    () => import("@/components/kokonutui/skeleton-loader"),
-    ({ default: C }) => <C />
-  ),
-  "product-tour": live(
-    () => import("@/components/kokonutui/product-tour"),
-    ({ default: C }) => <C />
-  ),
-  "emoji-reactions": live(
-    () => import("@/components/kokonutui/emoji-reactions"),
-    ({ default: C }) => <C />
-  ),
   "before-after-slider": live(
     () => import("@/components/kokonutui/before-after-slider"),
     ({ default: C }) => <C />
-  ),
-  globe: live(
-    () => import("@/components/kokonutui/globe"),
-    ({ default: C }) => <C />
-  ),
-  "text-marquee": live(
-    () => import("@/components/kokonutui/text-marquee"),
-    ({ default: C }) => <C />
-  ),
-  "logo-marquee": live(
-    () => import("@/components/kokonutui/logo-marquee"),
-    ({ default: C }) => <C />
-  ),
-  accordion: live(
-    () => import("@/components/kokonutui/accordion"),
-    ({ default: C }) => <C />
-  ),
-  "animated-beam": live(
-    () => import("@/components/kokonutui/animated-beam"),
-    ({ default: C }) => <C />
-  ),
-  timeline: live(
-    () => import("@/components/kokonutui/timeline"),
-    ({ default: C }) => <C />
-  ),
-  "curved-tab-bar": live(
-    () => import("@/components/kokonutui/curved-tab-bar"),
-    ({ default: C }) => <C />
-  ),
-  "countdown-timer": live(
-    () => import("@/components/mdx/demos/countdown-timer-demo"),
-    ({ default: C }) => <C />
-  ),
-  "curved-text": live(
-    () => import("@/components/mdx/demos/curved-text-demo"),
-    ({ default: C }) => <C />
-  ),
-  "video-player": live(
-    () => import("@/components/kokonutui/video-player"),
-    ({ default: C }) => (
-      <C
-        duration={48}
-        poster="/media/five-days.jpg"
-        src="/media/five-days.mp4"
-        title="Five days off the map"
-      />
-    )
   ),
 };
 

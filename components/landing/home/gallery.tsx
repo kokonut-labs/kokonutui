@@ -3,7 +3,6 @@
 import { MotionConfig } from "motion/react";
 import Link from "next/link";
 import {
-  type CSSProperties,
   type ReactNode,
   type RefObject,
   Suspense,
@@ -32,17 +31,11 @@ import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
  * Parts drawn as a turn in a conversation (a user bubble, then the reply).
  * Each sits in a thin card, so it reads as a slice of a chat.
  */
-export const IN_CHAT = new Set([
-  "ai-attachment",
+const IN_CHAT = new Set([
   "ai-checkout",
-  "ai-code-run",
   "ai-connect",
   "ai-handoff",
-  "ai-order-status",
   "ai-schedule",
-  "ai-send",
-  "ai-token-alternatives",
-  "ai-tool-calls",
 ]);
 
 /** Space a caption and the gap under it take, for balancing columns. */
@@ -155,7 +148,7 @@ function ChatCard({
  * The shelf scrolls sideways (wheel, trackpad or swipe) and opens on the
  * composer. Its parts land from the middle out.
  */
-export function Shelf({
+function Shelf({
   items,
 }: {
   items: { name: string; room: number; width: number; part: Part }[];
@@ -201,14 +194,7 @@ export function Shelf({
   );
 }
 
-export function Hero({
-  children,
-  title,
-}: {
-  children?: ReactNode;
-  /** In place of the headline. */
-  title?: ReactNode;
-}) {
+function Hero({ children }: { children: ReactNode }) {
   return (
     <section
       aria-label="Kokonut UI"
@@ -221,12 +207,8 @@ export function Hero({
         )}
         style={enter(0)}
       >
-        {title ?? (
-          <>
-            UI and AI components <br className="hidden sm:block" />
-            for building apps.
-          </>
-        )}
+        UI and AI components <br className="hidden sm:block" />
+        for building apps.
       </h1>
       <p
         className="home-enter mt-6 max-w-[560px] text-pretty text-[17px] leading-[1.5] tracking-[-0.01em] sm:text-[19px]"
@@ -256,11 +238,9 @@ export function Hero({
         placement="kept-free-by"
         style={enter(3)}
       />
-      {children ? (
-        <div className="mt-14 flex w-full justify-center md:mt-10">
-          {children}
-        </div>
-      ) : null}
+      <div className="mt-14 flex w-full justify-center md:mt-10">
+        {children}
+      </div>
     </section>
   );
 }
@@ -288,17 +268,14 @@ function InlineLink({ href, children }: { href: string; children: ReactNode }) {
  * below moves, and the figure only enters once the part is there: the part
  * and its caption arrive together instead of a caption under a gap.
  */
-export function Exhibit({
+function Exhibit({
   part,
   room,
   order,
   hints = false,
   card = false,
-  eager = false,
 }: {
   part: Part;
-  /** Mount it before it's on screen, for a part that waits off to the side. */
-  eager?: boolean;
   /** Sit it in a thin chat card as tall as its room. */
   card?: boolean;
   /** Height (px) the part takes, held before and while it loads. */
@@ -325,7 +302,7 @@ export function Exhibit({
         ref={ref}
         style={{ minHeight: room }}
       >
-        {near || eager ? (
+        {near ? (
           <Suspense fallback={null}>
             {card ? (
               <ChatCard height={room}>
@@ -459,7 +436,7 @@ function LiveNote() {
  * face sinks into on press (translate, never scale). Browse is the ink key,
  * Star on GitHub the light one.
  */
-export function PushActions() {
+function PushActions() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-3 pb-1">
       <Link className={cn(PUSH, PUSH_INK)} href="/docs">
@@ -506,7 +483,7 @@ const PUSH_SOFT = cn(
   "dark:active:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08),0_1px_0_0_#262626]"
 );
 
-export interface WallItem {
+interface WallItem {
   name: string;
   part: Part;
   room: number;
@@ -516,13 +493,7 @@ export interface WallItem {
  * Three columns as curated on wide screens. Narrower, the parts are read row
  * by row and poured shortest-column-first into two columns, or one.
  */
-export function WallGrid({
-  columns: curated,
-  bleed,
-}: {
-  columns: WallItem[][];
-  bleed?: boolean;
-}) {
+function WallGrid({ columns: curated }: { columns: WallItem[][] }) {
   const count = useColumnCount();
   const columns =
     count === curated.length ? curated : balance(byRows(curated), count);
@@ -538,7 +509,6 @@ export function WallGrid({
         <div className="flex flex-col gap-y-16 md:gap-y-[72px]" key={i}>
           {column.map((item) => (
             <Tile
-              bleed={bleed}
               card={IN_CHAT.has(item.name)}
               key={item.name}
               part={item.part}
@@ -551,20 +521,14 @@ export function WallGrid({
   );
 }
 
-export function Tile({
+function Tile({
   part,
   room,
-  narrow = room,
   card,
-  bleed = false,
 }: {
   part: Part;
   room: number;
-  /** Its room below the desktop layout, where a wide part stacks. */
-  narrow?: number;
   card: boolean;
-  /** Let the part's shadow run past its box instead of being cut there. */
-  bleed?: boolean;
 }) {
   const { ref, near } = useNearViewport<HTMLDivElement>();
   const { Component: Demo } = LIVE[part.name];
@@ -575,20 +539,11 @@ export function Tile({
   );
   return (
     <figure className="relative">
-      <div
-        className="relative h-(--narrow) lg:h-(--room)"
-        ref={ref}
-        style={
-          { "--room": `${room}px`, "--narrow": `${narrow}px` } as CSSProperties
-        }
-      >
+      <div className="relative" ref={ref} style={{ height: room }}>
         {near && card ? <ChatCard height={room}>{demo}</ChatCard> : null}
         {near && !card ? (
-          <Fit
-            className={
-              bleed ? "-inset-x-5 -top-5 -bottom-12 px-5 pt-5 pb-12" : undefined
-            }
-          >
+          // Past its room on every side, so the part's shadow isn't cut.
+          <Fit className="-inset-x-5 -top-5 -bottom-12 px-5 pt-5 pb-12">
             {demo}
           </Fit>
         ) : null}
@@ -598,7 +553,7 @@ export function Tile({
   );
 }
 
-export function Caption({
+function Caption({
   part,
   aside,
 }: {
@@ -627,7 +582,7 @@ export function Caption({
   );
 }
 
-export function Closing({ categories }: { categories: CategoryLink[] }) {
+function Closing({ categories }: { categories: CategoryLink[] }) {
   return (
     <section
       aria-labelledby="closing-title"
