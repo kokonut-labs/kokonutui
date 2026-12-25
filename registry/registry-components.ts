@@ -1632,4 +1632,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "event-card",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/event-card.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
