@@ -16,6 +16,7 @@
     "number-ticker",
     "rotating-text",
     "scroll-text-reveal",
-    "blur-text"
+    "blur-text",
+    "curved-text"
   ]
 }

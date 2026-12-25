@@ -1621,4 +1621,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "curved-text",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/curved-text.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
