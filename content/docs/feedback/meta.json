@@ -3,6 +3,7 @@
   "pages": [
     "promise-toast",
     "skeleton-loader",
+    "skeleton-list",
     "inline-alert",
     "save-status",
     "empty-state",
