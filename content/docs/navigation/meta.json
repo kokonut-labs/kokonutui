@@ -9,6 +9,7 @@
     "editable-breadcrumb",
     "pagination",
     "stepper",
+    "vertical-stepper",
     "morphic-navbar",
     "toolbar",
     "smooth-tab",

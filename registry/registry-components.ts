@@ -1665,4 +1665,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "vertical-stepper",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/vertical-stepper.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
