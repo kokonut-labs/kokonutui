@@ -1588,4 +1588,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "role-select",
+    type: "registry:component",
+    dependencies: ["lucide-react", "@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/role-select.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
