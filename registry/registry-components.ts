@@ -1654,4 +1654,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "date-hover-card",
+    type: "registry:component",
+    dependencies: ["@base-ui/react", "lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/date-hover-card.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
