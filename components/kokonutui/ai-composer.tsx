@@ -723,7 +723,7 @@ function Elapsed({ since }: { since: number }) {
     const id = setInterval(() => setNow(performance.now()), 100);
     return () => clearInterval(id);
   }, []);
-  return <>{((now - since) / 1000).toFixed(1)}s</>;
+  return <span aria-hidden="true">{((now - since) / 1000).toFixed(1)}s</span>;
 }
 
 function RunStatus({ run, startedAt }: { run: Run; startedAt: number }) {
@@ -737,7 +737,8 @@ function RunStatus({ run, startedAt }: { run: Run; startedAt: number }) {
   if (run.phase === "writing") {
     return (
       <>
-        Writing · <Elapsed since={startedAt} />
+        Writing<span aria-hidden="true">&nbsp;·&nbsp;</span>
+        <Elapsed since={startedAt} />
       </>
     );
   }
@@ -1279,6 +1280,8 @@ function withoutSource(value: string, tokens: Token[], id: string) {
 }
 
 const FAILED = "Didn't go through. Press ↵ to try again";
+/** For when the box already holds the next message. */
+const FAILED_BUSY = "Your last message didn't go through";
 
 export default function AIComposer({
   sources = DEFAULT_SOURCES,
@@ -1417,10 +1420,23 @@ export default function AIComposer({
     );
   };
 
-  /** A send that didn't go through: the message comes back to the box. */
+  const boxRef = useRef({ value, uploads });
+  useEffect(() => {
+    boxRef.current = { value, uploads };
+  });
+
+  /**
+   * A send that didn't go through: the message comes back to the box, unless
+   * the next one is already being typed there.
+   */
   const fail = () => {
     setRun(null);
     const last = lastSentRef.current;
+    const box = boxRef.current;
+    if (box.value !== "" || box.uploads.length > 0) {
+      notify(FAILED_BUSY, "error");
+      return;
+    }
     if (last) {
       setValue(last.text);
       setUploads(last.uploads);

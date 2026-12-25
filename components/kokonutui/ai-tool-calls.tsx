@@ -291,8 +291,13 @@ function useFold(finished: boolean) {
 
   useEffect(() => {
     if (!finished) {
-      touched.current = false;
-      setAnswered(false);
+      // More calls after a pause: open again, unless they folded it.
+      if (answered) {
+        setAnswered(false);
+        if (!touched.current) {
+          setOpen(true);
+        }
+      }
       return;
     }
     if (answered) {
@@ -543,13 +548,15 @@ function CallRow({ call, elapsed }: { call: ToolCallItem; elapsed?: number }) {
       transition={{ duration: 0.3, ease: EASE_OUT }}
     >
       <div className="flex h-8 items-center gap-2 text-[13px]">
-        <Icon
+        <span
           aria-hidden="true"
           className={cn(
-            "size-3.5 shrink-0",
+            "flex size-3.5 shrink-0 items-center justify-center [&_svg]:size-3.5",
             error ? "text-rose-500" : inkFor(call.tool)
           )}
-        />
+        >
+          {call.icon ?? <Icon />}
+        </span>
         <span
           className={cn(
             "shrink-0",

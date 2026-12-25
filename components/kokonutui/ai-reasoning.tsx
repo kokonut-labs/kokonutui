@@ -168,16 +168,21 @@ function usePlayback(active: boolean) {
   return { steps, streaming: index < DEMO_STEPS.length };
 }
 
-/** Seconds spent thinking, counted live while `streaming`. */
+/**
+ * Seconds spent thinking, counted live while `streaming`. Stretches add up,
+ * so a pause in the middle doesn't start the count again.
+ */
 function useSeconds(streaming: boolean, given?: number) {
   const started = useRef<number | null>(streaming ? performance.now() : null);
+  const spent = useRef(0);
   const [now, setNow] = useState(0);
   const [frozen, setFrozen] = useState<number | undefined>(given);
 
   useEffect(() => {
     if (!streaming) {
       if (started.current !== null) {
-        setFrozen((performance.now() - started.current) / 1000);
+        spent.current += performance.now() - started.current;
+        setFrozen(spent.current / 1000);
         started.current = null;
       }
       return;
@@ -189,7 +194,7 @@ function useSeconds(streaming: boolean, given?: number) {
   }, [streaming]);
 
   if (streaming && started.current !== null) {
-    return Math.max(0, (now - started.current) / 1000);
+    return (spent.current + Math.max(0, now - started.current)) / 1000;
   }
   return frozen;
 }
@@ -477,13 +482,10 @@ function Glyph({ streaming }: { streaming: boolean }) {
         animate={
           streaming
             ? {
-                transform: [
-                  "rotate(0deg) scale(1)",
-                  "rotate(45deg) scale(0.8)",
-                  "rotate(90deg) scale(1)",
-                ],
+                rotate: [0, 45, 90],
+                scale: [1, 0.8, 1],
               }
-            : { transform: "rotate(0deg) scale(1)" }
+            : { rotate: 0, scale: 1 }
         }
         aria-hidden="true"
         className="size-[15px]"
@@ -518,10 +520,10 @@ function Glyph({ streaming }: { streaming: boolean }) {
         <motion.svg
           animate={{
             opacity: [0, 1, 0],
-            transform: ["scale(0.4)", "scale(1)", "scale(0.4)"],
+            scale: [0.4, 1, 0.4],
           }}
           aria-hidden="true"
-          className="absolute top-0 right-0 size-[6px] text-sky-400"
+          className="absolute top-0 right-0 size-[6px] text-sky-400 motion-reduce:hidden"
           transition={{
             duration: 1.15,
             ease: "easeInOut",

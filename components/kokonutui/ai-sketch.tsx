@@ -706,9 +706,12 @@ export default function AISketch({
 
   // The pen rested: ask the model what it sees.
   const { shapes, links } = drawing;
+  /** The shapes as `read` last named them. */
+  const named = useRef<Drawing["shapes"]>(null);
   useEffect(() => {
     const ask = callbacks.current.read;
-    if (!ask || shapes.length === 0) {
+    // Naming the shapes isn't a new drawing, so it doesn't ask again.
+    if (!ask || shapes.length === 0 || shapes === named.current) {
       return;
     }
     let current = true;
@@ -718,10 +721,11 @@ export default function AISketch({
         setCaption(reading.caption ?? "");
         // Only names shapes that have none, so a typed label stays.
         const fresh = Object.entries(reading.labels ?? {}).filter(
-          ([id]) => !shapes.find((s) => s.id === id)?.label
+          ([id, label]) => label && shapes.some((s) => s.id === id && !s.label)
         );
         if (fresh.length > 0) {
           name(Object.fromEntries(fresh));
+          named.current = latest.current.shapes;
         }
       }
     }, REST_MS);

@@ -158,6 +158,10 @@ const demoRemember = (text: string): MemoryChange =>
   };
 
 /** Random, so a new memory never reuses the id of one saved earlier. */
+/** Whether the list is scrolled to its end, or within a line or two of it. */
+const isNearEnd = (el: HTMLElement) =>
+  el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+
 const uid = (prefix: string) =>
   `${prefix}-${Math.random().toString(36).slice(2)}`;
 
@@ -341,6 +345,20 @@ export default function AIMemory({
     return () => clearTimeout(id);
   }, [undo]);
 
+  // Leaving before the undo bar does still forgets it.
+  const forgetting = useRef(undo);
+  useEffect(() => {
+    forgetting.current = undo;
+  }, [undo]);
+  useEffect(
+    () => () => {
+      if (forgetting.current) {
+        handlers.current.onForget?.(toItem(forgetting.current.row));
+      }
+    },
+    []
+  );
+
   const messageCount = messages.length;
   const lastSaved = last?.saved;
   useEffect(() => {
@@ -349,6 +367,14 @@ export default function AIMemory({
       el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
     }
   }, [messageCount, lastSaved]);
+
+  // Follow the reply as it is written, unless they scrolled up to read.
+  useEffect(() => {
+    const el = threadRef.current;
+    if (shown > 0 && el && isNearEnd(el)) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [shown]);
 
   const reply = (change: MemoryChange) => {
     setMessages((list) => [

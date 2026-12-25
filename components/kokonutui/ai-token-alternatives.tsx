@@ -271,6 +271,10 @@ const tokenize = (
   return tokens;
 };
 
+/** The word a slot shows: the pick, or its first option until there is one. */
+const wordOf = (slot: TokenSlot | undefined, choice: Record<string, string>) =>
+  slot ? (choice[slot.id] ?? slot.options[0]?.text ?? "") : "";
+
 const defaults = (slots: TokenSlot[]) =>
   Object.fromEntries(slots.map((s) => [s.id, s.options[0]?.text ?? ""]));
 
@@ -388,7 +392,9 @@ export default function AITokenAlternatives({
       requestAnimationFrame(() =>
         tokenRefs.current.get(slotId)?.focus({ preventScroll: true })
       );
-      if (choice[slotId] === text) {
+      const slot = slots.find((s) => s.id === slotId);
+      // Picking the same word again is how a failed rewrite is retried.
+      if (wordOf(slot, choice) === text && !answer.error) {
         return;
       }
       setMinHeight(textRef.current?.offsetHeight);
@@ -398,7 +404,7 @@ export default function AITokenAlternatives({
       setShown(index + 1);
       setKeep(index + 1);
     },
-    [choice, tokens]
+    [choice, tokens, slots, answer.error]
   );
 
   const toggle = (token: Token) => {
@@ -509,7 +515,7 @@ export default function AITokenAlternatives({
           <AnimatePresence>
             {open && openSlot && (
               <Alternatives
-                current={choice[openSlot.id]}
+                current={wordOf(openSlot, choice)}
                 key={openSlot.id}
                 onClose={close}
                 onPick={(text) => pick(openSlot.id, text)}

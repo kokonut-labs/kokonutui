@@ -875,6 +875,10 @@ function ActionSearchBar({
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Enter that confirms an IME candidate must not run a command.
+    if (e.nativeEvent.isComposing) {
+      return;
+    }
     if (running && e.key !== "Tab") {
       e.preventDefault();
       return;

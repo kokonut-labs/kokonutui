@@ -14,7 +14,7 @@ import AIHandoffStream from "@/components/mdx/demos/ai-handoff-stream";
 
 ## Usage
 
-With no props it plays the demo: the line counts down, Nora picks it up and replies. Pass `status` and it follows your support queue instead. While `waiting` it shows `position` as you pass it; `joined` brings the first of `agents` into the thread, and they show as typing until you pass `reply`. "Keep chatting with AI" only shows when you pass `onStay`, and the user's bubble only when you pass `prompt`.
+With no props it plays the demo: the line counts down, Nora picks it up and replies. Pass `status` and it follows your support queue instead. While `waiting` it shows `position` as you pass it; `joined` brings the first of `agents` into the thread, and they show as typing until you pass `reply`. "Keep chatting with AI" only shows when you pass `onStay`, and pressing it prints `stayed` as the assistant's reply, and the user's bubble only when you pass `prompt`.
 
 ```tsx
 "use client";
@@ -47,6 +47,7 @@ export function Handoff({
       position={ticket.position}
       reply={ticket.firstReply}
       shared={["Two charges of $24.00 on Nov 3", "Invoice INV-2291"]}
+      stayed="No problem, I’ll stay with you. What else can I check?"
       status={ticket.assignee ? "joined" : "waiting"}
     />
   );

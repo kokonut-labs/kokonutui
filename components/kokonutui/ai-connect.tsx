@@ -219,6 +219,15 @@ export default function AIConnect({
     return () => clearTimeout(t);
   }, [own, driven]);
 
+  // Access that turned out not to be enough is asked for again.
+  const lastStatus = useRef(status);
+  useEffect(() => {
+    if (status === "needs-access" && lastStatus.current !== status) {
+      setStep((now) => (now === "connected" ? "blocked" : now));
+    }
+    lastStatus.current = status;
+  }, [status]);
+
   const connect = async () => {
     setStep("authorizing");
     setConnectError(undefined);

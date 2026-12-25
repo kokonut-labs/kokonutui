@@ -230,7 +230,7 @@ export default function AITodo({
             className="mx-4 mb-1.5 h-px bg-gradient-to-r from-transparent via-black/[0.07] to-transparent dark:via-white/[0.08]"
           />
 
-          <LayoutGroup>
+          <LayoutGroup id={doneId}>
             {todos.length === 0 ? (
               <p className="px-4 pt-1.5 pb-3 text-[13px] text-zinc-500 dark:text-zinc-400">
                 No tasks yet

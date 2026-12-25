@@ -184,9 +184,11 @@ export default function AISchedule({
   const [error, setError] = useState<string>();
   const [selected, setSelected] = useState(slots[0]?.id);
   const [status, setStatus] = useState<Status>("pick");
+  const [chosen, setChosen] = useState<ScheduleSlot>();
   // Undefined when nobody is free.
+  // The one being booked stays, even if the list drops it once it's taken.
   const slot: ScheduleSlot | undefined =
-    slots.find((s) => s.id === selected) ?? slots[0];
+    chosen ?? slots.find((s) => s.id === selected) ?? slots[0];
   const first = guest.name.split(" ")[0];
   const visible = status === "booked" && slot ? [slot] : slots;
 
@@ -195,12 +197,14 @@ export default function AISchedule({
       return;
     }
     setStatus("booking");
+    setChosen(slot);
     setError(undefined);
     try {
       await onBook(slot);
       setStatus("booked");
     } catch (e) {
       setError(reasonOf(e));
+      setChosen(undefined);
       setStatus("pick");
     }
   };

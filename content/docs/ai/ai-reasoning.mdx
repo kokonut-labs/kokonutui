@@ -14,7 +14,7 @@ import AIReasoning from "@/components/kokonutui/ai-reasoning";
 
 ## Usage
 
-With no `steps`, the component plays the demo above. Pass `steps` and `streaming` and it draws your model's reasoning instead: `thought` steps for its own text, and `search` or `read` steps for the tools it called while thinking. The last step is the live one while `streaming` is true, and the header counts the seconds. When `streaming` turns false the chain folds into "Thought for Ns" a beat later, and the answer shows.
+With no `steps`, the component plays the demo above. Pass `steps` and `streaming` and it draws your model's reasoning instead: `thought` steps for its own text, and `search` or `read` steps for the tools it called while thinking. The last step is the live one while `streaming` is true, and the header counts the seconds. Keep `streaming` true until the answer starts, tool calls included: when it turns false the chain folds into "Thought for Ns" a beat later, and the answer shows.
 
 ```tsx
 "use client";
@@ -25,15 +25,19 @@ import AIReasoning, {
   type ReasoningStep,
 } from "@/components/kokonutui/ai-reasoning";
 
-function AssistantMessage({ message }: { message: UIMessage }) {
+function AssistantMessage({
+  message,
+  streaming,
+}: {
+  message: UIMessage;
+  streaming: boolean;
+}) {
   const steps: ReasoningStep[] = [];
   let answer = "";
-  let thinking = false;
 
   message.parts.forEach((part, i) => {
     if (part.type === "reasoning") {
       steps.push({ id: `${message.id}-${i}`, kind: "thought", text: part.text });
-      thinking ||= part.state === "streaming";
     } else if (isToolUIPart(part) && part.type === "tool-web_search") {
       steps.push({
         id: part.toolCallId,
@@ -46,14 +50,25 @@ function AssistantMessage({ message }: { message: UIMessage }) {
     }
   });
 
-  return <AIReasoning answer={answer} steps={steps} streaming={thinking} />;
+  // Still thinking until the answer starts, also while a tool runs.
+  return (
+    <AIReasoning
+      answer={answer}
+      steps={steps}
+      streaming={streaming && !answer}
+    />
+  );
 }
 
 export function Chat() {
-  const { messages } = useChat();
-  return messages.map((message) =>
+  const { messages, status } = useChat();
+  return messages.map((message, i) =>
     message.role === "assistant" ? (
-      <AssistantMessage key={message.id} message={message} />
+      <AssistantMessage
+        key={message.id}
+        message={message}
+        streaming={status === "streaming" && i === messages.length - 1}
+      />
     ) : null
   );
 }

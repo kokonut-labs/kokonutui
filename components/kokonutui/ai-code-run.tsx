@@ -261,7 +261,8 @@ function shownContent(
 function drivenView(
   status: CodeRunStatus,
   activeLine: number | undefined,
-  stdout: string | undefined
+  stdout: string | undefined,
+  hasBars: boolean
 ) {
   // A failed run keeps its marker on the line that failed.
   const marked = status === "running" || status === "error";
@@ -269,7 +270,8 @@ function drivenView(
   return {
     current,
     ranUpTo: (i: number) => !marked || current < 0 || i < current,
-    printed: Boolean(stdout),
+    // A script that only plots prints nothing.
+    printed: Boolean(stdout) || (status === "done" && hasBars),
   };
 }
 
@@ -299,7 +301,9 @@ export default function AICodeRun({
   const lines = (code ?? DEMO_CODE).split("\n");
   const playback = usePlayback(lines, lineMs, !driven);
   const status = statusProp ?? playback.status;
-  const view = driven ? drivenView(status, activeLine, shown.stdout) : playback;
+  const view = driven
+    ? drivenView(status, activeLine, shown.stdout, shown.bars.length > 0)
+    : playback;
   const { current, printed } = view;
   const finished = status === "done" || status === "error";
   const run = playback.run;
@@ -422,19 +426,7 @@ export default function AICodeRun({
                   key={`out-${run}`}
                   transition={{ duration: 0.25, ease: EASE_OUT }}
                 >
-                  <p
-                    className={cn(
-                      "flex items-baseline gap-2 whitespace-pre-wrap px-3.5 pt-3 font-mono text-[11.5px]",
-                      status === "error"
-                        ? "pb-3 text-rose-600 dark:text-rose-400"
-                        : "text-zinc-700 dark:text-zinc-300"
-                    )}
-                  >
-                    <span className="select-none text-zinc-300 dark:text-zinc-600">
-                      ›
-                    </span>
-                    {shown.stdout}
-                  </p>
+                  <Printed failed={status === "error"} text={shown.stdout} />
                   {status === "done" && shown.bars.length > 0 ? (
                     <Chart bars={shown.bars} key={`chart-${run}`} max={max} />
                   ) : (
@@ -467,6 +459,23 @@ export default function AICodeRun({
       </div>
     </MotionConfig>
   );
+}
+
+/** What the script printed, if it printed anything. */
+function Printed({ text, failed }: { text?: string; failed: boolean }) {
+  return text ? (
+    <p
+      className={cn(
+        "flex items-baseline gap-2 whitespace-pre-wrap px-3.5 pt-3 font-mono text-[11.5px]",
+        failed
+          ? "pb-3 text-rose-600 dark:text-rose-400"
+          : "text-zinc-700 dark:text-zinc-300"
+      )}
+    >
+      <span className="select-none text-zinc-300 dark:text-zinc-600">›</span>
+      {text}
+    </p>
+  ) : null;
 }
 
 /** The line number's colour: marked lines take the run's colour. */

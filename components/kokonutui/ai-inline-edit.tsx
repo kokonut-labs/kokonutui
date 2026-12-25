@@ -590,7 +590,7 @@ export default function AIInlineEdit({
   // Keep focus inside the bar as its controls swap, so Escape keeps working.
   useEffect(() => {
     let target: HTMLButtonElement | null = null;
-    if (phase === "streaming") {
+    if (phase === "thinking" || phase === "streaming") {
       target = skipRef.current;
     } else if (phase === "review") {
       const accept = acceptRef.current;
@@ -654,6 +654,37 @@ export default function AIInlineEdit({
     );
     return true;
   }, [doc]);
+
+  const release = () => {
+    if (editing) {
+      return;
+    }
+    if (!capture() && phase === "prompt") {
+      clear();
+    }
+  };
+  const releaseRef = useRef(release);
+  useEffect(() => {
+    releaseRef.current = release;
+  });
+  // On the document: a drag that starts in the text can end anywhere.
+  useEffect(() => {
+    const onUp = () => {
+      if (pointerDown.current) {
+        pointerDown.current = false;
+        releaseRef.current();
+      }
+    };
+    const onCancel = () => {
+      pointerDown.current = false;
+    };
+    document.addEventListener("pointerup", onUp);
+    document.addEventListener("pointercancel", onCancel);
+    return () => {
+      document.removeEventListener("pointerup", onUp);
+      document.removeEventListener("pointercancel", onCancel);
+    };
+  }, []);
 
   // Touch selections settle without a pointerup, so watch them too.
   useEffect(() => {
@@ -870,17 +901,10 @@ export default function AIInlineEdit({
             "relative px-5 pt-4 transition-[padding] duration-200",
             editing && "select-none"
           )}
-          onPointerDown={() => {
-            pointerDown.current = true;
-          }}
-          onPointerUp={(event) => {
-            pointerDown.current = false;
-            if (editing || barRef.current?.contains(event.target as Node)) {
-              return;
-            }
-            if (!capture() && phase === "prompt") {
-              clear();
-            }
+          onPointerDown={(event) => {
+            pointerDown.current = !barRef.current?.contains(
+              event.target as Node
+            );
           }}
           ref={docRef}
           style={{ paddingBottom: span && lastPara ? 132 : 20 }}

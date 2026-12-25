@@ -193,9 +193,10 @@ export default function AITestResults({
   const passed = count(suites, "pass");
   const failed = count(suites, "fail");
   const skipped = count(suites, "skip");
-  const running = all.some(
-    (t) => t.status === "running" || t.status === "pending"
-  );
+  // Nothing has reported yet: started, not passed.
+  const running =
+    all.length === 0 ||
+    all.some((t) => t.status === "running" || t.status === "pending");
   const ms = suites.reduce((n, s) => n + (s.duration ?? 0), 0);
   // The demo only knows its tests as they start, so it reserves the bar.
   const slots = isDemo
@@ -443,7 +444,11 @@ function Footer({
     >
       <span className="text-zinc-500 tabular-nums dark:text-zinc-400">
         {running ? (
-          <Shimmer>{`Running ${Math.min(done + 1, total)} of ${total}`}</Shimmer>
+          <Shimmer>
+            {total === 0
+              ? "Starting"
+              : `Running ${Math.min(done + 1, total)} of ${total}`}
+          </Shimmer>
         ) : (
           `Ran ${total} ${total === 1 ? "test" : "tests"} in ${(ms / 1000).toFixed(2)}s`
         )}

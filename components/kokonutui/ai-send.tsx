@@ -118,13 +118,16 @@ export default function AISend({
       return () => clearTimeout(t);
     }
     setStatus("sending");
-    Promise.resolve(onSendRef.current?.(final.current)).then(
-      () => setStatus("sent"),
-      (e: unknown) => {
-        setError(reasonOf(e));
-        setStatus("draft");
-      }
-    );
+    // Called inside the chain, so an onSend that throws shows its error too.
+    Promise.resolve()
+      .then(() => onSendRef.current?.(final.current))
+      .then(
+        () => setStatus("sent"),
+        (e: unknown) => {
+          setError(reasonOf(e));
+          setStatus("draft");
+        }
+      );
   }, [status, left]);
 
   const send = () => {

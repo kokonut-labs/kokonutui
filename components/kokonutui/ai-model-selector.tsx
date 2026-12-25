@@ -167,7 +167,7 @@ function carryEffort(from: ModelOption, to: ModelOption, effort: string) {
       ? effortIndex(from, effort) / (from.efforts.length - 1)
       : 0;
   const index = Math.round(share * (to.efforts.length - 1));
-  return to.efforts[index]?.id ?? to.defaultEffort ?? to.efforts[0].id;
+  return to.efforts[index]?.id ?? to.defaultEffort ?? to.efforts[0]?.id ?? "";
 }
 
 /** Rising bars that fill to the current effort, like a signal meter. */
@@ -317,7 +317,7 @@ export default function AIModelSelector({
   const [inner, setInner] = useState<ModelSelection>(
     defaultValue ?? {
       model: first.id,
-      effort: first.defaultEffort ?? first.efforts[0].id,
+      effort: first.defaultEffort ?? first.efforts[0]?.id ?? "",
     }
   );
   const value = valueProp ?? inner;
@@ -398,7 +398,7 @@ export default function AIModelSelector({
           <button
             aria-controls={panelId}
             aria-expanded={open}
-            aria-label={`Model: ${model.name}, ${effort?.label} effort. Change`}
+            aria-label={`Model: ${model.name}${effort ? `, ${effort.label} effort` : ""}. Change`}
             className={cn(
               "flex h-8 items-center gap-2 rounded-full px-2.5 text-xs text-zinc-700 outline-hidden transition-colors duration-150 hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-200 dark:hover:bg-white/10",
               open && "bg-black/5 dark:bg-white/10"
@@ -411,10 +411,12 @@ export default function AIModelSelector({
               <ModelMark model={model} />
             </span>
             <span className="font-medium">{model.name}</span>
-            <span className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
-              <EffortGlyph count={model.efforts.length} level={level} />
-              {effort?.label}
-            </span>
+            {effort ? (
+              <span className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
+                <EffortGlyph count={model.efforts.length} level={level} />
+                {effort.label}
+              </span>
+            ) : null}
             <ChevronDown
               aria-hidden="true"
               className={cn(
@@ -500,47 +502,47 @@ export default function AIModelSelector({
                   })}
                 </div>
 
-                <div className="mx-1.5 my-1 border-zinc-100 border-t dark:border-white/10" />
-
-                <div className="px-1.5 pt-1.5 pb-2">
-                  <div className="mb-2 flex items-baseline justify-between">
-                    <p
-                      className="font-medium text-xs text-zinc-900 dark:text-zinc-100"
-                      id={effortLabelId}
-                    >
-                      Effort
-                    </p>
-                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 [@media(hover:none)]:hidden">
-                      ← → to adjust
-                    </p>
-                  </div>
-                  <EffortTrack
-                    labelId={effortLabelId}
-                    levels={model.efforts}
-                    onChange={(index) =>
-                      commit({
-                        model: model.id,
-                        effort: model.efforts[index].id,
-                      })
-                    }
-                    value={level}
-                  />
-                  {/* Fixed height so the panel doesn't jump as hints change. */}
-                  <div className="relative mt-2 h-8">
-                    <AnimatePresence initial={false} mode="popLayout">
-                      <motion.p
-                        animate={{ opacity: 1, filter: "blur(0px)" }}
-                        className="absolute inset-x-0 top-0 text-xs text-zinc-500 leading-4 dark:text-zinc-400"
-                        exit={{ opacity: 0, filter: "blur(2px)" }}
-                        initial={{ opacity: 0, filter: "blur(2px)" }}
-                        key={`${model.id}-${effort?.id}`}
-                        transition={{ duration: 0.15, ease: EASE_OUT }}
+                {effort ? (
+                  <div className="mx-1.5 mt-1 border-zinc-100 border-t pt-2.5 pb-2 dark:border-white/10">
+                    <div className="mb-2 flex items-baseline justify-between">
+                      <p
+                        className="font-medium text-xs text-zinc-900 dark:text-zinc-100"
+                        id={effortLabelId}
                       >
-                        {effort?.hint}
-                      </motion.p>
-                    </AnimatePresence>
+                        Effort
+                      </p>
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 [@media(hover:none)]:hidden">
+                        ← → to adjust
+                      </p>
+                    </div>
+                    <EffortTrack
+                      labelId={effortLabelId}
+                      levels={model.efforts}
+                      onChange={(index) =>
+                        commit({
+                          model: model.id,
+                          effort: model.efforts[index].id,
+                        })
+                      }
+                      value={level}
+                    />
+                    {/* Fixed height so the panel doesn't jump as hints change. */}
+                    <div className="relative mt-2 h-8">
+                      <AnimatePresence initial={false} mode="popLayout">
+                        <motion.p
+                          animate={{ opacity: 1, filter: "blur(0px)" }}
+                          className="absolute inset-x-0 top-0 text-xs text-zinc-500 leading-4 dark:text-zinc-400"
+                          exit={{ opacity: 0, filter: "blur(2px)" }}
+                          initial={{ opacity: 0, filter: "blur(2px)" }}
+                          key={`${model.id}-${effort.id}`}
+                          transition={{ duration: 0.15, ease: EASE_OUT }}
+                        >
+                          {effort.hint}
+                        </motion.p>
+                      </AnimatePresence>
+                    </div>
                   </div>
-                </div>
+                ) : null}
               </motion.div>
             )}
           </AnimatePresence>

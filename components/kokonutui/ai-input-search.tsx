@@ -1057,7 +1057,10 @@ export default function AI_Input_Search({
   const [value, setValue] = useState("");
   const [toolId, setToolId] = useState<string | null>(defaultTool);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [model, setModel] = useState(defaultModel);
+  // A default that is not in `models` would send a model the menu can't pick.
+  const [model, setModel] = useState(() =>
+    models.includes(defaultModel) ? defaultModel : (models[0] ?? defaultModel)
+  );
   const [files, setFiles] = useState<File[]>([]);
   const [remaining, setRemaining] = useState<Record<string, number>>(() =>
     Object.fromEntries(

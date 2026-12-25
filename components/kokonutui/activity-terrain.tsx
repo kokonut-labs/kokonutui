@@ -661,6 +661,13 @@ export default function ActivityTerrain({
     };
   }, [draw, turnIn, wake]);
 
+  // New data is drawn even when nothing else is moving.
+  useEffect(() => {
+    if (cells.length > 0) {
+      wake();
+    }
+  }, [cells, wake]);
+
   const setView = (
     nextFlat: boolean,
     origin?: { col: number; row: number }

@@ -85,8 +85,11 @@ const PATTERNS: { kind: RedactKind; pattern: RegExp }[] = [
   {
     kind: "secret",
     pattern:
-      /\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{8,}|\bghp_[A-Za-z0-9]{20,}/g,
+      // Stripe, OpenAI and Anthropic, GitHub, Slack, Google.
+      /\b(?:(?:sk|pk|rk)_(?:live|test)_\w{8,}|whsec_[\w+/=]{16,}|sk-[\w-]{20,}|gh[opusr]_\w{20,}|github_pat_\w{20,}|xox[abeoprs]-[\w-]{10,}|AIza[\w-]{35})/g,
   },
+  // AWS access key ids.
+  { kind: "secret", pattern: /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/g },
   { kind: "card", pattern: /\b\d{4}(?:[ -]?\d{4}){3}\b/g },
   // American Express (4-6-5) and Diners Club (4-6-4).
   { kind: "card", pattern: /\b3\d{3}[ -]?\d{6}[ -]?\d{4,5}\b/g },
@@ -171,10 +174,13 @@ const detect = (text: string, names: string[]): Match[] => {
     found.some((m) => start < m.end && end > m.start);
   const patterns = [
     ...PATTERNS,
-    ...names.map((name) => ({
-      kind: "name" as const,
-      pattern: namePattern(name),
-    })),
+    // Longest first, so "Dana Whitfield" is found before "Dana".
+    ...[...names]
+      .sort((a, b) => b.length - a.length)
+      .map((name) => ({
+        kind: "name" as const,
+        pattern: namePattern(name),
+      })),
   ];
   for (const { kind, pattern } of patterns) {
     for (const m of text.matchAll(pattern)) {

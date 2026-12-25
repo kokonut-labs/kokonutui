@@ -466,6 +466,7 @@ function DemoTurn({
           <RotateCcw className="size-3.5" />
         </button>
         <motion.p
+          animate={{ opacity: 1 }}
           className="max-w-[85%] text-pretty bg-gradient-to-b from-zinc-50 to-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug shadow-[inset_0_1px_0_rgb(255_255_255),0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.05] dark:from-zinc-800 dark:to-zinc-800/80 dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] dark:ring-white/[0.06]"
           initial={turn.from ? false : { opacity: 0 }}
           layoutId={turn.from ? `chip-${turn.from}` : undefined}

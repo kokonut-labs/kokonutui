@@ -31,6 +31,7 @@ import {
 import {
   type ComponentProps,
   type KeyboardEvent,
+  type RefObject,
   useCallback,
   useEffect,
   useRef,
@@ -155,6 +156,10 @@ const demoRespond = (text: string): AgentResponse =>
   };
 
 let counter = 0;
+/** Whether the list is scrolled to its end, or within a line or two of it. */
+const isNearEnd = (el: HTMLElement) =>
+  el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+
 const uid = (prefix: string) => {
   counter += 1;
   return `${prefix}-${counter}`;
@@ -185,6 +190,20 @@ const DEMO_QUEUE = [
   "Also add a test for expired tokens",
   "Keep the old cookie name for now",
 ];
+
+/** Follows a reply as it streams, unless they scrolled up to read. */
+function useFollowReply(
+  list: RefObject<HTMLElement | null>,
+  last: Entry | undefined
+) {
+  const length = last?.role === "agent" ? last.reply.length : 0;
+  useEffect(() => {
+    const el = list.current;
+    if (length > 0 && el && isNearEnd(el)) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [length, list]);
+}
 
 export default function AIMessageQueue({
   title = "Auth refactor",
@@ -370,8 +389,9 @@ export default function AIMessageQueue({
     }
     const id = setTimeout(() => {
       const [next] = queue;
+      const added = startRun(next.text);
       setQueue((q) => q.slice(1));
-      setEntries((list) => [...list, ...startRun(next.text)]);
+      setEntries((list) => [...list, ...added]);
     }, 450);
     return () => clearTimeout(id);
   }, [running, paused, queue, startRun]);
@@ -385,6 +405,8 @@ export default function AIMessageQueue({
       el.scrollTo({ top: el.scrollHeight + lastStep, behavior: "smooth" });
     }
   }, [entryCount, lastStep]);
+
+  useFollowReply(scrollRef, last);
 
   const stopCurrent = useCallback(() => {
     for (const c of controllers.current.values()) {
@@ -405,13 +427,14 @@ export default function AIMessageQueue({
     for (const c of controllers.current.values()) {
       c.abort();
     }
+    const added = startRun(text);
     setEntries((list) => [
       ...list.map((e) =>
         e.role === "agent" && e.status === "running"
           ? { ...e, status: "stopped" as const }
           : e
       ),
-      ...startRun(text),
+      ...added,
     ]);
   };
 
@@ -430,7 +453,8 @@ export default function AIMessageQueue({
       return;
     }
     setPaused(false);
-    setEntries((list) => [...list, ...startRun(text)]);
+    const added = startRun(text);
+    setEntries((list) => [...list, ...added]);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {

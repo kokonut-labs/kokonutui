@@ -422,10 +422,7 @@ export default function AI_Voice({
   };
 
   const stopRecording = (notify = true) => {
-    const taken = Math.max(
-      (Date.now() - startedAtRef.current) / 1000,
-      takeRef.current.length * (SAMPLE_MS / 1000)
-    );
+    const taken = (Date.now() - startedAtRef.current) / 1000;
     setDuration(taken);
     setPlayhead(0);
     if (playedRef.current) {
@@ -439,14 +436,21 @@ export default function AI_Voice({
   };
 
   const finish = (sent: boolean, notify = true) => {
+    // The demo's take isn't the user's, so nothing is sent or thrown away.
+    // The row also lingers a moment as it fades, once the take is gone.
+    const theirs = !isDemo && reviewing;
     setPlaying(false);
     setMode("idle");
     if (!notify) {
       return;
     }
+    setIsDemo(false);
     // Send and Discard leave with the review row, so focus goes back to the
     // record button instead of dropping to the page.
     mainRef.current?.focus();
+    if (!theirs) {
+      return;
+    }
     if (sent) {
       onSend?.(duration);
     } else {

@@ -780,6 +780,34 @@ function EffortMenu({
   );
 }
 
+/**
+ * The model and effort in use. Worked out from `models` on every render, so a
+ * list that loads later or changes never leaves one the menus can't pick.
+ */
+function useModelChoice(models: PromptModel[], defaultModel: string) {
+  const [pickedModel, setPickedModel] = useState(defaultModel);
+  const [pickedEffort, setEffort] = useState<string | null>(null);
+  const currentModel =
+    models.find((m) => m.name === pickedModel) ?? models.at(0);
+  const effort =
+    pickedEffort && effortsOf(currentModel).includes(pickedEffort)
+      ? pickedEffort
+      : startEffort(currentModel);
+
+  const pickModel = (next: PromptModel) => {
+    setEffort(carryEffort(currentModel, next, effort));
+    setPickedModel(next.name);
+  };
+
+  return {
+    currentModel,
+    selectedModel: currentModel?.name ?? pickedModel,
+    effort,
+    pickModel,
+    setEffort,
+  };
+}
+
 export default function AI_Prompt({
   models = DEFAULT_MODELS,
   defaultModel = "Claude Opus 5.6",
@@ -810,30 +838,20 @@ export default function AI_Prompt({
     minHeight: 56,
     maxHeight: 280,
   });
-  // A default that is not in `models` would show a model the menu can't pick.
-  const [selectedModel, setSelectedModel] = useState(() =>
-    models.some((m) => m.name === defaultModel)
-      ? defaultModel
-      : (models[0]?.name ?? defaultModel)
-  );
-  const currentModel = models.find((m) => m.name === selectedModel);
-  const [effort, setEffort] = useState(() => startEffort(currentModel));
+  const { currentModel, selectedModel, effort, pickModel, setEffort } =
+    useModelChoice(models, defaultModel);
   const textareaId = useId();
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => () => abortRef.current?.abort(), []);
-
-  const pickModel = (next: PromptModel) => {
-    setEffort(carryEffort(currentModel, next, effort));
-    setSelectedModel(next.name);
-  };
 
   const addFiles = (files: FileList | File[]) => {
     const list = Array.from(files);
     if (list.length === 0) {
       return;
     }
-    onAttach?.(files);
+    // A copy: the input empties its own list right after this.
+    onAttach?.(list);
     setAttachments((current) => [
       ...current,
       ...list.map((file) => {
@@ -872,6 +890,23 @@ export default function AI_Prompt({
   const canSend =
     (value.trim().length > 0 || attachments.length > 0) && !responding;
 
+  const boxRef = useRef({ value, attachments, command });
+  useEffect(() => {
+    boxRef.current = { value, attachments, command };
+  });
+
+  /** A send that failed: back in the box, unless the next one is there. */
+  const putBack = (sent: typeof boxRef.current) => {
+    const box = boxRef.current;
+    if (box.value !== "" || box.attachments.length > 0 || box.command) {
+      return;
+    }
+    setValue(sent.value);
+    setAttachments(sent.attachments);
+    setCommand(sent.command);
+    requestAnimationFrame(() => adjustHeight());
+  };
+
   const submit = async () => {
     if (!canSend) {
       return;
@@ -880,6 +915,7 @@ export default function AI_Prompt({
     abortRef.current = controller;
     const files = attachments.map((a) => a.file);
     const sentCommand = command;
+    const sent = { value, attachments, command };
     lastSentRef.current = value;
     setValue("");
     setAttachments([]);
@@ -895,6 +931,11 @@ export default function AI_Prompt({
             command: sentCommand,
           })
         : waitFor(DEMO_REPLY_MS, controller.signal));
+    } catch {
+      // Stop rejects too, and that one is meant.
+      if (!controller.signal.aborted) {
+        putBack(sent);
+      }
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null;

@@ -69,6 +69,8 @@ export interface AIHandoffProps
   stepMs?: number;
   /** Shows "Keep chatting with AI" while waiting. */
   onStay?: () => void;
+  /** What the assistant says once they choose to keep chatting with it. */
+  stayed?: string;
   className?: string;
 }
 
@@ -121,11 +123,13 @@ const DEMO = {
     "I can see both charges. Refunds need someone on the billing team, so I’m handing you over with the details.",
   reply:
     "Hi Mara, Nora here. I can see the duplicate and I’ve refunded $24.00. It’ll be back on your card in 3 to 5 days.",
+  stayed:
+    "Okay, I’ll stay with you. I can’t refund it myself, but I can draft the request so it’s ready whenever you want to send it.",
 };
 
 /** The chat text around the card: the demo's only when it's the demo. */
 function shownText(
-  text: Pick<AIHandoffProps, "prompt" | "message" | "reply">,
+  text: Pick<AIHandoffProps, "prompt" | "message" | "reply" | "stayed">,
   isDemo: boolean
 ) {
   if (!isDemo) {
@@ -135,6 +139,7 @@ function shownText(
     prompt: text.prompt ?? DEMO.prompt,
     message: text.message ?? DEMO.message,
     reply: text.reply ?? DEMO.reply,
+    stayed: text.stayed ?? DEMO.stayed,
   };
 }
 
@@ -199,12 +204,13 @@ export default function AIHandoff({
   waitHint = "Usually replies in about 2 min",
   stepMs = 1300,
   onStay,
+  stayed,
   className,
   ...props
 }: AIHandoffProps) {
   const id = useId();
   const driven = statusProp !== undefined;
-  const shown = shownText({ prompt, message, reply }, !driven);
+  const shown = shownText({ prompt, message, reply, stayed }, !driven);
   const { status, setStatus, line } = useQueue(statusProp, position, stepMs);
   const [typingDemo, setTyping] = useState(true);
   // Live, the agent types until you pass their first message.
@@ -462,16 +468,7 @@ export default function AIHandoff({
           )}
 
           {status === "stayed" && (
-            <motion.p
-              animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-              className="text-pretty text-[15px] text-zinc-800 leading-7 dark:text-zinc-200"
-              initial={{ opacity: 0, filter: "blur(4px)", y: 4 }}
-              key="stayed"
-              transition={{ duration: 0.35, ease: EASE_OUT }}
-            >
-              Okay, I’ll stay with you. I can’t refund it myself, but I can
-              draft the request so it’s ready whenever you want to send it.
-            </motion.p>
+            <StayedReply key="stayed" text={shown.stayed} />
           )}
         </AnimatePresence>
         <p aria-live="polite" className="sr-only">
@@ -481,6 +478,20 @@ export default function AIHandoff({
       </div>
     </MotionConfig>
   );
+}
+
+/** The assistant again, once they chose to keep chatting with it. */
+function StayedReply({ text }: { text?: string }) {
+  return text ? (
+    <motion.p
+      animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+      className="text-pretty text-[15px] text-zinc-800 leading-7 dark:text-zinc-200"
+      initial={{ opacity: 0, filter: "blur(4px)", y: 4 }}
+      transition={{ duration: 0.35, ease: EASE_OUT }}
+    >
+      {text}
+    </motion.p>
+  ) : null;
 }
 
 function DrawnCheck({ delay }: { delay: number }) {
