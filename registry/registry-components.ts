@@ -1577,4 +1577,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "product-card",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/product-card.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
