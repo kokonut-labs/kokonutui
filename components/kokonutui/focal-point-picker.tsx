@@ -122,6 +122,8 @@ export default function FocalPointPicker({
   const [gliding, setGliding] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const pointRef = useRef<HTMLButtonElement>(null);
+  // The pointer that owns the drag; other fingers are ignored.
+  const pointerId = useRef<number | null>(null);
 
   // Read here by keys that repeat faster than a render.
   const latest = useRef(point);
@@ -143,9 +145,10 @@ export default function FocalPointPicker({
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (!event.isPrimary || event.button !== 0) {
+    if (event.button !== 0 || pointerId.current !== null) {
       return;
     }
+    pointerId.current = event.pointerId;
     event.currentTarget.setPointerCapture(event.pointerId);
     const onPoint = pointRef.current?.contains(event.target as Node);
     setGliding(!onPoint);
@@ -154,14 +157,19 @@ export default function FocalPointPicker({
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!dragging) {
+    if (pointerId.current !== event.pointerId) {
       return;
     }
     setGliding(false);
     move(pointAt(event.clientX, event.clientY));
   };
 
-  const endDrag = () => setDragging(false);
+  const endDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (pointerId.current === event.pointerId) {
+      pointerId.current = null;
+      setDragging(false);
+    }
+  };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     const step = event.shiftKey ? 0.1 : 0.01;

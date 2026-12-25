@@ -291,6 +291,8 @@ export function StatusIsland({
     const timers: number[] = [];
     for (const task of tasks) {
       if (task.status !== "done") {
+        // Running again: its next finish starts a new clock.
+        doneAt.current.delete(task.id);
         continue;
       }
       const since = doneAt.current.get(task.id) ?? now;
@@ -349,14 +351,18 @@ export function StatusIsland({
     setOpen(true);
   }, []);
 
-  const handleKeyDown = useCallback((event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-      focusPill.current = Boolean(
-        islandRef.current?.contains(document.activeElement)
-      );
-      setOpen(false);
-    }
-  }, []);
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        // Closed already, there is no list to hand focus back from.
+        focusPill.current =
+          expanded &&
+          Boolean(islandRef.current?.contains(document.activeElement));
+        setOpen(false);
+      }
+    },
+    [expanded]
+  );
 
   return (
     <MotionConfig reducedMotion="user">

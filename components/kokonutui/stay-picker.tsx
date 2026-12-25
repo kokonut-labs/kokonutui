@@ -133,6 +133,9 @@ const ARROW_STEP: Record<string, number> = {
   ArrowDown: 7,
 };
 
+const addedNights = (count: number) =>
+  count === 1 ? "a night" : `${count} nights`;
+
 /**
  * Where a stay from `from` can end if you aim for `to`: it can't run
  * through a sold-out night, and it can't be shorter than the minimum.
@@ -167,7 +170,7 @@ function settleStay(
     end: from + minNights,
     note:
       to - from < minNights
-        ? `${minNights}-night minimum, so we added a night`
+        ? `${minNights}-night minimum, so we added ${addedNights(from + minNights - to)}`
         : note,
   };
 }
@@ -704,6 +707,13 @@ function StatusLine({
  * nights are hatched, and the stay is drawn as one pill that wraps from
  * row to row as you drag across the weeks.
  */
+// As variants, so the month that leaves reads the newest direction too.
+const MONTH_SLIDE = {
+  enter: (direction: number) => ({ opacity: 0, x: 16 * direction }),
+  rest: { opacity: 1, x: 0 },
+  exit: (direction: number) => ({ opacity: 0, x: -16 * direction }),
+};
+
 export default function StayPicker({
   month: initialMonth = "2026-11",
   getNight = demoNight,
@@ -978,12 +988,14 @@ export default function StayPicker({
                       mode="popLayout"
                     >
                       <motion.p
-                        animate={{ opacity: 1, x: 0 }}
+                        animate="rest"
                         className="font-medium text-sm text-zinc-900 dark:text-zinc-100"
-                        exit={{ opacity: 0, x: -12 * direction }}
-                        initial={{ opacity: 0, x: 12 * direction }}
+                        custom={direction}
+                        exit="exit"
+                        initial="enter"
                         key={`${view.year}-${view.month}`}
                         transition={fade}
+                        variants={MONTH_SLIDE}
                       >
                         {MONTHS[view.month]} {view.year}
                       </motion.p>
@@ -1020,12 +1032,14 @@ export default function StayPicker({
                   mode="popLayout"
                 >
                   <motion.div
-                    animate={{ opacity: 1, x: 0 }}
+                    animate="rest"
                     className="mt-1"
-                    exit={{ opacity: 0, x: -16 * direction }}
-                    initial={{ opacity: 0, x: 16 * direction }}
+                    custom={direction}
+                    exit="exit"
+                    initial="enter"
                     key={`${view.year}-${view.month}`}
                     transition={fade}
+                    variants={MONTH_SLIDE}
                   >
                     <div
                       className="relative touch-none"

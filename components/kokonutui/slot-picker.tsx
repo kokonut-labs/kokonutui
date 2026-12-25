@@ -33,7 +33,7 @@ import { cn } from "@/lib/utils";
  * over the initials, so they still show if the image can't load.
  */
 const face = (name: string) =>
-  `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`;
+  `url("https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5")`;
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 /** Meetings start on the quarter hour. */
@@ -146,8 +146,11 @@ const longDate = (iso: string) => {
   return `${WEEKDAY[date.getUTCDay()]}, ${MONTH[date.getUTCMonth()]} ${date.getUTCDate()}`;
 };
 
+/** Minutes into the day, for times that run past midnight. */
+const wrapDay = (minutes: number) => ((minutes % 1440) + 1440) % 1440;
+
 const clock = (minutes: number, suffix = true) => {
-  const wrapped = ((minutes % 1440) + 1440) % 1440;
+  const wrapped = wrapDay(minutes);
   const hours = Math.floor(wrapped / 60);
   const mins = wrapped % 60;
   const twelve = hours % 12 || 12;
@@ -160,12 +163,19 @@ const clock = (minutes: number, suffix = true) => {
 /** "10:30 – 11am", dropping the first am/pm when both ends share it. */
 const range = (start: number, minutes: number) => {
   const end = start + minutes;
-  const same = start < h(12) === end <= h(12);
+  const same = wrapDay(start) >= h(12) === wrapDay(end) >= h(12);
   return `${clock(start, !same)} – ${clock(end)}`;
 };
 
-const lengthLabel = (minutes: number) =>
-  minutes < 60 ? `${minutes} min` : `${minutes / 60} hr`;
+const lengthLabel = (minutes: number) => {
+  if (minutes < 60) {
+    return `${minutes} min`;
+  }
+  // 1.5 hr reads well; 1.3333 hr does not.
+  return minutes % 15 === 0
+    ? `${minutes / 60} hr`
+    : `${Math.floor(minutes / 60)} hr ${minutes % 60} min`;
+};
 
 /** Every quarter hour where the whole meeting fits. */
 function startsFor(day: SlotDay, minutes: number) {
@@ -190,12 +200,14 @@ function nearest(starts: number[], target: number) {
 }
 
 function freeMinutes(day: SlotDay) {
-  const busy = day.busy.reduce(
-    (sum, [a, b]) =>
-      sum + Math.max(0, Math.min(b, day.open[1]) - Math.max(a, day.open[0])),
-    0
-  );
-  return day.open[1] - day.open[0] - busy;
+  let [reached, close] = day.open;
+  let free = 0;
+  // In order, so meetings that overlap are only counted once.
+  for (const [a, b] of [...day.busy].sort((p, q) => p[0] - q[0])) {
+    free += Math.max(0, Math.min(a, close) - reached);
+    reached = Math.max(reached, b);
+  }
+  return free + Math.max(0, close - reached);
 }
 
 function DayStrip({
@@ -427,6 +439,8 @@ export default function SlotPicker({
   // Scopes the sliding highlights, so two pickers on a page don't share them.
   const layoutScope = useId();
   const grabRef = useRef(0);
+  // The pointer that owns the drag; other fingers are ignored.
+  const pointerRef = useRef<number | null>(null);
   const reduceMotion = Boolean(useReducedMotion());
 
   const day = days[dayIndex];
@@ -455,9 +469,10 @@ export default function SlotPicker({
   };
 
   const onDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) {
+    if (event.button !== 0 || pointerRef.current !== null) {
       return;
     }
+    pointerRef.current = event.pointerId;
     const at = minuteAt(event);
     const onBlock = start !== null && at >= start && at <= start + minutes;
     // Grab the meeting where you held it; a click elsewhere drops it there.
@@ -470,7 +485,17 @@ export default function SlotPicker({
     setGhost(null);
   };
 
+  const endDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (pointerRef.current === event.pointerId) {
+      pointerRef.current = null;
+      setDragging(false);
+    }
+  };
+
   const onMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (dragging && pointerRef.current !== event.pointerId) {
+      return;
+    }
     const at = minuteAt(event);
     if (dragging) {
       const next = nearest(starts, at - grabRef.current);
@@ -621,11 +646,12 @@ export default function SlotPicker({
             "relative flex-1 touch-none select-none",
             dragging ? "cursor-grabbing" : "cursor-pointer"
           )}
-          onPointerCancel={() => setDragging(false)}
+          onLostPointerCapture={endDrag}
+          onPointerCancel={endDrag}
           onPointerDown={onDown}
           onPointerLeave={() => setGhost(null)}
           onPointerMove={onMove}
-          onPointerUp={() => setDragging(false)}
+          onPointerUp={endDrag}
           ref={railRef}
           style={{ height: (to - from) * PX }}
         >

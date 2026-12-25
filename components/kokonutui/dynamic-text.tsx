@@ -513,12 +513,19 @@ class MorphEngine {
       const g = this.order[i];
       if (g) {
         g.tx = t.x;
-        if (g.phase === "rest") {
+        // Only a traveling letter still has somewhere to go sideways.
+        if (g.phase !== "travel") {
           g.x = t.x;
           paint(g);
         }
       }
     });
+    for (const g of this.glyphs) {
+      // Far enough out to fade at the new size.
+      if (g.leaving && g.phase === "roll") {
+        g.ty = Math.sign(g.ty) * ROLL * 1.2 * this.em;
+      }
+    }
     this.tw = width;
     if (!this.raf) {
       this.w = width;

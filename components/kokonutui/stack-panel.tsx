@@ -26,6 +26,7 @@ import {
   type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
@@ -98,36 +99,43 @@ function Title({
   text,
   origin,
   direction,
-  panel,
+  panelRef,
+  still,
 }: {
   text: string;
   origin: Origin | null;
   direction: 1 | -1;
-  panel: HTMLElement | null;
+  panelRef: RefObject<HTMLElement | null>;
+  /** The page the panel opens on is simply there. */
+  still: boolean;
 }) {
   const [scope, run] = useAnimate<HTMLSpanElement>();
   const reduced = useReducedMotion();
+  // How this title came in. Later pushes and pops are other titles' entrances.
+  const [entrance] = useState({ origin, direction, reduced, still });
 
   useLayoutEffect(() => {
     const el = scope.current;
-    if (!(el && panel)) {
+    const panel = panelRef.current;
+    if (!(el && panel) || entrance.still) {
       return;
     }
-    if (!origin || reduced) {
+    const { origin: from, direction: way, reduced: calm } = entrance;
+    if (!from || calm) {
       run(
         el,
-        { opacity: [0, 1], x: [direction * 24, 0] },
-        { duration: reduced ? 0 : 0.28, ease: EASE_OUT }
+        { opacity: [0, 1], x: [way * 24, 0] },
+        { duration: calm ? 0 : 0.28, ease: EASE_OUT }
       );
       return;
     }
     const box = panel.getBoundingClientRect();
     const own = el.getBoundingClientRect();
     const fontSize = Number.parseFloat(getComputedStyle(el).fontSize);
-    const scale = origin.fontSize / fontSize;
-    const dx = origin.left - (own.left - box.left);
+    const scale = from.fontSize / fontSize;
+    const dx = from.left - (own.left - box.left);
     const dy =
-      origin.top + origin.height / 2 - (own.top - box.top + own.height / 2);
+      from.top + from.height / 2 - (own.top - box.top + own.height / 2);
     // Placed at the row before the first frame, so it never flashes in the
     // header first.
     el.style.transform = `translateX(${dx}px) translateY(${dy}px) scale(${scale})`;
@@ -136,7 +144,7 @@ function Title({
       { x: [dx, 0], y: [dy, 0], scale: [scale, 1], opacity: [1, 1] },
       PUSH
     );
-  }, [scope, run, origin, direction, panel, reduced]);
+  }, [scope, run, panelRef, entrance]);
 
   return (
     <motion.span
@@ -306,6 +314,8 @@ export function StackPanel({
   const bodyRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
   const dragged = useRef(false);
+  const moved = useRef(false);
+  const slide = useReducedMotion() ? { duration: 0 } : PUSH;
   const observer = useRef<ResizeObserver | null>(null);
   // The row that opened each page, so Back can hand focus to it again.
   const openers = useRef<string[]>([]);
@@ -360,13 +370,14 @@ export function StackPanel({
           }
         : null
     );
+    moved.current = true;
     setDirection(1);
     setBusy(true);
     x.set(width);
     const to = row.to;
     openers.current.push(row.id);
     flushSync(() => setStack((s) => [...s, to]));
-    animate(x, 0, PUSH).then(() => setBusy(false));
+    animate(x, 0, slide).then(() => setBusy(false));
     backRef.current?.focus({ preventScroll: true });
   };
 
@@ -375,11 +386,15 @@ export function StackPanel({
       return;
     }
     setOrigin(null);
+    moved.current = true;
     setDirection(-1);
     setBusy(true);
     const opener = openers.current.pop();
     const hadFocus = panelRef.current?.contains(document.activeElement);
-    animate(x, width, { ...PUSH, duration: 0.34 }).then(() => {
+    animate(x, width, {
+      ...slide,
+      duration: Math.min(slide.duration, 0.34),
+    }).then(() => {
       // Both in one frame: the old top unmounts as the offset resets.
       flushSync(() => setStack((s) => s.slice(0, -1)));
       x.set(0);
@@ -400,7 +415,7 @@ export function StackPanel({
     if (x.get() > width * POP_DISTANCE || info.velocity.x > POP_VELOCITY) {
       pop();
     } else {
-      animate(x, 0, PUSH);
+      animate(x, 0, slide);
     }
   };
 
@@ -449,7 +464,8 @@ export function StackPanel({
               direction={direction}
               key={`${top}-${stack.length}`}
               origin={origin}
-              panel={panelRef.current}
+              panelRef={panelRef}
+              still={!moved.current}
               text={pages[top]?.title ?? ""}
             />
           </AnimatePresence>

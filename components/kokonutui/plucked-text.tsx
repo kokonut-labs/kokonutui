@@ -94,6 +94,18 @@ function soften(x: number, max: number) {
   return max * Math.tanh(x / max);
 }
 
+const segmenter =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
+
+/** Splits into user-perceived characters, so emoji and accents stay whole. */
+function splitGraphemes(value: string): string[] {
+  return segmenter
+    ? Array.from(segmenter.segment(value), (s) => s.segment)
+    : Array.from(value);
+}
+
 export default function PluckedText({
   text = "Good vibrations",
   className,
@@ -456,7 +468,7 @@ export default function PluckedText({
           className="relative block whitespace-pre"
           ref={lettersRef}
         >
-          {Array.from(text).map((char, index) => (
+          {splitGraphemes(text).map((char, index) => (
             <span
               className="inline-block origin-[50%_100%] will-change-transform"
               // biome-ignore lint/suspicious/noArrayIndexKey: letters repeat; their position is their identity.

@@ -340,8 +340,9 @@ function readOf(
   const event = day ? events.find((e) => e.date === day.date) : undefined;
   let caption = `vs previous ${period} days`;
   if (ranged && span) {
-    const days = span.hi - span.lo + 1;
-    caption = `${formatShort(info.current[span.lo].date)} – ${formatShort(info.current[span.hi].date)} vs prior ${days} days`;
+    const dates = (points: { date: string }[]) =>
+      `${formatShort(points[span.lo].date)} – ${formatShort(points[span.hi].date)}`;
+    caption = `${dates(info.current)} vs ${dates(info.previous)}`;
   } else if (day) {
     caption = `${formatDay(day.date)} vs ${formatShort(twin?.date ?? day.date)}`;
   }
@@ -464,6 +465,8 @@ export default function MetricCard({
   // A pinned range: where the drag began and where it is now.
   const [stretch, setStretch] = useState<{ a: number; b: number } | null>(null);
   const drag = useRef<number | null>(null);
+  // The pointer that owns the drag; other fingers are ignored.
+  const pointerId = useRef<number | null>(null);
   const info = useMemo(
     () => buildPeriod(data, period, focus),
     [data, period, focus]
@@ -561,9 +564,10 @@ export default function MetricCard({
   );
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "mouse" && event.button !== 0) {
+    if (drag.current !== null || event.button !== 0) {
       return;
     }
+    pointerId.current = event.pointerId;
     event.currentTarget.setPointerCapture(event.pointerId);
     const at = indexAt(event.clientX);
     drag.current = at;
@@ -572,6 +576,9 @@ export default function MetricCard({
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (drag.current !== null && pointerId.current !== event.pointerId) {
+      return;
+    }
     const at = indexAt(event.clientX);
     if (drag.current !== null) {
       // Dragging past the first day turns the read into a range.
@@ -585,6 +592,10 @@ export default function MetricCard({
   };
 
   const release = (event: PointerEvent<HTMLDivElement>) => {
+    if (pointerId.current !== event.pointerId) {
+      return;
+    }
+    pointerId.current = null;
     drag.current = null;
     if (event.pointerType !== "mouse") {
       setCursor(null);

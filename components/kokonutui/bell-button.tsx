@@ -187,8 +187,8 @@ export default function BellButton({
     s.clapperSpeed -= side * impact * (1 + RESTITUTION);
     s.bellSpeed += side * impact * RECOIL;
     if (impact > STRIKE_SPEED) {
-      // The clapper hits the bell's right wall when it swings right.
-      flare(side as 1 | -1, impact / 1600);
+      // Hung from above, a positive angle swings the clapper to the left.
+      flare(-side as 1 | -1, impact / 1600);
       haptic(6);
     }
   }, [flare]);
@@ -253,6 +253,12 @@ export default function BellButton({
     };
   }, []);
 
+  // Unsubscribed means the bell is muted. From the state and not the click,
+  // so a click the parent refuses leaves it as it was.
+  useEffect(() => {
+    sim.current.muffled = !subscribed;
+  }, [subscribed]);
+
   const handleClick = () => {
     const next = !subscribed;
     if (subscribedProp === undefined) {
@@ -261,7 +267,6 @@ export default function BellButton({
     onSubscribedChange?.(next);
     const s = sim.current;
     if (next) {
-      s.muffled = false;
       // Swing the bell away from the clapper so the first hit rings.
       kick(s.bellSpeed >= 0 ? RING_KICK : -RING_KICK);
       if (s.reduceMotion) {
@@ -271,7 +276,6 @@ export default function BellButton({
       haptic(10);
     } else {
       // Off: a dull shake, the clapper held still against the bell.
-      s.muffled = true;
       kick(-MUTE_KICK);
     }
   };
@@ -289,11 +293,6 @@ export default function BellButton({
     s.lastNudge = event.timeStamp;
     kick(s.bellSpeed >= 0 ? NUDGE_KICK : -NUDGE_KICK);
   };
-
-  // Starting unsubscribed means the bell is muted.
-  useEffect(() => {
-    sim.current.muffled = !subscribed;
-  }, [subscribed]);
 
   return (
     <button

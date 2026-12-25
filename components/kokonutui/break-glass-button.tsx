@@ -437,6 +437,21 @@ interface Glass {
   destroy: () => void;
 }
 
+/** Calls back when the window moves to a screen with another pixel ratio. */
+function watchPixelRatio(onChange: () => void) {
+  let query: MediaQueryList | null = null;
+  const changed = () => {
+    watch();
+    onChange();
+  };
+  const watch = () => {
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", changed, { once: true });
+  };
+  watch();
+  return () => query?.removeEventListener("change", changed);
+}
+
 function createGlass(
   canvas: HTMLCanvasElement,
   root: HTMLElement,
@@ -586,12 +601,15 @@ function createGlass(
     // Cracks are drawn for one size of pane, so a new size starts clean.
     if (whole || (resized && shards.length > 0)) {
       shards = [shard(roundedRect(w, h, PANE_RADIUS))];
+      before = [];
+      hits = [];
     }
     paint(performance.now());
   };
   measure();
   const observer = new ResizeObserver(measure);
   observer.observe(root);
+  const unwatchRatio = watchPixelRatio(measure);
   window.addEventListener("resize", measure);
 
   return {
@@ -644,6 +662,7 @@ function createGlass(
     destroy: () => {
       cancelAnimationFrame(raf);
       observer.disconnect();
+      unwatchRatio();
       window.removeEventListener("resize", measure);
     },
   };

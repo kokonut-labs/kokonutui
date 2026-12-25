@@ -144,8 +144,8 @@ interface Day {
   label: string;
   /** Minutes after midnight on your clock, when the day is today. */
   now: number | null;
-  /** The instant of midnight on your clock, for building Dates. */
-  midnight: number;
+  /** The instant your clock reads this many minutes after midnight. */
+  at: (minutes: number) => number;
 }
 
 interface Segment {
@@ -244,7 +244,13 @@ function buildDay(people: PlannerPerson[], date: Date, today: Date): Day {
       day: "numeric",
     }).format(noon),
     now: sameDay ? t.minutes : null,
-    midnight: Date.UTC(f.year, f.month - 1, f.day) - refOffset * 60_000,
+    at: (minutes) => {
+      const wall = Date.UTC(f.year, f.month - 1, f.day, 0, minutes);
+      // The offset at that very time: it is not noon's before a clock change.
+      const guess = offsetOf(ref, new Date(wall - refOffset * 60_000));
+      const offset = offsetOf(ref, new Date(wall - guess * 60_000));
+      return wall - offset * 60_000;
+    },
   };
 }
 
@@ -496,6 +502,8 @@ export default function TimezonePlanner({
   const duration = useMotionValue(defaultDuration);
   const svgRef = useRef<SVGSVGElement>(null);
   const grabRef = useRef<Grab | null>(null);
+  // The pointer that holds the wedge; other fingers are ignored.
+  const pointerRef = useRef(-1);
   const lastRef = useRef(0);
   const glideRef = useRef<ReturnType<typeof animate> | null>(null);
   // Where the running glide is heading.
@@ -569,9 +577,10 @@ export default function TimezonePlanner({
         return;
       }
       const from = mod(s, DAY);
+      const at = day.at(from);
       onChangeRef.current?.({
-        start: new Date(day.midnight + from * 60_000),
-        end: new Date(day.midnight + (from + d) * 60_000),
+        start: new Date(at),
+        end: new Date(at + d * 60_000),
         available: people
           .filter(
             (person, i) =>
@@ -652,6 +661,7 @@ export default function TimezonePlanner({
       return;
     }
     event.currentTarget.setPointerCapture(event.pointerId);
+    pointerRef.current = event.pointerId;
     lastRef.current = minutes;
     const grab = grabFor(minutes, r);
     if (grab) {
@@ -698,6 +708,9 @@ export default function TimezonePlanner({
     const { minutes, r } = pointAt(event.clientX, event.clientY);
     const grab = grabRef.current;
     if (grab) {
+      if (pointerRef.current !== event.pointerId) {
+        return;
+      }
       const press = pressRef.current;
       if (
         press &&
@@ -718,9 +731,9 @@ export default function TimezonePlanner({
     setFocus(onDial ? ringAt(r) : null);
   };
 
-  const onPointerUp = () => {
+  const onPointerUp = (event: PointerEvent<SVGSVGElement>) => {
     const grab = grabRef.current;
-    if (!grab) {
+    if (!grab || pointerRef.current !== event.pointerId) {
       return;
     }
     grabRef.current = null;

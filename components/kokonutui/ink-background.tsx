@@ -56,6 +56,8 @@ const GATHER = 0.06;
 const GATHER_AFTER = 1200;
 // The loop stops after this long with nothing moving it.
 const SLEEP_AFTER = 5000;
+/** How long a dropped dab takes to fade out of sight. */
+const DROP_LIFE = 10_000;
 const STIR_FORCE = 5200;
 const STIR_RADIUS = 0.0018;
 const DROP_RADIUS = 0.0035;
@@ -627,6 +629,21 @@ function drawMask(
   ctx.fillText(text, width / 2, center, width - 32);
 }
 
+/** Calls back when the window moves to a screen with another pixel ratio. */
+function watchPixelRatio(onChange: () => void) {
+  let query: MediaQueryList | null = null;
+  const changed = () => {
+    watch();
+    onChange();
+  };
+  const watch = () => {
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", changed, { once: true });
+  };
+  watch();
+  return () => query?.removeEventListener("change", changed);
+}
+
 export default function InkBackground({
   text = "Write freely.",
   accent,
@@ -700,6 +717,9 @@ export default function InkBackground({
       );
       return true;
     };
+
+    let dropped = Number.NEGATIVE_INFINITY;
+    let gone = false;
 
     const build = () => {
       const rect = root.getBoundingClientRect();
@@ -776,7 +796,11 @@ export default function InkBackground({
       }
       fluid.step(dt, gather);
       fluid.draw();
-      if (now - active < SLEEP_AFTER || age < 4000) {
+      if (
+        now - active < SLEEP_AFTER ||
+        now - dropped < DROP_LIFE ||
+        age < 4000
+      ) {
         raf = requestAnimationFrame(frame);
       }
     };
@@ -793,19 +817,32 @@ export default function InkBackground({
     canvas.style.opacity = "1";
     start();
 
+    // Web fonts can land after the first mask; draw it again when they do.
+    document.fonts?.ready.then(() => {
+      if (!gone) {
+        build();
+        active = performance.now();
+        start();
+      }
+    });
+
+    const rebuild = () => {
+      build();
+      active = performance.now();
+      touched = -Number.POSITIVE_INFINITY;
+      start();
+    };
     const resizeObserver = new ResizeObserver(() => {
       const rect = root.getBoundingClientRect();
       if (
         Math.abs(rect.width - width) > 1 ||
         Math.abs(rect.height - height) > 1
       ) {
-        build();
-        active = performance.now();
-        touched = -Number.POSITIVE_INFINITY;
-        start();
+        rebuild();
       }
     });
     resizeObserver.observe(root);
+    const unwatchRatio = watchPixelRatio(rebuild);
 
     // A tab coming back must not wake a background that's scrolled away.
     let onScreen = true;
@@ -872,7 +909,11 @@ export default function InkBackground({
       hand.down = false;
     };
     const onDown = (event: PointerEvent) => {
-      if (!ready || (event.target as HTMLElement).closest(CONTROLS)) {
+      if (
+        !ready ||
+        event.button !== 0 ||
+        (event.target as HTMLElement).closest(CONTROLS)
+      ) {
         return;
       }
       const p = local(event);
@@ -896,6 +937,7 @@ export default function InkBackground({
       }
       touched = performance.now();
       active = touched;
+      dropped = touched;
       start();
     };
     const onUp = () => {
@@ -910,8 +952,10 @@ export default function InkBackground({
     }
 
     return () => {
+      gone = true;
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
+      unwatchRatio();
       intersection.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       window.clearInterval(colorTimer);

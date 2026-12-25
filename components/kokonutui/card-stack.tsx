@@ -218,12 +218,17 @@ function clearance(w: number, h: number, ux: number, uy: number) {
   return along + 24;
 }
 
-function releaseVelocity(samples: Drag["samples"]) {
+function releaseVelocity(samples: Drag["samples"], now: number) {
   const last = samples.at(-1);
   const first = samples.find(
     (sample) => last && last.t - sample.t <= VELOCITY_WINDOW
   );
-  if (!(first && last) || last.t - first.t < 8) {
+  // Holding still before letting go is a placement, not a flick.
+  if (
+    !(first && last) ||
+    last.t - first.t < 8 ||
+    now - last.t > VELOCITY_WINDOW
+  ) {
     return { vx: 0, vy: 0 };
   }
   const dt = last.t - first.t;
@@ -268,6 +273,8 @@ export default function CardStack({
   const raf = useRef(0);
   const last = useRef(0);
   const reduced = useRef(false);
+  // Cards lifted over the deck so far; the last one lifted goes on top.
+  const lifts = useRef(0);
   const suppressClick = useRef(false);
   const focusTop = useRef(false);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -429,7 +436,7 @@ export default function CardStack({
       body.vx = ux * launch;
       body.vy = uy * launch;
       body.vr += ux * launch * 0.05;
-      body.z = TOP_Z;
+      body.z = TOP_Z + lifts.current++;
       body.apexZ = null;
       commitOrder([...current.slice(1), index]);
     },
@@ -461,7 +468,8 @@ export default function CardStack({
     body.vx = ux * 1100;
     body.vy = uy * 1100;
     body.z = 0;
-    body.apexZ = TOP_Z - 1;
+    // Above any card still landing, so two in a row come back in order.
+    body.apexZ = TOP_Z + lifts.current++;
     commitOrder([index, ...current.slice(0, -1)]);
   }, [commitOrder]);
 
@@ -547,6 +555,7 @@ export default function CardStack({
     }
     const dx = event.clientX - current.startX;
     const dy = event.clientY - current.startY;
+    const body = bodies.current[current.index];
     if (!current.moved) {
       if (Math.hypot(dx, dy) < TAP_SLOP) {
         return;
@@ -560,20 +569,18 @@ export default function CardStack({
         }
         return;
       }
+      // It may have kept springing home since the press.
+      current.baseX = (body?.x ?? 0) - dx;
+      current.baseY = (body?.y ?? 0) - dy;
     }
-    const body = bodies.current[current.index];
     if (!body) {
       return;
     }
     current.moved = true;
-    current.samples.push({
-      t: event.timeStamp,
-      x: event.clientX,
-      y: event.clientY,
-    });
-    if (current.samples.length > 24) {
-      current.samples.shift();
-    }
+    current.samples = [
+      ...current.samples.slice(-23),
+      { t: event.timeStamp, x: event.clientX, y: event.clientY },
+    ];
     body.phase = "drag";
     body.x = current.baseX + dx;
     body.y = current.baseY + dy;
@@ -618,7 +625,7 @@ export default function CardStack({
       return;
     }
     suppressClick.current = true;
-    const { vx, vy } = releaseVelocity(current.samples);
+    const { vx, vy } = releaseVelocity(current.samples, event.timeStamp);
     const speed = Math.hypot(vx, vy);
     const distance = Math.hypot(body.x, body.y);
     // A flick back toward the deck is a change of mind, not a throw.
@@ -660,7 +667,7 @@ export default function CardStack({
       <div
         {...props}
         className={cn(
-          "relative mx-auto flex min-h-[32rem] w-full max-w-md flex-col items-center justify-center py-8",
+          "relative isolate mx-auto flex min-h-[32rem] w-full max-w-md flex-col items-center justify-center py-8",
           className
         )}
         style={{ ...({ "--deck-accent": accent } as CSSProperties), ...style }}

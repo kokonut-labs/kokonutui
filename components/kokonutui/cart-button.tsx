@@ -94,8 +94,9 @@ export function AddToCartButton({
         return;
       }
       setDirection(clamped > valueRef.current ? 1 : -1);
-      valueRef.current = clamped;
+      // Controlled, the count is the parent's to change.
       if (quantity === undefined) {
+        valueRef.current = clamped;
         setOwnQuantity(clamped);
       }
       onQuantityChange?.(clamped);
@@ -199,6 +200,8 @@ export function AddToCartButton({
     focusNext.current = null;
     if (value === 0) {
       clearTimeout(holdRef.current);
+      // The shake belongs to the line that was just emptied.
+      setLimitHits(0);
     }
   }, [value]);
 

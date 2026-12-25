@@ -72,8 +72,16 @@ export default function ClipTrimmer({
   className,
   ...props
 }: ClipTrimmerProps) {
-  const [range, setRange] = useState<ClipRange>(defaultRange);
-  const [time, setTime] = useState(defaultRange.start);
+  const [range, setRange] = useState<ClipRange>(() => {
+    const start = clamp(
+      defaultRange.start,
+      0,
+      Math.max(0, duration - minLength)
+    );
+    const end = Math.max(defaultRange.end, start + minLength);
+    return { start, end: Math.min(end, duration) };
+  });
+  const [time, setTime] = useState(range.start);
   const [playing, setPlaying] = useState(false);
   const [active, setActive] = useState<Part | null>(null);
   const [snapped, setSnapped] = useState<number | null>(null);
@@ -82,6 +90,7 @@ export default function ClipTrimmer({
   const timeRef = useRef(time);
   const drag = useRef<{
     part: Part;
+    pointerId: number;
     x: number;
     from: ClipRange;
     moved: boolean;
@@ -170,7 +179,13 @@ export default function ClipTrimmer({
     const part = (target.closest("[data-part]")?.getAttribute("data-part") ??
       "seek") as Part;
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { part, x: event.clientX, from: range, moved: false };
+    drag.current = {
+      part,
+      pointerId: event.pointerId,
+      x: event.clientX,
+      from: range,
+      moved: false,
+    };
     setActive(part);
     if (part === "start" || part === "end") {
       setPlaying(false);
@@ -181,7 +196,7 @@ export default function ClipTrimmer({
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
-    if (!d) {
+    if (d?.pointerId !== event.pointerId) {
       return;
     }
     const dx = event.clientX - d.x;
@@ -207,7 +222,7 @@ export default function ClipTrimmer({
 
   const endDrag = (event: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
-    if (!d) {
+    if (d?.pointerId !== event.pointerId) {
       return;
     }
     // A tap inside the kept range moves the playhead.

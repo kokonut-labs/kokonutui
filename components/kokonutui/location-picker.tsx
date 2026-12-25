@@ -107,10 +107,10 @@ const STOPS = STREETS.flatMap((street, s) => {
   return out;
 });
 
-function nearestStop(x: number, y: number) {
-  let best = STOPS[0];
+function nearestStop(x: number, y: number, stops = STOPS) {
+  let best = stops[0];
   let bestD = Number.POSITIVE_INFINITY;
-  for (const stop of STOPS) {
+  for (const stop of stops) {
     const d = (stop.x - x) ** 2 + (stop.y - y) ** 2;
     if (d < bestD) {
       bestD = d;
@@ -124,10 +124,16 @@ function nearestStop(x: number, y: number) {
  * The stop a key press moves to: about KEY_STEP away in that direction, and as
  * straight ahead as the streets allow.
  */
-function stopToward(x: number, y: number, dx: number, dy: number) {
+function stopToward(
+  x: number,
+  y: number,
+  dx: number,
+  dy: number,
+  stops = STOPS
+) {
   let best: (typeof STOPS)[number] | null = null;
   let bestScore = Number.POSITIVE_INFINITY;
-  for (const stop of STOPS) {
+  for (const stop of stops) {
     const ahead = (stop.x - x) * dx + (stop.y - y) * dy;
     const aside = Math.abs((stop.x - x) * dy) + Math.abs((stop.y - y) * dx);
     const score = Math.abs(ahead - KEY_STEP) + aside * 2;
@@ -483,9 +489,17 @@ export default function LocationPicker({
   const clampY = (v: number) =>
     Math.min(H - view.h / 2 / ZOOM, Math.max(view.h / 2 / ZOOM, v));
 
+  /** The stops the pin can reach before the map runs out of town. */
+  const reachable = () => {
+    const stops = STOPS.filter(
+      (s) => clampX(s.x) === s.x && clampY(s.y) === s.y
+    );
+    return stops.length > 0 ? stops : STOPS;
+  };
+
   /** Glide to the curb nearest (x, y), then put the pin down there. */
   const settle = (x: number, y: number) => {
-    const next = nearestStop(x, y);
+    const next = nearestStop(x, y, reachable());
     setLifted(true);
     setStatus("locating");
     setConfirmed(false);
@@ -507,8 +521,16 @@ export default function LocationPicker({
       land();
       return;
     }
-    animate(cx, next.x, GLIDE);
-    animate(cy, next.y, { ...GLIDE, onComplete: land });
+    // The pin waits for both: a move along a street only runs one of them.
+    let running = 2;
+    const onComplete = () => {
+      running -= 1;
+      if (running === 0) {
+        land();
+      }
+    };
+    animate(cx, next.x, { ...GLIDE, onComplete });
+    animate(cy, next.y, { ...GLIDE, onComplete });
   };
 
   const onDown = (event: PointerEvent<HTMLButtonElement>) => {
@@ -568,6 +590,18 @@ export default function LocationPicker({
     );
   };
 
+  /** The system took the touch: put the pin down, but it was not a tap. */
+  const onCancel = (event: PointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    if (!d.on || d.id !== event.pointerId) {
+      return;
+    }
+    d.on = false;
+    if (d.moved || status !== "ready") {
+      settle(cx.get(), cy.get());
+    }
+  };
+
   const onKey = (event: KeyboardEvent<HTMLButtonElement>) => {
     const moves: Record<string, [number, number]> = {
       ArrowUp: [0, -1],
@@ -578,7 +612,13 @@ export default function LocationPicker({
     const move = moves[event.key];
     if (move) {
       event.preventDefault();
-      const next = stopToward(cx.get(), cy.get(), move[0], move[1]);
+      const next = stopToward(
+        cx.get(),
+        cy.get(),
+        move[0],
+        move[1],
+        reachable()
+      );
       if (next) {
         settle(next.x, next.y);
       }
@@ -606,7 +646,7 @@ export default function LocationPicker({
           aria-label={`Pickup map. ${status === "ready" ? `Pickup at ${address}.` : ""} Drag or use arrow keys to move it.`}
           className="relative block h-72 w-full cursor-grab touch-none select-none overflow-hidden rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 active:cursor-grabbing"
           onKeyDown={onKey}
-          onPointerCancel={onUp}
+          onPointerCancel={onCancel}
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
@@ -680,6 +720,9 @@ export default function LocationPicker({
           )}
           disabled={status !== "ready"}
           onClick={() => {
+            if (confirmed) {
+              return;
+            }
             onConfirm?.({ address, x: stop.x, y: stop.y });
             setConfirmed(true);
           }}

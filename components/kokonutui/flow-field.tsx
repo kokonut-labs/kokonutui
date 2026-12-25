@@ -664,6 +664,10 @@ export default function FlowField({
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
+      // Hidden, in a closed tab say: keep the streams where they are.
+      if (rect.width < 1 || rect.height < 1) {
+        return;
+      }
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       size.width = rect.width;
       size.height = rect.height;

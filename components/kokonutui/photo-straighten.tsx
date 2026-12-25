@@ -93,6 +93,7 @@ export default function PhotoStraighten({
   const angle = useMotionValue(defaultAngle);
   const settle = useRef<AnimationPlaybackControls | null>(null);
   const drag = useRef<{
+    pointerId: number;
     x: number;
     from: number;
     samples: { x: number; t: number }[];
@@ -142,6 +143,7 @@ export default function PhotoStraighten({
     event.currentTarget.setPointerCapture(event.pointerId);
     settle.current?.stop();
     drag.current = {
+      pointerId: event.pointerId,
       x: event.clientX,
       from: angle.get(),
       samples: [{ x: event.clientX, t: event.timeStamp }],
@@ -151,7 +153,7 @@ export default function PhotoStraighten({
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
-    if (!d) {
+    if (d?.pointerId !== event.pointerId) {
       return;
     }
     // Dragging the ruler left turns the photo clockwise, like a dial.
@@ -164,7 +166,7 @@ export default function PhotoStraighten({
 
   const endDrag = (event: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
-    if (!d) {
+    if (d?.pointerId !== event.pointerId) {
       return;
     }
     drag.current = null;
@@ -201,6 +203,8 @@ export default function PhotoStraighten({
     }
     event.preventDefault();
     settle.current?.stop();
+    // A stopped glide never reports that it is done.
+    setAdjusting(drag.current !== null);
     angle.set(clamp(Math.round((angle.get() + move) * 10) / 10, -MAX, MAX));
   };
 

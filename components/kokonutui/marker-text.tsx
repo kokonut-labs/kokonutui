@@ -532,12 +532,17 @@ export function MarkerText({
     document.fonts?.ready.then(() => measureRef.current());
     const view = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        // Most of the block, or a block taller than the screen filling it.
+        const screen = entry.rootBounds?.height ?? window.innerHeight;
+        if (
+          entry.intersectionRatio >= SEEN_SHARE ||
+          entry.intersectionRect.height >= screen * SEEN_SHARE
+        ) {
           setSeen(true);
           view.disconnect();
         }
       },
-      { threshold: 0.6 }
+      { threshold: SEEN_STEPS }
     );
     view.observe(root);
     return () => {
@@ -651,6 +656,10 @@ export interface MarkerTextDemoProps
   extends Omit<ComponentProps<"div">, "children"> {
   className?: string;
 }
+
+/** How much of the block, or of the screen, is in view before marks draw. */
+const SEEN_SHARE = 0.6;
+const SEEN_STEPS = Array.from({ length: 61 }, (_, i) => i / 100);
 
 export default function MarkerTextDemo({
   className,

@@ -158,7 +158,12 @@ function CircleProgress({
   const circumference = radius * 2 * Math.PI;
   const center = data.size / 2;
   const ratio = ratioOf(data);
-  const progressLabel = `${data.label}: ${data.current} of ${data.target} ${data.unit}, ${Math.round(ratio * 100)}%`;
+  // The drawn ring stops at a few laps; the number read out does not.
+  const percent =
+    data.target > 0
+      ? Math.round((Math.max(data.current, 0) / data.target) * 100)
+      : 0;
+  const progressLabel = `${data.label}: ${data.current} of ${data.target} ${data.unit}, ${percent}%`;
 
   const gradientId = useId();
   const shadowId = useId();
@@ -220,9 +225,9 @@ function CircleProgress({
 
   return (
     <motion.div
-      animate={inView ? { opacity: 1, transform: "scale(1)" } : undefined}
+      animate={inView ? { opacity: 1, scale: 1 } : undefined}
       className="pointer-events-none absolute inset-0 flex items-center justify-center"
-      initial={{ opacity: 0, transform: "scale(0.96)" }}
+      initial={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.3, delay: index * STAGGER, ease: EASE_OUT }}
     >
       {/* biome-ignore lint/a11y: the ring is focusable so keyboard users get the same focus dimming as hover; it has no action of its own. */}
@@ -373,11 +378,9 @@ function DetailedActivityInfo({
 }) {
   return (
     <motion.ul
-      animate={
-        inView ? { opacity: 1, transform: "translateX(0px)" } : undefined
-      }
+      animate={inView ? { opacity: 1, x: 0 } : undefined}
       className="flex flex-col gap-6"
-      initial={{ opacity: 0, transform: "translateX(16px)" }}
+      initial={{ opacity: 0, x: 16 }}
       transition={{ duration: 0.5, delay: 0.3, ease: EASE_OUT }}
     >
       {activities.map((activity, index) => (
@@ -477,11 +480,9 @@ export default function AppleActivityCard({
       <MotionConfig reducedMotion="user">
         <div className="flex flex-col items-center gap-8">
           <Heading
-            animate={
-              inView ? { opacity: 1, transform: "translateY(0px)" } : undefined
-            }
+            animate={inView ? { opacity: 1, y: 0 } : undefined}
             className="font-medium text-2xl text-zinc-900 dark:text-white"
-            initial={{ opacity: 0, transform: "translateY(-12px)" }}
+            initial={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.5, ease: EASE_OUT }}
           >
             {title}

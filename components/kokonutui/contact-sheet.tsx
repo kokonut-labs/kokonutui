@@ -238,6 +238,10 @@ function Frame({
   onLeave: () => void;
 }) {
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    // Ctrl+P still prints.
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
     const keys: Record<string, Mark | undefined> = {
       p: mark === "pick" ? undefined : "pick",
       x: mark === "reject" ? undefined : "reject",

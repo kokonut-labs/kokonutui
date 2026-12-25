@@ -242,6 +242,8 @@ export default function SlideToConfirm({
       return;
     }
     if (!dragRef.current.moved) {
+      // A tap can still wobble a pixel or two.
+      animate(x, 0, { duration: reduceMotion ? 0 : 0.2 });
       setPhase("idle");
       return;
     }
@@ -404,7 +406,7 @@ export default function SlideToConfirm({
                 "absolute -inset-0.5 size-6 animate-spin transition-opacity duration-200 [animation-duration:700ms]",
                 // Paused, not removed, so it fades out without snapping back.
                 busy
-                  ? "opacity-100 delay-100"
+                  ? "opacity-100 [transition-delay:100ms]"
                   : "opacity-0 [animation-play-state:paused]"
               )}
               viewBox="0 0 24 24"

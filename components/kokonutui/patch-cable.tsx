@@ -313,6 +313,7 @@ function createBoard(root: HTMLElement, ids: string[]): Board {
   let raf = 0;
   let last = 0;
   let calm = 0;
+  let carry = 0;
 
   const draw = () => {
     for (const c of cables.values()) {
@@ -325,6 +326,7 @@ function createBoard(root: HTMLElement, ids: string[]): Board {
         path.setAttribute("d", d);
       }
       const shift = `translate(${c.tail.x.toFixed(2)}px, ${c.tail.y.toFixed(2)}px)`;
+      parts.plug.style.opacity = "1";
       parts.plug.style.transform = `${shift} rotate(${c.angle.toFixed(4)}rad)`;
       // The part of the tip that's in the hole is out of sight.
       const hole = c.socket ? sockets.get(c.socket) : undefined;
@@ -349,8 +351,13 @@ function createBoard(root: HTMLElement, ids: string[]): Board {
     raf = 0;
     const dt = Math.min((now - (last || now - 16)) / 1000, 1 / 24);
     last = now;
-    const steps = Math.max(1, Math.round(dt / STEP));
-    for (let i = 0; i < steps; i++) {
+    carry += dt;
+    if (carry < STEP) {
+      // On a fast screen some frames come before the next step is due.
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    for (; carry >= STEP; carry -= STEP) {
       for (const c of cables.values()) {
         stepCable(c, sockets, STEP);
       }
@@ -440,8 +447,9 @@ function createBoard(root: HTMLElement, ids: string[]): Board {
       if (c) {
         c.hand = at;
         c.handOld = { ...at };
+        // Let go without moving and it goes back where it was.
+        c.aim = c.socket;
         c.socket = null;
-        c.aim = null;
         wake();
       }
     },
@@ -615,6 +623,9 @@ export default function PatchCable({
     };
     if (event.key in moves) {
       event.preventDefault();
+      if (targets.length === 0) {
+        return;
+      }
       const from = at < 0 && moves[event.key] < 0 ? 0 : at;
       const next = (from + moves[event.key] + targets.length) % targets.length;
       patch(id, targets[next].id);
@@ -758,6 +769,8 @@ export default function PatchCable({
           <button
             aria-label={`${source.name} cable, ${to ? `plugged into ${to.name}` : "not plugged in"}. Arrow keys plug it in, Escape unplugs it.`}
             className={cn(
+              // Hidden until the script has worked out where it hangs.
+              "opacity-0",
               "group/plug absolute -top-[22px] -left-3 z-10 h-11 w-[68px] origin-[12px_22px] touch-none outline-none",
               held === source.id ? "z-20 cursor-grabbing" : "cursor-grab"
             )}

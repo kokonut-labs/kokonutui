@@ -309,6 +309,21 @@ function drawMask(canvas: HTMLCanvasElement, root: HTMLElement) {
   }
 }
 
+/** Calls back when the window moves to a screen with another pixel ratio. */
+function watchPixelRatio(onChange: () => void) {
+  let query: MediaQueryList | null = null;
+  const changed = () => {
+    watch();
+    onChange();
+  };
+  const watch = () => {
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", changed, { once: true });
+  };
+  watch();
+  return () => query?.removeEventListener("change", changed);
+}
+
 export default function CausticsBackground({
   title = "Swim before work.",
   children,
@@ -322,6 +337,7 @@ export default function CausticsBackground({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const waterRef = useRef<HTMLSpanElement>(null);
   const lightRef = useRef<HTMLSpanElement>(null);
+  const buildRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -401,6 +417,7 @@ export default function CausticsBackground({
       }
     };
 
+    buildRef.current = build;
     readColors();
     water.setRipples(ripples);
     build();
@@ -423,6 +440,7 @@ export default function CausticsBackground({
 
     const resizeObserver = new ResizeObserver(() => build());
     resizeObserver.observe(root);
+    const unwatchRatio = watchPixelRatio(() => build());
     // A tab coming back must not wake a background that's scrolled away.
     let onScreen = true;
     const intersection = new IntersectionObserver(([entry]) => {
@@ -487,14 +505,22 @@ export default function CausticsBackground({
       window.clearTimeout(firstDrop);
       window.clearInterval(colorTimer);
       resizeObserver.disconnect();
+      unwatchRatio();
       intersection.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       root.removeEventListener("pointermove", onMove);
       root.removeEventListener("pointerleave", onLeave);
       root.removeEventListener("pointerdown", onDown);
+      buildRef.current = null;
       water.destroy();
     };
   }, [interactive]);
+
+  // New words cast a new shadow, even when the section keeps its size.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `title` and `children` are what the shadow is drawn from.
+  useEffect(() => {
+    buildRef.current?.();
+  }, [title, children]);
 
   const words = title.split(" ");
 

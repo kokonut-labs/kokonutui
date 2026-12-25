@@ -275,6 +275,21 @@ const formatDay = (date: Date) =>
 const formatMonth = (date: Date) =>
   date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
 
+/** Calls back when the window moves to a screen with another pixel ratio. */
+function watchPixelRatio(onChange: () => void) {
+  let query: MediaQueryList | null = null;
+  const changed = () => {
+    watch();
+    onChange();
+  };
+  const watch = () => {
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", changed, { once: true });
+  };
+  watch();
+  return () => query?.removeEventListener("change", changed);
+}
+
 export default function ActivityTerrain({
   data = DEFAULT_DATA,
   endDate = "2026-10-11",
@@ -583,7 +598,8 @@ export default function ActivityTerrain({
     if (s.reduceMotion) {
       // No travel: everything lands where it's going.
       s.pitch = s.pitchTarget;
-      s.yaw = clamp(s.yaw, -YAW_LIMIT, YAW_LIMIT);
+      // Flat is square on.
+      s.yaw = s.pitchTarget === 0 ? 0 : clamp(s.yaw, -YAW_LIMIT, YAW_LIMIT);
       s.pitchSpeed = 0;
       s.yawSpeed = 0;
       s.bumps.fill(0);
@@ -603,15 +619,19 @@ export default function ActivityTerrain({
     }
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     s.reduceMotion = motion.matches;
-    const resize = new ResizeObserver(([entry]) => {
-      s.width = entry.contentRect.width;
-      s.height = entry.contentRect.height;
+    const sizeCanvas = () => {
       s.dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(s.width * s.dpr);
       canvas.height = Math.round(s.height * s.dpr);
       draw();
+    };
+    const resize = new ResizeObserver(([entry]) => {
+      s.width = entry.contentRect.width;
+      s.height = entry.contentRect.height;
+      sizeCanvas();
     });
     resize.observe(canvas);
+    const unwatchRatio = watchPixelRatio(sizeCanvas);
 
     let onScreen = false;
     const update = () => {
@@ -652,6 +672,7 @@ export default function ActivityTerrain({
 
     return () => {
       resize.disconnect();
+      unwatchRatio();
       intersection.disconnect();
       theme.disconnect();
       scheme.removeEventListener("change", repaint);

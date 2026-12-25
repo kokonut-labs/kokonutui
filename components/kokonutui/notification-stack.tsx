@@ -265,7 +265,8 @@ export default function NotificationStack({
   const stackHeight = expanded
     ? laidOut.reduce((sum, item) => sum + heightOf(item.id), 0) +
       Math.max(laidOut.length - 1, 0) * GAP
-    : frontHeight + Math.min(laidOut.length - 1, VISIBLE_BEHIND) * PEEK;
+    : frontHeight +
+      Math.max(Math.min(laidOut.length - 1, VISIBLE_BEHIND), 0) * PEEK;
 
   const offsets: number[] = [];
   let running = 0;

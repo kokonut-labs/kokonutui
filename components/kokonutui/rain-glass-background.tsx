@@ -41,6 +41,8 @@ const WATER_SCALE = 0.75;
 const FOG_SCALE = 0.5;
 // The most drops on the pane at once.
 const MAX_DROPS = 140;
+/** Under this size a drop is a trail droplet, the first to dry up. */
+const DROPLET = 2.4;
 // A drop this big (css px) gets heavy enough to run.
 const RUN_AT = 7.5;
 // How long a wiped patch takes to fog over again, in seconds.
@@ -433,6 +435,18 @@ function stepDrops(
   return fresh;
 }
 
+/** Dries up the oldest trail droplets once there are more drops than `most`. */
+function dryUp(drops: Drop[], most: number) {
+  let extra = drops.length - most;
+  return drops.filter((d) => {
+    const dries = extra > 0 && d.r < DROPLET;
+    if (dries) {
+      extra -= 1;
+    }
+    return !dries;
+  });
+}
+
 /** Stamps every drop into the water map. */
 function paintWater(
   ctx: CanvasRenderingContext2D,
@@ -450,6 +464,21 @@ function paintWater(
     const tall = d.vy > 20 ? 1.25 : 1;
     ctx.drawImage(sprite, d.x - d.r, d.y - d.r * tall, d.r * 2, d.r * 2 * tall);
   }
+}
+
+/** Calls back when the window moves to a screen with another pixel ratio. */
+function watchPixelRatio(onChange: () => void) {
+  let query: MediaQueryList | null = null;
+  const changed = () => {
+    watch();
+    onChange();
+  };
+  const watch = () => {
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", changed, { once: true });
+  };
+  watch();
+  return () => query?.removeEventListener("change", changed);
 }
 
 export default function RainGlassBackground({
@@ -490,6 +519,8 @@ export default function RainGlassBackground({
       "(prefers-reduced-motion: reduce)"
     ).matches;
     const sprite = dropSprite();
+    // A light rain keeps the pane light too.
+    const most = Math.min(MAX_DROPS, Math.round(20 + rain * 200));
     let drops: Drop[] = [];
     let width = 0;
     let height = 0;
@@ -560,7 +591,7 @@ export default function RainGlassBackground({
       spawn += dt * (4 + rain * 22);
       while (spawn > 1) {
         spawn -= 1;
-        if (drops.length < MAX_DROPS) {
+        if (drops.length < most) {
           drops.push(rainDrop(width, height));
         } else {
           const d = drops[Math.floor(Math.random() * drops.length)];
@@ -568,7 +599,7 @@ export default function RainGlassBackground({
         }
       }
       const fresh = stepDrops(drops, dt, height, clear);
-      drops = drops.filter((d) => d.r > 0.6).concat(fresh);
+      drops = dryUp(drops.filter((d) => d.r > 0.6).concat(fresh), most);
       // Wiped glass fogs over again, slowly. In steps, so the 8-bit fog
       // map keeps fading instead of getting stuck at a faint grey.
       fogClock += dt;
@@ -607,6 +638,7 @@ export default function RainGlassBackground({
 
     const resizeObserver = new ResizeObserver(() => build());
     resizeObserver.observe(root);
+    const unwatchRatio = watchPixelRatio(() => build());
     // A tab coming back must not wake a background that's scrolled away.
     let onScreen = true;
     const intersection = new IntersectionObserver(([entry]) => {
@@ -646,8 +678,14 @@ export default function RainGlassBackground({
       clear.stroke();
       clear.filter = "none";
       const reach = WIPE_WIDTH / 2;
+      const [dx, dy] = [x - hand.x, y - hand.y];
+      const length = dx * dx + dy * dy || 1;
       for (const d of drops) {
-        if (Math.hypot(d.x - x, d.y - y) < reach + d.r * 0.5) {
+        // The nearest point of the whole stroke, not only where it ended.
+        const along = ((d.x - hand.x) * dx + (d.y - hand.y) * dy) / length;
+        const t = Math.min(1, Math.max(0, along));
+        const away = Math.hypot(d.x - hand.x - t * dx, d.y - hand.y - t * dy);
+        if (away < reach + d.r * 0.5) {
           d.r = 0;
         }
       }
@@ -658,6 +696,9 @@ export default function RainGlassBackground({
       }
     };
     const onDown = (event: PointerEvent) => {
+      if (event.button !== 0) {
+        return;
+      }
       if ((event.target as HTMLElement).closest("a, button, input, textarea")) {
         return;
       }
@@ -688,6 +729,7 @@ export default function RainGlassBackground({
       image.onload = null;
       window.clearInterval(colorTimer);
       resizeObserver.disconnect();
+      unwatchRatio();
       intersection.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       root.removeEventListener("pointerdown", onDown);

@@ -239,6 +239,8 @@ export default function PageFlip({
   const playingRef = useRef(false);
   /** A turn that will finish on its own: presses wait for it. */
   const committingRef = useRef(false);
+  /** Where that turn lands. */
+  const landingRef = useRef(0);
   const onSpreadChangeRef = useRef(onSpreadChange);
   onSpreadChangeRef.current = onSpreadChange;
 
@@ -255,8 +257,23 @@ export default function PageFlip({
       if (narrow !== singleRef.current) {
         singleRef.current = narrow;
         setSingle(narrow);
+        // A turn counts in the old layout's spreads, so it lands first.
+        const landed = committingRef.current ? landingRef.current : null;
+        animRef.current?.stop();
+        playingRef.current = false;
+        committingRef.current = false;
+        pressRef.current = null;
+        turnRef.current = null;
+        setTurn(null);
+        setHeading(null);
         // Keep the same page in view when the layout changes.
-        setSpread((s) => (narrow ? Math.max(0, 2 * s - 1) : Math.ceil(s / 2)));
+        setSpread((current) => {
+          const s = landed ?? current;
+          return narrow ? Math.max(0, 2 * s - 1) : Math.ceil(s / 2);
+        });
+        if (landed !== null) {
+          onSpreadChangeRef.current?.(landed);
+        }
       }
       setSize({ w: book.clientWidth / 2, h: book.clientHeight });
     };
@@ -303,6 +320,7 @@ export default function PageFlip({
     committingRef.current = complete;
     const next = spread + from.dir;
     if (complete) {
+      landingRef.current = next;
       setHeading(next);
     }
     playingRef.current = true;

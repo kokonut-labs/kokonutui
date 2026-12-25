@@ -205,7 +205,9 @@ export default function UndoButton({
 
     const onKeyDown = (event: KeyboardEvent) => {
       const mod = event.metaKey || event.ctrlKey;
+      // One press takes back one action: another button may have used it.
       if (
+        !event.defaultPrevented &&
         mod &&
         !event.shiftKey &&
         event.key.toLowerCase() === "z" &&

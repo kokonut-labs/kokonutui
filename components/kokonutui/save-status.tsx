@@ -287,7 +287,7 @@ export default function SaveStatus({
                 transition={{ duration: 0.2, ease: EASE_OUT }}
               >
                 <span className="flex items-center gap-1 tabular-nums">
-                  <Roll value={words} /> words
+                  <Roll value={words} /> {words === 1 ? "word" : "words"}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Kbd>{"⌘"}</Kbd>
@@ -483,6 +483,12 @@ function DrawnCheck() {
 }
 
 /** A number that rolls up when it grows and down when it shrinks. */
+const ROLL = {
+  enter: (up: boolean) => ({ y: up ? "70%" : "-70%", opacity: 0 }),
+  rest: { y: "0%", opacity: 1 },
+  exit: (up: boolean) => ({ y: up ? "-70%" : "70%", opacity: 0 }),
+};
+
 function Roll({ value }: { value: number }) {
   const previous = useRef(value);
   const up = value >= previous.current;
@@ -491,13 +497,16 @@ function Roll({ value }: { value: number }) {
   }, [value]);
   return (
     <span className="relative inline-flex overflow-hidden">
-      <AnimatePresence initial={false} mode="popLayout">
+      {/* The leaving number has no new props, so it reads the direction from here. */}
+      <AnimatePresence custom={up} initial={false} mode="popLayout">
         <motion.span
-          animate={{ y: "0%", opacity: 1 }}
-          exit={{ y: up ? "-70%" : "70%", opacity: 0 }}
-          initial={{ y: up ? "70%" : "-70%", opacity: 0 }}
+          animate="rest"
+          custom={up}
+          exit="exit"
+          initial="enter"
           key={value}
           transition={{ duration: 0.2, ease: EASE_OUT }}
+          variants={ROLL}
         >
           {value}
         </motion.span>

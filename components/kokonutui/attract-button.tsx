@@ -81,6 +81,21 @@ const lineDelta = (target: number, current: number) => {
   return (d < 0 ? d + Math.PI : d) - HALF_PI;
 };
 
+/** Calls back when the window moves to a screen with another pixel ratio. */
+function watchPixelRatio(onChange: () => void) {
+  let query: MediaQueryList | null = null;
+  const changed = () => {
+    watch();
+    onChange();
+  };
+  const watch = () => {
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", changed, { once: true });
+  };
+  watch();
+  return () => query?.removeEventListener("change", changed);
+}
+
 export default function AttractButton({
   className,
   containerClassName,
@@ -431,6 +446,7 @@ export default function AttractButton({
     };
     const resizeObserver = new ResizeObserver(relayout);
     resizeObserver.observe(wrapper);
+    const unwatchRatio = watchPixelRatio(relayout);
 
     // The button can move without changing size, and take its room with it.
     const refit = () => {
@@ -471,6 +487,7 @@ export default function AttractButton({
       cancelAnimationFrame(raf);
       listen(false);
       resizeObserver.disconnect();
+      unwatchRatio();
       window.removeEventListener("resize", refit);
       intersectionObserver.disconnect();
       themeObserver.disconnect();

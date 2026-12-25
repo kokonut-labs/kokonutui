@@ -667,7 +667,8 @@ const CardDetails = ({ item, locale }: { item: RailItem; locale: string }) => (
     )}
     {item.dates && (
       <span className="min-w-0 truncate text-zinc-500 dark:text-zinc-400">
-        · {item.dates}
+        {item.rating === undefined ? null : "· "}
+        {item.dates}
       </span>
     )}
     <span className="ml-auto shrink-0 font-medium text-zinc-900 tabular-nums dark:text-zinc-100">
@@ -980,6 +981,9 @@ function useMomentumRail(
       }
       const s = state.current;
       const points = snapPoints(scroller, track);
+      if (points.length === 0) {
+        return;
+      }
       const i = clamp(index, 0, points.length - 1);
       springTo(points[i], s.mode === "spring" ? s.vel : 0);
     },
@@ -1227,10 +1231,7 @@ export default function CarouselCards({
       aria-label={title}
       aria-roledescription="carousel"
       {...props}
-      className={cn(
-        "@container/rail w-full py-4 @3xl/rail:[--rail-card:16rem] @md/rail:[--rail-card:15rem] [--rail-card:13.5rem]",
-        className
-      )}
+      className={cn("@container/rail w-full py-4", className)}
     >
       <div className="mb-2 flex items-end justify-between gap-4 px-4">
         <div className="min-w-0">
@@ -1248,7 +1249,7 @@ export default function CarouselCards({
             className="mr-1 text-xs text-zinc-500 tabular-nums dark:text-zinc-400"
           >
             <span className="sr-only">Card </span>
-            {String(active + 1).padStart(2, "0")}
+            {String(Math.min(active + 1, items.length)).padStart(2, "0")}
             <span aria-hidden="true"> / </span>
             <span className="sr-only"> of </span>
             {String(items.length).padStart(2, "0")}
@@ -1263,7 +1264,7 @@ export default function CarouselCards({
             <ChevronLeft aria-hidden="true" className="size-4" />
           </button>
           <button
-            aria-disabled={active === items.length - 1}
+            aria-disabled={active >= items.length - 1}
             aria-label="Next"
             className={ARROW_CLASS}
             onClick={() => step(1)}
@@ -1276,7 +1277,9 @@ export default function CarouselCards({
 
       <section
         aria-label={`${title}, use arrow keys to move`}
-        className="relative snap-x snap-mandatory overflow-x-auto overscroll-x-contain py-6 outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-inset data-[dragging=true]:cursor-grabbing data-[free=true]:snap-none dark:focus-visible:ring-zinc-100 [&::-webkit-scrollbar]:hidden [@media(pointer:fine)]:cursor-grab [@media(pointer:fine)]:select-none"
+        className="relative snap-x snap-mandatory overflow-x-auto overscroll-x-contain py-6 outline-none @3xl/rail:[--rail-card:16rem] @md/rail:[--rail-card:15rem] [--rail-card:13.5rem] [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-inset data-[dragging=true]:cursor-grabbing data-[free=true]:snap-none dark:focus-visible:ring-zinc-100 [&::-webkit-scrollbar]:hidden [@media(pointer:fine)]:cursor-grab [@media(pointer:fine)]:select-none"
+        // The rail measures from the left, so it runs left to right everywhere.
+        dir="ltr"
         ref={scrollerRef}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: a focusable scroller is how keyboard users reach the arrow keys
         tabIndex={0}

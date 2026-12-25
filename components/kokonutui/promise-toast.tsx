@@ -121,7 +121,11 @@ export function usePromiseToast() {
 
   const settle = useCallback(
     (id: number, task: ToastTask<unknown>, options: ToastOptions<unknown>) => {
-      task((done) => update(id, { done })).then(
+      // Inside a promise, so a task that throws before its first await fails
+      // like any other.
+      new Promise((resolve) => {
+        resolve(task((done) => update(id, { done })));
+      }).then(
         (value) => {
           const [title, body] = linesFor(options.success, value);
           update(id, { status: "success", title, body, done: undefined });
@@ -162,7 +166,9 @@ export function usePromiseToast() {
       }
       const [title, body] = split(back.loading ?? "Reverting");
       update(toast.id, { status: "loading", title, body, undone: true });
-      back.run().then(
+      new Promise((resolve) => {
+        resolve(back.run());
+      }).then(
         () => {
           const [doneTitle, doneBody] = split(back.success ?? "Reverted");
           update(toast.id, {
@@ -512,6 +518,7 @@ function ToastItem({
               transition: { duration: 0.15, ease: EASE_OUT },
             }
       }
+      inert={hidden}
       initial={{ y: TOAST_H, opacity: 0, scale: 1 }}
       onDragEnd={(_, info) => {
         // A quick flick is enough; a slow drag has to go most of the way.

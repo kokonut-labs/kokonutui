@@ -290,7 +290,7 @@ export default function ReceiptPrinter({
   const setPhaseBoth = useCallback((next: Phase) => {
     sim.current.phase = next;
     // A new phase is in motion until its first step says otherwise.
-    sim.current.busy = 1;
+    sim.current.busy = next === "idle" ? 0 : 1;
     setPhase(next);
   }, []);
 
@@ -652,10 +652,14 @@ export default function ReceiptPrinter({
     wake();
   };
 
-  const releaseVelocity = () => {
+  const releaseVelocity = (now: number) => {
     const s = sim.current;
     const first = s.samples[0];
     const last = s.samples.at(-1) ?? first;
+    // Holding still before letting go is not a throw.
+    if (now - last.t > 80) {
+      return { vx: 0, vy: 0 };
+    }
     const dt = Math.max((last.t - first.t) / 1000, 0.016);
     return { vx: (last.x - first.x) / dt, vy: (last.y - first.y) / dt };
   };
@@ -666,7 +670,7 @@ export default function ReceiptPrinter({
       return;
     }
     s.pointerId = -1;
-    const { vx, vy } = releaseVelocity();
+    const { vx, vy } = releaseVelocity(event.timeStamp);
     if (s.phase === "held") {
       // Thrown: keep the hand's speed, and spin from the swing.
       const prevAngle = s.angle;

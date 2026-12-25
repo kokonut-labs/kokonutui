@@ -196,7 +196,7 @@ function Step({
   return (
     <motion.div
       animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -8 * direction }}
+      exit={{ opacity: 0, x: 8 * direction }}
       initial={{ opacity: 0, x: 8 * direction }}
       transition={{ duration: 0.18, ease: EASE_OUT }}
     >
@@ -289,7 +289,10 @@ function ConnectStep({
   onConnect: () => void;
 }) {
   const primary = useRef<HTMLButtonElement>(null);
-  useEffect(() => primary.current?.focus(), []);
+  const backButton = useRef<HTMLButtonElement>(null);
+  // A full plan disables Connect, so focus goes to the way back.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: on mount only
+  useEffect(() => (isFull ? backButton : primary).current?.focus(), []);
 
   return (
     <div className="px-5 pt-4 pb-5">
@@ -297,6 +300,7 @@ function ConnectStep({
         className="-ml-1.5 flex h-7 items-center gap-1 rounded-md px-1.5 text-[13px] text-zinc-500 outline-hidden transition-colors duration-150 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:text-zinc-400 dark:hover:text-zinc-100"
         disabled={connecting}
         onClick={onBack}
+        ref={backButton}
         type="button"
       >
         <ArrowLeft aria-hidden="true" className="size-3.5" />

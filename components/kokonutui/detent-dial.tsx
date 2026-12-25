@@ -103,7 +103,10 @@ export interface DetentDialProps
   min?: number;
   max?: number;
   step?: number;
-  /** Initial value when uncontrolled. Double-clicking the knob returns here. */
+  /**
+   * Initial value when uncontrolled, 21 if left out. Double-clicking the knob
+   * returns here, or to the first value shown.
+   */
   defaultValue?: number;
   /** Controlled value. */
   value?: number;
@@ -121,7 +124,7 @@ export default function DetentDial({
   min = 16,
   max = 30,
   step = 0.5,
-  defaultValue = 21,
+  defaultValue,
   value: valueProp,
   onValueChange,
   formatValue = (v) => `${v.toFixed(1)}°`,
@@ -140,7 +143,8 @@ export default function DetentDial({
   const reduceMotion = useReducedMotion();
   const range = max - min;
 
-  const initial = clamp(valueProp ?? defaultValue, min, max);
+  const [first] = useState(valueProp ?? defaultValue ?? 21);
+  const initial = clamp(first, min, max);
   const [value, setValue] = useState(initial);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [grabbing, setGrabbing] = useState(false);
@@ -188,7 +192,9 @@ export default function DetentDial({
     }
   });
 
-  // Follow a controlled value when the parent changes it.
+  // Follow a controlled value, also when the parent turned a change down:
+  // `value` and `grabbing` run this again after each notch and each release.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: see above.
   useEffect(() => {
     if (valueProp === undefined || drag.current) {
       return;
@@ -200,7 +206,7 @@ export default function DetentDial({
       setValue(next);
       raw.jump(next);
     }
-  }, [valueProp, min, max, raw]);
+  }, [valueProp, value, grabbing, min, max, raw]);
 
   useEffect(() => () => animation.current?.stop(), []);
 
@@ -505,7 +511,7 @@ export default function DetentDial({
         onDoubleClick={() => {
           if (!disabled) {
             pointerType.current = "mouse";
-            settleTo(clamp(defaultValue, min, max));
+            settleTo(clamp(defaultValue ?? first, min, max));
           }
         }}
         onKeyDown={handleKeyDown}

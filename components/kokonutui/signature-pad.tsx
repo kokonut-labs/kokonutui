@@ -158,6 +158,21 @@ export interface SignaturePadProps
   className?: string;
 }
 
+/** Calls back when the window moves to a screen with another pixel ratio. */
+function watchPixelRatio(onChange: () => void) {
+  let query: MediaQueryList | null = null;
+  const changed = () => {
+    watch();
+    onChange();
+  };
+  const watch = () => {
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", changed, { once: true });
+  };
+  watch();
+  return () => query?.removeEventListener("change", changed);
+}
+
 export default function SignaturePad({
   onChange,
   label = "Signature",
@@ -253,6 +268,7 @@ export default function SignaturePad({
     fitCanvas();
     const observer = new ResizeObserver(fitCanvas);
     observer.observe(wrap);
+    const unwatchRatio = watchPixelRatio(fitCanvas);
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     s.reduceMotion = query.matches;
     const onMotion = () => {
@@ -261,6 +277,7 @@ export default function SignaturePad({
     query.addEventListener("change", onMotion);
     return () => {
       observer.disconnect();
+      unwatchRatio();
       query.removeEventListener("change", onMotion);
       cancelAnimationFrame(s.raf);
       s.raf = 0;
@@ -407,6 +424,8 @@ export default function SignaturePad({
     }
     s.held = false;
     setDrawing(false);
+    // The pen is still settling, but the pad is no longer empty.
+    setCount(s.strokes.length);
     if (!s.raf) {
       s.raf = requestAnimationFrame(tick);
     }

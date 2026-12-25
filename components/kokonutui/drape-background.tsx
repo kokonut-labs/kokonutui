@@ -403,6 +403,21 @@ function toRgb(color: string, probe: CanvasRenderingContext2D) {
   return [r / 255, g / 255, b / 255] as const;
 }
 
+/** Calls back when the window moves to a screen with another pixel ratio. */
+function watchPixelRatio(onChange: () => void) {
+  let query: MediaQueryList | null = null;
+  const changed = () => {
+    watch();
+    onChange();
+  };
+  const watch = () => {
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", changed, { once: true });
+  };
+  watch();
+  return () => query?.removeEventListener("change", changed);
+}
+
 export default function DrapeBackground({
   className,
   children,
@@ -551,6 +566,10 @@ export default function DrapeBackground({
       start();
     });
     resizeObserver.observe(canvas);
+    const unwatchRatio = watchPixelRatio(() => {
+      build();
+      start();
+    });
 
     // A tab coming back must not wake a background that's scrolled away.
     let onScreen = true;
@@ -624,6 +643,9 @@ export default function DrapeBackground({
       forces.hand.on = false;
     };
     const onDown = (event: PointerEvent) => {
+      if (event.button !== 0) {
+        return;
+      }
       // Clicks on the content (links, buttons) are not meant for the cloth.
       if ((event.target as HTMLElement).closest(CONTROLS)) {
         return;
@@ -655,6 +677,7 @@ export default function DrapeBackground({
     return () => {
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
+      unwatchRatio();
       intersection.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       window.clearInterval(colorTimer);

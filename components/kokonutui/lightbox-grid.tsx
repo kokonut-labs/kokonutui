@@ -267,6 +267,9 @@ function Viewer({
     id: number;
     startX: number;
     startY: number;
+    /** Where the photo was when grabbed: a spring may still be running. */
+    fromX: number;
+    fromY: number;
     axis: "x" | "y" | null;
     samples: { x: number; y: number; t: number }[];
   } | null>(null);
@@ -284,10 +287,17 @@ function Viewer({
       return;
     }
     event.currentTarget.setPointerCapture(event.pointerId);
+    for (const value of [x, y, scale, fade]) {
+      value.stop();
+    }
+    clip.stop();
+    clip.set(openClip());
     drag.current = {
       id: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
+      fromX: x.get(),
+      fromY: y.get(),
       axis: null,
       samples: [{ x: event.clientX, y: event.clientY, t: event.timeStamp }],
     };
@@ -326,10 +336,17 @@ function Viewer({
       d.samples.shift();
     }
     if (d.axis === "y") {
-      followVertical(dx, dy);
+      followVertical(d.fromX + dx, d.fromY + dy);
     } else {
-      followHorizontal(dx);
+      followHorizontal(d.fromX + dx);
     }
+  };
+
+  const settle = () => {
+    animate(x, 0, SETTLE);
+    animate(y, 0, SETTLE);
+    animate(scale, 1, SETTLE);
+    animate(fade, 1, { duration: 0.2, ease: EASE });
   };
 
   const releaseVertical = (dy: number, velocity: { x: number; y: number }) => {
@@ -340,10 +357,7 @@ function Viewer({
       onClose(velocity);
       return;
     }
-    animate(x, 0, SETTLE);
-    animate(y, 0, SETTLE);
-    animate(scale, 1, SETTLE);
-    animate(fade, 1, { duration: 0.2, ease: EASE });
+    settle();
   };
 
   const releaseHorizontal = (dx: number, vx: number) => {
@@ -353,7 +367,7 @@ function Viewer({
     } else if (far && dx > 0 && hasPrev) {
       onStep(-1);
     } else {
-      animate(x, 0, SETTLE);
+      settle();
     }
   };
 
@@ -366,11 +380,18 @@ function Viewer({
     const first = d.samples[0];
     const last = d.samples.at(-1) ?? first;
     const dt = Math.max(1, last.t - first.t);
-    const velocity = { x: (last.x - first.x) / dt, y: (last.y - first.y) / dt };
+    // Holding still before letting go is not a flick.
+    const held = event.timeStamp - last.t > 60;
+    const velocity = {
+      x: held ? 0 : (last.x - first.x) / dt,
+      y: held ? 0 : (last.y - first.y) / dt,
+    };
     if (d.axis === "y") {
       releaseVertical(event.clientY - d.startY, velocity);
     } else if (d.axis === "x") {
       releaseHorizontal(event.clientX - d.startX, velocity.x);
+    } else {
+      settle();
     }
   };
 
@@ -388,7 +409,8 @@ function Viewer({
         dialogRef.current?.querySelectorAll<HTMLButtonElement>(
           "button:not(:disabled)"
         ) ?? []
-      );
+        // The arrows are hidden on small screens.
+      ).filter((button) => button.getClientRects().length > 0);
       const first = focusable[0];
       const last = focusable.at(-1);
       const active = document.activeElement;
@@ -648,6 +670,10 @@ export default function LightboxGrid({
       if (next < 0 || next >= images.length) {
         return;
       }
+      for (const value of [x, y, scale, fade, alpha]) {
+        value.stop();
+      }
+      clip.stop();
       setActive(next);
       setRect(fitRect(images[next]));
       y.set(0);
@@ -673,6 +699,13 @@ export default function LightboxGrid({
   // Lock the page behind the viewer and keep the open photo fitted.
   useEffect(() => {
     if (active === null) {
+      return;
+    }
+    if (!images[active]) {
+      // The open photo was taken out of the list.
+      setActive(null);
+      setRect(null);
+      setClosing(false);
       return;
     }
     const root = document.documentElement;
@@ -718,7 +751,7 @@ export default function LightboxGrid({
           </li>
         ))}
       </ul>
-      {active !== null && rect
+      {active !== null && images[active] && rect
         ? createPortal(
             <Viewer
               alpha={alpha}

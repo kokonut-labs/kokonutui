@@ -189,6 +189,8 @@ export default function TearButton({
     speed: 0,
     target: 0,
     held: false,
+    // The pointer that holds the stub; other fingers are ignored.
+    pointerId: -1,
     grabAngle: 0,
     hole: 0,
     raf: 0,
@@ -396,11 +398,13 @@ export default function TearButton({
       s.target = 0;
       s.hole = 0;
       s.flying = false;
+      // The body gets its straight edge back with the new stub.
+      drawTear();
       setGeneration((g) => g + 1);
       setPhase("idle");
     }, resetAfter);
     return () => window.clearTimeout(id);
-  }, [phase, resetAfter]);
+  }, [phase, resetAfter, drawTear]);
 
   // The torn stub unmounts, which would drop focus on <body>. Hold it on the
   // ticket meanwhile and hand it to the fresh stub when one is printed.
@@ -439,7 +443,8 @@ export default function TearButton({
 
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
     const s = sim.current;
-    if (phase === "flying" || phase === "torn") {
+    // A second finger never takes over the stub.
+    if (s.held || phase === "flying" || phase === "torn") {
       return;
     }
     if (event.pointerType === "mouse" && event.button !== 0) {
@@ -452,6 +457,7 @@ export default function TearButton({
       (Math.atan2(event.clientY - h.y, event.clientX - h.x) * 180) / Math.PI -
       s.angle;
     s.held = true;
+    s.pointerId = event.pointerId;
     s.px = event.clientX;
     s.py = event.clientY;
     s.pt = event.timeStamp;
@@ -463,7 +469,7 @@ export default function TearButton({
 
   const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
     const s = sim.current;
-    if (!s.held) {
+    if (!s.held || s.pointerId !== event.pointerId) {
       return;
     }
     const dt = event.timeStamp - s.pt;
@@ -488,9 +494,9 @@ export default function TearButton({
     wake();
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (event: PointerEvent<HTMLButtonElement>) => {
     const s = sim.current;
-    if (!s.held) {
+    if (!s.held || s.pointerId !== event.pointerId) {
       return;
     }
     s.held = false;

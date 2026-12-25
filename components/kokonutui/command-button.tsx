@@ -101,17 +101,23 @@ const keyLabel = (key: string) => {
   return key.length === 1 ? key.toUpperCase() : key;
 };
 
-// Matches by physical key too, since Option on a Mac changes `event.key`
-// (Option+K types "˚").
+const TYPED_LATIN = /^[a-z0-9]$/;
+
+// Matches by physical key when the typed one can't tell: Option on a Mac
+// changes `event.key` (Option+K types "˚"), and a Cyrillic layout has no K.
 const isKey = (event: KeyboardEvent, key: string) => {
   const pressed = event.key.toLowerCase();
   if (key === "space") {
     return event.code === "Space";
   }
+  if (pressed === key) {
+    return true;
+  }
+  if (!event.altKey && TYPED_LATIN.test(pressed)) {
+    return false;
+  }
   return (
-    pressed === key ||
-    event.code === `Key${key.toUpperCase()}` ||
-    event.code === `Digit${key}`
+    event.code === `Key${key.toUpperCase()}` || event.code === `Digit${key}`
   );
 };
 
@@ -239,13 +245,11 @@ export default function CommandButton({
         return;
       }
       sync(event, true);
-      if (
-        !event.repeat &&
-        matches(event, current, isMac) &&
-        !buttonRef.current?.disabled
-      ) {
+      if (matches(event, current, isMac) && !buttonRef.current?.disabled) {
         event.preventDefault();
-        buttonRef.current?.click();
+        if (!event.repeat) {
+          buttonRef.current?.click();
+        }
       }
     };
     const handleKeyUp = (event: KeyboardEvent) => sync(event, false);

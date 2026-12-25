@@ -76,6 +76,18 @@ function easeOut(t: number) {
   return 1 - (1 - t) ** 4;
 }
 
+const segmenter =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
+
+/** Splits into user-perceived characters, so emoji and accents stay whole. */
+function splitGraphemes(value: string): string[] {
+  return segmenter
+    ? Array.from(segmenter.segment(value), (s) => s.segment)
+    : Array.from(value);
+}
+
 export default function CradleText({
   text = "Momentum",
   className,
@@ -504,7 +516,7 @@ export default function CradleText({
           className="relative block whitespace-pre"
           ref={lettersRef}
         >
-          {Array.from(text).map((char, index) =>
+          {splitGraphemes(text).map((char, index) =>
             char === " " ? (
               // biome-ignore lint/suspicious/noArrayIndexKey: letters repeat; their position is their identity.
               <span className="inline-block w-[0.32em]" key={index} />

@@ -1277,6 +1277,8 @@ export function Toolbar({
     [hint]
   );
 
+  // With fewer tools than before, the last one keeps the dock reachable.
+  const tabStop = Math.min(focusIndex, tools.length);
   const activeLeaf = leaves.find((l) => l.id === current);
   const plateTransition = jump || reduced ? INSTANT : PLATE_SPRING;
   const reflow = reduced ? INSTANT : REFLOW_SPRING;
@@ -1335,12 +1337,14 @@ export function Toolbar({
             hint={hint}
             onDown={onGripDown}
             onMove={onGripMove}
-            onNextEdge={() =>
-              dockTo(NEXT_EDGE[edgeRef.current], { x: 0, y: 0 })
-            }
+            onNextEdge={() => {
+              // The tip was placed for the edge the dock is leaving.
+              hint.hide();
+              dockTo(NEXT_EDGE[edgeRef.current], { x: 0, y: 0 });
+            }}
             onUp={onGripUp}
             reflow={reflow}
-            tabbable={focusIndex === 0}
+            tabbable={tabStop === 0}
             vertical={vertical}
           />
           {tools.map((tool, index) => (
@@ -1360,7 +1364,7 @@ export function Toolbar({
               plateTransition={plateTransition}
               reduced={reduced}
               reflow={reflow}
-              tabbable={focusIndex === index + 1}
+              tabbable={tabStop === index + 1}
               tool={tool}
             />
           ))}
