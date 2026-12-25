@@ -3,6 +3,7 @@
   "pages": [
     "accordion",
     "logo-marquee",
-    "3d-marquee"
+    "3d-marquee",
+    "text-marquee"
   ]
 }
