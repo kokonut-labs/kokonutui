@@ -1618,4 +1618,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "event-calendar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/event-calendar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

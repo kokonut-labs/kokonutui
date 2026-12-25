@@ -3,6 +3,7 @@
   "pages": [
     "data-table",
     "kanban-board",
-    "kitchen-display"
+    "kitchen-display",
+    "event-calendar"
   ]
 }

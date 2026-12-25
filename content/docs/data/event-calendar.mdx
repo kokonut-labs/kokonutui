@@ -1,0 +1,50 @@
+---
+title: Event Calendar
+description: "A React event calendar that shows a month and opens the week you pick. The chosen week grows into cards while the others shrink to colored lines."
+when: "Use it for a month of events where one week needs its details. For a month next to a scrolling list, use `agenda-calendar` instead."
+keywords: ["event calendar", "react calendar", "shadcn calendar", "month view", "week view", "full calendar", "schedule", "google calendar"]
+aka: ["month calendar", "full calendar", "schedule view"]
+icon: CalendarDays
+full: false
+---
+
+import EventCalendar from "@/components/kokonutui/event-calendar";
+
+<Preview link="event-calendar">
+    <EventCalendar />
+</Preview>
+
+## Usage
+
+Events have a `start` as `YYYY-MM-DD`, an `end` when they last several days, and a `time` when they don't take the whole day. `defaultDate` is the day open at first. Pass the real date as `today`, because the default one goes with the demo events. `onSelectEvent` runs when someone picks an event. The arrow keys move between days, Enter opens a week and Escape closes it.
+
+```tsx
+import EventCalendar from "@/components/kokonutui/event-calendar";
+
+export function Team() {
+  return (
+    <EventCalendar
+      defaultDate="2027-03-10"
+      events={[
+        {
+          id: "1",
+          title: "Offsite",
+          start: "2027-03-09",
+          end: "2027-03-11",
+          color: "sky",
+        },
+        {
+          id: "2",
+          title: "Demo day",
+          start: "2027-03-10",
+          time: "14:00",
+          place: "Main room",
+          color: "orange",
+        },
+      ]}
+      onSelectEvent={(event) => console.log(event.id)}
+      today="2027-03-10"
+    />
+  );
+}
+```
