@@ -1643,4 +1643,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "checkbox-tree",
+    type: "registry:component",
+    dependencies: ["@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/checkbox-tree.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

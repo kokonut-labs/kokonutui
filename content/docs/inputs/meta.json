@@ -25,6 +25,7 @@
     "multi-select",
     "combobox",
     "faceted-filter",
-    "checkbox"
+    "checkbox",
+    "checkbox-tree"
   ]
 }
