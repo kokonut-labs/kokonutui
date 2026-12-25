@@ -1526,6 +1526,17 @@ export const component: Registry = [
     ],
   },
   {
+    name: "download-progress",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/download-progress.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
     name: "inline-alert",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
