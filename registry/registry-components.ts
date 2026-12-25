@@ -1570,6 +1570,17 @@ export const component: Registry = [
     ],
   },
   {
+    name: "airplane-banner",
+    type: "registry:component",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/kokonutui/airplane-banner.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
     name: "inline-alert",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
