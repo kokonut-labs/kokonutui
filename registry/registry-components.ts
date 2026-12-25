@@ -1673,4 +1673,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "timeline",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/timeline.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

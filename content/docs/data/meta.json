@@ -8,6 +8,7 @@
     "agenda-calendar",
     "tree-view",
     "org-chart",
-    "gantt-chart"
+    "gantt-chart",
+    "timeline"
   ]
 }

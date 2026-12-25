@@ -1,0 +1,51 @@
+---
+title: Timeline
+description: "A React timeline of a day. Drag the clock down the line and it travels from stop to stop, with the ride in between and a photo of where you are."
+when: "Use it for the stops of a day, such as a trip or an event. For tasks over weeks, use `gantt-chart` instead."
+keywords: ["timeline", "react timeline", "vertical timeline", "itinerary", "travel itinerary", "trip planner", "event schedule", "day planner"]
+aka: ["itinerary", "vertical timeline", "day plan"]
+icon: Route
+full: false
+---
+
+import Timeline from "@/components/kokonutui/timeline";
+
+<Preview link="timeline">
+    <Timeline />
+</Preview>
+
+## Usage
+
+Each stop has a `start` and `end` in minutes from midnight, an `image`, and a `leg` that says how you get to the next one: `"walk"`, `"subway"` or `"bus"`, with a line name and its color. List at least one stop, in order. `defaultTime` is where the clock starts, and `onTimeChange` runs when it is moved. The clock is a slider, so the arrows move it by five minutes and Page Up and Page Down by an hour.
+
+```tsx
+import Timeline from "@/components/kokonutui/timeline";
+
+export function Saturday() {
+  return (
+    <Timeline
+      defaultTime={630}
+      onTimeChange={(minutes) => console.log(minutes)}
+      stops={[
+        {
+          id: "market",
+          title: "Flea market",
+          place: "Come before noon",
+          start: 600,
+          end: 690,
+          image: "/market.jpg",
+          leg: { by: "subway", label: "Line 13", color: "#6ec4e8" },
+        },
+        {
+          id: "museum",
+          title: "Museum",
+          place: "Tickets are booked",
+          start: 720,
+          end: 840,
+          image: "/museum.jpg",
+        },
+      ]}
+    />
+  );
+}
+```
