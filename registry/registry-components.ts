@@ -1632,4 +1632,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "star-rating",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/star-rating.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
