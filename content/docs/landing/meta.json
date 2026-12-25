@@ -1,6 +1,7 @@
 {
   "title": "Landing",
   "pages": [
-    "accordion"
+    "accordion",
+    "logo-marquee"
   ]
 }
