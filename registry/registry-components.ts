@@ -1588,4 +1588,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "mini-cart",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/mini-cart.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
