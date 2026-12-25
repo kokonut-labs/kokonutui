@@ -1618,4 +1618,14 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "sankey-chart",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/sankey-chart.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
