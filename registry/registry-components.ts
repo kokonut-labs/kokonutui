@@ -1621,4 +1621,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "scratch-card",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/scratch-card.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
