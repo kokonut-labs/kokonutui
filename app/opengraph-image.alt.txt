@@ -1,1 +1,1 @@
-Kokonut UI: UI and AI components that feel right. Open-source React components for apps and AI chat, built with Tailwind CSS, Motion and shadcn/ui, above one order in three live parts: AI Input Search, AI Checkout and AI Order Status.
+Kokonut UI: UI and AI components for building apps. 140+ React components, free and open source, beside live parts: a lenticular photo card, a spending ring, a music player, an AI to-do list and a revenue card.
