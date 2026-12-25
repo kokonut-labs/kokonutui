@@ -1599,4 +1599,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "shopping-cart",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/shopping-cart.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
