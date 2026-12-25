@@ -1,0 +1,55 @@
+---
+title: Data Table
+description: "A React data table with a chart in every column header. Drag across a histogram to keep a range, and the rows and the other charts follow."
+when: "Use it for hundreds of rows people narrow down by amount, date or status. For cards that move through steps, use `kanban-board` instead."
+keywords: ["data table", "react data table", "shadcn data table", "table with filters", "sortable table", "filterable table", "histogram filter", "faceted search", "dashboard", "admin"]
+aka: ["filterable table", "data grid", "faceted table"]
+icon: Table2
+full: false
+---
+
+import DataTable from "@/components/kokonutui/data-table";
+
+<Preview link="data-table">
+    <DataTable />
+</Preview>
+
+## Usage
+
+Each column has a `type`. `text` gets a search box, `number` and `date` get a histogram you drag across, and `category` gets a bar split by value. Dates are numbers in milliseconds, with `format` to print them. `sumKey` adds up one column in the footer, and `noun` names what a row is. Use `render` on a column to draw its cells yourself. Only the rows in view are drawn, so long lists stay quick.
+
+```tsx
+import DataTable from "@/components/kokonutui/data-table";
+
+export function Invoices() {
+  return (
+    <DataTable
+      columns={[
+        { key: "client", label: "Client", type: "text", width: 220 },
+        {
+          key: "state",
+          label: "State",
+          type: "category",
+          colors: { Paid: "bg-emerald-500", Late: "bg-rose-500" },
+          width: 160,
+        },
+        {
+          key: "amount",
+          label: "Amount",
+          type: "number",
+          format: (v) => `$${v}`,
+          width: 200,
+        },
+      ]}
+      defaultSort={{ key: "amount", up: false }}
+      noun={["invoice", "invoices"]}
+      rows={[
+        { id: "INV-1", client: "Harbor Clinics", state: "Paid", amount: 1200 },
+        { id: "INV-2", client: "Lumen Grid", state: "Late", amount: 480 },
+        { id: "INV-3", client: "Osei Studio", state: "Paid", amount: 760 },
+      ]}
+      sumKey="amount"
+    />
+  );
+}
+```

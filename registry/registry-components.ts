@@ -1577,4 +1577,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "data-table",
+    type: "registry:component",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/kokonutui/data-table.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
