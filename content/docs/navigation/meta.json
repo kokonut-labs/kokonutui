@@ -10,6 +10,7 @@
     "pagination",
     "stepper",
     "vertical-stepper",
+    "mobile-tab-bar",
     "morphic-navbar",
     "toolbar",
     "smooth-tab",

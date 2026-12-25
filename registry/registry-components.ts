@@ -1676,4 +1676,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "mobile-tab-bar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/mobile-tab-bar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
