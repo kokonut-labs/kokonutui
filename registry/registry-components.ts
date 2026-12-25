@@ -1610,4 +1610,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "combobox",
+    type: "registry:component",
+    dependencies: ["lucide-react", "@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/combobox.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

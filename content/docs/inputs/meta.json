@@ -22,6 +22,7 @@
     "patch-cable",
     "select",
     "role-select",
-    "multi-select"
+    "multi-select",
+    "combobox"
   ]
 }
