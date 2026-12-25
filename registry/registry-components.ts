@@ -1621,4 +1621,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "breadcrumb-switcher",
+    type: "registry:component",
+    dependencies: ["@base-ui/react", "lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/breadcrumb-switcher.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
