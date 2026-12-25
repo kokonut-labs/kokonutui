@@ -1,7 +1,6 @@
 {
   "name": "dot-field",
   "type": "registry:component",
-  "dependencies": [],
   "files": [
     {
       "type": "registry:component",
