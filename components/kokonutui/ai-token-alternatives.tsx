@@ -85,7 +85,8 @@ interface Token {
   /** Whitespace before the word, kept outside the button. */
   lead: string;
   word: string;
-  p: number;
+  /** How likely the model found it, when known. */
+  p?: number;
   slot?: string;
 }
 
@@ -238,11 +239,12 @@ const plainText = (piece: AnswerPiece): [string, number?] | null => {
 const tokenize = (
   pieces: AnswerPiece[],
   choice: Record<string, string>,
-  slots: TokenSlot[]
+  slots: TokenSlot[],
+  isDemo: boolean
 ) => {
   const tokens: Token[] = [];
   let lead = "";
-  const push = (word: string, p: number, slot?: string) => {
+  const push = (word: string, p?: number, slot?: string) => {
     const index = tokens.length;
     tokens.push({ key: `${index}:${word}`, lead, word, p, slot });
     lead = "";
@@ -255,7 +257,10 @@ const tokenize = (
         if (SPACE.test(part)) {
           lead += part;
         } else {
-          push(part, known ?? plainP(part, tokens.length));
+          push(
+            part,
+            known ?? (isDemo ? plainP(part, tokens.length) : undefined)
+          );
         }
       }
       continue;
@@ -271,9 +276,13 @@ const tokenize = (
   return tokens;
 };
 
-/** The word a slot shows: the pick, or its first option until there is one. */
+/**
+ * The word a slot shows: the pick while the slot still offers it, else its
+ * first option.
+ */
 const wordOf = (slot: TokenSlot | undefined, choice: Record<string, string>) =>
-  slot ? (choice[slot.id] ?? slot.options[0]?.text ?? "") : "";
+  (slot?.options.find((o) => o.text === choice[slot.id]) ?? slot?.options[0])
+    ?.text ?? "";
 
 const defaults = (slots: TokenSlot[]) =>
   Object.fromEntries(slots.map((s) => [s.id, s.options[0]?.text ?? ""]));
@@ -298,7 +307,14 @@ function useAnswer(
 
   useEffect(() => {
     const controller = new AbortController();
-    const result = composeRef.current(choice, controller.signal);
+    let result: ReturnType<typeof compose>;
+    try {
+      result = composeRef.current(choice, controller.signal);
+    } catch (e) {
+      setError(reasonOf(e));
+      setLoading(false);
+      return;
+    }
     setError(undefined);
     if (!(result instanceof Promise)) {
       setAnswer(normalize(result, fallback));
@@ -358,8 +374,8 @@ export default function AITokenAlternatives({
   const tokenRefs = useRef(new Map<string, HTMLButtonElement>());
 
   const tokens = useMemo(
-    () => tokenize(answer.pieces, choice, slots),
-    [answer.pieces, choice, slots]
+    () => tokenize(answer.pieces, choice, slots, isDemo),
+    [answer.pieces, choice, slots, isDemo]
   );
   const waiting = answer.loading;
   // While the rest is on its way, or failed to come, only the kept words show.
@@ -435,14 +451,16 @@ export default function AITokenAlternatives({
     }
   }, [open]);
 
-  // Click outside closes the list.
+  // Click anywhere else closes the list.
   useEffect(() => {
     if (!open) {
       return;
     }
     const onDown = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!answerRef.current?.contains(target)) {
+      // A press on a word with alternatives opens its own list, or closes it.
+      const target = event.target as Element;
+      const own = target.closest('[role="listbox"], [aria-haspopup="listbox"]');
+      if (!(own && answerRef.current?.contains(own))) {
         setOpen(null);
       }
     };
@@ -450,9 +468,7 @@ export default function AITokenAlternatives({
     return () => document.removeEventListener("pointerdown", onDown);
   }, [open]);
 
-  const edits = slots.filter(
-    (s) => s.id in choice && choice[s.id] !== s.options[0]?.text
-  );
+  const edits = slots.filter((s) => wordOf(s, choice) !== s.options[0]?.text);
   const openSlot = slots.find((s) => s.id === open?.slot);
 
   return (
@@ -589,7 +605,8 @@ function TokenView({
   ref: (el: HTMLButtonElement | null) => void;
 }) {
   // The less sure the model was, the warmer the word in the confidence view.
-  const warmth = heat ? Math.max(0, (0.95 - token.p) / 0.75) : 0;
+  const warmth =
+    heat && token.p !== undefined ? Math.max(0, (0.95 - token.p) / 0.75) : 0;
   const style = {
     backgroundColor: `rgb(234 88 12 / ${(warmth * 0.32).toFixed(3)})`,
   };
@@ -621,7 +638,7 @@ function TokenView({
         {...enter}
         aria-expanded={active}
         aria-haspopup="listbox"
-        aria-label={`${token.word}, ${Math.round(token.p * 100)}% likely. Show alternatives`}
+        aria-label={`${token.word}, ${Math.round((token.p ?? 0) * 100)}% likely. Show alternatives`}
         className={cn(
           "-mx-0.5 cursor-pointer rounded-[4px] px-0.5 underline decoration-[1.5px] underline-offset-[5px] outline-hidden transition-[background-color,text-decoration-color] duration-150 [box-decoration-break:clone] focus-visible:ring-2 focus-visible:ring-orange-600/40",
           edited

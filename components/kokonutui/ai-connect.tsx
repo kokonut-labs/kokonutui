@@ -157,7 +157,7 @@ function drivenStep(status: ConnectStatus, step: Step): Step {
     return "skipped";
   }
   if (status === "needs-access") {
-    return step;
+    return step === "running" ? "blocked" : step;
   }
   if (status === "done") {
     return "done";

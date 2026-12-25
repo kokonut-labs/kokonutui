@@ -385,30 +385,35 @@ export default function AIMemory({
     setPending(change);
   };
 
+  const fail = (e: unknown) =>
+    setMessages((list) => [
+      ...list,
+      { id: uid("a"), role: "assistant", text: reasonOf(e), error: true },
+    ]);
+
   const send = (raw: string) => {
     const text = raw.trim();
     if (!text || busy) {
       return;
     }
-    const change = enabled
-      ? remember(text, rows.filter((r) => r.state !== "replaced").map(toItem))
-      : { reply: "Memory is off, so I won't save anything from this chat." };
     setUsed((u) => [...u, text]);
     setDraft("");
     setMessages((list) => [...list, { id: uid("u"), role: "user", text }]);
+    let change: ReturnType<typeof remember>;
+    try {
+      change = enabled
+        ? remember(text, rows.filter((r) => r.state !== "replaced").map(toItem))
+        : { reply: "Memory is off, so I won't save anything from this chat." };
+    } catch (e) {
+      fail(e);
+      return;
+    }
     if (!("then" in change)) {
       reply(change);
       return;
     }
     setThinking(true);
-    change
-      .then(reply, (e: unknown) =>
-        setMessages((list) => [
-          ...list,
-          { id: uid("a"), role: "assistant", text: reasonOf(e), error: true },
-        ])
-      )
-      .finally(() => setThinking(false));
+    change.then(reply, fail).finally(() => setThinking(false));
   };
 
   const forget = (row: Row) => {

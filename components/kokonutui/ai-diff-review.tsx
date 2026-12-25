@@ -599,7 +599,7 @@ export default function AIDiffReview({
   let actions: "review" | "replay" | null = null;
   if (allDecided && filesProp === undefined) {
     actions = "replay";
-  } else if (!(writing || allDecided)) {
+  } else if (files.length > 0 && !(writing || allDecided)) {
     actions = "review";
   }
 

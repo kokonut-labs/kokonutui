@@ -81,9 +81,9 @@ export interface AIToolCallsProps
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const FOLD_DELAY = 650;
 const DEMO_DURATION = 1000;
-const SEARCH_TOOL = /search/;
-const READ_TOOL = /read|fetch|page|file/;
-const BOOK_TOOL = /calendar|availab|book/;
+const SEARCH_TOOL = /search/i;
+const READ_TOOL = /read|fetch|page|file/i;
+const BOOK_TOOL = /calendar|availab|book/i;
 const SEPARATORS = /[_-]+/g;
 
 const DEMO_PROMPT = "Find me a quiet hotel in Alfama for Nov 14–16, under €200";
@@ -215,8 +215,14 @@ function useTimings(calls: ToolCallItem[]) {
   for (const call of calls) {
     const entry = times.current.get(call.id);
     if (!entry) {
-      const fresh = mounted.current || !ended(call.state);
-      times.current.set(call.id, fresh ? { start: performance.now() } : {});
+      const start = performance.now();
+      const isOver = ended(call.state);
+      const fresh = mounted.current || !isOver;
+      // One that arrives already over took no time that this could see.
+      times.current.set(
+        call.id,
+        fresh ? { start, end: isOver ? start : undefined } : {}
+      );
     } else if (ended(call.state) && entry.start !== undefined && !entry.end) {
       entry.end = performance.now();
     }

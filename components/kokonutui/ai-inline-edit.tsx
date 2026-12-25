@@ -599,7 +599,13 @@ export default function AIInlineEdit({
     target?.focus({ preventScroll: true });
   }, [phase]);
 
-  useEffect(() => () => clearTimeout(timerRef.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(timerRef.current);
+      abortRef.current?.abort();
+    },
+    []
+  );
 
   // The accepted words glow for a moment, then settle into the text.
   useEffect(() => {
@@ -622,6 +628,7 @@ export default function AIInlineEdit({
     setVersion(0);
     setAttempt(0);
     setInstruction("");
+    setError(undefined);
   }, []);
 
   // Clicking away drops a selection that has not been sent yet.
@@ -649,6 +656,7 @@ export default function AIInlineEdit({
     setSpan(next);
     setPhase("prompt");
     setInstruction("");
+    setError(undefined);
     requestAnimationFrame(() =>
       inputRef.current?.focus({ preventScroll: true })
     );
@@ -723,7 +731,14 @@ export default function AIInlineEdit({
     setLabel(text);
     setAttempt(nextAttempt);
     setError(undefined);
-    const result = rewrite(selected, text, nextAttempt, controller.signal);
+    let result: ReturnType<typeof rewrite>;
+    try {
+      result = rewrite(selected, text, nextAttempt, controller.signal);
+    } catch (e) {
+      setError(reasonOf(e));
+      setPhase("prompt");
+      return;
+    }
     if (typeof result === "string") {
       show(result);
       return;
@@ -800,6 +815,10 @@ export default function AIInlineEdit({
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
+    // Escape here cancels an input method's candidate, not the edit.
+    if (event.isComposing) {
+      return;
+    }
     if (event.key === "Escape") {
       event.preventDefault();
       stepBack();

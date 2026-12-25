@@ -69,7 +69,9 @@ interface Match {
   token: string;
 }
 
-type Segment = string | { token: string; value: string; kind: RedactKind };
+type Hidden = Pick<Match, "token" | "value" | "kind">;
+
+type Segment = string | Hidden;
 
 interface Message {
   id: string;
@@ -167,15 +169,19 @@ const namePattern = (name: string) => {
     : new RegExp(`(?<![\\p{L}\\p{N}_])${literal}(?![\\p{L}\\p{N}_])`, "gu");
 };
 
-/** Finds everything worth masking, numbering repeats with the same token. */
-const detect = (text: string, names: string[]): Match[] => {
+/**
+ * Finds everything worth masking. Repeats get the same token, also the ones
+ * `sent` in earlier messages, so a token never means two things in one chat.
+ */
+const detect = (text: string, names: string[], sent: Hidden[]): Match[] => {
   const found: Omit<Match, "token">[] = [];
   const taken = (start: number, end: number) =>
     found.some((m) => start < m.end && end > m.start);
   const patterns = [
     ...PATTERNS,
     // Longest first, so "Dana Whitfield" is found before "Dana".
-    ...[...names]
+    ...names
+      .filter((name) => name.trim())
       .sort((a, b) => b.length - a.length)
       .map((name) => ({
         kind: "name" as const,
@@ -192,8 +198,11 @@ const detect = (text: string, names: string[]): Match[] => {
     }
   }
   found.sort((a, b) => a.start - b.start);
-  const tokens = new Map<string, string>();
+  const tokens = new Map(sent.map((h) => [keepKey(h), h.token]));
   const counts: Partial<Record<RedactKind, number>> = {};
+  for (const { kind } of sent) {
+    counts[kind] = (counts[kind] ?? 0) + 1;
+  }
   return found.map((m) => {
     const key = `${m.kind}:${m.value}`;
     let token = tokens.get(key);
@@ -227,7 +236,7 @@ const flatten = (segments: Segment[]) =>
   segments.map((s) => (typeof s === "string" ? s : s.token)).join("");
 
 /** Turns placeholders in the reply back into segments with real values. */
-const restore = (reply: string, matches: Match[]): Segment[] => {
+const restore = (reply: string, matches: Hidden[]): Segment[] => {
   const byToken = new Map(matches.map((m) => [m.token, m]));
   const out: Segment[] = [];
   let at = 0;
@@ -301,7 +310,9 @@ export default function AIRedact({
   const highlightRef = useRef<HTMLDivElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
 
-  const matches = useMemo(() => detect(text, names), [text, names]);
+  /** Everything that has had a token in this chat, once each. */
+  const [sent, setSent] = useState<Hidden[]>([]);
+  const matches = useMemo(() => detect(text, names, sent), [text, names, sent]);
   const tokens = useMemo(
     () => [...new Map(matches.map((m) => [m.token, m])).values()],
     [matches]
@@ -365,7 +376,16 @@ export default function AIRedact({
     const segments = toSegments(text, matches, kept);
     const controller = new AbortController();
     abortRef.current = controller;
-    const result = respond(flatten(segments), controller.signal);
+    let result: Reply;
+    try {
+      result = respond(flatten(segments), controller.signal);
+    } catch (e) {
+      result = Promise.reject(e);
+    }
+    const hidden = [
+      ...new Map([...sent, ...matches].map((h) => [h.token, h])).values(),
+    ];
+    setSent(hidden);
     const id = uid();
     const write = (next: Partial<Message>) =>
       setMessages((list) =>
@@ -377,7 +397,7 @@ export default function AIRedact({
       {
         id,
         role: "assistant",
-        segments: typeof result === "string" ? restore(result, matches) : [],
+        segments: typeof result === "string" ? restore(result, hidden) : [],
       },
     ]);
     setShown(0);
@@ -388,7 +408,7 @@ export default function AIRedact({
       return;
     }
     setReceiving(true);
-    readReply(result, (reply) => write({ segments: restore(reply, matches) }))
+    readReply(result, (reply) => write({ segments: restore(reply, hidden) }))
       .catch((e: unknown) => {
         if (!controller.signal.aborted) {
           write({ segments: [reasonOf(e)], error: true });

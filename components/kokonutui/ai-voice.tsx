@@ -252,6 +252,8 @@ export default function AI_Voice({
   const [duration, setDuration] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [playhead, setPlayhead] = useState(0);
+  /** The exact position in seconds, so Pause can pick up from it. */
+  const positionRef = useRef(0);
   const shouldReduceMotion = useReducedMotion();
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -388,7 +390,8 @@ export default function AI_Voice({
       return;
     }
     const length = Math.max(duration, 1) * 1000;
-    const startedAt = performance.now();
+    const from = positionRef.current * 1000;
+    const startedAt = performance.now() - (from < length ? from : 0);
     let frame = 0;
     let shownSecond = -1;
     const tick = (now: number) => {
@@ -397,6 +400,7 @@ export default function AI_Voice({
       // The clip moves every frame; React only hears about it when the
       // timer's second changes.
       const position = progress * Math.max(duration, 1);
+      positionRef.current = position;
       if (Math.floor(position) !== shownSecond || progress >= 1) {
         shownSecond = Math.floor(position);
         setPlayhead(Math.max(position, Number.EPSILON));
@@ -425,6 +429,7 @@ export default function AI_Voice({
     const taken = (Date.now() - startedAtRef.current) / 1000;
     setDuration(taken);
     setPlayhead(0);
+    positionRef.current = 0;
     if (playedRef.current) {
       playedRef.current.style.clipPath = "inset(0 100% 0 0)";
     }
@@ -458,12 +463,7 @@ export default function AI_Voice({
     }
   };
 
-  const togglePlay = () => {
-    if (!playing && playedRef.current) {
-      playedRef.current.style.clipPath = "inset(0 100% 0 0)";
-    }
-    setPlaying((p) => !p);
-  };
+  const togglePlay = () => setPlaying((p) => !p);
 
   // Demo: record, review with a playback sweep, send, rest. Ends on the
   // first press anywhere in the component.

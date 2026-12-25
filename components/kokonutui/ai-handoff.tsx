@@ -27,7 +27,7 @@ import { cn } from "@/lib/utils";
  * over the initials, so they still show if the image can't load.
  */
 const face = (name: string) =>
-  `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`;
+  `url("https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5")`;
 
 export interface HandoffAgent {
   name: string;
@@ -46,7 +46,10 @@ export interface AIHandoffProps
   /** What the assistant says before handing over. */
   message?: string;
   team?: string;
-  /** What the person taking over gets, so nobody asks twice. */
+  /**
+   * What the person taking over gets, so nobody asks twice. With `status` set
+   * and this left out, the card leaves the list out too.
+   */
   shared?: string[];
   /** The team. The first one is who picks it up, so put them first. */
   agents?: HandoffAgent[];
@@ -109,13 +112,22 @@ const DEMO_SHARED = [
   "You’d like one of them refunded",
 ];
 
+const ORDINAL = new Intl.PluralRules("en", { type: "ordinal" });
+const SUFFIX: Partial<Record<Intl.LDMLPluralRule, string>> = {
+  one: "st",
+  two: "nd",
+  few: "rd",
+};
+
 const place = (n: number) => {
   if (n <= 1) {
     return "Next in line";
   }
-  const suffix = { 2: "nd", 3: "rd" }[n] ?? "th";
-  return `${n}${suffix} in line`;
+  return `${n}${SUFFIX[ORDINAL.select(n)] ?? "th"} in line`;
 };
+
+const withDetails = (n: number) =>
+  n === 0 ? "" : ` with ${n} ${n === 1 ? "detail" : "details"}`;
 
 const DEMO = {
   prompt: "I got charged twice for October",
@@ -127,19 +139,28 @@ const DEMO = {
     "Okay, I’ll stay with you. I can’t refund it myself, but I can draft the request so it’s ready whenever you want to send it.",
 };
 
-/** The chat text around the card: the demo's only when it's the demo. */
-function shownText(
-  text: Pick<AIHandoffProps, "prompt" | "message" | "reply" | "stayed">,
+/** What the chat and the card show: the demo's content only when it's the demo. */
+function shownContent(
+  {
+    shared,
+    agents,
+    ...text
+  }: Pick<
+    AIHandoffProps,
+    "prompt" | "message" | "reply" | "stayed" | "shared" | "agents"
+  >,
   isDemo: boolean
 ) {
   if (!isDemo) {
-    return text;
+    return { ...text, shared: shared ?? [], agents: agents ?? [] };
   }
   return {
     prompt: text.prompt ?? DEMO.prompt,
     message: text.message ?? DEMO.message,
     reply: text.reply ?? DEMO.reply,
     stayed: text.stayed ?? DEMO.stayed,
+    shared: shared ?? DEMO_SHARED,
+    agents: agents ?? DEMO_AGENTS,
   };
 }
 
@@ -192,12 +213,39 @@ function useQueue(
   return { status, setStatus, line };
 }
 
+/** What the person taking over gets to read. */
+function SharedList({ items }: { items: string[] }) {
+  if (items.length === 0) {
+    return null;
+  }
+  return (
+    <>
+      <p className="px-3.5 pt-3 font-medium text-[11.5px] text-zinc-500 dark:text-zinc-400">
+        They’ll see this, so you won’t repeat yourself
+      </p>
+      <ul className="space-y-1.5 border-black/[0.06] border-b px-3.5 pt-2 pb-3 text-[13px] dark:border-white/[0.08]">
+        {items.map((item, i) => (
+          <li
+            className="flex items-center gap-2.5 text-zinc-700 dark:text-zinc-300"
+            key={item}
+          >
+            <DrawnCheck delay={0.25 + i * 0.22} />
+            <span className="min-w-0 truncate" title={item}>
+              {item}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export default function AIHandoff({
   prompt,
   message,
   team = "Billing",
-  shared = DEMO_SHARED,
-  agents = DEMO_AGENTS,
+  shared,
+  agents: agentsProp,
   position = 3,
   status: statusProp,
   reply,
@@ -210,13 +258,18 @@ export default function AIHandoff({
 }: AIHandoffProps) {
   const id = useId();
   const driven = statusProp !== undefined;
-  const shown = shownText({ prompt, message, reply, stayed }, !driven);
+  const shown = shownContent(
+    { prompt, message, reply, stayed, shared, agents: agentsProp },
+    !driven
+  );
+  const { agents } = shown;
   const { status, setStatus, line } = useQueue(statusProp, position, stepMs);
   const [typingDemo, setTyping] = useState(true);
   // Live, the agent types until you pass their first message.
   const typing = driven ? shown.reply === undefined : typingDemo;
   const [landed, setLanded] = useState(false);
-  const agent = agents[0];
+  const agent = agents.at(0);
+  const agentName = agent?.name ?? "Someone";
   const picking = status === "picking";
   const open = status === "waiting" || picking;
 
@@ -282,31 +335,16 @@ export default function AIHandoff({
                         key={picking ? "picked" : line}
                         transition={{ duration: 0.25, ease: EASE_OUT }}
                       >
-                        {picking ? `${agent.name} is joining` : place(line)}
+                        {picking ? `${agentName} is joining` : place(line)}
                       </motion.span>
                     </AnimatePresence>
                   </span>
                 </div>
 
                 <div className="rounded-[18px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:ring-white/[0.08]">
-                  <p className="px-3.5 pt-3 font-medium text-[11.5px] text-zinc-500 dark:text-zinc-400">
-                    They’ll see this, so you won’t repeat yourself
-                  </p>
-                  <ul className="space-y-1.5 px-3.5 pt-2 pb-3 text-[13px]">
-                    {shared.map((item, i) => (
-                      <li
-                        className="flex items-center gap-2.5 text-zinc-700 dark:text-zinc-300"
-                        key={item}
-                      >
-                        <DrawnCheck delay={0.25 + i * 0.22} />
-                        <span className="min-w-0 truncate" title={item}>
-                          {item}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="flex items-center gap-2.5 border-black/[0.06] border-t px-3.5 py-2.5 dark:border-white/[0.08]">
-                    <span className="flex">
+                  <SharedList items={shown.shared} />
+                  <div className="flex items-center gap-2.5 px-3.5 py-2.5">
+                    <span className="flex empty:hidden">
                       {agents.map((a, i) => (
                         <motion.span
                           animate={{ opacity: picking && i > 0 ? 0.25 : 1 }}
@@ -334,7 +372,7 @@ export default function AIHandoff({
                       ))}
                     </span>
                     <span className="min-w-0 flex-1 truncate text-[12px] text-zinc-600 dark:text-zinc-400">
-                      {picking ? `${agent.name} picked it up` : waitHint}
+                      {picking ? `${agentName} picked it up` : waitHint}
                     </span>
                   </div>
                 </div>
@@ -366,7 +404,7 @@ export default function AIHandoff({
                 <Headset aria-hidden="true" className="size-3.5" />
                 <span className="min-w-0 truncate">
                   {status === "joined"
-                    ? `Handed over to ${team} with ${shared.length} details`
+                    ? `Handed over to ${team}${withDetails(shown.shared.length)}`
                     : "Handoff cancelled"}
                 </span>
               </motion.div>
@@ -386,26 +424,15 @@ export default function AIHandoff({
               <div className="flex items-center gap-3 text-[12px] text-zinc-500 dark:text-zinc-400">
                 <span className="h-px flex-1 bg-black/[0.08] dark:bg-white/10" />
                 <span className="flex min-w-0 items-center gap-2">
-                  <motion.span
-                    className={cn(
-                      "relative flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold text-[9px]",
-                      agent.tone
-                    )}
+                  <JoinedFace
+                    agent={agent}
                     // Shared only for the flight in; once landed it stays put
                     // while the messages below it change height.
                     layoutId={landed ? undefined : `${id}-agent`}
-                    transition={{ duration: FLIGHT_S, ease: EASE_IN_OUT }}
-                  >
-                    {agent.initials}
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-0 rounded-full bg-center bg-cover"
-                      style={{ backgroundImage: face(agent.name) }}
-                    />
-                  </motion.span>
+                  />
                   <span>
                     <span className="font-medium text-zinc-700 dark:text-zinc-300">
-                      {agent.name}
+                      {agentName}
                     </span>{" "}
                     from {team} joined
                   </span>
@@ -413,57 +440,12 @@ export default function AIHandoff({
                 <span className="h-px flex-1 bg-black/[0.08] dark:bg-white/10" />
               </div>
 
-              <motion.div
-                animate={{ opacity: 1, y: 0 }}
-                className="flex items-end gap-2"
-                initial={{ opacity: 0, y: 6 }}
-                transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.35 }}
-              >
-                <span
-                  className={cn(
-                    "flex size-7 shrink-0 items-center justify-center rounded-full font-semibold text-[11px]",
-                    agent.tone
-                  )}
-                >
-                  {agent.initials}
-                </span>
-                {/* Typing dots and the reply are two bubbles that crossfade,
-                    so the bubble never stretches its text mid-way. */}
-                <AnimatePresence initial={false} mode="popLayout">
-                  {typing ? (
-                    <motion.span
-                      className="flex h-9 items-center gap-1 rounded-2xl rounded-bl-md bg-white px-3.5 ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10"
-                      exit={{ opacity: 0, filter: "blur(2px)" }}
-                      key="typing"
-                      transition={{ duration: 0.15 }}
-                    >
-                      <span className="sr-only">{agent.name} is typing</span>
-                      {[0, 1, 2].map((d) => (
-                        <motion.span
-                          animate={{ y: [0, -3, 0], opacity: [0.4, 1, 0.4] }}
-                          className="size-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500"
-                          key={d}
-                          transition={{
-                            duration: 0.9,
-                            delay: d * 0.15,
-                            repeat: Number.POSITIVE_INFINITY,
-                          }}
-                        />
-                      ))}
-                    </motion.span>
-                  ) : (
-                    <motion.p
-                      animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                      className="min-w-0 max-w-[85%] rounded-2xl rounded-bl-md bg-white px-3.5 py-2 text-[14px] text-zinc-800 leading-6 ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:text-zinc-200 dark:ring-white/10"
-                      initial={{ opacity: 0, filter: "blur(4px)", y: 4 }}
-                      key="reply"
-                      transition={{ duration: 0.3, ease: EASE_OUT }}
-                    >
-                      {shown.reply}
-                    </motion.p>
-                  )}
-                </AnimatePresence>
-              </motion.div>
+              <AgentReply
+                agent={agent}
+                name={agentName}
+                text={shown.reply}
+                typing={typing}
+              />
             </motion.div>
           )}
 
@@ -473,10 +455,109 @@ export default function AIHandoff({
         </AnimatePresence>
         <p aria-live="polite" className="sr-only">
           {status === "waiting" ? place(line) : ""}
-          {status === "joined" ? `${agent.name} from ${team} joined` : ""}
+          {status === "joined" ? `${agentName} from ${team} joined` : ""}
         </p>
       </div>
     </MotionConfig>
+  );
+}
+
+/** Their face, flown in from the queue card. */
+function JoinedFace({
+  agent,
+  layoutId,
+}: {
+  agent?: HandoffAgent;
+  layoutId?: string;
+}) {
+  if (!agent) {
+    return null;
+  }
+  return (
+    <motion.span
+      className={cn(
+        "relative flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold text-[9px]",
+        agent.tone
+      )}
+      layoutId={layoutId}
+      transition={{ duration: FLIGHT_S, ease: EASE_IN_OUT }}
+    >
+      {agent.initials}
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 rounded-full bg-center bg-cover"
+        style={{ backgroundImage: face(agent.name) }}
+      />
+    </motion.span>
+  );
+}
+
+/** Their first message, after a moment of typing. */
+function AgentReply({
+  agent,
+  name,
+  text,
+  typing,
+}: {
+  agent?: HandoffAgent;
+  name: string;
+  text?: string;
+  typing: boolean;
+}) {
+  return (
+    <motion.div
+      animate={{ opacity: 1, y: 0 }}
+      className="flex items-end gap-2"
+      initial={{ opacity: 0, y: 6 }}
+      transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.35 }}
+    >
+      {agent ? (
+        <span
+          className={cn(
+            "flex size-7 shrink-0 items-center justify-center rounded-full font-semibold text-[11px]",
+            agent.tone
+          )}
+        >
+          {agent.initials}
+        </span>
+      ) : null}
+      {/* Typing dots and the reply are two bubbles that crossfade,
+                    so the bubble never stretches its text mid-way. */}
+      <AnimatePresence initial={false} mode="popLayout">
+        {typing ? (
+          <motion.span
+            className="flex h-9 items-center gap-1 rounded-2xl rounded-bl-md bg-white px-3.5 ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10"
+            exit={{ opacity: 0, filter: "blur(2px)" }}
+            key="typing"
+            transition={{ duration: 0.15 }}
+          >
+            <span className="sr-only">{name} is typing</span>
+            {[0, 1, 2].map((d) => (
+              <motion.span
+                animate={{ y: [0, -3, 0], opacity: [0.4, 1, 0.4] }}
+                className="size-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500"
+                key={d}
+                transition={{
+                  duration: 0.9,
+                  delay: d * 0.15,
+                  repeat: Number.POSITIVE_INFINITY,
+                }}
+              />
+            ))}
+          </motion.span>
+        ) : (
+          <motion.p
+            animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+            className="min-w-0 max-w-[85%] rounded-2xl rounded-bl-md bg-white px-3.5 py-2 text-[14px] text-zinc-800 leading-6 ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:text-zinc-200 dark:ring-white/10"
+            initial={{ opacity: 0, filter: "blur(4px)", y: 4 }}
+            key="reply"
+            transition={{ duration: 0.3, ease: EASE_OUT }}
+          >
+            {text}
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }
 

@@ -41,6 +41,8 @@ export interface CheckoutDetails {
   currency?: string;
   /** BCP 47 locale for amounts, such as "fr-FR". */
   locale?: string;
+  /** The saved card's brand, such as "Visa". Left out, the card has no mark. */
+  cardBrand?: string;
   /** Last four digits of the saved card. */
   cardLast4: string;
   /** e.g. "Arrives in 2 days". */
@@ -73,7 +75,6 @@ type Status = "review" | "paying" | "paid" | "receipt";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const EASE_DRAWER = [0.32, 0.72, 0, 1] as const;
-const NON_NUMBER = /[^0-9.]/g;
 const ROLL = {
   enter: (dir: number) => ({
     y: `${60 * dir}%`,
@@ -98,6 +99,7 @@ const DEMO: CheckoutDetails = {
     maxQuantity: 6,
   },
   taxRate: 0.08,
+  cardBrand: "Visa",
   cardLast4: "4242",
   delivery: "Arrives in 2 days",
 };
@@ -168,6 +170,12 @@ export default function AICheckout({
   const { item } = checkout;
   const [status, setStatus] = useState<Status>("review");
   const [quantity, setQuantity] = useState(item.quantity);
+  const [given, setGiven] = useState(item.quantity);
+  // The order changed, or arrived after the card did.
+  if (given !== item.quantity) {
+    setGiven(item.quantity);
+    setQuantity(item.quantity);
+  }
   const [orderId, setOrderId] = useState("");
   const [error, setError] = useState<string>();
 
@@ -288,15 +296,20 @@ export default function AICheckout({
                   </div>
 
                   <dl className="mx-3.5 space-y-1 border-black/[0.08] border-t border-dashed py-3 text-[13px] dark:border-white/10">
-                    <Line label="Subtotal" value={money(subtotal)} />
-                    <Line label="Shipping" value="Free" />
-                    <Line label="Tax" value={money(tax)} />
+                    <Line
+                      amount={subtotal}
+                      label="Subtotal"
+                      value={money(subtotal)}
+                    />
+                    <Line amount={0} label="Shipping" value="Free" />
+                    <Line amount={tax} label="Tax" value={money(tax)} />
                   </dl>
                   <div className="flex items-baseline justify-between border-black/[0.06] border-t px-3.5 py-3 dark:border-white/[0.08]">
                     <span className="font-medium text-[14px] text-zinc-900 dark:text-zinc-100">
                       Total
                     </span>
                     <Rolling
+                      amount={total}
                       className="font-semibold text-[17px] text-zinc-900 tracking-tight dark:text-zinc-100"
                       value={money(total)}
                     />
@@ -305,7 +318,7 @@ export default function AICheckout({
 
                 <div className="flex items-center gap-3 py-1 pr-1 pl-3">
                   <span className="flex min-w-0 flex-1 items-center gap-2 text-[12.5px] text-zinc-600 dark:text-zinc-300">
-                    <CardChip />
+                    <CardChip brand={checkout.cardBrand} />
                     <span className="whitespace-nowrap tabular-nums tracking-wide">
                       •••• {checkout.cardLast4}
                     </span>
@@ -360,20 +373,35 @@ export default function AICheckout({
   );
 }
 
-function Line({ label, value }: { label: string; value: string }) {
+function Line({
+  label,
+  amount,
+  value,
+}: {
+  label: string;
+  amount: number;
+  value: string;
+}) {
   return (
     <div className="flex justify-between">
       <dt className="text-zinc-500 dark:text-zinc-400">{label}</dt>
       <dd className="text-zinc-700 tabular-nums dark:text-zinc-300">
-        <Rolling value={value} />
+        <Rolling amount={amount} value={value} />
       </dd>
     </div>
   );
 }
 
 /** Text that rolls when it changes: up when the number grows, down when it shrinks. */
-function Rolling({ value, className }: { value: string; className?: string }) {
-  const amount = Number.parseFloat(value.replace(NON_NUMBER, "")) || 0;
+function Rolling({
+  amount,
+  value,
+  className,
+}: {
+  amount: number;
+  value: string;
+  className?: string;
+}) {
   const last = useRef(amount);
   const dir = amount < last.current ? -1 : 1;
   useEffect(() => {
@@ -429,6 +457,7 @@ function Stepper({
         <Minus className="size-3.5" />
       </button>
       <Rolling
+        amount={value}
         className="w-5 justify-center font-medium text-[13px] text-zinc-900 dark:text-zinc-100"
         value={String(value)}
       />
@@ -517,7 +546,20 @@ function BagStack({ count }: { count: number }) {
   );
 }
 
-function CardChip() {
+function CardChip({ brand }: { brand?: string }) {
+  if (brand?.toLowerCase() !== "visa") {
+    return (
+      <>
+        <span
+          aria-hidden="true"
+          className="relative h-[18px] w-[27px] shrink-0 rounded-[4px] bg-zinc-700 dark:bg-zinc-600"
+        >
+          <span className="absolute top-[4px] left-[3px] h-[5px] w-[7px] rounded-[1.5px] bg-[#d9b56b]" />
+        </span>
+        {brand}
+      </>
+    );
+  }
   return (
     <span
       aria-hidden="true"

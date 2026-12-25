@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
  * over the initials, so they still show if the image can't load.
  */
 const face = (name: string) =>
-  `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`;
+  `url("https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5")`;
 
 /** A span of hours in the day, e.g. [9.5, 11] for 9:30 to 11:00. */
 type Span = [number, number];
@@ -492,6 +492,12 @@ function SlotRow({
 function DayLanes({ slot, guest }: { slot: ScheduleSlot; guest: string }) {
   const pct = (h: number) => `${((h - DAY_START) / DAY_HOURS) * 100}%`;
   const width = (a: number, b: number) => `${((b - a) / DAY_HOURS) * 100}%`;
+  /** The part of a span the strip has room for, if any. */
+  const inDay = ([a, b]: Span): Span[] => {
+    const start = Math.max(a, DAY_START);
+    const end = Math.min(b, DAY_START + DAY_HOURS);
+    return end > start ? [[start, end]] : [];
+  };
   const lane = (label: string, spans: Span[]) => (
     <span className="flex h-3 items-center gap-2">
       <span
@@ -501,7 +507,7 @@ function DayLanes({ slot, guest }: { slot: ScheduleSlot; guest: string }) {
         {label}
       </span>
       <span className="relative h-1.5 flex-1 rounded-full bg-zinc-100 dark:bg-white/[0.06]">
-        {spans.map(([a, b]) => (
+        {spans.flatMap(inDay).map(([a, b]) => (
           <span
             className="absolute inset-y-0 rounded-full bg-zinc-300 dark:bg-zinc-600"
             key={a}
@@ -518,13 +524,16 @@ function DayLanes({ slot, guest }: { slot: ScheduleSlot; guest: string }) {
         {lane("You", slot.you)}
         {lane(guest, slot.them)}
         <span className="pointer-events-none absolute inset-y-0 right-0 left-12">
-          <motion.span
-            animate={{ opacity: 1, scaleY: 1 }}
-            className="absolute -inset-y-0.5 min-w-1 rounded-[3px] bg-blue-500"
-            initial={{ opacity: 0, scaleY: 0.4 }}
-            style={{ left: pct(slot.at[0]), width: width(...slot.at) }}
-            transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.15 }}
-          />
+          {inDay(slot.at).map(([a, b]) => (
+            <motion.span
+              animate={{ opacity: 1, scaleY: 1 }}
+              className="absolute -inset-y-0.5 min-w-1 rounded-[3px] bg-blue-500"
+              initial={{ opacity: 0, scaleY: 0.4 }}
+              key={a}
+              style={{ left: pct(a), width: width(a, b) }}
+              transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.15 }}
+            />
+          ))}
         </span>
       </span>
       <span className="relative ml-12 h-3 text-[10px] text-zinc-600 tabular-nums leading-3 dark:text-zinc-400">

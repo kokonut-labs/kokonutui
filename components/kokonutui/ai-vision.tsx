@@ -79,7 +79,7 @@ const EASE_IN_OUT_CSS = "cubic-bezier(0.77, 0, 0.175, 1)";
 const TOKEN = /(\{[\w-]+\})/;
 const OPEN_TOKEN = /\{[\w-]*$/;
 const WORDS = /(?<=\s)/;
-const TAIL = /^[^\s\w]+/;
+const TAIL = /^\p{P}+/u;
 const UNSAFE_ID = /[^\w-]/g;
 const TRACE_MS = 190;
 const WORD_MS = 55;
@@ -266,7 +266,10 @@ export default function AIVision({
     }
     const { x, y, width: w, height: h } = path.getBBox();
     setBoxes((all) =>
-      all[id]?.x === x && all[id]?.w === w && all[id]?.h === h
+      all[id]?.x === x &&
+      all[id]?.y === y &&
+      all[id]?.w === w &&
+      all[id]?.h === h
         ? all
         : { ...all, [id]: { x, y, w, h } }
     );
@@ -466,7 +469,10 @@ export default function AIVision({
       <output className="sr-only">
         {looking && traced > 0
           ? "Looking at the photo"
-          : status === "done" && reply.replace(/[{}]/g, "")}
+          : status === "done" &&
+            pieces
+              .map((p) => ("text" in p ? p.text : `${p.object.label}${p.tail}`))
+              .join("")}
       </output>
     </div>
   );

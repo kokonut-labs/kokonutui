@@ -57,6 +57,8 @@ export interface ComposerModel {
   name: string;
   /** One line under the name in the menu. */
   description?: string;
+  /** The maker's mark. Claude models get theirs without it. */
+  icon?: ReactNode;
 }
 
 /** The same states as the AI SDK's `useChat().status`, so you can pass it on. */
@@ -833,9 +835,7 @@ function SendKey({
             className={cn(
               "col-start-1 row-start-1 flex w-max items-center gap-2 justify-self-start",
               "transition-[opacity,filter] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
-              f === current.face ? "opacity-100" : "opacity-0 blur-[2px]",
-              // Touch keyboards have no Shift to hold.
-              f === "newline" && "[@media(pointer:coarse)]:hidden"
+              f === current.face ? "opacity-100" : "opacity-0 blur-[2px]"
             )}
             key={f}
             ref={(el) => {
@@ -871,6 +871,9 @@ const ghostIcon = cn(
   "outline-hidden focus-visible:ring-2 focus-visible:ring-violet-500/50"
 );
 
+const iconOf = (model: ComposerModel) =>
+  model.icon ?? (CLAUDE_PREFIX.test(model.name) ? CLAUDE_ICON : null);
+
 function ModelMenu({
   models,
   selected,
@@ -880,6 +883,9 @@ function ModelMenu({
   selected: string;
   onSelect: (model: string) => void;
 }) {
+  const current = models.find((model) => model.name === selected);
+  const icon = current && iconOf(current);
+  const hasIcons = models.some(iconOf);
   return (
     // Base UI's menu, styled here, so it looks and behaves the same whichever
     // primitives the host's shadcn setup uses.
@@ -893,9 +899,9 @@ function ModelMenu({
           "outline-hidden focus-visible:ring-2 focus-visible:ring-violet-500/50"
         )}
       >
-        <span className="flex items-center [&_svg]:size-3.5">
-          {CLAUDE_ICON}
-        </span>
+        {icon ? (
+          <span className="flex items-center [&_svg]:size-3.5">{icon}</span>
+        ) : null}
         <span className="relative inline-grid min-w-0">
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
@@ -944,9 +950,11 @@ function ModelMenu({
                   key={model.name}
                   value={model.name}
                 >
-                  <span className="flex size-4 shrink-0 items-center justify-center [&_svg]:size-3.5">
-                    {CLAUDE_ICON}
-                  </span>
+                  {hasIcons ? (
+                    <span className="flex size-4 shrink-0 items-center justify-center [&_svg]:size-3.5">
+                      {iconOf(model)}
+                    </span>
+                  ) : null}
                   <span className="min-w-0 flex-1">
                     <span className="block text-black text-xs dark:text-white">
                       {model.name}
@@ -1184,6 +1192,11 @@ function matchesAccept(file: File, accept?: string) {
   });
 }
 
+const sizeLimit = (bytes: number) =>
+  bytes < MB
+    ? `${Math.round(bytes / 1024)} KB`
+    : `${Number((bytes / MB).toFixed(1))} MB`;
+
 /** Why a file can't come in, or null when it can. */
 function fileProblem(
   file: File,
@@ -1199,7 +1212,7 @@ function fileProblem(
   if (file.size > limits.maxFileSize) {
     return {
       code: "max_file_size",
-      message: `${file.name} is over ${Math.round(limits.maxFileSize / MB)} MB`,
+      message: `${file.name} is over ${sizeLimit(limits.maxFileSize)}`,
     };
   }
   if (count >= limits.maxFiles) {
@@ -1770,9 +1783,15 @@ export default function AIComposer({
                   onKeyDown={handleKeyDown}
                   onKeyUp={(e) => setShiftHeld(e.shiftKey)}
                   onPaste={(e) => {
-                    if (e.clipboardData.files.length > 0) {
+                    const { files, types } = e.clipboardData;
+                    // Spreadsheet cells come as text with a picture of
+                    // themselves.
+                    const isRichText =
+                      types.includes("text/plain") &&
+                      types.includes("text/html");
+                    if (files.length > 0 && !isRichText) {
                       e.preventDefault();
-                      addFiles(e.clipboardData.files);
+                      addFiles(files);
                     }
                   }}
                   onSelect={(e) => {

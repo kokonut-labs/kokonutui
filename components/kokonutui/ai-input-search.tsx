@@ -1055,7 +1055,10 @@ export default function AI_Input_Search({
   ...props
 }: AIInputSearchProps) {
   const [value, setValue] = useState("");
-  const [toolId, setToolId] = useState<string | null>(defaultTool);
+  const [toolId, setToolId] = useState(() => {
+    const limit = tools.find((t) => t.id === defaultTool)?.limit;
+    return limit !== undefined && limit <= 0 ? null : defaultTool;
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   // A default that is not in `models` would send a model the menu can't pick.
   const [model, setModel] = useState(() =>

@@ -126,7 +126,8 @@ const TOOL_DITHER: Partial<Record<ToolKind, CSSProperties>> = {
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const LANE_H = 36;
-const TICK = 2;
+/** Seconds between the time labels; the first that leaves 8 or fewer is used. */
+const TICKS = [2, 5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600];
 
 const DEMO_LANES: AgentLane[] = [
   {
@@ -781,9 +782,10 @@ function Scrubber({
   total: number;
   onScrub: (t: number) => void;
 }) {
+  const every = TICKS.find((t) => total / t <= 8) ?? Math.ceil(total / 8);
   const ticks = Array.from(
-    { length: Math.floor(total / TICK) + 1 },
-    (_, i) => i * TICK
+    { length: Math.floor(total / every) + 1 },
+    (_, i) => i * every
   );
   return (
     <div className="relative min-w-0 flex-1 pt-1 pb-3">

@@ -379,7 +379,11 @@ class Deck {
     const now = this.context.currentTime;
     const rate = Math.min(3, Math.max(0.01, speed));
     this.node?.playbackRate.setTargetAtTime(rate, now, 0.015);
-    this.level.gain.setTargetAtTime(Math.min(1, speed * 2.5), now, 0.015);
+    this.level.gain.setTargetAtTime(
+      Math.min(1, Math.max(0, speed * 2.5)),
+      now,
+      0.015
+    );
   }
 
   lift() {
@@ -472,6 +476,7 @@ export default function AIMusic({
         if (current) {
           deck.current = next;
           state.current.drawn = 0;
+          state.current.at = 0;
           setLoaded(true);
           setSong({ seconds: buffer.duration, peaks: readPeaks(buffer) });
         }
@@ -693,12 +698,21 @@ export default function AIMusic({
     wake.current();
   };
 
+  /** Takes the needle off, so the loop puts it down again in the new place. */
+  const lift = () => {
+    state.current.down = false;
+    // Paused, the loop won't: the sound still running down ends here.
+    if (!state.current.playing) {
+      deck.current?.lift();
+    }
+    wake.current();
+  };
+
   /** Moves the needle, from the keyboard. */
   const seek = (to: number) => {
-    const s = state.current;
-    s.at = Math.min((song?.seconds ?? 0) - 0.1, Math.max(0, to));
-    s.down = false;
-    wake.current();
+    const end = (song?.seconds ?? 0) - 0.1;
+    state.current.at = Math.min(end, Math.max(0, to));
+    lift();
   };
 
   const angleOf = (event: PointerEvent) => {
@@ -738,8 +752,7 @@ export default function AIMusic({
 
   const release = () => {
     state.current.drag = null;
-    state.current.down = false;
-    wake.current();
+    lift();
   };
 
   const onKeyDown = (event: KeyboardEvent) => {

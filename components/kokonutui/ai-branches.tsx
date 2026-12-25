@@ -67,6 +67,8 @@ interface Node {
   children: string[];
   /** The reply failed; text says why. */
   error?: boolean;
+  /** A newer edit cut the reply short, so it isn't handed to the app. */
+  stopped?: boolean;
 }
 
 type Tree = Record<string, Node>;
@@ -162,7 +164,7 @@ const reasonOf = (error: unknown) =>
 /** The tree back as a flat list, the shape `messages` takes. */
 const flatten = (tree: Tree): BranchMessage[] =>
   Object.values(tree)
-    .filter((n) => n.role !== "root" && !n.error)
+    .filter((n) => n.role !== "root" && !n.error && !n.stopped)
     .map((n) => ({
       id: n.id,
       role: n.role as BranchMessage["role"],
@@ -191,17 +193,21 @@ const buildTree = (messages: BranchMessage[]): Tree => {
   const tree: Tree = {
     [ROOT]: { id: ROOT, role: "root", text: "", parent: null, children: [] },
   };
+  const known = new Set(messages.map((m) => m.id));
+  // A thread passed without its start hangs off the root.
+  const parentOf = (m: BranchMessage) =>
+    m.parent !== undefined && known.has(m.parent) ? m.parent : ROOT;
   for (const m of messages) {
     tree[m.id] = {
       id: m.id,
       role: m.role,
       text: m.text,
-      parent: m.parent ?? ROOT,
+      parent: parentOf(m),
       children: [],
     };
   }
   for (const m of messages) {
-    tree[m.parent ?? ROOT]?.children.push(m.id);
+    tree[parentOf(m)].children.push(m.id);
   }
   return tree;
 };
@@ -279,6 +285,7 @@ export default function AIBranches({
   // A reply still arriving from your model, shown with a caret.
   const [answering, setAnswering] = useState<string | null>(null);
   const abortRef = useRef<AbortController>(undefined);
+  useEffect(() => () => abortRef.current?.abort(), []);
   // Counts replies that finished, so the app hears about the new tree.
   const [settled, setSettled] = useState(0);
   const latest = useRef({ tree, onChange });
@@ -343,6 +350,8 @@ export default function AIBranches({
     const siblings = tree[parent].children;
     const next = siblings[siblings.indexOf(id) + by];
     if (next) {
+      // The message under the pointer leaves, so it isn't pointed at anymore.
+      setHover(null);
       show(next, by);
       setRefocus({ id: next, control: by < 0 ? "prev" : "next" });
     }
@@ -360,8 +369,12 @@ export default function AIBranches({
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
-    const result = reply(trimmed, historyOf(tree, id), controller.signal);
-    const sync = typeof result === "string";
+    let result: BranchReply;
+    try {
+      result = reply(trimmed, historyOf(tree, id), controller.signal);
+    } catch (e) {
+      result = Promise.reject(e);
+    }
     setTree((t) => ({
       ...t,
       [parent]: { ...t[parent], children: [...t[parent].children, user] },
@@ -375,7 +388,7 @@ export default function AIBranches({
       [answer]: {
         id: answer,
         role: "assistant",
-        text: sync ? result : "",
+        text: typeof result === "string" ? result : "",
         parent: user,
         children: [],
       },
@@ -383,7 +396,7 @@ export default function AIBranches({
     setPicked((p) => ({ ...p, [parent]: tree[parent].children.length }));
     setDir(1);
     setRefocus({ id: user, control: "edit" });
-    if (sync) {
+    if (typeof result === "string") {
       setWriting({ id: answer, words: 0 });
       setSettled((n) => n + 1);
       return;
@@ -395,7 +408,16 @@ export default function AIBranches({
       .then(
         () => setSettled((n) => n + 1),
         (e: unknown) => {
-          if (!controller.signal.aborted) {
+          if (controller.signal.aborted) {
+            setTree((t) => ({
+              ...t,
+              [answer]: {
+                ...t[answer],
+                text: t[answer].text || "Stopped.",
+                stopped: true,
+              },
+            }));
+          } else {
             write(reasonOf(e), true);
           }
         }

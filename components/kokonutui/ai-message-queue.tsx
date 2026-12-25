@@ -237,7 +237,7 @@ export default function AIMessageQueue({
   );
   const [queue, setQueue] = useState<QueuedMessage[]>(() =>
     (initialQueue ?? (isDemo ? DEMO_QUEUE : [])).map((text, i) => ({
-      id: `q-${i}`,
+      id: `q-start-${i}`,
       text,
     }))
   );
@@ -356,9 +356,24 @@ export default function AIMessageQueue({
     (text: string): Entry[] => {
       const id = uid("a");
       const controller = new AbortController();
-      const result = respond(text, controller.signal);
       const user: UserEntry = { id: uid("u"), role: "user", text };
       const base = { id, role: "agent" as const, step: 0, seconds: 0 };
+      let result: ReturnType<Respond>;
+      try {
+        result = respond(text, controller.signal);
+      } catch (error) {
+        setPaused(true);
+        return [
+          user,
+          {
+            ...base,
+            steps: [],
+            reply: "",
+            status: "stopped",
+            error: reasonOf(error),
+          },
+        ];
+      }
       if (!isStream(result)) {
         return [user, { ...base, ...result, status: "running" }];
       }
@@ -381,6 +396,18 @@ export default function AIMessageQueue({
     started.current = true;
     setEntries(startRun(firstPrompt));
   }, [isDemo, firstPrompt, startRun]);
+
+  // Leaving stops the agent. Strict Mode mounts twice, so the first message
+  // may start again.
+  useEffect(() => {
+    const runs = controllers.current;
+    return () => {
+      for (const c of runs.values()) {
+        c.abort();
+      }
+      started.current = false;
+    };
+  }, []);
 
   // When a run ends, the next queued message goes in.
   useEffect(() => {
@@ -663,7 +690,7 @@ function AgentBlock({ entry }: { entry: AgentEntry }) {
               </AnimatePresence>
             </span>
             <span className="shrink-0 text-zinc-500 tabular-nums dark:text-zinc-400">
-              {entry.live
+              {entry.live || entry.steps.length === 0
                 ? `${entry.seconds}s`
                 : `${entry.step + 1}/${entry.steps.length} · ${entry.seconds}s`}
             </span>
@@ -696,6 +723,13 @@ function EndLine({ entry }: { entry: AgentEntry }) {
         title={entry.error}
       >
         {entry.error}
+      </span>
+    );
+  }
+  if (entry.steps.length === 0) {
+    return (
+      <span>
+        {entry.status === "done" ? "Done" : "Stopped"} · {entry.seconds}s
       </span>
     );
   }

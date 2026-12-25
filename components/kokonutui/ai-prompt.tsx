@@ -1148,9 +1148,13 @@ export default function AI_Prompt({
             onFocus={() => setMenuDismissed(false)}
             onKeyDown={handleKeyDown}
             onPaste={(e) => {
-              if (e.clipboardData.files.length > 0) {
+              const { files, types } = e.clipboardData;
+              // Spreadsheet cells come as text with a picture of themselves.
+              const isRichText =
+                types.includes("text/plain") && types.includes("text/html");
+              if (files.length > 0 && !isRichText) {
                 e.preventDefault();
-                addFiles(e.clipboardData.files);
+                addFiles(files);
               }
             }}
             placeholder={

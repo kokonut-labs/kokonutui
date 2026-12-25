@@ -84,6 +84,9 @@ const DEMO_ADDED: Omit<TodoItem, "status"> = {
   activeForm: "Checking the lease end against your trip",
 };
 
+/** How long a new task stays highlighted. */
+const FRESH_MS = 1200;
+
 /** The demo: one task runs at a time, one gets added halfway, then it loops. */
 function useDemo(active: boolean) {
   const [tick, setTick] = useState(0);
@@ -183,12 +186,23 @@ export default function AITodo({
 
   // Tasks that arrive after mount get a short highlight.
   const known = useRef(new Set(todos.map((t) => t.id)));
-  const fresh = todos.filter((t) => !known.current.has(t.id)).map((t) => t.id);
+  const [fresh, setFresh] = useState<string[]>([]);
   useEffect(() => {
-    for (const todo of todos) {
-      known.current.add(todo.id);
+    const added = todos.map((t) => t.id).filter((id) => !known.current.has(id));
+    if (added.length > 0) {
+      for (const id of added) {
+        known.current.add(id);
+      }
+      setFresh((ids) => [...ids, ...added]);
     }
   }, [todos]);
+  useEffect(() => {
+    if (fresh.length === 0) {
+      return;
+    }
+    const fade = setTimeout(() => setFresh([]), FRESH_MS);
+    return () => clearTimeout(fade);
+  }, [fresh]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -431,16 +445,16 @@ function Check({ status }: { status: TodoStatus }) {
       ) : null}
       {burst > 0 ? (
         <motion.span
-          animate={{ opacity: 0, transform: "scale(2)" }}
+          animate={{ opacity: 0, scale: 2 }}
           className="absolute inset-0 rounded-full ring-2 ring-indigo-500/60 dark:ring-indigo-400/60"
-          initial={{ opacity: 0.8, transform: "scale(1)" }}
+          initial={{ opacity: 0.8, scale: 1 }}
           key={burst}
           transition={{ duration: 0.55, ease: EASE_OUT }}
         />
       ) : null}
       <span
         className={cn(
-          "absolute inset-0 flex items-center justify-center rounded-full bg-gradient-to-b from-indigo-400 to-indigo-600 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_1px_2px_rgb(79_70_229/0.4)] transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] dark:from-indigo-400 dark:to-violet-500",
+          "absolute inset-0 flex items-center justify-center rounded-full bg-gradient-to-b from-indigo-400 to-indigo-600 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_1px_2px_rgb(79_70_229/0.4)] transition-[opacity,scale] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] dark:from-indigo-400 dark:to-violet-500",
           complete ? "scale-100 opacity-100" : "scale-90 opacity-0"
         )}
       >
@@ -507,9 +521,9 @@ function Ring({ done, total }: { done: number; total: number }) {
   );
 }
 const ROLL = {
-  enter: (d: number) => ({ transform: `translateY(${-d * 100}%)`, opacity: 0 }),
-  center: { transform: "translateY(0%)", opacity: 1 },
-  exit: (d: number) => ({ transform: `translateY(${d * 100}%)`, opacity: 0 }),
+  enter: (d: number) => ({ y: `${-d * 100}%`, opacity: 0 }),
+  center: { y: "0%", opacity: 1 },
+  exit: (d: number) => ({ y: `${d * 100}%`, opacity: 0 }),
 };
 
 /** A number that rolls up or down when it changes. */

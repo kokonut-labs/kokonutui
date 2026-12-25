@@ -38,7 +38,10 @@ export interface ModelOption {
   icon?: ReactNode;
   /** Effort levels the model supports, lowest first. */
   efforts: EffortLevel[];
-  /** Effort to land on when the model is picked fresh. */
+  /**
+   * Effort to start on when this is the first model shown. Switching models
+   * keeps the effort in use, or the closest one the new model has.
+   */
   defaultEffort?: string;
 }
 

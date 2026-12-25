@@ -332,9 +332,9 @@ function Ticks({
         })}
         {runs > 0 ? (
           <motion.span
-            animate={{ transform: "translateX(400%)", opacity: [0, 1, 0] }}
+            animate={{ x: "400%", opacity: [0, 1, 0] }}
             className="pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-transparent via-white/70 to-transparent dark:via-white/40"
-            initial={{ transform: "translateX(-100%)", opacity: 0 }}
+            initial={{ x: "-100%", opacity: 0 }}
             key={runs}
             transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1] }}
           />
@@ -455,9 +455,10 @@ function Footer({
       </span>
       {onRerun ? (
         <button
-          className="ml-auto flex h-7 items-center gap-1.5 rounded-lg px-2 text-zinc-600 outline-hidden transition-[color,background-color,opacity] duration-150 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-emerald-500/40 disabled:pointer-events-none disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100"
-          disabled={running}
-          onClick={onRerun}
+          // Not `disabled`, which would drop the focus the shortcut needs.
+          aria-disabled={running}
+          className="ml-auto flex h-7 items-center gap-1.5 rounded-lg px-2 text-zinc-600 outline-hidden transition-[color,background-color,opacity] duration-150 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-emerald-500/40 aria-disabled:pointer-events-none aria-disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100"
+          onClick={() => rerun.current?.()}
           type="button"
         >
           <RotateCcw aria-hidden="true" className="size-3.5" />
@@ -522,13 +523,13 @@ function SuiteIcon({ status }: { status: TestStatus }) {
   const { Icon, className } = map[status];
   return (
     <motion.span
-      animate={{ opacity: 1, transform: "scale(1)" }}
+      animate={{ opacity: 1, scale: 1 }}
       aria-hidden="true"
       className={cn(
         "flex size-4 shrink-0 items-center justify-center rounded-full",
         className
       )}
-      initial={{ opacity: 0, transform: "scale(0.85)" }}
+      initial={{ opacity: 0, scale: 0.85 }}
       key={status}
       transition={{ duration: 0.2, ease: EASE_OUT }}
     >
