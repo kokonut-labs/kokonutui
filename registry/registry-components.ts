@@ -1610,4 +1610,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "review-summary",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/review-summary.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

@@ -23,6 +23,7 @@
     "lenticular-card",
     "product-card",
     "mini-cart",
-    "shopping-cart"
+    "shopping-cart",
+    "review-summary"
   ]
 }
