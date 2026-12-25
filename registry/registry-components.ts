@@ -1621,4 +1621,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "faceted-filter",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion", "@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/faceted-filter.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

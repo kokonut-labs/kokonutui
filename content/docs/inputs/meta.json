@@ -23,6 +23,7 @@
     "select",
     "role-select",
     "multi-select",
-    "combobox"
+    "combobox",
+    "faceted-filter"
   ]
 }

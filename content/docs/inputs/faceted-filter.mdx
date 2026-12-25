@@ -1,0 +1,35 @@
+---
+title: Faceted Filter
+description: "A React faceted filter for shops and tables. What you pick stacks up on the button as swatches, the footer counts the results left, and Only drops everything else."
+when: "Use it to narrow a list of products or rows by one property. To pick people, use `multi-select`; to pick one value from a long list, use `combobox`."
+keywords: ["filter dropdown", "multi select", "color filter", "ecommerce filter", "data table filter", "checkbox dropdown"]
+aka: ["filter dropdown", "multi select filter", "color filter"]
+icon: ListFilter
+full: false
+---
+
+import FacetedFilter from "@/components/kokonutui/faceted-filter";
+
+<Preview link="faceted-filter">
+    <FacetedFilter />
+</Preview>
+
+## Usage
+
+Use one per property. Nothing picked means no filter. `count` is how many results carry the value, and the footer adds them up.
+
+```tsx
+import FacetedFilter from "@/components/kokonutui/faceted-filter";
+
+<FacetedFilter
+  defaultValue={[]}
+  label="Status"
+  noun={["order", "orders"]}
+  onValueChange={(status) => setFilters({ ...filters, status })}
+  options={[
+    { value: "paid", label: "Paid", color: "#16a34a", count: 128 },
+    { value: "pending", label: "Pending", color: "#f97316", count: 12 },
+    { value: "refunded", label: "Refunded", color: "#71717a", count: 5 },
+  ]}
+/>
+```
