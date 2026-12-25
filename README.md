@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://kokonutui.com">
-    <img alt="Kokonut UI: UI and AI components that feel right" src="app/opengraph-image.png" width="800">
+    <img alt="Kokonut UI: UI and AI components for building apps" src="app/opengraph-image.png" width="800">
   </a>
 </p>
 
@@ -8,7 +8,7 @@
 
 <p align="center">
   Open-source React components for AI chat and agents, and the inputs, cards and buttons around them.<br>
-  100+ components built with Tailwind CSS, Motion and shadcn/ui. Your agent or the shadcn CLI installs them, and they live in your codebase.
+  140+ components built with Tailwind CSS, Motion and shadcn/ui. Your agent or the shadcn CLI installs them, and they live in your codebase.
 </p>
 
 <p align="center">
