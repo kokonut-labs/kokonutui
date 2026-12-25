@@ -2,6 +2,7 @@
   "title": "Navigation",
   "pages": [
     "sidebar",
+    "nested-sidebar",
     "morphic-navbar",
     "toolbar",
     "smooth-tab",

@@ -1588,4 +1588,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "nested-sidebar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/nested-sidebar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
