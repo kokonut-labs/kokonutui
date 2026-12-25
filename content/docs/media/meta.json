@@ -1,6 +1,7 @@
 {
   "title": "Media",
   "pages": [
+    "video-player",
     "clip-trimmer",
     "synced-transcript",
     "focal-point-picker",
