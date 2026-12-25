@@ -23,6 +23,7 @@
     "otp-input",
     "phone-input",
     "email-tag-input",
-    "tag-picker"
+    "tag-picker",
+    "color-picker"
   ]
 }
