@@ -1632,4 +1632,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "editable-breadcrumb",
+    type: "registry:component",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/kokonutui/editable-breadcrumb.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

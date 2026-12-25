@@ -6,6 +6,7 @@
     "workspace-sidebar",
     "breadcrumb",
     "breadcrumb-switcher",
+    "editable-breadcrumb",
     "morphic-navbar",
     "toolbar",
     "smooth-tab",
