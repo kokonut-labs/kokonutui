@@ -8,6 +8,7 @@
     "progress-bar",
     "download-progress",
     "video-progress-bar",
+    "announcement-bar",
     "inline-alert",
     "save-status",
     "empty-state",
