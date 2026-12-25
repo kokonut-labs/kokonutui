@@ -1561,34 +1561,12 @@ export const component: Registry = [
     ],
   },
   {
-    name: "ai-artifact",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/ai-artifact.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "ai-voice-agent",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
     files: [
       {
         path: "components/kokonutui/ai-voice-agent.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "ai-voice-mode",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/ai-voice-mode.tsx",
         type: "registry:component",
       },
     ],
@@ -1611,17 +1589,6 @@ export const component: Registry = [
     files: [
       {
         path: "components/kokonutui/ai-chatbot.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "ai-ask-bar",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/ai-ask-bar.tsx",
         type: "registry:component",
       },
     ],
@@ -1679,17 +1646,6 @@ export const component: Registry = [
     ],
   },
   {
-    name: "how-it-works",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/how-it-works.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "3d-marquee",
     type: "registry:component",
     files: [
@@ -1736,38 +1692,12 @@ export const component: Registry = [
     ],
   },
   {
-    name: "kitchen-display",
-    type: "registry:component",
-    dependencies: ["motion"],
-    files: [
-      {
-        path: "components/kokonutui/kitchen-display.tsx",
-        type: "registry:component",
-      },
-      {
-        path: "hooks/use-board-drag.ts",
-        type: "registry:hook",
-      },
-    ],
-  },
-  {
     name: "event-calendar",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
     files: [
       {
         path: "components/kokonutui/event-calendar.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "agenda-calendar",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/agenda-calendar.tsx",
         type: "registry:component",
       },
     ],
@@ -1790,17 +1720,6 @@ export const component: Registry = [
     files: [
       {
         path: "components/kokonutui/org-chart.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "gantt-chart",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/gantt-chart.tsx",
         type: "registry:component",
       },
     ],
@@ -1872,56 +1791,12 @@ export const component: Registry = [
     ],
   },
   {
-    name: "export-dialog",
-    type: "registry:component",
-    dependencies: ["@base-ui/react", "lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/export-dialog.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "status-menu",
-    type: "registry:component",
-    dependencies: ["@base-ui/react", "lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/status-menu.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "date-hover-card",
-    type: "registry:component",
-    dependencies: ["@base-ui/react", "lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/date-hover-card.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "select",
     type: "registry:component",
     dependencies: ["lucide-react", "@base-ui/react"],
     files: [
       {
         path: "components/kokonutui/select.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "role-select",
-    type: "registry:component",
-    dependencies: ["lucide-react", "@base-ui/react"],
-    files: [
-      {
-        path: "components/kokonutui/role-select.tsx",
         type: "registry:component",
       },
     ],
@@ -1944,17 +1819,6 @@ export const component: Registry = [
     files: [
       {
         path: "components/kokonutui/combobox.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "faceted-filter",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion", "@base-ui/react"],
-    files: [
-      {
-        path: "components/kokonutui/faceted-filter.tsx",
         type: "registry:component",
       },
     ],
@@ -1993,45 +1857,12 @@ export const component: Registry = [
     ],
   },
   {
-    name: "payment-method-selector",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion", "@base-ui/react"],
-    files: [
-      {
-        path: "components/kokonutui/payment-method-selector.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "storage-plan-picker",
-    type: "registry:component",
-    dependencies: ["motion", "@base-ui/react"],
-    files: [
-      {
-        path: "components/kokonutui/storage-plan-picker.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "toggle-switch",
     type: "registry:component",
     dependencies: ["@base-ui/react"],
     files: [
       {
         path: "components/kokonutui/toggle-switch.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "opening-hours",
-    type: "registry:component",
-    dependencies: ["motion"],
-    files: [
-      {
-        path: "components/kokonutui/opening-hours.tsx",
         type: "registry:component",
       },
     ],
@@ -2054,17 +1885,6 @@ export const component: Registry = [
     files: [
       {
         path: "components/kokonutui/phone-input.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "email-tag-input",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/email-tag-input.tsx",
         type: "registry:component",
       },
     ],
@@ -2114,56 +1934,12 @@ export const component: Registry = [
     ],
   },
   {
-    name: "nested-sidebar",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/nested-sidebar.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "workspace-sidebar",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/workspace-sidebar.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "breadcrumb",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
     files: [
       {
         path: "components/kokonutui/breadcrumb.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "breadcrumb-switcher",
-    type: "registry:component",
-    dependencies: ["@base-ui/react", "lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/breadcrumb-switcher.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "editable-breadcrumb",
-    type: "registry:component",
-    dependencies: ["lucide-react"],
-    files: [
-      {
-        path: "components/kokonutui/editable-breadcrumb.tsx",
         type: "registry:component",
       },
     ],
@@ -2191,17 +1967,6 @@ export const component: Registry = [
     ],
   },
   {
-    name: "vertical-stepper",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/vertical-stepper.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "mobile-tab-bar",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
@@ -2219,17 +1984,6 @@ export const component: Registry = [
     files: [
       {
         path: "components/kokonutui/curved-tab-bar.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "collapsing-tab-bar",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/collapsing-tab-bar.tsx",
         type: "registry:component",
       },
     ],
@@ -2255,17 +2009,6 @@ export const component: Registry = [
     ],
   },
   {
-    name: "drilldown-chart",
-    type: "registry:component",
-    dependencies: ["lucide-react"],
-    files: [
-      {
-        path: "components/kokonutui/drilldown-chart.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "radar-chart",
     type: "registry:component",
     files: [
@@ -2281,16 +2024,6 @@ export const component: Registry = [
     files: [
       {
         path: "components/kokonutui/sankey-chart.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "budget-planner",
-    type: "registry:component",
-    files: [
-      {
-        path: "components/kokonutui/budget-planner.tsx",
         type: "registry:component",
       },
     ],
@@ -2351,17 +2084,6 @@ export const component: Registry = [
     ],
   },
   {
-    name: "ribbon-marquee",
-    type: "registry:component",
-    dependencies: ["motion"],
-    files: [
-      {
-        path: "components/kokonutui/ribbon-marquee.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "countdown-timer",
     type: "registry:component",
     dependencies: ["motion"],
@@ -2401,17 +2123,6 @@ export const component: Registry = [
     files: [
       {
         path: "components/kokonutui/audio-player.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "comment-thread",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/comment-thread.tsx",
         type: "registry:component",
       },
     ],
@@ -2472,28 +2183,6 @@ export const component: Registry = [
     ],
   },
   {
-    name: "shopping-cart",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/shopping-cart.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "review-summary",
-    type: "registry:component",
-    dependencies: ["motion"],
-    files: [
-      {
-        path: "components/kokonutui/review-summary.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "scratch-card",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
@@ -2538,17 +2227,6 @@ export const component: Registry = [
     ],
   },
   {
-    name: "skeleton-list",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/skeleton-list.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "image-placeholder",
     type: "registry:component",
     dependencies: ["lucide-react"],
@@ -2582,34 +2260,12 @@ export const component: Registry = [
     ],
   },
   {
-    name: "video-progress-bar",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/video-progress-bar.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "announcement-bar",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
     files: [
       {
         path: "components/kokonutui/announcement-bar.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "launch-week-banner",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/launch-week-banner.tsx",
         type: "registry:component",
       },
     ],
@@ -2637,56 +2293,12 @@ export const component: Registry = [
     ],
   },
   {
-    name: "interactive-walkthrough",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/interactive-walkthrough.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "coach-marks",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/coach-marks.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "notification-center",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
     files: [
       {
         path: "components/kokonutui/notification-center.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "approval-queue",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/approval-queue.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "team-notifications",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/team-notifications.tsx",
         type: "registry:component",
       },
     ],
