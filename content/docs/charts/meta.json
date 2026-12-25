@@ -1,4 +1,4 @@
 {
   "title": "Charts",
-  "pages": ["line-chart", "bar-chart"]
+  "pages": ["line-chart", "bar-chart", "drilldown-chart"]
 }

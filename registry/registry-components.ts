@@ -1597,4 +1597,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "drilldown-chart",
+    type: "registry:component",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/kokonutui/drilldown-chart.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
