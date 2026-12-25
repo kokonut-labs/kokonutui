@@ -148,7 +148,7 @@ export default function SelectDelivery({
         <Select.Label className="mb-2 block font-medium text-[13px] text-zinc-600 dark:text-zinc-400">
           {label}
         </Select.Label>
-        <Select.Trigger className="flex w-full select-none items-center gap-3 rounded-2xl bg-white pr-3 pl-4 outline-none ring-1 ring-black/[0.12] transition-shadow duration-150 hover:ring-black/20 focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-900 dark:ring-white/[0.14] dark:focus-visible:ring-zinc-100 dark:hover:ring-white/25">
+        <Select.Trigger className="flex w-full select-none items-center gap-3 rounded-2xl bg-white pr-3 pl-4 outline-none ring-1 ring-black/[0.12] transition-shadow duration-150 hover:ring-black/20 focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 data-popup-open:ring-transparent dark:bg-zinc-900 dark:ring-white/[0.14] dark:data-popup-open:ring-transparent dark:focus-visible:ring-zinc-100 dark:hover:ring-white/25">
           <span className="flex h-[60px] min-w-0 flex-1 items-center gap-3">
             <Row option={options[index]} />
           </span>
