@@ -1621,4 +1621,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "avatar-group",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/avatar-group.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
