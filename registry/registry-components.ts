@@ -1603,4 +1603,19 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "kitchen-display",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/kitchen-display.tsx",
+        type: "registry:component",
+      },
+      {
+        path: "hooks/use-board-drag.ts",
+        type: "registry:hook",
+      },
+    ],
+  },
 ];

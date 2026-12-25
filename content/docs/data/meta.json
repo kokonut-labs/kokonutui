@@ -2,6 +2,7 @@
   "title": "Data",
   "pages": [
     "data-table",
-    "kanban-board"
+    "kanban-board",
+    "kitchen-display"
   ]
 }
