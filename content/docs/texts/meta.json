@@ -1,23 +1,23 @@
 {
   "title": "Texts",
   "pages": [
-    "type-writer",
+    "marker-text",
     "dynamic-text",
+    "number-ticker",
+    "type-writer",
+    "blur-text",
+    "scroll-text-reveal",
     "glitch-text",
-    "extruded-text",
+    "rotating-text",
+    "split-flap-text",
+    "countdown-timer",
+    "curved-text",
+    "spoiler-text",
     "plucked-text",
     "cradle-text",
-    "spoiler-text",
-    "marker-text",
-    "shadow-text",
-    "split-flap-text",
-    "kinetic-type-hero",
     "balloon-text",
-    "number-ticker",
-    "rotating-text",
-    "scroll-text-reveal",
-    "blur-text",
-    "curved-text",
-    "countdown-timer"
+    "shadow-text",
+    "extruded-text",
+    "kinetic-type-hero"
   ]
 }

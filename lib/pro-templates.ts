@@ -18,17 +18,6 @@ export const PRO_TEMPLATES_PAGE = "/docs/templates";
 
 export const PRO_TEMPLATE_LIST: ProTemplate[] = [
   {
-    slug: "marlow",
-    name: "Marlow",
-    category: "Portfolio",
-    blurb:
-      "A portfolio for product designers and design engineers, with case studies and a lab of interactions.",
-    price: 59,
-    video: "https://cdn.kokonutui.pro/marlow-template.mp4",
-    poster: "/landing/pro-marlow-2.webp",
-    previewLink: "https://marlow-template.vercel.app/",
-  },
-  {
     slug: "murmur",
     name: "Murmur",
     category: "AI apps",
@@ -49,6 +38,17 @@ export const PRO_TEMPLATE_LIST: ProTemplate[] = [
     video: "https://cdn.kokonutui.pro/templates/fleet/fleet-demo.mp4",
     poster: "/landing/pro-fleet-2.webp",
     previewLink: "https://fleet-template-omega.vercel.app/",
+  },
+  {
+    slug: "marlow",
+    name: "Marlow",
+    category: "Portfolio",
+    blurb:
+      "A portfolio for product designers and design engineers, with case studies and a lab of interactions.",
+    price: 59,
+    video: "https://cdn.kokonutui.pro/marlow-template.mp4",
+    poster: "/landing/pro-marlow-2.webp",
+    previewLink: "https://marlow-template.vercel.app/",
   },
   {
     slug: "agenta",

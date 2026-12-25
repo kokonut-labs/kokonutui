@@ -9,17 +9,17 @@
     "templates",
     "pro",
     "ai",
-    "landing",
-    "backgrounds",
     "cards",
-    "data",
-    "charts",
     "navigation",
-    "overlays",
+    "buttons",
+    "backgrounds",
     "inputs",
-    "media",
+    "data",
+    "overlays",
+    "charts",
+    "landing",
     "feedback",
     "texts",
-    "buttons"
+    "media"
   ]
 }

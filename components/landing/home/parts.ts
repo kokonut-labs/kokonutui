@@ -34,11 +34,14 @@ const CODES: Record<string, string> = {
   backgrounds: "BG",
   buttons: "BT",
   cards: "CD",
+  charts: "CH",
+  data: "DA",
   feedback: "FB",
   inputs: "IN",
   landing: "LP",
   media: "MD",
   navigation: "NV",
+  overlays: "OV",
   texts: "TX",
 };
 

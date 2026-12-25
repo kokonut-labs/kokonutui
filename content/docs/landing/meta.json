@@ -1,11 +1,11 @@
 {
   "title": "Landing",
   "pages": [
-    "accordion",
-    "logo-marquee",
     "globe",
-    "before-after-slider",
+    "logo-marquee",
+    "accordion",
     "animated-beam",
+    "before-after-slider",
     "3d-marquee",
     "text-marquee"
   ]

@@ -4,8 +4,8 @@
     "data-table",
     "kanban-board",
     "event-calendar",
-    "tree-view",
     "org-chart",
+    "tree-view",
     "timeline"
   ]
 }

@@ -1,21 +1,21 @@
 {
   "title": "Navigation",
   "pages": [
-    "sidebar",
-    "breadcrumb",
-    "pagination",
-    "stepper",
-    "mobile-tab-bar",
-    "curved-tab-bar",
-    "morphic-navbar",
-    "toolbar",
-    "smooth-tab",
     "profile-dropdown",
-    "action-search-bar",
+    "morphic-navbar",
+    "sidebar",
+    "smooth-tab",
+    "breadcrumb",
     "smooth-drawer",
-    "marking-menu",
-    "scroll-index",
     "status-island",
-    "stack-panel"
+    "stepper",
+    "scroll-index",
+    "stack-panel",
+    "mobile-tab-bar",
+    "pagination",
+    "action-search-bar",
+    "toolbar",
+    "curved-tab-bar",
+    "marking-menu"
   ]
 }
