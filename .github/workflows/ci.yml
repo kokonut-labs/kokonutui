@@ -17,7 +17,8 @@ jobs:
   # type errors get caught.
   typecheck:
     name: Typecheck
-    runs-on: ubuntu-latest
+    # Arm: faster than ubuntu-latest here.
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v5
 
@@ -39,7 +40,7 @@ jobs:
 
   lint:
     name: Lint and dead code
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v5
 
