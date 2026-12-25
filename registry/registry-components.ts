@@ -1599,4 +1599,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "email-tag-input",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/email-tag-input.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
