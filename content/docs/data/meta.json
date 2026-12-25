@@ -1,6 +1,7 @@
 {
   "title": "Data",
   "pages": [
-    "data-table"
+    "data-table",
+    "kanban-board"
   ]
 }

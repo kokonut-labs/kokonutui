@@ -1588,4 +1588,19 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "kanban-board",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/kanban-board.tsx",
+        type: "registry:component",
+      },
+      {
+        path: "hooks/use-board-drag.ts",
+        type: "registry:hook",
+      },
+    ],
+  },
 ];
