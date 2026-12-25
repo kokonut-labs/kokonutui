@@ -3,6 +3,7 @@
   "pages": [
     "ai-todo",
     "ai-reasoning",
+    "ai-image-generator",
     "ai-vision",
     "ai-sketch",
     "ai-translate",

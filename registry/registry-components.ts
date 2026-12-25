@@ -1577,4 +1577,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "ai-image-generator",
+    type: "registry:component",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/kokonutui/ai-image-generator.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
