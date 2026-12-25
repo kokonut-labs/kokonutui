@@ -19,6 +19,7 @@
     "swatch-fan",
     "price-range",
     "platform-picker",
-    "patch-cable"
+    "patch-cable",
+    "select"
   ]
 }

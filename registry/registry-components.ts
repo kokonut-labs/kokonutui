@@ -1577,4 +1577,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "select",
+    type: "registry:component",
+    dependencies: ["lucide-react", "@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/select.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
