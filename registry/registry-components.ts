@@ -1482,6 +1482,17 @@ export const component: Registry = [
     ],
   },
   {
+    name: "skeleton-loader",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/skeleton-loader.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
     name: "inline-alert",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],

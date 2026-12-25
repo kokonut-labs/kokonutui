@@ -2,6 +2,7 @@
   "title": "Feedback",
   "pages": [
     "promise-toast",
+    "skeleton-loader",
     "inline-alert",
     "save-status",
     "empty-state",
