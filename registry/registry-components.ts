@@ -1581,6 +1581,17 @@ export const component: Registry = [
     ],
   },
   {
+    name: "product-tour",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/product-tour.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
     name: "inline-alert",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
