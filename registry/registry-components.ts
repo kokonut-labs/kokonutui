@@ -1577,4 +1577,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "number-ticker",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/number-ticker.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
