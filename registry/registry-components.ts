@@ -1665,4 +1665,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "payment-method-selector",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion", "@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/payment-method-selector.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

@@ -27,6 +27,7 @@
     "faceted-filter",
     "checkbox",
     "checkbox-tree",
-    "radio-group"
+    "radio-group",
+    "payment-method-selector"
   ]
 }
