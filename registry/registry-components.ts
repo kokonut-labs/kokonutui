@@ -1654,4 +1654,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "pomodoro-timer",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/pomodoro-timer.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
