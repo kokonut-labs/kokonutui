@@ -1698,4 +1698,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "opening-hours",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/opening-hours.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

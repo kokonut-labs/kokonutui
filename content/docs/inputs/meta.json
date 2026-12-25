@@ -30,6 +30,7 @@
     "radio-group",
     "payment-method-selector",
     "storage-plan-picker",
-    "toggle-switch"
+    "toggle-switch",
+    "opening-hours"
   ]
 }
