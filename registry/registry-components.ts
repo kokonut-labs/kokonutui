@@ -1632,4 +1632,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "ribbon-marquee",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/ribbon-marquee.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

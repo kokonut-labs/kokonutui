@@ -17,6 +17,7 @@
     "rotating-text",
     "scroll-text-reveal",
     "blur-text",
-    "curved-text"
+    "curved-text",
+    "ribbon-marquee"
   ]
 }
