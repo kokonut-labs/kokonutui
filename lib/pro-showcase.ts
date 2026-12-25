@@ -24,10 +24,11 @@ export interface ShowcaseGroup {
 export const PRO_SHOWCASE_PAGE = "/docs/pro";
 
 /**
- * How many components Pro has, rounded down: 154 in its registry on
- * 2026-11-12. Every mention of Pro on this site reads it from here.
+ * How many components Pro has, rounded down: 253 in its registry on
+ * 2026-12-25, page sections and app pages included, templates not. The README
+ * and content/compare repeat it, so change them together.
  */
-const PRO_COMPONENT_COUNT = "150+";
+const PRO_COMPONENT_COUNT = "250+";
 
 /** Pro in one line, for the Pro card beside the docs. Follows the Pro homepage. */
 export const PRO_TAGLINE = `${PRO_COMPONENT_COUNT} AI and UI components, app pages and templates`;
