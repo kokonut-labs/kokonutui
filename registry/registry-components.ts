@@ -1651,4 +1651,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "org-chart",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/org-chart.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

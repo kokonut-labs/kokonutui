@@ -6,6 +6,7 @@
     "kitchen-display",
     "event-calendar",
     "agenda-calendar",
-    "tree-view"
+    "tree-view",
+    "org-chart"
   ]
 }
