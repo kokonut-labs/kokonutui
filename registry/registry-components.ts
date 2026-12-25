@@ -1643,4 +1643,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "pricing-table",
+    type: "registry:component",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/kokonutui/pricing-table.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
