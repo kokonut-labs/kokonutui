@@ -1588,4 +1588,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "audio-player",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/audio-player.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
