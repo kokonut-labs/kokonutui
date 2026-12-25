@@ -1504,6 +1504,17 @@ export const component: Registry = [
     ],
   },
   {
+    name: "image-placeholder",
+    type: "registry:component",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/kokonutui/image-placeholder.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
     name: "inline-alert",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
