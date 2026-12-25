@@ -192,14 +192,18 @@ export default function BlurText({
     <Tag
       {...props}
       className={cn(
-        "text-center font-semibold text-[clamp(2.1rem,9vw,4.9rem)] text-zinc-900 leading-[1.06] tracking-[-0.05em] dark:text-white",
+        "text-center font-semibold text-[clamp(2.1rem,9vw,4.9rem)] text-zinc-900 tracking-[-0.05em] dark:text-white",
         className
       )}
       onPointerOver={wet}
       ref={root}
     >
       <span className="sr-only">{text}</span>
-      <span aria-hidden="true" className={cn("block", !shown && "opacity-0")}>
+      {/* Line height sits here: a text size passed as a class would drop it. */}
+      <span
+        aria-hidden="true"
+        className={cn("block leading-[1.06]", !shown && "opacity-0")}
+      >
         {lines.map((line) => (
           <span className="block" key={line.id}>
             {line.words.map((word) => (
