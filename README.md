@@ -8,7 +8,7 @@
 
 <p align="center">
   Open-source React components for AI chat and agents, and the inputs, cards and buttons around them.<br>
-  140+ components built with Tailwind CSS, Motion and shadcn/ui. Your agent or the shadcn CLI installs them, and they live in your codebase.
+  200+ components built with Tailwind CSS, Motion and shadcn/ui. Your agent or the shadcn CLI installs them, and they live in your codebase.
 </p>
 
 <p align="center">
