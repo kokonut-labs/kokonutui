@@ -1,17 +1,8 @@
 "use client";
 
 import { type ReactNode, Suspense, useEffect } from "react";
-import { installCommand } from "@/components/landing/home/data";
-import { Fit, LIVE, LiveFallback } from "@/components/landing/home/live";
-import {
-  CELL,
-  GRID,
-  INK,
-  LEAF,
-  LINE,
-  MONO,
-  SOFT,
-} from "@/components/landing/home/styles";
+import { LIVE, LiveFallback } from "@/components/landing/home/live";
+import { CELL, GRID, INK, LINE, MONO } from "@/components/landing/home/styles";
 import { cn } from "@/lib/utils";
 import { OgLogo } from "./logo";
 
@@ -35,8 +26,21 @@ export const OG_HEIGHT = 630;
 export const META = cn(MONO, "text-[15px] text-black/50 dark:text-white/50");
 
 /**
- * One 1200 by 630 canvas, in a fixed theme whatever the browser prefers, so a
- * screenshot of it is the link-preview image.
+ * Fixes the page to the frame's theme, whatever the browser prefers: the
+ * page's own theme class would leak into a light frame.
+ */
+export function useFrameTheme(theme: Theme) {
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("dark", theme === "dark");
+    root.classList.toggle("light", theme === "light");
+    root.style.colorScheme = theme;
+  }, [theme]);
+}
+
+/**
+ * One 1200 by 630 canvas, in a fixed theme, so a screenshot of it is the
+ * link-preview image.
  */
 export function Canvas({
   theme,
@@ -45,14 +49,7 @@ export function Canvas({
   theme: Theme;
   children: ReactNode;
 }) {
-  // The page's own theme class would leak into a light frame, so the frame
-  // sets it.
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle("dark", theme === "dark");
-    root.classList.toggle("light", theme === "light");
-    root.style.colorScheme = theme;
-  }, [theme]);
+  useFrameTheme(theme);
 
   return (
     <div className={theme}>
@@ -116,116 +113,5 @@ export function Live({ name }: { name: string }) {
     <Suspense fallback={<LiveFallback />}>
       <Demo />
     </Suspense>
-  );
-}
-
-function Headline({ className }: { className?: string }) {
-  return (
-    <h1
-      className={cn(
-        "font-semibold tracking-[-0.06em]",
-        INK,
-        // Size first, then leading: cn() drops a leading set before a size.
-        className,
-        "leading-[0.9]"
-      )}
-    >
-      UI and AI components
-      <br />
-      that feel right.
-    </h1>
-  );
-}
-
-/** The cover's order, one step per part. */
-const STEPS = ["Ask", "Pay", "Track"];
-
-/**
- * The homepage's link preview: the cover's first screen at preview size. The
- * tagline, then one order in three live parts.
- */
-export function CoverFrame({
-  theme,
-  parts,
-  count,
-  categories,
-  install,
-}: {
-  theme: Theme;
-  parts: FramePart[];
-  count: number;
-  categories: number;
-  /** The part the install line names. */
-  install: string;
-}) {
-  return (
-    <Canvas theme={theme}>
-      <div className={cn("grid grid-rows-[54px_1fr_296px_56px]", GRID)}>
-        <MetaRow
-          cells={[
-            <Brand key="brand" theme={theme} />,
-            ...SITE_META.map((label) => (
-              <span className={META} key={label}>
-                {label}
-              </span>
-            )),
-          ]}
-        />
-        <div className={cn("grid grid-cols-12", GRID)}>
-          <div className={cn("col-span-8 flex items-center px-9", CELL)}>
-            <Headline className="text-[70px]" />
-          </div>
-          <div className={cn("col-span-4 flex items-end px-7 pb-6", CELL)}>
-            <p className={cn("text-pretty text-[19px] leading-[1.4]", SOFT)}>
-              Open-source React components for apps and AI chat, built with
-              Tailwind CSS, Motion and shadcn/ui.
-            </p>
-          </div>
-        </div>
-        <div className={cn("grid grid-cols-3", GRID)}>
-          {parts.map((part, i) => (
-            <figure className={cn("flex flex-col", CELL)} key={part.name}>
-              <span className="flex items-baseline gap-2.5 px-4 pt-3">
-                <span className={cn(MONO, "font-medium text-[13px]", LEAF)}>
-                  {part.code}
-                </span>
-                <span className={cn(MONO, "text-[13px]", INK)}>
-                  {i + 1}. {STEPS[i]}
-                </span>
-              </span>
-              <div className="relative flex-1">
-                <Fit className="px-5 py-1">
-                  <Live name={part.name} />
-                </Fit>
-              </div>
-              <figcaption className="truncate px-4 pb-3 font-medium text-[14px]">
-                {part.title}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-        <div className={cn("grid grid-cols-12", GRID)}>
-          <p
-            className={cn(
-              "col-span-4 flex items-center gap-2 px-9 text-[17px]",
-              CELL
-            )}
-          >
-            <span className="font-medium">{count} components</span>
-            <span className={SOFT}>in {categories} categories</span>
-          </p>
-          <p
-            className={cn(
-              "col-span-8 flex items-center gap-3 px-5 text-[17px]",
-              MONO,
-              CELL
-            )}
-          >
-            <span className={LEAF}>$</span>
-            {installCommand(install)}
-          </p>
-        </div>
-      </div>
-    </Canvas>
   );
 }
