@@ -1,0 +1,33 @@
+---
+title: Checkbox
+description: "A React checkbox ticked with a pen. The tick runs past its box, then the same ink strikes the words out line by line, however long the label is."
+when: "Use it for a to-do list or a checklist. For groups of checkboxes with a parent, use `checkbox-tree`; for a setting that applies at once, use `toggle-switch`."
+keywords: ["animated checkbox", "todo list", "checklist", "strikethrough", "check mark", "form"]
+aka: ["animated checkbox", "checkbox component", "todo checkbox"]
+icon: SquareCheckBig
+full: false
+---
+
+import Checklist from "@/components/kokonutui/checkbox";
+
+<Preview link="checkbox">
+    <Checklist />
+</Preview>
+
+## Usage
+
+The default export is the whole checklist. `Checkbox` is one box with its label, for your own list or form.
+
+```tsx
+import { Checkbox } from "@/components/kokonutui/checkbox";
+
+{tasks.map((task) => (
+  <Checkbox
+    checked={task.done}
+    key={task.id}
+    onCheckedChange={(done) => updateTask(task.id, { done })}
+  >
+    {task.title}
+  </Checkbox>
+))}
+```

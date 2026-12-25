@@ -1632,4 +1632,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "checkbox",
+    type: "registry:component",
+    dependencies: ["@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/checkbox.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

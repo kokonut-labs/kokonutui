@@ -24,6 +24,7 @@
     "role-select",
     "multi-select",
     "combobox",
-    "faceted-filter"
+    "faceted-filter",
+    "checkbox"
   ]
 }
