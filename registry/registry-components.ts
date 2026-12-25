@@ -1610,6 +1610,16 @@ export const component: Registry = [
     ],
   },
   {
+    name: "before-after-slider",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/before-after-slider.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
     name: "3d-marquee",
     type: "registry:component",
     files: [
