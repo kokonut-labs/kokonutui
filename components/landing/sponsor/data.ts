@@ -1,6 +1,6 @@
 import { CONTACT_EMAIL } from "@/components/layout/legal-page";
 
-/** Per month. A placeholder until a price is set. */
+/** Per month. Must match what the Stripe link below charges. */
 export const PRICE = "$400";
 
 export const MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Sponsoring Kokonut UI")}`;

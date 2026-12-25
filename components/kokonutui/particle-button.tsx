@@ -28,6 +28,7 @@ import {
   type MouseEvent,
   type ReactNode,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
@@ -78,8 +79,9 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const LABEL_TRANSITION = { duration: 0.2, ease: EASE_OUT };
 const WIDTH_TRANSITION = { type: "spring", duration: 0.35, bounce: 0 } as const;
 const SHAKE = { x: [0, -5, 5, -3, 3, 0] };
-// A computed color with zero alpha: rgba(0, 0, 0, 0) or oklch(… / 0).
-const ZERO_ALPHA = /(,|\/)\s*0\)$/;
+// A computed color with zero alpha: rgba(0, 0, 0, 0) or oklch(… / 0). An
+// opaque rgb(0, 0, 0) ends in 0 too, so the comma form has to be rgba.
+const ZERO_ALPHA = /^rgba\(.*,\s*0\)$|\/\s*0\)$/;
 
 // --- Particles -------------------------------------------------------------
 
@@ -285,6 +287,7 @@ export default function ParticleButton({
   size,
   className,
   disabled,
+  ref,
   ...props
 }: ParticleButtonProps) {
   const [internalStatus, setInternalStatus] =
@@ -298,6 +301,7 @@ export default function ParticleButton({
   const [width, setWidth] = useState<number | undefined>();
 
   const buttonRef = useRef<HTMLButtonElement>(null);
+  useImperativeHandle(ref, () => buttonRef.current as HTMLButtonElement, []);
   const contentRef = useRef<HTMLSpanElement>(null);
   const pressXRef = useRef<number | null>(null);
   const resetRef = useRef<ReturnType<typeof setTimeout> | null>(null);

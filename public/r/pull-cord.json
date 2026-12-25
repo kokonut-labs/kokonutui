@@ -1,7 +1,6 @@
 {
   "name": "pull-cord",
   "type": "registry:component",
-  "dependencies": [],
   "files": [
     {
       "type": "registry:component",

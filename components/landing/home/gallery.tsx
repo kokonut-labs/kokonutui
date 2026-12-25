@@ -28,12 +28,6 @@ import { ProSection } from "./pro-section";
 import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
 
 /**
- * A calmer homepage: one headline, a shelf of live parts under it, then two
- * quiet walls of live parts with no chrome on them, just a name under each
- * that links to its page. Nothing on the page moves on its own.
- */
-
-/**
  * Parts drawn as a turn in a conversation (a user bubble, then the reply).
  * Each sits in a thin card, so it reads as a slice of a chat.
  */
@@ -53,8 +47,6 @@ const IN_CHAT = new Set([
 /** Space a caption and the gap under it take, for balancing columns. */
 const CAPTION_AND_GAP = 112;
 
-type PickPart = (name: string) => Part | undefined;
-
 // The hero's parts start loading with the page instead of after it has
 // hydrated, so they're ready about when the headline lands.
 if (typeof window !== "undefined") {
@@ -71,11 +63,10 @@ export function Gallery({
   categories: CategoryLink[];
 }) {
   const byName = new Map(parts.map((p) => [p.name, p]));
-  const pick: PickPart = (name) => {
+  const pick = (name: string) => {
     const part = byName.get(name);
     return part && LIVE[name] ? part : undefined;
   };
-  const exhibit = pick(EXHIBIT);
   const walls = WALLS.map((wall) => ({
     ...wall,
     columns: wall.columns.map((column) =>
@@ -89,10 +80,6 @@ export function Gallery({
     const part = pick(item.name);
     return part ? [{ ...item, part }] : [];
   });
-
-  if (!exhibit) {
-    return null;
-  }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -163,8 +150,6 @@ function ChatCard({
   );
 }
 
-/* Hero ----------------------------------------------------------------- */
-
 /**
  * The shelf scrolls sideways (wheel, trackpad or swipe) and opens on the
  * composer. Its parts land from the middle out.
@@ -204,7 +189,6 @@ function Shelf({
             <Exhibit
               card={IN_CHAT.has(item.name)}
               hints={i === center}
-              note={i === center}
               order={Math.abs(i - center)}
               part={item.part}
               room={item.room}
@@ -295,7 +279,6 @@ function Exhibit({
   room,
   order,
   hints = false,
-  note = false,
   card = false,
 }: {
   part: Part;
@@ -305,10 +288,8 @@ function Exhibit({
   room: number;
   /** Its step in the hero's entrance, once loaded. */
   order: number;
-  /** Key caps under it that press down with the keys you type in it. */
+  /** Key caps that press as you type, and a drawn note saying it's live. */
   hints?: boolean;
-  /** A small drawn note above it, saying it's live. */
-  note?: boolean;
 }) {
   const { ref, near } = useNearViewport<HTMLDivElement>();
   const { Component: Demo } = LIVE[part.name];
@@ -321,7 +302,7 @@ function Exhibit({
       ref={figure}
       style={enter(order)}
     >
-      {note && landed ? <LiveNote /> : null}
+      {hints && landed ? <LiveNote /> : null}
       <div
         className="relative z-10 flex items-center justify-center"
         ref={ref}
@@ -433,7 +414,7 @@ function LiveNote() {
   return (
     <span
       aria-hidden
-      className="live-note pointer-events-none absolute -top-12 right-2 hidden items-start gap-1 text-[13px] text-black/50 lg:flex dark:text-white/50"
+      className="pointer-events-none absolute -top-12 right-2 hidden items-start gap-1 text-[13px] text-black/50 lg:flex dark:text-white/50"
     >
       <svg
         aria-hidden="true"
@@ -459,7 +440,7 @@ function LiveNote() {
 /**
  * The two ways in, drawn as push keys: a hard shadow under the face that the
  * face sinks into on press (translate, never scale). Browse is the ink key,
- * Search the light one, with the shortcut that opens it.
+ * Star on GitHub the light one.
  */
 function PushActions() {
   return (
@@ -484,8 +465,8 @@ const PUSH = cn(
   "relative inline-flex h-11 select-none items-center justify-center rounded-2xl px-6 font-medium text-[15px] tracking-[-0.01em]",
   "transition-[translate,box-shadow,background-color] duration-150 ease-out active:duration-75 motion-reduce:transition-[background-color]",
   // Pointed at, the key rises 2px off its base (the base stays put); pressed, it sinks.
-  "motion-reduce:hover:translate-y-0 [@media(hover:hover)]:hover:-translate-y-0.5",
-  "outline-none focus-visible:outline-2 focus-visible:outline-neutral-950 focus-visible:outline-offset-4 dark:focus-visible:outline-white"
+  "hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",
+  "focus-visible:outline-2 focus-visible:outline-neutral-950 focus-visible:outline-offset-4 dark:focus-visible:outline-white"
 );
 const PUSH_INK = cn(
   "bg-neutral-900 text-white hover:bg-neutral-800",
@@ -507,7 +488,6 @@ const PUSH_SOFT = cn(
   "dark:hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12),0_7px_0_0_#262626]",
   "dark:active:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08),0_1px_0_0_#262626]"
 );
-/* Wall ----------------------------------------------------------------- */
 
 interface WallItem {
   name: string;
@@ -558,23 +538,16 @@ function Tile({
 }) {
   const { ref, near } = useNearViewport<HTMLDivElement>();
   const { Component: Demo } = LIVE[part.name];
+  const demo = (
+    <Suspense fallback={<LiveFallback />}>
+      <Demo />
+    </Suspense>
+  );
   return (
     <figure className="relative">
       <div className="relative" ref={ref} style={{ height: room }}>
-        {near && card ? (
-          <ChatCard height={room}>
-            <Suspense fallback={<LiveFallback />}>
-              <Demo />
-            </Suspense>
-          </ChatCard>
-        ) : null}
-        {near && !card ? (
-          <Fit>
-            <Suspense fallback={<LiveFallback />}>
-              <Demo />
-            </Suspense>
-          </Fit>
-        ) : null}
+        {near && card ? <ChatCard height={room}>{demo}</ChatCard> : null}
+        {near && !card ? <Fit>{demo}</Fit> : null}
       </div>
       <Caption part={part} />
     </figure>
@@ -603,14 +576,12 @@ function Caption({
       </Link>
       {aside ?? (
         <span className="text-[13px] text-black/45 dark:text-white/45">
-          {part.categorySlug === "ai" ? "AI" : part.category}
+          {part.category}
         </span>
       )}
     </figcaption>
   );
 }
-
-/* Closing -------------------------------------------------------------- */
 
 function Closing({ categories }: { categories: CategoryLink[] }) {
   return (
@@ -651,8 +622,6 @@ function Closing({ categories }: { categories: CategoryLink[] }) {
     </section>
   );
 }
-
-/* Layout helpers ------------------------------------------------------- */
 
 /** Row by row: the first of each column, then the second, and so on. */
 function byRows(columns: WallItem[][]): WallItem[] {

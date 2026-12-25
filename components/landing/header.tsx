@@ -31,6 +31,14 @@ const KEY =
 const SWAP =
   "size-3.5 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none";
 
+const NAV_LINKS = [
+  { href: "/docs", label: "Components" },
+  { href: "/docs/ai", label: "AI" },
+  { href: "/docs/agents", label: "Agents" },
+  { href: "/docs/changelog", label: "Changelog" },
+  { href: PRO_TEMPLATES_PAGE, label: "Templates" },
+];
+
 /** GitHub, with the star count: the white twin of Get Pro. */
 function StarOnGithub() {
   return (
@@ -108,93 +116,63 @@ function GetPro() {
 export function Header() {
   return (
     <header className="sticky top-0 right-0 left-0 z-50">
-      <div className="w-full bg-white dark:bg-black">
-        <div className="flex w-full flex-col items-center justify-center">
-          <div className="relative flex w-full items-center justify-between px-6 py-3.5 lg:px-8">
-            <div className="relative z-10 flex w-full items-center justify-between gap-2">
-              <div className="flex items-center gap-3 sm:gap-8">
-                <Link
-                  aria-label="Kokonut UI home"
-                  className="flex shrink-0 items-center gap-2"
-                  href="/"
-                >
-                  <Image alt="" height={28} src="/logo.svg" width={28} />
-                  <span className="hidden font-semibold text-lg sm:block">
-                    Kokonut UI
-                  </span>
-                </Link>
-                <nav
-                  aria-label="Main"
-                  className="hidden items-center gap-0.5 md:flex"
-                >
-                  <Link
-                    className="flex items-center gap-1 rounded-lg px-3 py-1 font-medium text-[15px] text-black/80 tracking-tighter transition-colors duration-200 hover:bg-black/5 dark:text-white/80 dark:hover:bg-white/5"
-                    href="/docs"
-                  >
-                    Components
-                  </Link>
-                  <Link
-                    className="flex items-center gap-1 rounded-lg px-3 py-1 font-medium text-[15px] text-black/80 tracking-tighter transition-colors duration-200 hover:bg-black/5 dark:text-white/80 dark:hover:bg-white/5"
-                    href="/docs/ai"
-                  >
-                    AI
-                  </Link>
-                  <Link
-                    className="flex items-center gap-1 rounded-lg px-3 py-1 font-medium text-[15px] text-black/80 tracking-tighter transition-colors duration-200 hover:bg-black/5 dark:text-white/80 dark:hover:bg-white/5"
-                    href="/docs/agents"
-                  >
-                    Agents
-                  </Link>
-                  <Link
-                    className="flex items-center gap-1 rounded-lg px-3 py-1 font-medium text-[15px] text-black/80 tracking-tighter transition-colors duration-200 hover:bg-black/5 dark:text-white/80 dark:hover:bg-white/5"
-                    href="/docs/changelog"
-                  >
-                    Changelog
-                  </Link>
-                  <Link
-                    className="flex items-center gap-1 rounded-lg px-3 py-1 font-medium text-[15px] text-black/80 tracking-tighter transition-colors duration-200 hover:bg-black/5 dark:text-white/80 dark:hover:bg-white/5"
-                    href={PRO_TEMPLATES_PAGE}
-                  >
-                    Templates
-                  </Link>
-                </nav>
-              </div>
-
-              <div className="hidden items-center gap-2 md:flex">
-                <ThemeToggle />
-                <StarOnGithub />
-                <GetPro />
-              </div>
-
-              <nav
-                aria-label="Main"
-                className="flex items-center gap-1 md:hidden"
+      <div className="flex w-full items-center justify-between gap-2 bg-white px-6 py-3.5 lg:px-8 dark:bg-black">
+        <div className="flex items-center gap-3 sm:gap-8">
+          <Link
+            aria-label="Kokonut UI home"
+            className="flex shrink-0 items-center gap-2"
+            href="/"
+          >
+            <Image alt="" height={28} src="/logo.svg" width={28} />
+            <span className="hidden font-semibold text-lg sm:block">
+              Kokonut UI
+            </span>
+          </Link>
+          <nav
+            aria-label="Main"
+            className="hidden items-center gap-0.5 md:flex"
+          >
+            {NAV_LINKS.map(({ href, label }) => (
+              <Link
+                className="flex items-center gap-1 rounded-lg px-3 py-1 font-medium text-[15px] text-black/80 tracking-tighter transition-colors duration-200 hover:bg-black/5 dark:text-white/80 dark:hover:bg-white/5"
+                href={href}
+                key={href}
               >
-                <Link
-                  className="rounded-md border border-transparent px-2.5 py-1.5 text-sm text-zinc-600 transition-colors hover:border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-800 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
-                  href="/docs"
-                >
-                  Components
-                </Link>
-                <Link
-                  className="rounded-md border border-transparent px-2.5 py-1.5 text-sm text-zinc-600 transition-colors hover:border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-800 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
-                  href={PRO_TEMPLATES_PAGE}
-                >
-                  Templates
-                </Link>
-                <Link
-                  className="rounded-md px-2.5 py-1.5 font-medium text-[#FF2D55] text-sm transition-colors hover:bg-[#FF2D55]/[0.08]"
-                  href={PRO_URL}
-                  rel="noopener"
-                  target="_blank"
-                >
-                  Pro
-                </Link>
-                <ThemeToggle />
-              </nav>
-            </div>
-          </div>
+                {label}
+              </Link>
+            ))}
+          </nav>
         </div>
+
+        <div className="hidden items-center gap-2 md:flex">
+          <ThemeToggle />
+          <StarOnGithub />
+          <GetPro />
+        </div>
+
+        <nav aria-label="Main" className="flex items-center gap-1 md:hidden">
+          <Link
+            className="rounded-md border border-transparent px-2.5 py-1.5 text-sm text-zinc-600 transition-colors hover:border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-800 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+            href="/docs"
+          >
+            Components
+          </Link>
+          <Link
+            className="rounded-md border border-transparent px-2.5 py-1.5 text-sm text-zinc-600 transition-colors hover:border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-800 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+            href={PRO_TEMPLATES_PAGE}
+          >
+            Templates
+          </Link>
+          <Link
+            className="rounded-md px-2.5 py-1.5 font-medium text-[#FF2D55] text-sm transition-colors hover:bg-[#FF2D55]/[0.08]"
+            href={PRO_URL}
+            rel="noopener"
+            target="_blank"
+          >
+            Pro
+          </Link>
+          <ThemeToggle />
+        </nav>
       </div>
     </header>
   );

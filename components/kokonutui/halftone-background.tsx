@@ -126,7 +126,9 @@ function imageField(
     const k = (j * w + i) * 4;
     const lum =
       (0.2126 * data[k] + 0.7152 * data[k + 1] + 0.0722 * data[k + 2]) / 255;
-    return Math.max(light ? lum : 1 - lum, PAPER);
+    // Where the image is see-through, the paper shows.
+    const alpha = data[k + 3] / 255;
+    return Math.max((light ? lum : 1 - lum) * alpha, PAPER);
   };
 }
 
@@ -167,6 +169,21 @@ function screen(
       }
     }
   }
+}
+
+/** Calls back when the window moves to a screen with another pixel ratio. */
+function watchPixelRatio(onChange: () => void) {
+  let query: MediaQueryList | null = null;
+  const changed = () => {
+    watch();
+    onChange();
+  };
+  const watch = () => {
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", changed, { once: true });
+  };
+  watch();
+  return () => query?.removeEventListener("change", changed);
 }
 
 export default function HalftoneBackground({
@@ -314,9 +331,12 @@ export default function HalftoneBackground({
       ctx.globalAlpha = 1;
     };
 
+    // With a picture on its way, nothing is printed until it lands or fails.
+    let waiting = Boolean(src);
+
     const build = () => {
       const rect = canvas.getBoundingClientRect();
-      if (rect.width < 2 || rect.height < 2) {
+      if (waiting || rect.width < 2 || rect.height < 2) {
         return;
       }
       width = rect.width;
@@ -334,23 +354,27 @@ export default function HalftoneBackground({
       draw();
     };
 
+    /** Draws the intro where it is by now. False once it's over. */
+    const playIntro = (now: number) => {
+      if (introStart <= 0) {
+        return false;
+      }
+      const over = now - introStart > INTRO_MS * 1.6;
+      if (over) {
+        introStart = -1;
+      }
+      renderBase(now);
+      return !over;
+    };
+
     const frame = (now: number) => {
       raf = 0;
-      if (!visible) {
+      if (!visible || waiting) {
         return;
       }
       const dt = last ? Math.min((now - last) / 1000, 0.1) : 1 / 60;
       last = now;
-      let busy = false;
-      if (introStart > 0) {
-        renderBase(now);
-        if (now - introStart > INTRO_MS * 1.6) {
-          introStart = -1;
-          renderBase(now);
-        } else {
-          busy = true;
-        }
-      }
+      let busy = playIntro(now);
       const k = 1 - Math.exp(-dt / LOUPE_LAG);
       lens.x += (lens.tx - lens.x) * k;
       lens.y += (lens.ty - lens.y) * k;
@@ -382,10 +406,16 @@ export default function HalftoneBackground({
       image = new Image();
       image.crossOrigin = "anonymous";
       image.decoding = "async";
-      image.onload = () => {
+      const land = () => {
+        waiting = false;
+        if (introStart > 0) {
+          introStart = performance.now();
+        }
         build();
         start();
       };
+      image.onload = land;
+      image.onerror = land;
       image.src = src;
     }
     build();
@@ -399,6 +429,7 @@ export default function HalftoneBackground({
       }
     });
     resizeObserver.observe(canvas);
+    const unwatchRatio = watchPixelRatio(build);
 
     // A tab coming back must not wake a background that's scrolled away.
     let onScreen = true;
@@ -406,12 +437,19 @@ export default function HalftoneBackground({
       ([entry]) => {
         onScreen = entry.isIntersecting;
         visible = onScreen && document.visibilityState === "visible";
-        if (visible && introStart === 0 && entry.intersectionRatio > 0.3) {
+        // A third of it, or of the screen when it is taller than that.
+        const screenful = (entry.rootBounds?.height ?? 0) * 0.3;
+        if (
+          visible &&
+          introStart === 0 &&
+          (entry.intersectionRatio > 0.3 ||
+            entry.intersectionRect.height > screenful)
+        ) {
           introStart = performance.now();
         }
         start();
       },
-      { threshold: [0, 0.3] }
+      { threshold: [0, 0.01, 0.02, 0.04, 0.07, 0.12, 0.2, 0.3] }
     );
     intersection.observe(root);
     const onVisibility = () => {
@@ -475,6 +513,7 @@ export default function HalftoneBackground({
     return () => {
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
+      unwatchRatio();
       intersection.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       window.clearInterval(themeTimer);

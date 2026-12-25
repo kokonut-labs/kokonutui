@@ -232,7 +232,9 @@ export default function AICheckpoint({
           </button>
         </form>
         <p aria-live="polite" className="sr-only">
-          {restoredTo ? `Restored. ${undone.length} turns undone.` : ""}
+          {restoredTo
+            ? `Restored. ${undone.length} ${undone.length === 1 ? "turn" : "turns"} undone.`
+            : ""}
         </p>
       </div>
     </MotionConfig>

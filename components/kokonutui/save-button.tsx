@@ -47,6 +47,11 @@ export interface SaveButtonProps
   defaultCollection?: string;
   defaultSaved?: boolean;
   onSave?: (collectionId: string) => void;
+  /**
+   * Called when someone makes a new collection in the picker, before `onSave`
+   * or `onMove`. Keep its `id` when you store it.
+   */
+  onCreate?: (collection: SaveCollection) => void;
   onMove?: (collectionId: string) => void;
   onRemove?: () => void;
   className?: string;
@@ -134,25 +139,27 @@ function Ribbon({
 }
 
 export default function SaveButton({
-  collections: initialCollections = DEFAULT_COLLECTIONS,
+  collections: given = DEFAULT_COLLECTIONS,
   defaultCollection,
   defaultSaved = false,
   onSave,
+  onCreate,
   onMove,
   onRemove,
   className,
   ref,
   ...props
 }: SaveButtonProps) {
-  const [collections, setCollections] = useState(initialCollections);
+  // Made here, and shown until `collections` includes them.
+  const [created, setCreated] = useState<SaveCollection[]>([]);
+  const collections = [
+    ...given,
+    ...created.filter((made) => !given.some((c) => c.id === made.id)),
+  ];
   const [savedTo, setSavedTo] = useState<string | null>(
-    defaultSaved
-      ? (defaultCollection ?? initialCollections[0]?.id ?? null)
-      : null
+    defaultSaved ? (defaultCollection ?? given[0]?.id ?? "") : null
   );
-  const [lastUsed, setLastUsed] = useState(
-    defaultCollection ?? initialCollections[0]?.id ?? ""
-  );
+  const [lastUsed, setLastUsed] = useState(defaultCollection);
   const [view, setView] = useState<View>("closed");
   const [draft, setDraft] = useState("");
   const [moved, setMoved] = useState(false);
@@ -237,10 +244,17 @@ export default function SaveButton({
       schedule(1600);
       return;
     }
-    setSavedTo(lastUsed);
+    const target = collections.find((c) => c.id === lastUsed) ?? collections[0];
+    if (!target) {
+      // Nowhere to save to yet: the picker offers to make a collection.
+      clearTimeout(timerRef.current);
+      setView("picking");
+      return;
+    }
+    setSavedTo(target.id);
     setMoved(false);
     setView("saved");
-    onSave?.(lastUsed);
+    onSave?.(target.id);
     schedule();
   };
 
@@ -248,9 +262,11 @@ export default function SaveButton({
     returnFocus(rootRef.current, buttonRef.current);
     setSavedTo(id);
     setLastUsed(id);
-    setMoved(id !== savedTo);
+    setMoved(saved && id !== savedTo);
     setView("saved");
-    if (id !== savedTo) {
+    if (!saved) {
+      onSave?.(id);
+    } else if (id !== savedTo) {
       onMove?.(id);
     }
     schedule();
@@ -264,8 +280,10 @@ export default function SaveButton({
     }
     const id = `${name.toLowerCase().replace(/\s+/g, "-")}-${collections.length}`;
     const color = SWATCHES[collections.length % SWATCHES.length];
-    setCollections((list) => [...list, { id, name, count: 0, color }]);
+    const collection = { id, name, count: 0, color };
+    setCreated((list) => [...list, collection]);
     setDraft("");
+    onCreate?.(collection);
     moveTo(id);
   };
 

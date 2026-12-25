@@ -1,20 +1,11 @@
 "use client";
 
 import AIRedact from "@/components/kokonutui/ai-redact";
-import { StreamPlate, useScript } from "@/components/mdx/stream-plate";
+import { StreamPlate, useScript, wait } from "@/components/mdx/stream-plate";
 
 const AFTER_SPACE = /(?<= )/;
 const PERSON = /PERSON_\d+/;
 const EMAIL = /EMAIL_\d+/;
-
-const wait = (ms: number, signal: AbortSignal) =>
-  new Promise<void>((resolve, reject) => {
-    const t = setTimeout(resolve, ms);
-    signal.addEventListener("abort", () => {
-      clearTimeout(t);
-      reject(signal.reason);
-    });
-  });
 
 export default function AIRedactStream() {
   const { play, run, key } = useScript([0]);

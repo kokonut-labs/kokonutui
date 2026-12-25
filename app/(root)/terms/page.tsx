@@ -15,7 +15,11 @@ export default function TermsPage() {
       <p>
         These terms cover kokonutui.com, the component registry and the Kokonut
         UI MCP server at <code>https://kokonutui.com/mcp</code>. Kokonut UI Pro
-        has <a href="https://kokonutui.pro/tos">its own terms</a>.
+        has{" "}
+        <a href="https://kokonutui.pro/tos?utm_source=kokonutui.com&utm_medium=terms">
+          its own terms
+        </a>
+        .
       </p>
 
       <h2>The components</h2>

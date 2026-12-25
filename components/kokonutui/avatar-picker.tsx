@@ -976,6 +976,19 @@ export default function AvatarPicker({
     );
   };
 
+  // The face on screen, even while the coin is still settling on it.
+  const submit = () => {
+    if (spinner.spinning) {
+      spinner.stop();
+      spinner.land();
+    }
+    onComplete?.({
+      displayName: displayName.trim(),
+      variant: shownVariant,
+      seed,
+    });
+  };
+
   const onSlotKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     const moves: Record<string, number> = {
       ArrowRight: focusIndex + 1,
@@ -1175,24 +1188,12 @@ export default function AvatarPicker({
           />
         </div>
 
-        {name ? (
-          <input
-            name={name}
-            type="hidden"
-            value={avatarSeed(displayName, variant)}
-          />
-        ) : null}
+        {name ? <input name={name} type="hidden" value={seed} /> : null}
 
         <button
           className="group/submit mt-4 flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-zinc-900 font-medium text-sm text-white outline-none transition-colors duration-150 ease-out hover:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900 dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-950 dark:hover:bg-white"
           disabled={!nameOk}
-          onClick={() =>
-            onComplete?.({
-              displayName: displayName.trim(),
-              variant,
-              seed: avatarSeed(displayName, variant),
-            })
-          }
+          onClick={submit}
           type="button"
         >
           {submitLabel}

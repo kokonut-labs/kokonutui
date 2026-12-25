@@ -181,6 +181,21 @@ function drawLines(
 
 const EASE_OUT = (t: number) => 1 - (1 - t) ** 3;
 
+/** Calls back when the window moves to a screen with another pixel ratio. */
+function watchPixelRatio(onChange: () => void) {
+  let query: MediaQueryList | null = null;
+  const changed = () => {
+    watch();
+    onChange();
+  };
+  const watch = () => {
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", changed, { once: true });
+  };
+  watch();
+  return () => query?.removeEventListener("change", changed);
+}
+
 export default function BackgroundPaths({
   className,
   children,
@@ -226,7 +241,8 @@ export default function BackgroundPaths({
     let start = 0;
     let last = 0;
     let raf = 0;
-    let visible = true;
+    // Until it is first scrolled to, so the lines draw in front of the reader.
+    let visible = false;
 
     const paint = () => drawLines(ctx, frame, shape, color);
 
@@ -280,8 +296,9 @@ export default function BackgroundPaths({
     canvas.style.opacity = "1";
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
+    const unwatchRatio = watchPixelRatio(resize);
     // A tab coming back must not wake a background that's scrolled away.
-    let onScreen = true;
+    let onScreen = false;
     const intersection = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting;
       visible = onScreen && !document.hidden;
@@ -330,6 +347,7 @@ export default function BackgroundPaths({
     return () => {
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
+      unwatchRatio();
       intersection.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       window.clearInterval(colorTimer);

@@ -331,6 +331,10 @@ function Row({
               defaultValue={project.name}
               onBlur={(event) => onRename(event.currentTarget.value)}
               onKeyDown={(event) => {
+                // Enter that accepts an IME suggestion keeps the field open.
+                if (event.nativeEvent.isComposing) {
+                  return;
+                }
                 if (event.key === "Enter" || event.key === "Escape") {
                   event.currentTarget.blur();
                 }
@@ -393,6 +397,12 @@ function Row({
   );
 }
 
+const ROLL = {
+  enter: (up: boolean) => ({ y: up ? "70%" : "-70%", opacity: 0 }),
+  rest: { y: "0%", opacity: 1 },
+  exit: (up: boolean) => ({ y: up ? "-70%" : "70%", opacity: 0 }),
+};
+
 /** A count that rolls up when it grows and down when it shrinks. */
 function Roll({ value }: { value: number }) {
   const previous = useRef(value);
@@ -402,13 +412,16 @@ function Roll({ value }: { value: number }) {
   }, [value]);
   return (
     <span className="relative inline-flex overflow-hidden">
-      <AnimatePresence initial={false} mode="popLayout">
+      {/* The leaving number has no new props, so it reads the direction from here. */}
+      <AnimatePresence custom={up} initial={false} mode="popLayout">
         <motion.span
-          animate={{ y: "0%", opacity: 1 }}
-          exit={{ y: up ? "-70%" : "70%", opacity: 0 }}
-          initial={{ y: up ? "70%" : "-70%", opacity: 0 }}
+          animate="rest"
+          custom={up}
+          exit="exit"
+          initial="enter"
           key={value}
           transition={{ duration: 0.2, ease: EASE_OUT }}
+          variants={ROLL}
         >
           {value}
         </motion.span>

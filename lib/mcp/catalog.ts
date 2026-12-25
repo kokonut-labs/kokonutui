@@ -3,11 +3,11 @@
 // keywords. Read from the registry and the docs source, so the server can
 // never offer a component that `shadcn add` would 404 on.
 
+import { getParts } from "@/components/landing/home/parts";
 import { siteConfig } from "@/config/site";
 import { source } from "@/lib/source";
 // `@/registry` alone resolves to registry.json at the root.
 import { registry } from "@/registry/index";
-import type { RegistryEntry } from "@/registry/schema";
 
 export interface CatalogComponent {
   /** Registry name, e.g. `card-flip`. */
@@ -23,25 +23,7 @@ export interface CatalogComponent {
   categoryTitle: string;
   /** Absolute docs URL. */
   url: string;
-  item: RegistryEntry;
 }
-
-const CATEGORY_TITLES: Record<string, string> = {
-  ai: "AI",
-  backgrounds: "Backgrounds",
-  buttons: "Buttons",
-  cards: "Cards",
-  components: "Sections & Blocks",
-  feedback: "Feedback",
-  inputs: "Inputs",
-  media: "Media",
-  navigation: "Navigation",
-  texts: "Texts",
-};
-
-const titleOf = (category: string) =>
-  CATEGORY_TITLES[category] ??
-  category.charAt(0).toUpperCase() + category.slice(1);
 
 let cached: CatalogComponent[] | undefined;
 
@@ -54,6 +36,9 @@ export function getCatalog(): CatalogComponent[] {
     registry
       .filter((entry) => entry.type === "registry:component")
       .map((entry) => [entry.name, entry])
+  );
+  const titles = new Map(
+    getParts().map((part) => [part.categorySlug, part.category])
   );
   const components: CatalogComponent[] = [];
   for (const page of source.getPages()) {
@@ -69,22 +54,12 @@ export function getCatalog(): CatalogComponent[] {
       when: page.data.when ?? "",
       keywords: [...(page.data.aka ?? []), ...(page.data.keywords ?? [])],
       category,
-      categoryTitle: titleOf(category),
+      categoryTitle: titles.get(category) ?? category,
       url: `${siteConfig.url}${page.url}`,
-      item,
     });
   }
   cached = components;
   return components;
-}
-
-/** The categories, in the order their first component appears. */
-export function getCategories(): { id: string; title: string }[] {
-  const seen = new Map<string, string>();
-  for (const component of getCatalog()) {
-    seen.set(component.category, component.categoryTitle);
-  }
-  return [...seen].map(([id, title]) => ({ id, title }));
 }
 
 /** A registry item by name: components, hooks and the `utils` lib alike. */

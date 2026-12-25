@@ -1,13 +1,7 @@
 "use client";
 
 import { CheckIcon, CopyIcon } from "lucide-react";
-import {
-  type ComponentType,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { announceCopy } from "@/components/copy-toast";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +9,7 @@ const COPIED_MS = 1600;
 
 /**
  * Copy to clipboard and report it for a moment; the timer is cleaned up. The
- * site toast confirms it too, naming `detail` (the value itself by default).
+ * site toast confirms it too, naming the value.
  */
 export function useCopy() {
   const [copied, setCopied] = useState(false);
@@ -30,11 +24,11 @@ export function useCopy() {
     []
   );
 
-  const copy = useCallback((value: string, detail: string = value) => {
+  const copy = useCallback((value: string) => {
     navigator.clipboard?.writeText(value).then(
       () => {
         setCopied(true);
-        announceCopy(detail);
+        announceCopy(value);
         if (timer.current !== null) {
           window.clearTimeout(timer.current);
         }
@@ -60,19 +54,16 @@ const ICON_SWAP =
 export function CopyIconSwap({
   copied,
   className,
-  icon: Icon = CopyIcon,
 }: {
   copied: boolean;
   className?: string;
-  /** The resting icon; the check replaces it once copied. */
-  icon?: ComponentType<{ className?: string }>;
 }) {
   return (
     <span
       aria-hidden
       className={cn("relative inline-block size-3.5 shrink-0", className)}
     >
-      <Icon
+      <CopyIcon
         className={cn(
           ICON_SWAP,
           copied

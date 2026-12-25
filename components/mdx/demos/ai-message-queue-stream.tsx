@@ -3,7 +3,7 @@
 import AIMessageQueue, {
   type AgentUpdate,
 } from "@/components/kokonutui/ai-message-queue";
-import { StreamPlate, useScript } from "@/components/mdx/stream-plate";
+import { StreamPlate, useScript, wait } from "@/components/mdx/stream-plate";
 
 const AFTER_SPACE = /(?<= )/;
 
@@ -17,15 +17,6 @@ const RUNS: Record<string, { steps: string[]; reply: string }> = {
     reply: "Added under 2.4.0, “Higher API rate limit”.",
   },
 };
-
-const wait = (ms: number, signal: AbortSignal) =>
-  new Promise<void>((resolve, reject) => {
-    const t = setTimeout(resolve, ms);
-    signal.addEventListener("abort", () => {
-      clearTimeout(t);
-      reject(signal.reason);
-    });
-  });
 
 export default function AIMessageQueueStream() {
   const { play, run, key } = useScript([0]);

@@ -8,7 +8,8 @@ import {
   MONO,
   SOFT,
 } from "@/components/landing/home/styles";
-import { proPickFor, proPickUrl, proSiblingFor } from "@/lib/pro-siblings";
+import { showcaseUrl } from "@/lib/pro-showcase";
+import { proPickFor, proSiblingFor } from "@/lib/pro-siblings";
 import { cn } from "@/lib/utils";
 
 /**
@@ -50,7 +51,7 @@ export function ProNext({
             EASE_COLORS,
             FOCUS
           )}
-          href={proPickUrl(item, sibling ? "pro-next" : "pro-next-small")}
+          href={showcaseUrl(item, sibling ? "pro-next" : "pro-next-small")}
           rel="noopener"
           target="_blank"
         >

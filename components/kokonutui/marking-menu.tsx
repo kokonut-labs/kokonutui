@@ -80,6 +80,11 @@ const HOLD_MS = 180;
 const FLICK = 36;
 // Inside this radius nothing is picked; letting go there cancels.
 const DEAD_ZONE = 24;
+// Movement under this is a hand holding still, not a choice.
+const JITTER = 6;
+// What inside the surface keeps its own presses.
+const CONTROLS =
+  "a, button, input, textarea, select, label, summary, [contenteditable]";
 // Geometry of the disc, in px.
 const DISC = 112;
 const RING = 78;
@@ -113,6 +118,8 @@ interface Gesture {
   x: number;
   y: number;
   stage: "pending" | "menu" | "flick";
+  /** The pointer has left the spot it pressed. */
+  moved: boolean;
   timer: number;
 }
 
@@ -339,7 +346,8 @@ export default function MarkingMenu({
     if (event.button !== 0 || gestureRef.current) {
       return;
     }
-    if ((event.target as HTMLElement).closest("[data-marking-trigger]")) {
+    if ((event.target as HTMLElement).closest(CONTROLS)) {
+      close();
       return;
     }
     const p = local(event);
@@ -357,6 +365,7 @@ export default function MarkingMenu({
       x: p.x,
       y: p.y,
       stage: "pending",
+      moved: false,
       timer: window.setTimeout(() => {
         if (gestureRef.current === gesture && gesture.stage === "pending") {
           gesture.stage = "menu";
@@ -390,7 +399,12 @@ export default function MarkingMenu({
       window.clearTimeout(gesture.timer);
       gesture.stage = "flick";
     }
-    if (gesture.stage === "menu") {
+    if (Math.hypot(p.x - gesture.x, p.y - gesture.y) > JITTER) {
+      gesture.moved = true;
+    }
+    // Near an edge the menu opens off to the side, so a still pointer may
+    // already sit over an item it never chose.
+    if (gesture.stage === "menu" && gesture.moved) {
       aim(p.x, p.y);
     }
   };
@@ -404,7 +418,9 @@ export default function MarkingMenu({
     window.clearTimeout(gesture.timer);
     const p = local(event);
     if (gesture.stage === "menu") {
-      aim(p.x, p.y);
+      if (gesture.moved) {
+        aim(p.x, p.y);
+      }
       commit(selectedRef.current);
     } else if (gesture.stage === "flick") {
       commit(pick(p.x - gesture.x, p.y - gesture.y, count), p);
@@ -437,10 +453,20 @@ export default function MarkingMenu({
   };
 
   useEffect(() => {
-    if (open?.fromKeyboard) {
-      menuRef.current?.focus();
+    if (open?.mode !== "sticky") {
+      return;
     }
-  }, [open]);
+    // Opened by key or right click, it takes the keyboard and closes on a
+    // press anywhere else.
+    menuRef.current?.focus({ preventScroll: true });
+    const onOutside = (event: PointerEvent) => {
+      if (!surfaceRef.current?.contains(event.target as Node)) {
+        close();
+      }
+    };
+    document.addEventListener("pointerdown", onOutside);
+    return () => document.removeEventListener("pointerdown", onOutside);
+  }, [open, close]);
 
   const onMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const index = selectedRef.current;
@@ -534,7 +560,6 @@ export default function MarkingMenu({
         aria-expanded={Boolean(open)}
         aria-haspopup="menu"
         className="absolute top-4 right-4 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-medium text-xs text-zinc-600 transition-colors duration-150 ease-out hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-zinc-400 focus-visible:outline-offset-2 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-        data-marking-trigger=""
         onClick={openFromKeyboard}
         ref={triggerRef}
         type="button"

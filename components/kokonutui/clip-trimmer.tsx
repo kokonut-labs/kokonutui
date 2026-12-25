@@ -72,8 +72,16 @@ export default function ClipTrimmer({
   className,
   ...props
 }: ClipTrimmerProps) {
-  const [range, setRange] = useState<ClipRange>(defaultRange);
-  const [time, setTime] = useState(defaultRange.start);
+  const [range, setRange] = useState<ClipRange>(() => {
+    const start = clamp(
+      defaultRange.start,
+      0,
+      Math.max(0, duration - minLength)
+    );
+    const end = Math.max(defaultRange.end, start + minLength);
+    return { start, end: Math.min(end, duration) };
+  });
+  const [time, setTime] = useState(range.start);
   const [playing, setPlaying] = useState(false);
   const [active, setActive] = useState<Part | null>(null);
   const [snapped, setSnapped] = useState<number | null>(null);
@@ -82,6 +90,7 @@ export default function ClipTrimmer({
   const timeRef = useRef(time);
   const drag = useRef<{
     part: Part;
+    pointerId: number;
     x: number;
     from: ClipRange;
     moved: boolean;
@@ -89,9 +98,15 @@ export default function ClipTrimmer({
 
   rangeRef.current = range;
 
-  useEffect(() => {
-    onRangeChange?.(range);
-  }, [range, onRangeChange]);
+  const change = (next: ClipRange) => {
+    const { start, end } = rangeRef.current;
+    if (next.start === start && next.end === end) {
+      return;
+    }
+    rangeRef.current = next;
+    setRange(next);
+    onRangeChange?.(next);
+  };
 
   // Playback loops inside the kept range.
   useEffect(() => {
@@ -149,8 +164,7 @@ export default function ClipTrimmer({
       part === "start"
         ? { start: clamp(snap(t), 0, end - minLength), end }
         : { start, end: clamp(snap(t), start + minLength, duration) };
-    rangeRef.current = next;
-    setRange(next);
+    change(next);
     // The preview shows the frame you're cutting at.
     const at = part === "start" ? next.start : next.end;
     timeRef.current = at;
@@ -165,7 +179,13 @@ export default function ClipTrimmer({
     const part = (target.closest("[data-part]")?.getAttribute("data-part") ??
       "seek") as Part;
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { part, x: event.clientX, from: range, moved: false };
+    drag.current = {
+      part,
+      pointerId: event.pointerId,
+      x: event.clientX,
+      from: range,
+      moved: false,
+    };
     setActive(part);
     if (part === "start" || part === "end") {
       setPlaying(false);
@@ -176,7 +196,7 @@ export default function ClipTrimmer({
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
-    if (!d) {
+    if (d?.pointerId !== event.pointerId) {
       return;
     }
     const dx = event.clientX - d.x;
@@ -193,8 +213,7 @@ export default function ClipTrimmer({
         duration - length
       );
       const next = { start, end: start + length };
-      rangeRef.current = next;
-      setRange(next);
+      change(next);
       seek(timeRef.current);
     } else if (d.part === "seek") {
       seek(secondsAt(event.clientX));
@@ -203,7 +222,7 @@ export default function ClipTrimmer({
 
   const endDrag = (event: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
-    if (!d) {
+    if (d?.pointerId !== event.pointerId) {
       return;
     }
     // A tap inside the kept range moves the playhead.
@@ -241,8 +260,7 @@ export default function ClipTrimmer({
         part === "start"
           ? { start: clamp(t, 0, end - minLength), end }
           : { start, end: clamp(t, start + minLength, duration) };
-      rangeRef.current = next;
-      setRange(next);
+      change(next);
       seek(part === "start" ? next.start : next.end);
     };
 
@@ -456,8 +474,7 @@ export default function ClipTrimmer({
           disabled={range.start === 0 && range.end === duration}
           onClick={() => {
             const full = { start: 0, end: duration };
-            rangeRef.current = full;
-            setRange(full);
+            change(full);
             seek(timeRef.current);
           }}
           type="button"

@@ -18,8 +18,7 @@ export default function LazySearchDialog(props: SharedProps) {
   );
 }
 
-const SEARCH_TRIGGERS =
-  "[data-search], [data-search-full], [data-search-intent]";
+const SEARCH_TRIGGERS = "[data-search], [data-search-full]";
 
 /**
  * Starts the download as soon as a search looks likely: the pointer or focus

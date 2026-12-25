@@ -158,6 +158,21 @@ export interface SignaturePadProps
   className?: string;
 }
 
+/** Calls back when the window moves to a screen with another pixel ratio. */
+function watchPixelRatio(onChange: () => void) {
+  let query: MediaQueryList | null = null;
+  const changed = () => {
+    watch();
+    onChange();
+  };
+  const watch = () => {
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", changed, { once: true });
+  };
+  watch();
+  return () => query?.removeEventListener("change", changed);
+}
+
 export default function SignaturePad({
   onChange,
   label = "Signature",
@@ -175,6 +190,7 @@ export default function SignaturePad({
     // Points of the current stroke already on the canvas.
     painted: 0,
     held: false,
+    pointerId: -1,
     pressure: 0.5,
     usesPressure: false,
     targetX: 0,
@@ -252,6 +268,7 @@ export default function SignaturePad({
     fitCanvas();
     const observer = new ResizeObserver(fitCanvas);
     observer.observe(wrap);
+    const unwatchRatio = watchPixelRatio(fitCanvas);
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     s.reduceMotion = query.matches;
     const onMotion = () => {
@@ -260,6 +277,7 @@ export default function SignaturePad({
     query.addEventListener("change", onMotion);
     return () => {
       observer.disconnect();
+      unwatchRatio();
       query.removeEventListener("change", onMotion);
       cancelAnimationFrame(s.raf);
       s.raf = 0;
@@ -347,7 +365,11 @@ export default function SignaturePad({
 
   const handlePointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
     const s = sim.current;
-    if (clearing || (event.pointerType === "mouse" && event.button !== 0)) {
+    // A second finger or a resting palm never joins the stroke.
+    if (s.held || clearing) {
+      return;
+    }
+    if (event.pointerType === "mouse" && event.button !== 0) {
       return;
     }
     event.preventDefault();
@@ -358,6 +380,7 @@ export default function SignaturePad({
     }
     const p = localPoint(event);
     s.held = true;
+    s.pointerId = event.pointerId;
     s.usesPressure = event.pointerType === "pen";
     s.pressure = event.pressure || 0.5;
     s.x = p.x;
@@ -376,7 +399,7 @@ export default function SignaturePad({
 
   const handlePointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
     const s = sim.current;
-    if (!s.held) {
+    if (!s.held || s.pointerId !== event.pointerId) {
       return;
     }
     const p = localPoint(event);
@@ -394,13 +417,15 @@ export default function SignaturePad({
     }
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (event: PointerEvent<HTMLCanvasElement>) => {
     const s = sim.current;
-    if (!s.held) {
+    if (!s.held || s.pointerId !== event.pointerId) {
       return;
     }
     s.held = false;
     setDrawing(false);
+    // The pen is still settling, but the pad is no longer empty.
+    setCount(s.strokes.length);
     if (!s.raf) {
       s.raf = requestAnimationFrame(tick);
     }

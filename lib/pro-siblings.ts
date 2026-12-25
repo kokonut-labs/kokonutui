@@ -1,8 +1,4 @@
-import {
-  PRO_SHOWCASE,
-  type ShowcaseItem,
-  showcaseUrl,
-} from "@/lib/pro-showcase";
+import { PRO_SHOWCASE, type ShowcaseItem } from "@/lib/pro-showcase";
 
 // Where the OSS docs point at Pro from a component page. Every category gets
 // a Pro still beside it (the TOC card), and a few components whose next step
@@ -36,7 +32,6 @@ const CATEGORY_PICKS: Record<string, [name: string, w: number, h: number]> = {
   backgrounds: ["dither-reveal-hero", 640, 375],
   buttons: ["pay-button", 620, 297],
   cards: ["onboarding-checklist", 640, 485],
-  components: ["security-bento", 640, 337],
   inputs: ["natural-date-input", 500, 250],
   media: ["audio-player-card", 640, 339],
   navigation: ["docs-search", 433, 333],
@@ -86,9 +81,6 @@ export const proSiblingFor = (
   const sibling = SIBLINGS[slug ?? ""];
   return sibling ? { ask: sibling.ask, item: pick(sibling.name) } : null;
 };
-
-export const proPickUrl = (item: ProPick, medium: string) =>
-  showcaseUrl(item, medium);
 
 export const proPickStill = (name: string, theme: "light" | "dark") =>
   `/pro-toc/${name}-${theme}.webp`;

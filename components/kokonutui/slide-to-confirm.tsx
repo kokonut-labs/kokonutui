@@ -242,6 +242,8 @@ export default function SlideToConfirm({
       return;
     }
     if (!dragRef.current.moved) {
+      // A tap can still wobble a pixel or two.
+      animate(x, 0, { duration: reduceMotion ? 0 : 0.2 });
       setPhase("idle");
       return;
     }
@@ -252,6 +254,13 @@ export default function SlideToConfirm({
       commit(velocity);
     } else {
       settleBack(velocity);
+    }
+  };
+
+  // Taken away by the system, not let go: never a confirmation.
+  const onPointerCancel = () => {
+    if (phase === "dragging") {
+      settleBack(0);
     }
   };
 
@@ -360,7 +369,7 @@ export default function SlideToConfirm({
             phase === "dragging" && "cursor-grabbing"
           )}
           onClick={onClick}
-          onPointerCancel={onPointerUp}
+          onPointerCancel={onPointerCancel}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -397,7 +406,7 @@ export default function SlideToConfirm({
                 "absolute -inset-0.5 size-6 animate-spin transition-opacity duration-200 [animation-duration:700ms]",
                 // Paused, not removed, so it fades out without snapping back.
                 busy
-                  ? "opacity-100 delay-100"
+                  ? "opacity-100 [transition-delay:100ms]"
                   : "opacity-0 [animation-play-state:paused]"
               )}
               viewBox="0 0 24 24"

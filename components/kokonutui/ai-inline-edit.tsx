@@ -590,7 +590,7 @@ export default function AIInlineEdit({
   // Keep focus inside the bar as its controls swap, so Escape keeps working.
   useEffect(() => {
     let target: HTMLButtonElement | null = null;
-    if (phase === "streaming") {
+    if (phase === "thinking" || phase === "streaming") {
       target = skipRef.current;
     } else if (phase === "review") {
       const accept = acceptRef.current;
@@ -599,7 +599,13 @@ export default function AIInlineEdit({
     target?.focus({ preventScroll: true });
   }, [phase]);
 
-  useEffect(() => () => clearTimeout(timerRef.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(timerRef.current);
+      abortRef.current?.abort();
+    },
+    []
+  );
 
   // The accepted words glow for a moment, then settle into the text.
   useEffect(() => {
@@ -622,6 +628,7 @@ export default function AIInlineEdit({
     setVersion(0);
     setAttempt(0);
     setInstruction("");
+    setError(undefined);
   }, []);
 
   // Clicking away drops a selection that has not been sent yet.
@@ -649,11 +656,43 @@ export default function AIInlineEdit({
     setSpan(next);
     setPhase("prompt");
     setInstruction("");
+    setError(undefined);
     requestAnimationFrame(() =>
       inputRef.current?.focus({ preventScroll: true })
     );
     return true;
   }, [doc]);
+
+  const release = () => {
+    if (editing) {
+      return;
+    }
+    if (!capture() && phase === "prompt") {
+      clear();
+    }
+  };
+  const releaseRef = useRef(release);
+  useEffect(() => {
+    releaseRef.current = release;
+  });
+  // On the document: a drag that starts in the text can end anywhere.
+  useEffect(() => {
+    const onUp = () => {
+      if (pointerDown.current) {
+        pointerDown.current = false;
+        releaseRef.current();
+      }
+    };
+    const onCancel = () => {
+      pointerDown.current = false;
+    };
+    document.addEventListener("pointerup", onUp);
+    document.addEventListener("pointercancel", onCancel);
+    return () => {
+      document.removeEventListener("pointerup", onUp);
+      document.removeEventListener("pointercancel", onCancel);
+    };
+  }, []);
 
   // Touch selections settle without a pointerup, so watch them too.
   useEffect(() => {
@@ -692,7 +731,14 @@ export default function AIInlineEdit({
     setLabel(text);
     setAttempt(nextAttempt);
     setError(undefined);
-    const result = rewrite(selected, text, nextAttempt, controller.signal);
+    let result: ReturnType<typeof rewrite>;
+    try {
+      result = rewrite(selected, text, nextAttempt, controller.signal);
+    } catch (e) {
+      setError(reasonOf(e));
+      setPhase("prompt");
+      return;
+    }
     if (typeof result === "string") {
       show(result);
       return;
@@ -769,6 +815,10 @@ export default function AIInlineEdit({
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
+    // Escape here cancels an input method's candidate, not the edit.
+    if (event.isComposing) {
+      return;
+    }
     if (event.key === "Escape") {
       event.preventDefault();
       stepBack();
@@ -870,17 +920,10 @@ export default function AIInlineEdit({
             "relative px-5 pt-4 transition-[padding] duration-200",
             editing && "select-none"
           )}
-          onPointerDown={() => {
-            pointerDown.current = true;
-          }}
-          onPointerUp={(event) => {
-            pointerDown.current = false;
-            if (editing || barRef.current?.contains(event.target as Node)) {
-              return;
-            }
-            if (!capture() && phase === "prompt") {
-              clear();
-            }
+          onPointerDown={(event) => {
+            pointerDown.current = !barRef.current?.contains(
+              event.target as Node
+            );
           }}
           ref={docRef}
           style={{ paddingBottom: span && lastPara ? 132 : 20 }}

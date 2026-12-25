@@ -35,7 +35,7 @@ import { cn } from "@/lib/utils";
  * over the initials, so they still show if the image can't load.
  */
 const face = (name: string) =>
-  `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`;
+  `url("https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5")`;
 
 export interface SwipeTabItem {
   id: string;
@@ -301,6 +301,8 @@ export default function SmoothTab({
       ? clamp(uncontrolled, 0, Math.max(count - 1, 0))
       : indexOf(value);
   // Captured once, so React never rewrites the imperatively painted styles.
+  // Counts the changes asked for, taken or not.
+  const [asked, setAsked] = useState(0);
   const [initial] = useState(selected);
 
   // Fractional tab position: 0 … count - 1, beyond while rubber-banding.
@@ -443,17 +445,20 @@ export default function SmoothTab({
         setUncontrolled(next);
         latest.current.onValueChange?.(list[next].id);
         latest.current.onChange?.(list[next].id);
+        setAsked((n) => n + 1);
       }
     },
     [settle]
   );
 
-  // A controlled `value` changed from outside: follow it.
+  // A controlled `value` changed from outside, or the parent kept the old one
+  // after a change was asked for: follow it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `asked` runs this after every request.
   useEffect(() => {
     if (selected !== target.current && !drag.current) {
       settle(selected);
     }
-  }, [selected, settle]);
+  }, [selected, asked, settle]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     const keys: Record<string, number> = {
@@ -474,6 +479,10 @@ export default function SmoothTab({
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (count < 2 || (e.pointerType === "mouse" && e.button !== 0)) {
+      return;
+    }
+    // A second finger does not take over the swipe.
+    if (drag.current && drag.current.pointerId !== e.pointerId) {
       return;
     }
     drag.current = {
@@ -510,6 +519,11 @@ export default function SmoothTab({
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const current = drag.current;
     if (!current || current.pointerId !== e.pointerId) {
+      return;
+    }
+    // The mouse button came up somewhere outside the panel.
+    if (e.pointerType === "mouse" && e.buttons === 0) {
+      endDrag(e, true);
       return;
     }
     if (current.axis === null) {
@@ -589,7 +603,7 @@ export default function SmoothTab({
                 className={cn(
                   "relative flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-medium text-sm",
                   "text-zinc-600 transition-colors duration-150 ease-out hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100",
-                  "outline-none focus-visible:outline-2 focus-visible:outline-zinc-400 focus-visible:outline-offset-2"
+                  "focus-visible:outline-2 focus-visible:outline-zinc-400 focus-visible:outline-offset-2"
                 )}
                 id={tabId(i)}
                 key={item.id}

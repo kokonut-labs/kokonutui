@@ -11,7 +11,6 @@ import { compareSource, source } from "@/lib/source";
  * description per entry — the built-in helper emits relative HTML links and
  * takes no options.
  */
-const ABSOLUTE_URL_REGEX = /^https?:\/\//;
 const DOCS_PREFIX_REGEX = /^\/docs\/?/;
 const COMPARE_PREFIX_REGEX = /^\/compare\/?/;
 
@@ -43,13 +42,6 @@ function renderNode(node: Node, lines: string[]): void {
   }
 
   const title = typeof node.name === "string" ? node.name : node.url;
-
-  // Links out to kokonutui.pro aren't part of this documentation and have no
-  // Markdown variant — list them as-is so the index stays honest.
-  if (node.external || ABSOLUTE_URL_REGEX.test(node.url)) {
-    lines.push(`- [${title}](${node.url})`);
-    return;
-  }
 
   const page = source.getPage(
     node.url.replace(DOCS_PREFIX_REGEX, "").split("/")

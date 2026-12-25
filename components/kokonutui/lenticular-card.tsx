@@ -240,6 +240,21 @@ interface CardOptions {
   onFrame: (frame: number) => void;
 }
 
+/** Calls back when the window moves to a screen with another pixel ratio. */
+function watchPixelRatio(onChange: () => void) {
+  let query: MediaQueryList | null = null;
+  const changed = () => {
+    watch();
+    onChange();
+  };
+  const watch = () => {
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", changed, { once: true });
+  };
+  watch();
+  return () => query?.removeEventListener("change", changed);
+}
+
 function createCard(options: CardOptions): Card | null {
   const { root, body, shadow, marker, canvas, frames, first, rib, onFrame } =
     options;
@@ -451,6 +466,7 @@ function createCard(options: CardOptions): Card | null {
 
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  const unwatchRatio = watchPixelRatio(resize);
   const intersection = new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting;
     if (onScreen) {
@@ -469,6 +485,7 @@ function createCard(options: CardOptions): Card | null {
       gone = true;
       cancelAnimationFrame(raf);
       observer.disconnect();
+      unwatchRatio();
       intersection.disconnect();
       if (prints) {
         gl.deleteTexture(prints);
@@ -510,6 +527,8 @@ export default function LenticularCard({
   const frames = given.slice(0, MAX_FRAMES);
   const first = defaultFrame ?? Math.floor((frames.length - 1) / 2);
   const [current, setCurrent] = useState(first);
+  // No WebGL2: one picture at a time, without the turn.
+  const [flat, setFlat] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -521,7 +540,9 @@ export default function LenticularCard({
   const drag = useRef<{ x: number; view: number } | null>(null);
   framesRef.current = frames;
   const last = frames.length - 1;
-  const key = frames.map((frame) => `${frame.src}\n${frame.title}`).join("\n");
+  const key = frames
+    .map((frame) => `${frame.src}\n${frame.title}\n${frame.detail ?? ""}`)
+    .join("\n");
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands in for the frames, which are often a new array on every render.
   useEffect(() => {
@@ -547,6 +568,8 @@ export default function LenticularCard({
       onFrame: setCurrent,
     });
     cardRef.current = card;
+    setFlat(!card);
+    setCurrent(first);
     return () => {
       cardRef.current = null;
       card?.destroy();
@@ -579,8 +602,13 @@ export default function LenticularCard({
     drag.current = null;
     cardRef.current?.aim({ view: current, lean: 0 });
   };
-  const show = (index: number) =>
+  const show = (index: number) => {
+    if (flat) {
+      setCurrent(index);
+    }
     cardRef.current?.aim({ view: index, lean: 0 });
+  };
+  const picture = flat ? frames[current] : undefined;
 
   const onKeyDown = (event: KeyboardEvent) => {
     const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
@@ -635,6 +663,26 @@ export default function LenticularCard({
             ref={canvasRef}
             role="img"
           />
+          {picture ? (
+            <div aria-hidden="true" className="absolute inset-0">
+              {/* biome-ignore lint/performance/noImgElement: the canvas's stand-in, from the same URL it would have loaded. */}
+              <img
+                alt=""
+                className="size-full object-cover"
+                height={1200}
+                src={picture.src}
+                width={900}
+              />
+              <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-5 pt-12 pb-5 text-white">
+                <span className="block font-semibold text-xl">
+                  {picture.title}
+                </span>
+                <span className="block text-white/80 text-xs">
+                  {picture.detail}
+                </span>
+              </p>
+            </div>
+          ) : null}
           {/* The cut edge of the plastic. */}
           <span
             aria-hidden="true"
@@ -656,7 +704,7 @@ export default function LenticularCard({
           ref={markerRef}
           style={{
             width: `calc((100% - 0.5rem) / ${frames.length})`,
-            transform: `translateX(${first * 100}%)`,
+            transform: `translateX(${(flat ? current : first) * 100}%)`,
           }}
         />
         {frames.map((frame, index) => (

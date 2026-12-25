@@ -23,12 +23,6 @@ export function runWith(manager: PackageManager, command: string): string {
   return `${run} ${command}`;
 }
 
-export const REGISTRY_JSON = `{
-  "registries": {
-    "@kokonutui": "https://kokonutui.com/r/{name}.json"
-  }
-}`;
-
 const MCP_JSON = `{
   "mcpServers": {
     "shadcn": {

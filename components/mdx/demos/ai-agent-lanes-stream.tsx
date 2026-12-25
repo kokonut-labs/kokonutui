@@ -61,6 +61,7 @@ function at(t: number) {
   );
   return {
     elapsed: t,
+    done: t >= LAST,
     lanes,
     answer: ANSWER.slice(0, Math.round(ANSWER.length * share)),
   };
@@ -82,6 +83,7 @@ export default function AIAgentLanesStream() {
     >
       <AIAgentLanes
         answer={frame.answer}
+        done={frame.done}
         elapsed={frame.elapsed}
         key={key}
         lanes={frame.lanes}

@@ -36,6 +36,10 @@ export interface InkBackgroundProps
   className?: string;
 }
 
+/** What on the content keeps its own clicks. */
+const CONTROLS =
+  "a, button, input, textarea, select, label, summary, [role='button'], [contenteditable]";
+
 // The velocity field is solved on a grid this many cells on its short side;
 // the ink is drawn on a finer one.
 const SIM = 128;
@@ -52,6 +56,8 @@ const GATHER = 0.06;
 const GATHER_AFTER = 1200;
 // The loop stops after this long with nothing moving it.
 const SLEEP_AFTER = 5000;
+/** How long a dropped dab takes to fade out of sight. */
+const DROP_LIFE = 10_000;
 const STIR_FORCE = 5200;
 const STIR_RADIUS = 0.0018;
 const DROP_RADIUS = 0.0035;
@@ -623,6 +629,21 @@ function drawMask(
   ctx.fillText(text, width / 2, center, width - 32);
 }
 
+/** Calls back when the window moves to a screen with another pixel ratio. */
+function watchPixelRatio(onChange: () => void) {
+  let query: MediaQueryList | null = null;
+  const changed = () => {
+    watch();
+    onChange();
+  };
+  const watch = () => {
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", changed, { once: true });
+  };
+  watch();
+  return () => query?.removeEventListener("change", changed);
+}
+
 export default function InkBackground({
   text = "Write freely.",
   accent,
@@ -674,7 +695,10 @@ export default function InkBackground({
     // Time of the last stir, and of the last thing that moved the fluid.
     let touched = -Number.POSITIVE_INFINITY;
     let active = performance.now();
-    const born = performance.now();
+    // Nothing to draw until the background has had a size: it can mount
+    // hidden, in a closed tab panel say.
+    let ready = false;
+    let born = 0;
     const hand = { x: 0, y: 0, on: false, down: false, moved: 0 };
 
     const readColors = () => {
@@ -693,6 +717,9 @@ export default function InkBackground({
       );
       return true;
     };
+
+    let dropped = Number.NEGATIVE_INFINITY;
+    let gone = false;
 
     const build = () => {
       const rect = root.getBoundingClientRect();
@@ -718,6 +745,14 @@ export default function InkBackground({
       // Reduced motion: the letters, already gathered, and no flow.
       fluid.step(1 / 60, reduceMotion ? 1 : 0);
       fluid.draw();
+      if (!ready) {
+        ready = true;
+        born = performance.now();
+        active = born;
+        if (!reduceMotion) {
+          bloom();
+        }
+      }
     };
 
     // Ink drops land around the letters and the headline pulls them in.
@@ -761,13 +796,17 @@ export default function InkBackground({
       }
       fluid.step(dt, gather);
       fluid.draw();
-      if (now - active < SLEEP_AFTER || age < 4000) {
+      if (
+        now - active < SLEEP_AFTER ||
+        now - dropped < DROP_LIFE ||
+        age < 4000
+      ) {
         raf = requestAnimationFrame(frame);
       }
     };
 
     const start = () => {
-      if (!raf && visible && !reduceMotion) {
+      if (!raf && ready && visible && !reduceMotion) {
         last = 0;
         raf = requestAnimationFrame(frame);
       }
@@ -776,24 +815,34 @@ export default function InkBackground({
     readColors();
     build();
     canvas.style.opacity = "1";
-    if (!reduceMotion) {
-      bloom();
-      start();
-    }
+    start();
 
+    // Web fonts can land after the first mask; draw it again when they do.
+    document.fonts?.ready.then(() => {
+      if (!gone) {
+        build();
+        active = performance.now();
+        start();
+      }
+    });
+
+    const rebuild = () => {
+      build();
+      active = performance.now();
+      touched = -Number.POSITIVE_INFINITY;
+      start();
+    };
     const resizeObserver = new ResizeObserver(() => {
       const rect = root.getBoundingClientRect();
       if (
         Math.abs(rect.width - width) > 1 ||
         Math.abs(rect.height - height) > 1
       ) {
-        build();
-        active = performance.now();
-        touched = -Number.POSITIVE_INFINITY;
-        start();
+        rebuild();
       }
     });
     resizeObserver.observe(root);
+    const unwatchRatio = watchPixelRatio(rebuild);
 
     // A tab coming back must not wake a background that's scrolled away.
     let onScreen = true;
@@ -815,7 +864,7 @@ export default function InkBackground({
       if (!visible) {
         return;
       }
-      if (readColors() && !raf) {
+      if (readColors() && ready && !raf) {
         fluid.draw();
       }
     }, 500);
@@ -829,6 +878,9 @@ export default function InkBackground({
     };
 
     const onMove = (event: PointerEvent) => {
+      if (!ready) {
+        return;
+      }
       const p = local(event);
       if (hand.on) {
         const dx = p.x - hand.x;
@@ -857,7 +909,11 @@ export default function InkBackground({
       hand.down = false;
     };
     const onDown = (event: PointerEvent) => {
-      if ((event.target as HTMLElement).closest("a, button, input, textarea")) {
+      if (
+        !ready ||
+        event.button !== 0 ||
+        (event.target as HTMLElement).closest(CONTROLS)
+      ) {
         return;
       }
       const p = local(event);
@@ -881,6 +937,7 @@ export default function InkBackground({
       }
       touched = performance.now();
       active = touched;
+      dropped = touched;
       start();
     };
     const onUp = () => {
@@ -895,8 +952,10 @@ export default function InkBackground({
     }
 
     return () => {
+      gone = true;
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
+      unwatchRatio();
       intersection.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       window.clearInterval(colorTimer);
@@ -940,7 +999,11 @@ export default function InkBackground({
         className="pointer-events-none absolute inset-x-0 flex justify-center px-6"
         style={{ top: contentTop ?? "62%" }}
       >
-        {children === undefined ? <DefaultContent /> : children}
+        {children === undefined ? (
+          <DefaultContent />
+        ) : (
+          <div className="pointer-events-auto min-w-0">{children}</div>
+        )}
       </div>
     </div>
   );

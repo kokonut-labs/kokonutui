@@ -2,8 +2,7 @@ import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { glob } from "glob";
-import type { z } from "zod";
-import type { registryItemFileSchema } from "@/registry/schema";
+import type { RegistryEntry } from "@/registry/schema";
 import { PRO_PEEKS } from "../lib/pro-peeks";
 import { REGISTRY_ALIASES } from "../registry/aliases";
 import { registry } from "../registry/index";
@@ -38,7 +37,6 @@ const DOCS_PREFIX_REGEX = /^content\/docs\//;
 const MDX_EXTENSION_REGEX = /\.mdx$/;
 const INDEX_SUFFIX_REGEX = /\/index$/;
 
-// Console colors and symbols
 const colors = {
   reset: "\x1b[0m",
   green: "\x1b[32m",
@@ -59,36 +57,12 @@ function printDivider() {
   console.log(`${colors.dim}${"─".repeat(80)}${colors.reset}\n`);
 }
 
-// const REGISTRY_TYPE_FOLDERS: Record<string, string> = {
-//     "registry:component": "components",
-//     "registry:hook": "hooks",
-//     "registry:lib": "lib",
-//     "registry:block": "blocks",
-// };
-
-/**
- * bun run ./scripts/build-registry.ts
- *
- */
-type File = z.infer<typeof registryItemFileSchema>;
-
 async function writeFileRecursive(filePath: string, data: string) {
-  const dir = path.dirname(filePath);
-
-  try {
-    await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(filePath, data, "utf-8");
-    console.log(
-      `  ${colors.green}${symbols.success}${colors.reset} Output written to ${colors.cyan}${filePath}${colors.reset}`
-    );
-  } catch (error) {
-    console.log();
-    console.error(
-      `  ${colors.red}${symbols.error} Error writing file ${filePath}${colors.reset}`
-    );
-    console.error(error);
-    console.log();
-  }
+  await fs.mkdir(path.dirname(filePath), { recursive: true });
+  await fs.writeFile(filePath, data, "utf-8");
+  console.log(
+    `  ${colors.green}${symbols.success}${colors.reset} Output written to ${colors.cyan}${filePath}${colors.reset}`
+  );
 }
 
 /**
@@ -170,51 +144,38 @@ const extractFrontmatter = (
 };
 
 const getComponentsInfo = async (): Promise<ComponentInfo[]> => {
-  try {
-    const mdxFiles = await glob("content/docs/**/*.mdx", {
-      cwd: REGISTRY_BASE_PATH,
-      ignore: ["content/docs/index.mdx", "content/docs/agents.mdx"],
-    });
-    const components: ComponentInfo[] = [];
+  const mdxFiles = await glob("content/docs/**/*.mdx", {
+    cwd: REGISTRY_BASE_PATH,
+    ignore: ["content/docs/index.mdx", "content/docs/agents.mdx"],
+  });
+  const components: ComponentInfo[] = [];
 
-    for (const mdxFile of mdxFiles) {
-      try {
-        const content = await fs.readFile(
-          path.join(REGISTRY_BASE_PATH, mdxFile),
-          "utf-8"
-        );
-        const frontmatter = extractFrontmatter(content);
-
-        if (frontmatter.title && frontmatter.description) {
-          const name = path.basename(mdxFile, ".mdx");
-          // A category's index.mdx is served at the folder's own URL.
-          const route = `/docs/${mdxFile
-            .replace(BACKSLASH_REGEX, "/")
-            .replace(DOCS_PREFIX_REGEX, "")
-            .replace(MDX_EXTENSION_REGEX, "")
-            .replace(INDEX_SUFFIX_REGEX, "")}`;
-          components.push({
-            name,
-            title: frontmatter.title,
-            description: frontmatter.description,
-            when: frontmatter.when,
-            route,
-          });
-        }
-      } catch {
-        console.error(
-          `    ${colors.red}${symbols.error} Error reading MDX file ${mdxFile}${colors.reset}`
-        );
-      }
-    }
-
-    return components.sort((a, b) => a.title.localeCompare(b.title));
-  } catch {
-    console.error(
-      `  ${colors.red}${symbols.error} Error getting component info${colors.reset}`
+  for (const mdxFile of mdxFiles) {
+    const content = await fs.readFile(
+      path.join(REGISTRY_BASE_PATH, mdxFile),
+      "utf-8"
     );
-    return [];
+    const frontmatter = extractFrontmatter(content);
+
+    if (frontmatter.title && frontmatter.description) {
+      const name = path.basename(mdxFile, ".mdx");
+      // A category's index.mdx is served at the folder's own URL.
+      const route = `/docs/${mdxFile
+        .replace(BACKSLASH_REGEX, "/")
+        .replace(DOCS_PREFIX_REGEX, "")
+        .replace(MDX_EXTENSION_REGEX, "")
+        .replace(INDEX_SUFFIX_REGEX, "")}`;
+      components.push({
+        name,
+        title: frontmatter.title,
+        description: frontmatter.description,
+        when: frontmatter.when,
+        route,
+      });
+    }
   }
+
+  return components.sort((a, b) => a.title.localeCompare(b.title));
 };
 
 const REGISTRY_INDEX_SCHEMA_URL = "https://ui.shadcn.com/schema/registry.json";
@@ -247,12 +208,9 @@ const generateRegistryIndex = async (
       title: docs?.title ?? titleFromName(entry.name),
       description: docs?.description ?? entry.description,
       dependencies: entry.dependencies,
+      devDependencies: entry.devDependencies,
       registryDependencies: entry.registryDependencies,
-      files: (entry.files ?? []).map((file) =>
-        typeof file === "string"
-          ? { path: file, type: entry.type }
-          : { path: file.path, type: file.type }
-      ),
+      files: entry.files,
     };
   });
 
@@ -354,93 +312,50 @@ https://kokonutui.pro
 
 `;
 
-  try {
-    // Served at /r/llms.txt. The site-wide /llms.txt and /llms-full.txt are
-    // generated at request time from the docs tree (app/llms.txt/route.ts),
-    // so they can never drift from the actual documentation.
-    await fs.writeFile(
-      path.join(REGISTRY_BASE_PATH, "public/r/llms.txt"),
-      llmsContent,
-      "utf-8"
-    );
-    console.log(
-      `  ${colors.green}${symbols.success}${colors.reset} r/llms.txt registry index updated with ${components.length} components`
-    );
-  } catch (error) {
-    console.error(
-      `  ${colors.red}${symbols.error} Error writing LLMs.txt file${colors.reset}`
-    );
-    console.error(error);
+  // Served at /r/llms.txt. The site-wide /llms.txt and /llms-full.txt are
+  // generated at request time from the docs tree (app/llms.txt/route.ts),
+  // so they can never drift from the actual documentation.
+  await fs.writeFile(
+    path.join(REGISTRY_BASE_PATH, "public/r/llms.txt"),
+    llmsContent,
+    "utf-8"
+  );
+  console.log(
+    `  ${colors.green}${symbols.success}${colors.reset} r/llms.txt registry index updated with ${components.length} components`
+  );
+};
+
+const getTargetPath = (type: string, fileName: string) => {
+  switch (type) {
+    case "registry:hook":
+      return `hooks/${fileName}`;
+    case "registry:lib":
+      return `lib/${fileName}`;
+    default:
+      return `components/kokonutui/${fileName}`;
   }
 };
 
-const getComponentFiles = async (files: File[], registryType: string) => {
-  const filesArrayPromises = (files ?? []).map(async (file) => {
-    try {
-      if (typeof file === "string") {
-        const normalizedPath = file.startsWith("/") ? file : `/${file}`;
-        const filePath = path.join(REGISTRY_BASE_PATH, normalizedPath);
-        const fileContent = await fs.readFile(filePath, "utf-8");
-
-        const fileName = normalizedPath.split("/").pop() || "";
-        console.log(
-          `    ${colors.yellow}${symbols.dot}${colors.reset} Processing ${colors.cyan}${fileName}${colors.reset}`
-        );
-
-        return {
-          type: registryType,
-          content: fileContent,
-          path: normalizedPath,
-          target: `components/kokonutui/${fileName}`,
-        };
-      }
-      const normalizedPath = file.path.startsWith("/")
-        ? file.path
-        : `/${file.path}`;
-      const filePath = path.join(REGISTRY_BASE_PATH, normalizedPath);
-      const fileContent = await fs.readFile(filePath, "utf-8");
-
-      const fileName = normalizedPath.split("/").pop() || "";
+const getComponentFiles = (files: RegistryEntry["files"]) =>
+  Promise.all(
+    files.map(async (file) => {
+      const normalizedPath = `/${file.path}`;
+      const content = await fs.readFile(
+        path.join(REGISTRY_BASE_PATH, normalizedPath),
+        "utf-8"
+      );
+      const fileName = path.basename(file.path);
       console.log(
         `    ${colors.yellow}${symbols.dot}${colors.reset} Processing ${colors.cyan}${fileName}${colors.reset}`
       );
-
-      const getTargetPath = (type: string) => {
-        switch (type) {
-          case "registry:hook":
-            return `hooks/${fileName}`;
-          case "registry:lib":
-            return `lib/${fileName}`;
-          case "registry:block":
-            return `blocks/${fileName}`;
-          default:
-            return `components/kokonutui/${fileName}`;
-        }
-      };
-
-      const fileType =
-        typeof file === "string" ? registryType : file.type || registryType;
-
       return {
-        type: fileType,
-        content: fileContent,
+        type: file.type,
+        content,
         path: normalizedPath,
-        target:
-          typeof file === "string"
-            ? getTargetPath(registryType)
-            : file.target || getTargetPath(fileType),
+        target: getTargetPath(file.type, fileName),
       };
-    } catch (error) {
-      console.error(
-        `    ${colors.red}${symbols.error} Error processing file: ${typeof file === "string" ? file : file.path}${colors.reset}`
-      );
-      throw error;
-    }
-  });
-
-  const filesArray = await Promise.all(filesArrayPromises);
-  return filesArray;
-};
+    })
+  );
 
 /**
  * Deletes the JSON of items that left the registry. Without this a removed
@@ -513,16 +428,11 @@ const main = async () => {
 
   for (let i = 0; i < registry.length; i++) {
     const component = registry[i];
-    const files = component.files;
-    if (!files) {
-      throw new Error("No files found for component");
-    }
-
     console.log(
       `${colors.yellow}${symbols.arrow} Component ${i + 1}/${totalComponents}: ${colors.reset}${component.name}`
     );
 
-    const filesArray = await getComponentFiles(files, component.type);
+    const filesArray = await getComponentFiles(component.files);
     const jsonPath = `${PUBLIC_FOLDER_BASE_PATH}/${component.name}.json`;
 
     await writeFileRecursive(
@@ -540,7 +450,6 @@ const main = async () => {
 
   printDivider();
 
-  // Generate LLMs.txt file
   console.log(
     `${colors.yellow}${symbols.arrow} Generating LLMs.txt file${colors.reset}`
   );
@@ -549,7 +458,6 @@ const main = async () => {
 
   printDivider();
 
-  // Generate the registry index for the shadcn CLI and MCP server
   console.log(
     `${colors.yellow}${symbols.arrow} Generating registry index${colors.reset}`
   );
@@ -557,7 +465,6 @@ const main = async () => {
 
   printDivider();
 
-  // Generate agent skills discovery index
   console.log(
     `${colors.yellow}${symbols.arrow} Generating agent skills index${colors.reset}`
   );

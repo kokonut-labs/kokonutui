@@ -540,10 +540,11 @@ const FILL_STEPS = [0, 1, 2];
 const DEMO_LABELS = ["Sign up", "Paid?", "Welcome", "Remind"];
 const DEFAULT_HEIGHT = 300;
 
-/** Strokes drawn by an unsteady hand, laid out for the canvas width. */
-function demoStrokes(width: number): Point[][] {
+/** Strokes drawn by an unsteady hand, laid out for the canvas. */
+function demoStrokes(width: number, height: number): Point[][] {
   const middle = width / 2;
-  const fit = Math.min(1, width / 460);
+  const short = Math.min(1, height / DEFAULT_HEIGHT);
+  const fit = Math.min(short, width / 460);
   const wobble = (points: Point[], seed: number, size = 4 * fit) =>
     points.map(
       ([x, y], i): Point => [
@@ -558,10 +559,10 @@ function demoStrokes(width: number): Point[][] {
   };
   const line = (a: Point, b: Point, seed: number) =>
     wobble(resample([a, b], 40), seed, 3 * fit);
-  const box = { w: 112 * fit, h: 64 * Math.max(fit, 0.85) };
+  const box = { w: 112 * fit, h: 64 * Math.max(fit, 0.85 * short) };
   const diamond = 100 * fit;
   const circle = 82 * fit;
-  const top = 92;
+  const top = 92 * short;
   const left = 20 * fit + box.w / 2;
   const right = width - 20 * fit - circle / 2;
   const place = (
@@ -587,8 +588,8 @@ function demoStrokes(width: number): Point[][] {
       [right - circle / 2 - 4, top - 2],
       0.9
     ),
-    loop(place("box", middle, 236, box.w, box.h), 5.1),
-    line([middle + 3, top + diamond / 2], [middle - 4, 200], 4.4),
+    loop(place("box", middle, 236 * short, box.w, box.h), 5.1),
+    line([middle + 3, top + diamond / 2], [middle - 4, 200 * short], 4.4),
   ];
 }
 
@@ -673,6 +674,7 @@ export default function AISketch({
     latest.current = next;
     setHistory((all) => [...all, before]);
     setDrawing(next);
+    setSent(false);
     callbacks.current.onChange?.({ shapes: next.shapes, links: next.links });
   }, []);
 
@@ -706,22 +708,33 @@ export default function AISketch({
 
   // The pen rested: ask the model what it sees.
   const { shapes, links } = drawing;
+  /** The shapes as `read` last named them. */
+  const named = useRef<Drawing["shapes"]>(null);
   useEffect(() => {
+    if (shapes.length === 0) {
+      setCaption("");
+      return;
+    }
     const ask = callbacks.current.read;
-    if (!ask || shapes.length === 0) {
+    // Naming the shapes isn't a new drawing, so it doesn't ask again.
+    if (!ask || shapes === named.current) {
       return;
     }
     let current = true;
     const timer = setTimeout(async () => {
-      const reading = await ask({ shapes, links });
-      if (current) {
+      // A failed reading keeps the last caption; the next stroke asks again.
+      const reading = await Promise.resolve()
+        .then(() => ask({ shapes, links }))
+        .catch(() => null);
+      if (current && reading) {
         setCaption(reading.caption ?? "");
         // Only names shapes that have none, so a typed label stays.
         const fresh = Object.entries(reading.labels ?? {}).filter(
-          ([id]) => !shapes.find((s) => s.id === id)?.label
+          ([id, label]) => label && shapes.some((s) => s.id === id && !s.label)
         );
         if (fresh.length > 0) {
           name(Object.fromEntries(fresh));
+          named.current = latest.current.shapes;
         }
       }
     }, REST_MS);
@@ -747,7 +760,6 @@ export default function AISketch({
     }
     event.currentTarget.setPointerCapture(event.pointerId);
     stroke.current = [at(event)];
-    setSent(false);
   };
 
   const move = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -786,6 +798,7 @@ export default function AISketch({
       stopDemo();
       latest.current = before;
       setDrawing(before);
+      setSent(false);
       setHistory((all) => all.slice(0, -1));
       onChange?.({ shapes: before.shapes, links: before.links });
     }
@@ -794,7 +807,6 @@ export default function AISketch({
   const clear = () => {
     stopDemo();
     commit(EMPTY);
-    setCaption("");
   };
 
   const send = () => {
@@ -812,7 +824,7 @@ export default function AISketch({
     <div
       {...props}
       className={cn(
-        "w-full max-w-lg overflow-hidden rounded-[26px] bg-white text-zinc-900 ring-1 ring-black/[0.07] dark:bg-zinc-900 dark:text-zinc-100 dark:ring-white/[0.08]",
+        "w-full max-w-lg overflow-hidden rounded-[26px] bg-white text-zinc-900 outline-hidden ring-1 ring-black/[0.07] dark:bg-zinc-900 dark:text-zinc-100 dark:ring-white/[0.08]",
         "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_16px_40px_-20px_rgb(0_0_0/0.2)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]",
         className
       )}
@@ -822,6 +834,8 @@ export default function AISketch({
           undo();
         }
       }}
+      // A press on the canvas focuses the card, so the shortcut reaches it.
+      tabIndex={-1}
     >
       <div
         className="relative cursor-crosshair touch-none select-none bg-[length:16px_16px] bg-[radial-gradient(circle,rgb(0_0_0/0.13)_0.75px,transparent_1px)] dark:bg-[radial-gradient(circle,rgb(255_255_255/0.14)_0.75px,transparent_1px)]"
@@ -897,6 +911,9 @@ export default function AISketch({
             onEdit={() => setEditing(shape.id)}
             onName={(label) => {
               setEditing(null);
+              if (label === (shape.label ?? "")) {
+                return;
+              }
               commit({
                 ...latest.current,
                 shapes: latest.current.shapes.map((s) =>
@@ -990,7 +1007,8 @@ function useDemo({
   const running = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    const width = canvas.current?.clientWidth ?? 0;
+    const { clientWidth: width = 0, clientHeight: height = 0 } =
+      canvas.current ?? {};
     if (!(enabled && inView && width)) {
       return;
     }
@@ -1000,7 +1018,7 @@ function useDemo({
 
     const play = async () => {
       await wait(500, signal);
-      for (const points of demoStrokes(width)) {
+      for (const points of demoStrokes(width, height)) {
         await trace(points, signal, showLive);
         showLive(null);
         finish(points);

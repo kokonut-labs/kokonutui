@@ -106,7 +106,14 @@ export default function ScrollIndex({
   const api = useRef<{
     jump: (index: number) => void;
     show: (i: number) => void;
-  }>({ jump: () => undefined, show: () => undefined });
+    hide: () => void;
+    mark: () => void;
+  }>({
+    jump: () => undefined,
+    show: () => undefined,
+    hide: () => undefined,
+    mark: () => undefined,
+  });
 
   useEffect(() => {
     const box = boxRef.current;
@@ -135,6 +142,8 @@ export default function ScrollIndex({
     let drag: {
       id: number;
       moved: boolean;
+      /** Where the press landed, to tell a drag from a click. */
+      from: number;
       y: number;
       t: number;
       v: number;
@@ -312,6 +321,12 @@ export default function ScrollIndex({
         placeLabel(index, true);
         schedule();
       },
+      hide: () => {
+        hover = null;
+        placeLabel(-1, false);
+        schedule();
+      },
+      mark: () => markTicks(tickRefs.current, active),
     };
 
     const railY = (event: PointerEvent) =>
@@ -331,7 +346,14 @@ export default function ScrollIndex({
       rail.setPointerCapture(event.pointerId);
       stopTween();
       const y = railY(event);
-      drag = { id: event.pointerId, moved: false, y, t: event.timeStamp, v: 0 };
+      drag = {
+        id: event.pointerId,
+        moved: false,
+        from: y,
+        y,
+        t: event.timeStamp,
+        v: 0,
+      };
       hover = y;
       rail.dataset.dragging = "";
       placeLabel(nearest(y).index, true);
@@ -343,7 +365,7 @@ export default function ScrollIndex({
       if (drag && event.pointerId === drag.id) {
         const dt = Math.max(event.timeStamp - drag.t, 1);
         drag.v = drag.v * 0.4 + ((y - drag.y) / dt) * 0.6;
-        drag.moved ||= Math.abs(y - drag.y) > 3;
+        drag.moved ||= Math.abs(y - drag.from) > 3;
         drag.y = y;
         drag.t = event.timeStamp;
         if (drag.moved) {
@@ -362,7 +384,9 @@ export default function ScrollIndex({
       if (!drag || event.pointerId !== drag.id) {
         return;
       }
-      const { moved, y, v } = drag;
+      const { moved, y } = drag;
+      // Holding still before letting go is not a flick.
+      const v = event.timeStamp - drag.t > 80 ? 0 : drag.v;
       drag = null;
       delete rail.dataset.dragging;
       if (event.pointerType !== "mouse") {
@@ -424,6 +448,12 @@ export default function ScrollIndex({
       rail.removeEventListener("pointerleave", onLeave);
     };
   }, [selector, scroller]);
+
+  // The ticks render after the sections are measured, so mark them then too.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new sections are new ticks.
+  useEffect(() => {
+    api.current.mark();
+  }, [sections]);
 
   const onTickKey = (index: number, event: KeyboardEvent) => {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
@@ -494,7 +524,7 @@ export default function ScrollIndex({
               )}
               data-state="ahead"
               key={`${index}-${section.text}`}
-              onBlur={() => labelRef.current?.style.setProperty("opacity", "0")}
+              onBlur={() => api.current.hide()}
               onClick={(event) => {
                 // Pointer clicks are handled by the rail; this is the keyboard.
                 if (event.detail === 0) {

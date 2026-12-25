@@ -58,6 +58,8 @@ export interface ToastOptions<T> {
     run: () => Promise<unknown>;
     loading?: ToastLines;
     success?: ToastLines;
+    /** What it says when the undo itself fails. Retry runs the undo again. */
+    error?: ToastLines;
   };
 }
 
@@ -119,7 +121,11 @@ export function usePromiseToast() {
 
   const settle = useCallback(
     (id: number, task: ToastTask<unknown>, options: ToastOptions<unknown>) => {
-      task((done) => update(id, { done })).then(
+      // Inside a promise, so a task that throws before its first await fails
+      // like any other.
+      new Promise((resolve) => {
+        resolve(task((done) => update(id, { done })));
+      }).then(
         (value) => {
           const [title, body] = linesFor(options.success, value);
           update(id, { status: "success", title, body, done: undefined });
@@ -152,20 +158,6 @@ export function usePromiseToast() {
     [settle]
   );
 
-  const retry = useCallback(
-    (toast: ToastState) => {
-      update(toast.id, {
-        status: "loading",
-        title: "Trying again",
-        body: toast.options.waiting ?? "",
-        attempt: toast.attempt + 1,
-        done: undefined,
-      });
-      settle(toast.id, toast.task, toast.options);
-    },
-    [settle, update]
-  );
-
   const undo = useCallback(
     (toast: ToastState) => {
       const back = toast.options.undo;
@@ -174,7 +166,9 @@ export function usePromiseToast() {
       }
       const [title, body] = split(back.loading ?? "Reverting");
       update(toast.id, { status: "loading", title, body, undone: true });
-      back.run().then(
+      new Promise((resolve) => {
+        resolve(back.run());
+      }).then(
         () => {
           const [doneTitle, doneBody] = split(back.success ?? "Reverted");
           update(toast.id, {
@@ -183,8 +177,8 @@ export function usePromiseToast() {
             body: doneBody,
           });
         },
-        (error: unknown) => {
-          const [failTitle, failBody] = linesFor(toast.options.error, error);
+        () => {
+          const [failTitle, failBody] = split(back.error ?? "Couldn't undo");
           update(toast.id, {
             status: "error",
             title: failTitle,
@@ -194,6 +188,24 @@ export function usePromiseToast() {
       );
     },
     [update]
+  );
+
+  const retry = useCallback(
+    (toast: ToastState) => {
+      if (toast.undone) {
+        undo(toast);
+        return;
+      }
+      update(toast.id, {
+        status: "loading",
+        title: "Trying again",
+        body: toast.options.waiting ?? "",
+        attempt: toast.attempt + 1,
+        done: undefined,
+      });
+      settle(toast.id, toast.task, toast.options);
+    },
+    [settle, undo, update]
   );
 
   return { toasts, show, dismiss, retry, undo };
@@ -232,7 +244,15 @@ export function Toaster({
       <section
         aria-label="Notifications"
         aria-live="polite"
-        className={cn("relative h-[232px]", className)}
+        // Only the toasts catch the pointer, so the page under the empty box
+        // stays clickable. Fanned out, the gaps between them count too.
+        className={cn(
+          "relative h-[232px]",
+          expanded && toasts.length > 0
+            ? "pointer-events-auto"
+            : "pointer-events-none",
+          className
+        )}
         data-state={
           toasts.some((t) => t.status === "loading") ? "busy" : "idle"
         }
@@ -442,6 +462,10 @@ function ToastItem({
   const dismissRef = useRef(onDismiss);
   dismissRef.current = onDismiss;
 
+  // Motion stops a value once its last listener leaves, and the Undo ring
+  // leaves mid-count. This one stays, so the toast always gets to go.
+  useEffect(() => life.on("change", () => undefined), [life]);
+
   // Counted work fills the bar along the bottom edge as the task reports.
   useEffect(() => {
     if (!counted) {
@@ -494,6 +518,7 @@ function ToastItem({
               transition: { duration: 0.15, ease: EASE_OUT },
             }
       }
+      inert={hidden}
       initial={{ y: TOAST_H, opacity: 0, scale: 1 }}
       onDragEnd={(_, info) => {
         // A quick flick is enough; a slow drag has to go most of the way.

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export function useCopyToClipboard({
   timeout = 2000,
@@ -8,9 +8,11 @@ export function useCopyToClipboard({
   onCopy?: () => void;
 } = {}) {
   const [isCopied, setIsCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const copyToClipboard = (value: string) => {
-    if (typeof window === "undefined" || !navigator.clipboard.writeText) {
+    // Browsers leave the clipboard out on plain http.
+    if (typeof window === "undefined" || !navigator.clipboard?.writeText) {
       return;
     }
 
@@ -25,7 +27,9 @@ export function useCopyToClipboard({
         onCopy();
       }
 
-      setTimeout(() => {
+      // A second copy starts the time over.
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => {
         setIsCopied(false);
       }, timeout);
     }, console.error);

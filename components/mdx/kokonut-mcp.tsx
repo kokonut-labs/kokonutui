@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils";
 
 type Client = (typeof KOKONUT_MCP_CLIENTS)[number];
 
-const MARKS: Record<
+export const MARKS: Record<
   KokonutMcpClient,
   { Mark: (props: SVGProps<SVGSVGElement>) => ReactNode; color: string }
 > = {

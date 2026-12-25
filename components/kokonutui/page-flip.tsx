@@ -110,6 +110,10 @@ function centerShift({ left, right }: Layers) {
 
 /** Corner the pointer has to be within (px) for the page to lift on hover. */
 const PEEK_ZONE = 64;
+
+// What on a page keeps its own clicks.
+const CONTROLS =
+  "a, button, input, textarea, select, label, summary, [role='button'], [contenteditable]";
 /** How far a hovered corner lifts toward the pointer, at most (px). */
 const PEEK_MAX = 34;
 /** Pointer travel that turns a press into a drag (px). */
@@ -235,6 +239,8 @@ export default function PageFlip({
   const playingRef = useRef(false);
   /** A turn that will finish on its own: presses wait for it. */
   const committingRef = useRef(false);
+  /** Where that turn lands. */
+  const landingRef = useRef(0);
   const onSpreadChangeRef = useRef(onSpreadChange);
   onSpreadChangeRef.current = onSpreadChange;
 
@@ -251,8 +257,23 @@ export default function PageFlip({
       if (narrow !== singleRef.current) {
         singleRef.current = narrow;
         setSingle(narrow);
+        // A turn counts in the old layout's spreads, so it lands first.
+        const landed = committingRef.current ? landingRef.current : null;
+        animRef.current?.stop();
+        playingRef.current = false;
+        committingRef.current = false;
+        pressRef.current = null;
+        turnRef.current = null;
+        setTurn(null);
+        setHeading(null);
         // Keep the same page in view when the layout changes.
-        setSpread((s) => (narrow ? Math.max(0, 2 * s - 1) : Math.ceil(s / 2)));
+        setSpread((current) => {
+          const s = landed ?? current;
+          return narrow ? Math.max(0, 2 * s - 1) : Math.ceil(s / 2);
+        });
+        if (landed !== null) {
+          onSpreadChangeRef.current?.(landed);
+        }
       }
       setSize({ w: book.clientWidth / 2, h: book.clientHeight });
     };
@@ -299,6 +320,7 @@ export default function PageFlip({
     committingRef.current = complete;
     const next = spread + from.dir;
     if (complete) {
+      landingRef.current = next;
       setHeading(next);
     }
     playingRef.current = true;
@@ -353,6 +375,10 @@ export default function PageFlip({
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || !size.w || committingRef.current) {
+      return;
+    }
+    // Links and fields on a page keep their own presses.
+    if ((event.target as HTMLElement).closest(CONTROLS)) {
       return;
     }
     const p = local(event);

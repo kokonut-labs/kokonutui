@@ -11,8 +11,8 @@ import {
   MONO,
   SOFT,
 } from "@/components/landing/home/styles";
-import { PRO_TAGLINE } from "@/lib/pro-showcase";
-import { proPickFor, proPickStill, proPickUrl } from "@/lib/pro-siblings";
+import { PRO_TAGLINE, showcaseUrl } from "@/lib/pro-showcase";
+import { proPickFor, proPickStill } from "@/lib/pro-siblings";
 import { cn } from "@/lib/utils";
 
 const FEATURES = [
@@ -34,7 +34,7 @@ export default function TocProBanner({ category }: { category?: string }) {
     <div className="mt-4 flex flex-col gap-2" data-nosnippet>
       <Link
         className={cn("group flex w-full flex-col border", CELL, LINE, FOCUS)}
-        href={proPickUrl(item, "toc")}
+        href={showcaseUrl(item, "toc")}
         rel="noopener"
         target="_blank"
       >

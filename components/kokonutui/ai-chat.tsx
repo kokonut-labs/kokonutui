@@ -120,6 +120,8 @@ function useDemoChat(active: boolean) {
   const [status, setStatus] = useState<ChatStatus>("ready");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sent = useRef(0);
+  /** Each reply in full, so Retry after Stop has all of it. */
+  const replies = useRef(new Map<string, string>());
 
   const clear = useCallback(() => {
     if (timer.current) {
@@ -131,6 +133,7 @@ function useDemoChat(active: boolean) {
   useEffect(() => clear, [clear]);
 
   const stream = useCallback((id: string, full: string) => {
+    replies.current.set(id, full);
     const words = full.split(WORDS);
     let shown = 0;
     setStatus("submitted");
@@ -173,7 +176,7 @@ function useDemoChat(active: boolean) {
     clear();
     // A new id, as a regenerated message gets one, so it streams in afresh.
     setMessages((list) => list.filter((m) => m.id !== id));
-    stream(`${id}~`, old.text);
+    stream(`${id}~`, replies.current.get(id) ?? old.text);
   };
 
   return { messages, status, send, stop, retry };
@@ -300,7 +303,7 @@ export default function AIChat({
     }
   };
   const stop = () => (isDemo ? demo.stop() : onStop?.());
-  const retry = (id: string) => (isDemo ? demo.retry(id) : onRetry?.(id));
+  const retry = isDemo ? demo.retry : onRetry;
 
   const lastReply = messages.at(-1);
   const streamingId =
@@ -367,7 +370,7 @@ export default function AIChat({
                     {isLast && status === "error" ? (
                       <p className="flex items-center gap-2 text-[13px] text-rose-600 dark:text-rose-400">
                         Something went wrong.
-                        {lastReply ? (
+                        {lastReply && retry ? (
                           <button
                             className="rounded-full px-2 py-0.5 font-medium underline-offset-2 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-rose-500/40"
                             onClick={() => retry(lastReply.id)}
@@ -438,7 +441,8 @@ function StreamedText({
       {words.map((word) => {
         const start = offset;
         offset += word.length;
-        if (start < settled) {
+        // Text that opens with a space splits into an empty first word.
+        if (start < settled || !word) {
           return word;
         }
         return (
@@ -601,8 +605,10 @@ function Actions({
         aria-label={copied ? "Copied" : "Copy reply"}
         className={iconButton}
         onClick={() => {
-          navigator.clipboard?.writeText(text).catch(() => undefined);
-          setCopied(true);
+          navigator.clipboard?.writeText(text).then(
+            () => setCopied(true),
+            () => undefined
+          );
         }}
         type="button"
       >

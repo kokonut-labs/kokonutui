@@ -289,7 +289,9 @@ export default function SpendingRing({
         s.v = 0;
         s.coast = false;
         paint();
-        track();
+        if (coast) {
+          track();
+        }
         return;
       }
       if (!s.raf) {
@@ -302,8 +304,17 @@ export default function SpendingRing({
 
   // New data keeps the same slice under the marker. A re-render with the same
   // numbers in a fresh array leaves a spin or drag in progress alone.
+  const drawn = useRef(spans);
   useEffect(() => {
     const s = sim.current;
+    const before = drawn.current;
+    drawn.current = spans;
+    if (
+      before.length === spans.length &&
+      before.every((b, i) => b.from === spans[i].from && b.to === spans[i].to)
+    ) {
+      return;
+    }
     const index = Math.max(0, Math.min(selectedRef.current, spans.length - 1));
     const goal = -(spans[index]?.mid ?? 0);
     if (Math.abs(wrap(goal - s.target)) < 0.001) {
@@ -389,6 +400,9 @@ export default function SpendingRing({
       );
       if (r > ((R - STROKE) / SIZE) * rect.width) {
         turnTo(sliceAt(spans, pointerAngle(event) - s.a));
+      } else {
+        // The press stopped a turn; let it finish.
+        turnTo(selectedRef.current);
       }
       return;
     }
@@ -428,7 +442,7 @@ export default function SpendingRing({
 
   const current = categories[selected];
   const share = total && current ? (current.amount / total) * 100 : 0;
-  const change = current?.change ?? 0;
+  const change = current?.change;
 
   return (
     <div
@@ -473,6 +487,12 @@ export default function SpendingRing({
             {spans.map((span, i) => {
               const category = categories[i];
               const on = i === selected;
+              const width = span.to - span.from;
+              if (width <= 0) {
+                return null;
+              }
+              // A thin slice gives up its gap before it disappears.
+              const gap = Math.min(GAP, width * 0.6);
               return (
                 <path
                   className={cn(
@@ -480,7 +500,7 @@ export default function SpendingRing({
                     category.stroke,
                     !on && "opacity-40 dark:opacity-50"
                   )}
-                  d={arc(span.from + GAP / 2, span.to - GAP / 2)}
+                  d={arc(span.from + gap / 2, span.to - gap / 2)}
                   fill="none"
                   key={category.name}
                   strokeWidth={on ? STROKE + 8 : STROKE}
@@ -517,18 +537,20 @@ export default function SpendingRing({
             <p className="mt-0.5 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
               {share.toFixed(0)}% of total
             </p>
-            <p
-              className={cn(
-                "mt-0.5 text-xs tabular-nums",
-                change > 0 && "text-rose-600 dark:text-rose-400",
-                change < 0 && "text-emerald-700 dark:text-emerald-400",
-                change === 0 && "text-zinc-500 dark:text-zinc-400"
-              )}
-            >
-              {change === 0
-                ? "Same as last month"
-                : `${change > 0 ? "▲" : "▼"} ${Math.abs(change).toFixed(1)}% vs last month`}
-            </p>
+            {change === undefined ? null : (
+              <p
+                className={cn(
+                  "mt-0.5 text-xs tabular-nums",
+                  change > 0 && "text-rose-600 dark:text-rose-400",
+                  change < 0 && "text-emerald-700 dark:text-emerald-400",
+                  change === 0 && "text-zinc-500 dark:text-zinc-400"
+                )}
+              >
+                {change === 0
+                  ? "Same as last month"
+                  : `${change > 0 ? "▲" : "▼"} ${Math.abs(change).toFixed(1)}% vs last month`}
+              </p>
+            )}
           </div>
         </div>
       </div>

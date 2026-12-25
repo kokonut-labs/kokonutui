@@ -875,6 +875,10 @@ function ActionSearchBar({
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Enter that confirms an IME candidate must not run a command.
+    if (e.nativeEvent.isComposing) {
+      return;
+    }
     if (running && e.key !== "Tab") {
       e.preventDefault();
       return;
@@ -1026,11 +1030,13 @@ function ActionSearchBar({
                   ref={listRef}
                   role="listbox"
                 >
-                  {sections.map((section) => (
+                  {sections.map((section, sectionIndex) => (
                     // biome-ignore lint/a11y/useSemanticElements: ARIA listbox groups, not a form fieldset
                     <div
                       aria-labelledby={
-                        section.label ? `${uid}-${section.key}` : undefined
+                        section.label
+                          ? `${uid}-group-${sectionIndex}`
+                          : undefined
                       }
                       key={section.key}
                       role="group"
@@ -1038,7 +1044,7 @@ function ActionSearchBar({
                       {section.label && (
                         <div
                           className="px-2 pt-2 pb-1 font-medium text-[11px] text-zinc-500 dark:text-zinc-400"
-                          id={`${uid}-${section.key}`}
+                          id={`${uid}-group-${sectionIndex}`}
                           role="presentation"
                         >
                           {section.label}

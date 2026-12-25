@@ -95,6 +95,13 @@ const rubber = (value: number, max: number) => {
   return value > max ? max + Math.sqrt(value - max) * 0.9 : value;
 };
 
+// As variants, so the digit that leaves reads the newest direction too.
+const ROLL = {
+  enter: (direction: number) => ({ y: `${70 * direction}%`, opacity: 0 }),
+  rest: { y: "0%", opacity: 1 },
+  exit: (direction: number) => ({ y: `${-70 * direction}%`, opacity: 0 }),
+};
+
 /**
  * A money amount whose digits roll: up when it grows, down when it shrinks.
  * Columns are keyed from the right, so cents stay over cents.
@@ -135,16 +142,18 @@ function Rolling({
               mode="popLayout"
             >
               <motion.span
-                animate={{ y: "0%", opacity: 1 }}
+                animate="rest"
                 className="inline-block"
-                exit={{ y: `${-70 * direction}%`, opacity: 0 }}
-                initial={{ y: `${70 * direction}%`, opacity: 0 }}
+                custom={direction}
+                exit="exit"
+                initial="enter"
                 key={char}
                 transition={
                   reduceMotion
                     ? { duration: 0 }
                     : { duration: 0.22, ease: EASE_OUT, delay: column * 0.01 }
                 }
+                variants={ROLL}
               >
                 {char}
               </motion.span>
@@ -212,13 +221,16 @@ export default function TipSelector({
     position,
     (v) => `inset(0px ${(max - clamp(v, 0, max)) * TICK}px 0px -2px)`
   );
-  const drag = useRef({ x: 0, from: 0, v: 0, t: 0, lastX: 0 });
+  const drag = useRef({ id: -1, x: 0, from: 0, v: 0, t: 0, lastX: 0 });
 
   const money = moneyFormatter(currency, locale);
   const round = rounder(currency);
   const tip = exactTip ?? round((subtotal * percent) / 100);
   const total = round(subtotal + tip);
-  const roundTip = round(Math.floor(subtotal + tip) + 1 - subtotal);
+  // Rounded up already, another press has nothing to add.
+  const roundTip = exactTip ?? round(Math.floor(subtotal + tip) + 1 - subtotal);
+  const shareOf = (amount: number) =>
+    subtotal > 0 ? (amount / subtotal) * 100 : 0;
 
   const commit = (next: number, exact: number | null = null) => {
     setPercent(next);
@@ -227,7 +239,9 @@ export default function TipSelector({
     onChange?.(exact ?? round((subtotal * next) / 100));
   };
 
-  const glide = (target: number, exact: number | null = null) => {
+  const glide = (to: number, exact: number | null = null) => {
+    // A small order can round up past the end of the tape.
+    const target = clamp(to, 0, max);
     commit(Math.round(target), exact);
     if (reduceMotion) {
       position.set(target);
@@ -237,12 +251,14 @@ export default function TipSelector({
   };
 
   const onDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) {
+    // A second finger never takes over the tape.
+    if (event.button !== 0 || dragging) {
       return;
     }
     position.stop();
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = {
+      id: event.pointerId,
       x: event.clientX,
       from: position.get(),
       v: 0,
@@ -253,7 +269,7 @@ export default function TipSelector({
   };
 
   const onMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!dragging) {
+    if (!dragging || drag.current.id !== event.pointerId) {
       return;
     }
     const d = drag.current;
@@ -269,13 +285,15 @@ export default function TipSelector({
     }
   };
 
-  const onUp = () => {
-    if (!dragging) {
+  const onUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (!dragging || drag.current.id !== event.pointerId) {
       return;
     }
     setDragging(false);
-    // Carry the flick a little way, then settle on a whole percent.
-    const coast = (-drag.current.v * 160) / TICK;
+    // Carry the flick a little way, then settle on a whole percent. Held
+    // still before letting go, there is no flick left to carry.
+    const held = event.timeStamp - drag.current.t > 80;
+    const coast = held ? 0 : (-drag.current.v * 160) / TICK;
     glide(clamp(Math.round(position.get() + coast), 0, max));
   };
 
@@ -316,7 +334,7 @@ export default function TipSelector({
         <p className="mt-1 h-4 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
           {tip === 0
             ? "No tip"
-            : `${exactTip === null ? percent : ((tip / subtotal) * 100).toFixed(1)}% of ${money(subtotal)}`}
+            : `${exactTip === null ? percent : shareOf(tip).toFixed(1)}% of ${money(subtotal)}`}
         </p>
       </div>
 
@@ -402,7 +420,7 @@ export default function TipSelector({
               ? "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
               : "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
           )}
-          onClick={() => glide((roundTip / subtotal) * 100, roundTip)}
+          onClick={() => glide(shareOf(roundTip), roundTip)}
           title={`Round the total up to ${money(subtotal + roundTip)}`}
           type="button"
         >

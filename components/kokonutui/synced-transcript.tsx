@@ -150,6 +150,15 @@ const Paragraph = memo(function Paragraph({
   );
 });
 
+const SCROLL_KEYS = new Set([
+  "ArrowDown",
+  "ArrowUp",
+  "End",
+  "Home",
+  "PageDown",
+  "PageUp",
+]);
+
 export default function SyncedTranscript({
   title = "Frame Rate · Episode 48",
   segments = DEFAULT_SEGMENTS,
@@ -174,6 +183,20 @@ export default function SyncedTranscript({
   const markRef = useRef<HTMLDivElement>(null);
   const lastTop = useRef<number | null>(null);
   const rate = SPEEDS[speedIndex];
+  // The text rewraps with its width, which moves the highlighted word.
+  const [textWidth, setTextWidth] = useState(0);
+
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!content) {
+      return;
+    }
+    const observer = new ResizeObserver(() =>
+      setTextWidth(content.clientWidth)
+    );
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!playing) {
@@ -243,6 +266,7 @@ export default function SyncedTranscript({
   }, []);
 
   // One highlight slides from word to word; it jumps, unanimated, to a new line.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `textWidth` places the highlight again after a rewrap.
   useLayoutEffect(() => {
     const mark = markRef.current;
     const el = contentRef.current?.querySelector<HTMLElement>(
@@ -269,7 +293,7 @@ export default function SyncedTranscript({
       scrollToWord(el, lastTop.current !== null);
     }
     lastTop.current = el.offsetTop;
-  }, [active, following, scrollToWord]);
+  }, [active, following, scrollToWord, textWidth]);
 
   // When the reader scrolls away, note which way the spoken word went.
   const checkAway = useCallback(() => {
@@ -297,6 +321,23 @@ export default function SyncedTranscript({
   }, [checkAway]);
 
   const takeOver = () => setFollowing(false);
+
+  const takeOverByKey = (event: KeyboardEvent<HTMLElement>) => {
+    // On a word, Space presses it; on the text itself it scrolls.
+    const space = event.key === " " && event.target === event.currentTarget;
+    if (space || SCROLL_KEYS.has(event.key)) {
+      takeOver();
+    }
+  };
+
+  // A press past the content is on the scrollbar.
+  const takeOverByScrollbar = (event: PointerEvent<HTMLElement>) => {
+    const box = event.currentTarget;
+    const at = event.clientX - box.getBoundingClientRect().left;
+    if (event.target === box && at >= box.clientWidth) {
+      takeOver();
+    }
+  };
 
   const follow = () => {
     setFollowing(true);
@@ -329,6 +370,13 @@ export default function SyncedTranscript({
     setFollowing(true);
   };
 
+  const togglePlay = () => {
+    if (!playing && timeRef.current >= duration) {
+      seek(0);
+    }
+    setPlaying((p) => !p);
+  };
+
   const handleProgressKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const moves: Record<string, number> = {
       ArrowLeft: -5,
@@ -340,7 +388,7 @@ export default function SyncedTranscript({
     };
     if (event.key === " ") {
       event.preventDefault();
-      setPlaying((p) => !p);
+      togglePlay();
       return;
     }
     const move = moves[event.key];
@@ -349,13 +397,6 @@ export default function SyncedTranscript({
       seek(time + move);
       setFollowing(true);
     }
-  };
-
-  const togglePlay = () => {
-    if (!playing && timeRef.current >= duration) {
-      seek(0);
-    }
-    setPlaying((p) => !p);
   };
 
   return (
@@ -384,9 +425,12 @@ export default function SyncedTranscript({
       </div>
 
       <div className="relative">
+        {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: only notices that the reader scrolls */}
         <section
           aria-label="Transcript"
           className="h-72 overflow-y-auto px-5 py-6 outline-none [mask-image:linear-gradient(to_bottom,transparent,black_24px,black_calc(100%-24px),transparent)] focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-inset"
+          onKeyDown={takeOverByKey}
+          onPointerDown={takeOverByScrollbar}
           onScroll={checkAway}
           onTouchMove={takeOver}
           onWheel={takeOver}
@@ -501,7 +545,9 @@ export default function SyncedTranscript({
           <div className="h-1 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
             <div
               className="h-full w-full origin-left rounded-full bg-zinc-900 dark:bg-zinc-100"
-              style={{ transform: `scaleX(${time / duration})` }}
+              style={{
+                transform: `scaleX(${duration > 0 ? time / duration : 0})`,
+              }}
             />
           </div>
         </div>

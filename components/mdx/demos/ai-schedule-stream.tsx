@@ -3,7 +3,7 @@
 import AISchedule, {
   type ScheduleSlot,
 } from "@/components/kokonutui/ai-schedule";
-import { StreamPlate, useScript } from "@/components/mdx/stream-plate";
+import { StreamPlate, useScript, wait } from "@/components/mdx/stream-plate";
 
 /** What a `find_times` tool would return from both calendars. */
 const SLOTS: ScheduleSlot[] = [
@@ -35,8 +35,6 @@ const SLOTS: ScheduleSlot[] = [
     note: "After his design review",
   },
 ];
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function AIScheduleStream() {
   const { play, run, key } = useScript([0]);

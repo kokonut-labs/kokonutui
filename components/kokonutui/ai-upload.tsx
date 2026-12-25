@@ -194,11 +194,17 @@ function useUploads(
   const addFiles = (files: File[]) => {
     setError(null);
     const added: UploadItem[] = [];
+    let refused = false;
     for (const file of files) {
       const reason = refuse(file, [...items, ...added], maxFiles);
       if (reason) {
-        setError(reason);
-        break;
+        // One that can't go up doesn't hold back the others. The first reason
+        // is the one shown.
+        if (!refused) {
+          setError(reason);
+        }
+        refused = true;
+        continue;
       }
       const isVideo = file.type.startsWith("video/");
       const preview = isVideo ? undefined : URL.createObjectURL(file);
@@ -387,12 +393,13 @@ function DropZone({
       className={cn(
         "flex cursor-pointer flex-col items-center gap-0.5 rounded-xl border border-zinc-300 border-dashed px-4 py-5 text-center text-[13px] transition-[border-color,background-color,opacity] duration-150 ease-out has-focus-visible:border-blue-500 dark:border-zinc-700",
         isOver && "border-blue-500 bg-blue-500/[0.05] dark:border-blue-400",
-        disabled && "pointer-events-none opacity-50"
+        // Still a drop target, or the browser would open the dropped file.
+        disabled && "cursor-not-allowed opacity-50"
       )}
       onDragLeave={() => setIsOver(false)}
       onDragOver={(event) => {
         event.preventDefault();
-        setIsOver(true);
+        setIsOver(!disabled);
       }}
       onDrop={onDrop}
     >

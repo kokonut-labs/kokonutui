@@ -12,6 +12,16 @@ import { cn } from "@/lib/utils";
 
 type Run = "ok" | "error";
 
+/** Waits `ms`; an aborted signal ends the wait with its reason. */
+export const wait = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const t = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => {
+      clearTimeout(t);
+      reject(signal.reason);
+    });
+  });
+
 /**
  * Steps through a scripted stream, one frame every `stepMs`: what an app
  * would hold in state as parts arrive. Starts on mount; `play` restarts it,
@@ -78,10 +88,7 @@ export function StreamPlate({
   );
 
   return (
-    <figure
-      className={cn("not-prose my-6 w-full border", LINE, CELL)}
-      data-stream-plate=""
-    >
+    <figure className={cn("not-prose my-6 w-full border", LINE, CELL)}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 pt-3.5">
         <span className={cn(META, "truncate")}>{label}</span>
         <span className="flex gap-1">

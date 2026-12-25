@@ -413,6 +413,9 @@ export default function CardFlip({
         return;
       }
       s.dragging = true;
+      // It may have kept turning since the press.
+      s.startAngle = s.angle;
+      s.samples = [{ t: e.timeStamp, a: s.angle }];
       cancelAnimationFrame(s.raf);
       s.raf = 0;
       s.velocity = 0;

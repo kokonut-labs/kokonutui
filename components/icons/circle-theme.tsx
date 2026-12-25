@@ -5,10 +5,8 @@ export default function CircleTheme(props: SVGProps<SVGSVGElement>) {
     <svg
       fill="currentColor"
       height="1em"
-      preserveAspectRatio="xMidYMid"
       viewBox="0 0 15 15"
       width="1em"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}
     >
       <title>Circle Theme</title>

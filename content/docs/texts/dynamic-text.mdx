@@ -4,13 +4,13 @@ description: Morphing text where shared letters travel, old ones fall and new on
 when: "Use it for a word that changes inside a headline. For status boards and times, use `split-flap-text` instead."
 keywords: ["morph text", "text morph", "rotating words", "decode", "scramble", "greeting", "hello"]
 aka: ["text morph", "morphing text animation"]
-icon: CaseUpper
-full: false
 ---
 
 
-import DynamicTextDemo from "@/components/mdx/demos/dynamic-text-demo";
+import DynamicText from "@/components/kokonutui/dynamic-text";
 
 <PreviewClient link="dynamic-text">
-    <DynamicTextDemo />
+    <div className="flex min-h-[320px] w-full items-center justify-center p-6">
+        <DynamicText className="font-semibold text-5xl text-zinc-900 tracking-tight dark:text-zinc-100" />
+    </div>
 </PreviewClient>

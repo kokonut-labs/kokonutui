@@ -3,7 +3,6 @@
 import { ArrowDownIcon, ArrowUpRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { CopyIconSwap, useCopy } from "@/components/landing/home/client";
-import { CLIENT_MARKS } from "@/components/landing/home/controls";
 import {
   CELL,
   EASE_COLORS,
@@ -15,6 +14,7 @@ import {
   SOFT,
 } from "@/components/landing/home/styles";
 import { useEditor, usePackageManager } from "@/components/mdx/docs-prefs";
+import { MARKS } from "@/components/mdx/kokonut-mcp";
 import { CopyFile, CopyRow, Picker, Plate } from "@/components/mdx/plate";
 import {
   AGENT_ENDPOINTS,
@@ -74,7 +74,7 @@ export function Note({
 }
 
 const EDITOR_OPTIONS = MCP_CLIENTS.map((c) => {
-  const { Mark, color } = CLIENT_MARKS[c.id];
+  const { Mark, color } = MARKS[c.id];
   return {
     id: c.id,
     label: (
@@ -152,14 +152,7 @@ export function McpSetup() {
  * read before pasting, pointing at steps the site serves at /setup.md. The
  * manual route links down to the same steps on the page.
  */
-export function SetupChoice({
-  manual = "#add-the-registry",
-  steps = "Two commands and one line in components.json.",
-}: {
-  manual?: string;
-  /** What the steps below come to, in one line. */
-  steps?: string;
-}) {
+export function SetupChoice() {
   const { copied, copy } = useCopy();
   return (
     <Plate className="md:grid-cols-12">
@@ -212,7 +205,7 @@ export function SetupChoice({
           EASE_COLORS,
           FOCUS_INSET
         )}
-        href={manual}
+        href="#kokonut-ui-mcp-server"
       >
         <span className="flex flex-col gap-1.5">
           <span className={META}>Or by hand</span>
@@ -220,7 +213,7 @@ export function SetupChoice({
             Follow the steps
           </span>
           <span className={cn("text-[14px] leading-relaxed", SOFT)}>
-            {steps}
+            Connect the MCP server, then add the registry.
           </span>
         </span>
         <ArrowDownIcon

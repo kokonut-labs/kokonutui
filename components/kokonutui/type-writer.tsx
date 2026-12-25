@@ -139,6 +139,18 @@ function getTypingDelay(
 
 class Stopped extends Error {}
 
+const segmenter =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
+
+/** Splits into user-perceived characters, so an emoji is typed in one go. */
+function splitGraphemes(value: string): string[] {
+  return segmenter
+    ? Array.from(segmenter.segment(value), (s) => s.segment)
+    : Array.from(value);
+}
+
 interface Position {
   sequence: number;
   char: number;
@@ -196,9 +208,18 @@ export default function TypewriterTitle({
     }
   }, [shouldReduceMotion, finalText]);
 
+  // The phrases as one string: a new array with the same ones changes nothing.
+  const phrases = sequences.map((sequence) => sequence.text).join("\n");
+  const typedPhrases = useRef(phrases);
+
   useEffect(() => {
     if (shouldReduceMotion) {
       return;
+    }
+    if (typedPhrases.current !== phrases) {
+      typedPhrases.current = phrases;
+      position.current = { sequence: 0, char: 0, deleting: false };
+      setScreen({ text: "", selected: 0 });
     }
     // Paused or off screen: keep the current text. `position` remembers
     // where it was, so typing resumes there.
@@ -250,30 +271,33 @@ export default function TypewriterTitle({
       setScreen({ text, selected });
     };
 
-    const typeChar = async (text: string) => {
-      const wrongKeys = neighbours(text[pos.char]);
+    const typeChar = async (chars: string[]) => {
+      const wrongKeys = neighbours(chars[pos.char]);
       if (wrongKeys && random.current() < typoRate) {
         const wrong =
           wrongKeys[Math.floor(random.current() * wrongKeys.length)];
-        show(text.slice(0, pos.char) + wrong);
+        show(chars.slice(0, pos.char).join("") + wrong);
         keystroke();
         await wait(TYPO_NOTICE_MS + typingSpeed);
-        show(text.slice(0, pos.char));
+        show(chars.slice(0, pos.char).join(""));
         keystroke();
         await wait(typingSpeed * 1.5);
       }
       pos.char += 1;
-      show(text.slice(0, pos.char));
+      show(chars.slice(0, pos.char).join(""));
       keystroke();
       await wait(getTypingDelay(typingSpeed, naturalVariance, random.current));
     };
 
-    const erase = async (text: string) => {
+    const erase = async (chars: string[]) => {
       if (deleteMode === "select") {
         const length = pos.char;
         const step = SELECT_SWEEP_MS / Math.max(length, 1);
         for (let selected = 1; selected <= length; selected++) {
-          show(text.slice(0, length), selected);
+          show(
+            chars.slice(0, length).join(""),
+            chars.slice(length - selected, length).join("").length
+          );
           keystroke();
           await wait(step);
         }
@@ -285,7 +309,7 @@ export default function TypewriterTitle({
       }
       while (pos.char > 0) {
         pos.char -= 1;
-        show(text.slice(0, pos.char));
+        show(chars.slice(0, pos.char).join(""));
         keystroke();
         await wait(deleteSpeed);
       }
@@ -318,14 +342,14 @@ export default function TypewriterTitle({
       if (!sequence) {
         return false;
       }
-      const { text } = sequence;
-      pos.char = Math.min(pos.char, text.length);
+      const chars = splitGraphemes(sequence.text);
+      pos.char = Math.min(pos.char, chars.length);
       // Resuming after a pause: put the screen back in step.
-      show(text.slice(0, pos.char));
+      show(chars.slice(0, pos.char).join(""));
 
       if (!pos.deleting) {
-        while (pos.char < text.length) {
-          await typeChar(text);
+        while (pos.char < chars.length) {
+          await typeChar(chars);
         }
         const pause = sequence.pauseAfter ?? pauseBeforeDelete;
         const isLast = pos.sequence === list.length - 1;
@@ -336,7 +360,7 @@ export default function TypewriterTitle({
         await wait(pause);
         pos.deleting = true;
       }
-      await erase(text);
+      await erase(chars);
       return advance(NEXT_SEQUENCE_DELAY);
     };
 
@@ -366,8 +390,7 @@ export default function TypewriterTitle({
       }
     };
   }, [
-    // Content comes through sequencesRef, so a new array with the same
-    // phrases doesn't restart the effect.
+    phrases,
     typingSpeed,
     deleteSpeed,
     pauseBeforeDelete,

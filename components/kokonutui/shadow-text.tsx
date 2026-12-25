@@ -263,7 +263,7 @@ export function ShadowText({
         {words.map((word, w) => (
           <span key={`${word}-${w.toString()}`}>
             <span className="inline-block whitespace-nowrap">
-              {[...word].map((char, c) => (
+              {splitGraphemes(word).map((char, c) => (
                 <span
                   className="inline-block"
                   data-letter=""
@@ -279,6 +279,18 @@ export function ShadowText({
       </span>
     </Tag>
   );
+}
+
+const segmenter =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
+
+/** Splits into user-perceived characters, so emoji and accents stay whole. */
+function splitGraphemes(value: string): string[] {
+  return segmenter
+    ? Array.from(segmenter.segment(value), (s) => s.segment)
+    : Array.from(value);
 }
 
 export default function ShadowTextDemo({

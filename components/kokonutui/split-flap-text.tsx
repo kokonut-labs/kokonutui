@@ -111,6 +111,7 @@ function Tile({
     if (reduceMotion) {
       shownRef.current = target;
       setShown(target);
+      setFlip(null);
       return;
     }
     let timer: ReturnType<typeof setTimeout>;
@@ -246,12 +247,12 @@ export default function SplitFlapText({
     return () => window.clearInterval(id);
   }, [text, words.length, interval]);
 
-  const value = clean(text ?? words[index] ?? "");
+  const value = clean(text ?? words[index % (words.length || 1)] ?? "");
   const size =
     length ??
     Math.max(
       value.length,
-      ...(text === undefined ? words.map((w) => w.length) : [0])
+      ...(text === undefined ? words.map((w) => clean(w).length) : [0])
     );
   const padded = value.padEnd(size, " ");
 

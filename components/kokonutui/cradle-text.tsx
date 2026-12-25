@@ -76,6 +76,18 @@ function easeOut(t: number) {
   return 1 - (1 - t) ** 4;
 }
 
+const segmenter =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
+
+/** Splits into user-perceived characters, so emoji and accents stay whole. */
+function splitGraphemes(value: string): string[] {
+  return segmenter
+    ? Array.from(segmenter.segment(value), (s) => s.segment)
+    : Array.from(value);
+}
+
 export default function CradleText({
   text = "Momentum",
   className,
@@ -312,6 +324,14 @@ export default function CradleText({
         );
       });
 
+    /** The intro gives up its letter, which swings back on its own. */
+    const dropPull = () => {
+      if (pull) {
+        pull.bob.held = false;
+        pull = null;
+      }
+    };
+
     const onDown = (event: PointerEvent) => {
       if (hand || event.button !== 0) {
         return;
@@ -323,7 +343,7 @@ export default function CradleText({
         return;
       }
       stage.setPointerCapture(event.pointerId);
-      pull = null;
+      dropPull();
       bob.held = true;
       bob.omega = 0;
       hand = {
@@ -372,7 +392,7 @@ export default function CradleText({
         const dt = Math.max(event.timeStamp - sweep.t, 8) / 1000;
         const vx = clamp((p.x - sweep.x) / dt, -MAX_SWEEP, MAX_SWEEP);
         over.omega += (SWEEP_PUSH * vx) / radius;
-        pull = null;
+        dropPull();
         start();
       }
       sweep = { x: p.x, t: event.timeStamp, over };
@@ -496,7 +516,7 @@ export default function CradleText({
           className="relative block whitespace-pre"
           ref={lettersRef}
         >
-          {Array.from(text).map((char, index) =>
+          {splitGraphemes(text).map((char, index) =>
             char === " " ? (
               // biome-ignore lint/suspicious/noArrayIndexKey: letters repeat; their position is their identity.
               <span className="inline-block w-[0.32em]" key={index} />

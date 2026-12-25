@@ -114,8 +114,12 @@ export function AIAutocomplete({
     [suggest, delay]
   );
 
+  // Whether the starting text has had its suggestion. Strict Mode mounts
+  // twice and the cleanup drops the first ask, so it asks again.
+  const asked = useRef(false);
   useEffect(
     () => () => {
+      asked.current = false;
       if (timer.current) {
         clearTimeout(timer.current);
       }
@@ -134,7 +138,6 @@ export function AIAutocomplete({
   }, [value]);
 
   // The first suggestion for the starting text, once it's on screen.
-  const asked = useRef(false);
   useEffect(() => {
     if (!asked.current) {
       asked.current = true;

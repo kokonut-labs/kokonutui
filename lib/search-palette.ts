@@ -45,7 +45,7 @@ export interface PaletteData {
 
 const DOCS = "/docs/";
 
-const proPage = (url: string) =>
+export const proPage = (url: string) =>
   url === PRO_TEMPLATES_PAGE || url === PRO_SHOWCASE_PAGE || isProPeekUrl(url);
 
 function pageFacts(url: string, title: string): PalettePage {

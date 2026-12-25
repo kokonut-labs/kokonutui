@@ -479,7 +479,14 @@ function rotation([ax, ay, az]: [number, number, number]) {
 
 interface Painter {
   skin: (shape: Shape) => Skin | null;
-  size: (w: number, h: number, cssW: number, cssH: number) => void;
+  /** The canvas in device and CSS pixels, and its overhang on each side. */
+  size: (
+    w: number,
+    h: number,
+    cssW: number,
+    cssH: number,
+    side: number
+  ) => void;
   clear: () => void;
   letter: (letter: Letter, scale: number, shadow: boolean) => void;
   light: (
@@ -542,6 +549,7 @@ function createPainter(gl: WebGL2RenderingContext): Painter | null {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
+  let side = 0;
   const made: WebGLTexture[] = [];
   const field = (data: Float32Array, wide: boolean) => {
     const tex = gl.createTexture();
@@ -578,7 +586,8 @@ function createPainter(gl: WebGL2RenderingContext): Painter | null {
       const crease = field(data.crease, false);
       return shape && crease ? { shape, crease } : null;
     },
-    size: (w, h, cssW, cssH) => {
+    size: (w, h, cssW, cssH, bleed) => {
+      side = bleed;
       gl.viewport(0, 0, w, h);
       gl.uniform2f(loc.res, cssW, cssH);
     },
@@ -606,7 +615,7 @@ function createPainter(gl: WebGL2RenderingContext): Painter | null {
         letter.loose < 0
           ? Math.min(1, air * 5)
           : Math.min(1, Math.max(0, (1.5 - letter.loose) * 3));
-      gl.uniform2f(loc.at, letter.x + BLEED, letter.y + BLEED);
+      gl.uniform2f(loc.at, letter.x + side, letter.y + BLEED);
       gl.uniform1f(loc.scale, scale * swell);
       gl.uniformMatrix3fv(loc.spin, false, rotation(letter.tilt));
       gl.uniform1f(loc.air, 0.08 + 0.92 * air);
@@ -706,11 +715,23 @@ function hang(l: Letter, dt: number, time: number, homeY: number) {
   l.dent += l.vDent * dt;
 }
 
+const segmenter =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
+
+/** Splits into user-perceived characters, so emoji and accents stay whole. */
+function splitGraphemes(value: string): string[] {
+  return segmenter
+    ? Array.from(segmenter.segment(value), (s) => s.segment)
+    : Array.from(value);
+}
+
 /** Keeps the letters both words share and lets the rest go. */
 function reconcile(letters: Letter[], text: string) {
   const kept = letters.filter((l) => l.loose < 0);
   const loose = letters.filter((l) => l.loose >= 0);
-  const chars = Array.from(text);
+  const chars = splitGraphemes(text);
   let head = 0;
   while (
     head < kept.length &&
@@ -745,13 +766,20 @@ function reconcile(letters: Letter[], text: string) {
   };
 }
 
-/** Any CSS color, oklch included, as linear-ish 0 to 1 channels. */
-function toRgb(color: string): [number, number, number] {
+/**
+ * Any CSS color, oklch and `var()` included, as linear-ish 0 to 1 channels.
+ * It is read on `host`, where the variable has its value.
+ */
+function toRgb(color: string, host: HTMLElement): [number, number, number] {
   const ctx = document.createElement("canvas").getContext("2d");
   if (!ctx) {
     return [0.8, 0.8, 0.8];
   }
-  ctx.fillStyle = color;
+  const probe = document.createElement("span");
+  probe.style.color = color;
+  host.append(probe);
+  ctx.fillStyle = getComputedStyle(probe).color;
+  probe.remove();
   ctx.fillRect(0, 0, 1, 1);
   const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
   return [r / 255, g / 255, b / 255];
@@ -768,6 +796,21 @@ interface EngineOptions {
   canvas: HTMLCanvasElement;
   size: number;
   interactive: boolean;
+}
+
+/** Calls back when the window moves to a screen with another pixel ratio. */
+function watchPixelRatio(onChange: () => void) {
+  let query: MediaQueryList | null = null;
+  const changed = () => {
+    watch();
+    onChange();
+  };
+  const watch = () => {
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", changed, { once: true });
+  };
+  watch();
+  return () => query?.removeEventListener("change", changed);
 }
 
 function createEngine({
@@ -927,10 +970,19 @@ function createEngine({
       return;
     }
     const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-    const [w, h] = [width + BLEED * 2, height + BLEED * 2];
+    // As far past the sides as the page allows without scrolling sideways.
+    const rect = stage.getBoundingClientRect();
+    const page = document.documentElement.clientWidth;
+    const side = Math.floor(
+      Math.max(0, Math.min(BLEED, rect.left, page - rect.right))
+    );
+    if (canvas.parentElement) {
+      canvas.parentElement.style.inset = `${-BLEED}px ${-side}px`;
+    }
+    const [w, h] = [width + side * 2, height + BLEED * 2];
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    painter.size(canvas.width, canvas.height, w, h);
+    painter.size(canvas.width, canvas.height, w, h, side);
     layout();
     paint();
   };
@@ -982,7 +1034,7 @@ function createEngine({
   const onDown = (event: PointerEvent) => {
     const { x, y } = local(event);
     const l = under(x, y);
-    if (!l || pressed) {
+    if (!l || pressed || event.button !== 0) {
       return;
     }
     pressed = l;
@@ -1017,6 +1069,10 @@ function createEngine({
     start();
   });
   resizeObserver.observe(stage);
+  const unwatchRatio = watchPixelRatio(() => {
+    resize();
+    start();
+  });
   const intersection = new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting;
     last = 0;
@@ -1056,7 +1112,7 @@ function createEngine({
       start();
     },
     setColor: (color) => {
-      tintTo = toRgb(color);
+      tintTo = toRgb(color, stage);
       if (still || line.length === 0) {
         tint = tintTo;
       }
@@ -1066,6 +1122,7 @@ function createEngine({
       gone = true;
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
+      unwatchRatio();
       intersection.disconnect();
       theme.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
@@ -1141,11 +1198,7 @@ export function BalloonText({
       <div
         aria-hidden="true"
         className="pointer-events-none absolute"
-        style={{
-          inset: -BLEED,
-          width: `calc(100% + ${BLEED * 2}px)`,
-          height: `calc(100% + ${BLEED * 2}px)`,
-        }}
+        style={{ inset: `${-BLEED}px 0` }}
       >
         <canvas className="block size-full" ref={canvasRef} />
       </div>

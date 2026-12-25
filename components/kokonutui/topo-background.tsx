@@ -44,6 +44,8 @@ export interface TopoBackgroundProps
 // Distance between field samples, in CSS px. Contours are traced through
 // this grid, so it trades smoothness for work per frame.
 const CELL = 12;
+// Closer than this the lines run together, and at zero they never end.
+const MIN_INTERVAL = 0.01;
 // Width of a hill in the terrain, in px.
 const TERRAIN_SCALE = 360;
 // Every fifth line is an index contour, drawn heavier, as on a real map.
@@ -388,6 +390,21 @@ function stepHill(hill: Hill, dt: number) {
   );
 }
 
+/** Calls back when the window moves to a screen with another pixel ratio. */
+function watchPixelRatio(onChange: () => void) {
+  let query: MediaQueryList | null = null;
+  const changed = () => {
+    watch();
+    onChange();
+  };
+  const watch = () => {
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", changed, { once: true });
+  };
+  watch();
+  return () => query?.removeEventListener("change", changed);
+}
+
 export default function TopoBackground({
   className,
   children,
@@ -557,7 +574,7 @@ export default function TopoBackground({
         field,
         cols,
         rows,
-        interval,
+        Math.max(interval, MIN_INTERVAL),
         minor,
         major,
         labels ? slots : null
@@ -642,6 +659,18 @@ export default function TopoBackground({
       paint(performance.now());
     });
     resizeObserver.observe(canvas);
+    const unwatchRatio = watchPixelRatio(() => {
+      resize();
+      paint(performance.now());
+    });
+
+    // The content can grow without the map changing size.
+    const contentObserver = new ResizeObserver(measureContent);
+    for (const child of Array.from(root.children)) {
+      if (!child.contains(canvas)) {
+        contentObserver.observe(child);
+      }
+    }
 
     // Stop drawing entirely while the map is scrolled away or the tab is
     // in the background.
@@ -707,6 +736,8 @@ export default function TopoBackground({
     return () => {
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
+      contentObserver.disconnect();
+      unwatchRatio();
       intersection.disconnect();
       document.removeEventListener("visibilitychange", updateVisible);
       window.clearInterval(colorTimer);

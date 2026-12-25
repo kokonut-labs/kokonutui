@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
  * over the initials, so they still show if the image can't load.
  */
 const face = (name: string) =>
-  `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`;
+  `url("https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5")`;
 
 /** A span of hours in the day, e.g. [9.5, 11] for 9:30 to 11:00. */
 type Span = [number, number];
@@ -184,18 +184,27 @@ export default function AISchedule({
   const [error, setError] = useState<string>();
   const [selected, setSelected] = useState(slots[0]?.id);
   const [status, setStatus] = useState<Status>("pick");
-  const slot = slots.find((s) => s.id === selected) ?? slots[0];
+  const [chosen, setChosen] = useState<ScheduleSlot>();
+  // Undefined when nobody is free.
+  // The one being booked stays, even if the list drops it once it's taken.
+  const slot: ScheduleSlot | undefined =
+    chosen ?? slots.find((s) => s.id === selected) ?? slots[0];
   const first = guest.name.split(" ")[0];
-  const visible = status === "booked" ? [slot] : slots;
+  const visible = status === "booked" && slot ? [slot] : slots;
 
   const book = async () => {
+    if (!slot) {
+      return;
+    }
     setStatus("booking");
+    setChosen(slot);
     setError(undefined);
     try {
       await onBook(slot);
       setStatus("booked");
     } catch (e) {
       setError(reasonOf(e));
+      setChosen(undefined);
       setStatus("pick");
     }
   };
@@ -242,6 +251,11 @@ export default function AISchedule({
             disabled={status !== "pick"}
           >
             <legend className="sr-only">Pick a time</legend>
+            {slot ? null : (
+              <p className="px-2.5 py-5 text-center text-[13px] text-zinc-600 dark:text-zinc-400">
+                No time works for you both
+              </p>
+            )}
             <AnimatePresence initial={false}>
               {visible.map((s) => (
                 <motion.div
@@ -254,7 +268,7 @@ export default function AISchedule({
                 >
                   <SlotRow
                     booked={status === "booked"}
-                    checked={s.id === selected}
+                    checked={s.id === slot?.id}
                     guest={first}
                     name={name}
                     onSelect={() => select(s.id)}
@@ -266,39 +280,41 @@ export default function AISchedule({
             </AnimatePresence>
           </fieldset>
 
-          <div className="flex h-12 items-center gap-3 pr-1.5 pl-3">
-            <AnimatePresence initial={false} mode="popLayout">
-              {status === "booked" ? (
-                <motion.span
-                  animate={{ opacity: 1, filter: "blur(0px)" }}
-                  className="flex min-w-0 flex-1 items-center gap-2.5 text-[12.5px] text-zinc-600 dark:text-zinc-300"
-                  initial={{ opacity: 0, filter: "blur(3px)" }}
-                  key="sent"
-                  transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.2 }}
-                >
-                  <span className="flex gap-0.5">
-                    <Avatar person={me} tone="you" />
-                    <Avatar person={guest} tone="them" />
-                  </span>
-                  <span className="truncate">Invite sent to {first}</span>
-                  <DrawnCheck />
-                </motion.span>
-              ) : (
-                <Footnote error={error} key={error ? "error" : "legend"} />
+          {slot ? (
+            <div className="flex h-12 items-center gap-3 pr-1.5 pl-3">
+              <AnimatePresence initial={false} mode="popLayout">
+                {status === "booked" ? (
+                  <motion.span
+                    animate={{ opacity: 1, filter: "blur(0px)" }}
+                    className="flex min-w-0 flex-1 items-center gap-2.5 text-[12.5px] text-zinc-600 dark:text-zinc-300"
+                    initial={{ opacity: 0, filter: "blur(3px)" }}
+                    key="sent"
+                    transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.2 }}
+                  >
+                    <span className="flex gap-0.5">
+                      <Avatar person={me} tone="you" />
+                      <Avatar person={guest} tone="them" />
+                    </span>
+                    <span className="truncate">Invite sent to {first}</span>
+                    <DrawnCheck />
+                  </motion.span>
+                ) : (
+                  <Footnote error={error} key={error ? "error" : "legend"} />
+                )}
+              </AnimatePresence>
+              {status !== "booked" && (
+                <BookButton
+                  busy={status === "booking"}
+                  label={`Book ${slot.weekday}`}
+                  onClick={book}
+                />
               )}
-            </AnimatePresence>
-            {status !== "booked" && (
-              <BookButton
-                busy={status === "booking"}
-                label={`Book ${slot.weekday}`}
-                onClick={book}
-              />
-            )}
-          </div>
+            </div>
+          ) : null}
         </div>
 
         <AnimatePresence>
-          {status === "booked" && shown.confirmation ? (
+          {status === "booked" && slot && shown.confirmation ? (
             <motion.p
               animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
               className="text-pretty text-[15px] text-zinc-800 leading-7 dark:text-zinc-200"
@@ -476,6 +492,12 @@ function SlotRow({
 function DayLanes({ slot, guest }: { slot: ScheduleSlot; guest: string }) {
   const pct = (h: number) => `${((h - DAY_START) / DAY_HOURS) * 100}%`;
   const width = (a: number, b: number) => `${((b - a) / DAY_HOURS) * 100}%`;
+  /** The part of a span the strip has room for, if any. */
+  const inDay = ([a, b]: Span): Span[] => {
+    const start = Math.max(a, DAY_START);
+    const end = Math.min(b, DAY_START + DAY_HOURS);
+    return end > start ? [[start, end]] : [];
+  };
   const lane = (label: string, spans: Span[]) => (
     <span className="flex h-3 items-center gap-2">
       <span
@@ -485,7 +507,7 @@ function DayLanes({ slot, guest }: { slot: ScheduleSlot; guest: string }) {
         {label}
       </span>
       <span className="relative h-1.5 flex-1 rounded-full bg-zinc-100 dark:bg-white/[0.06]">
-        {spans.map(([a, b]) => (
+        {spans.flatMap(inDay).map(([a, b]) => (
           <span
             className="absolute inset-y-0 rounded-full bg-zinc-300 dark:bg-zinc-600"
             key={a}
@@ -502,13 +524,16 @@ function DayLanes({ slot, guest }: { slot: ScheduleSlot; guest: string }) {
         {lane("You", slot.you)}
         {lane(guest, slot.them)}
         <span className="pointer-events-none absolute inset-y-0 right-0 left-12">
-          <motion.span
-            animate={{ opacity: 1, scaleY: 1 }}
-            className="absolute -inset-y-0.5 min-w-1 rounded-[3px] bg-blue-500"
-            initial={{ opacity: 0, scaleY: 0.4 }}
-            style={{ left: pct(slot.at[0]), width: width(...slot.at) }}
-            transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.15 }}
-          />
+          {inDay(slot.at).map(([a, b]) => (
+            <motion.span
+              animate={{ opacity: 1, scaleY: 1 }}
+              className="absolute -inset-y-0.5 min-w-1 rounded-[3px] bg-blue-500"
+              initial={{ opacity: 0, scaleY: 0.4 }}
+              key={a}
+              style={{ left: pct(a), width: width(a, b) }}
+              transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.15 }}
+            />
+          ))}
         </span>
       </span>
       <span className="relative ml-12 h-3 text-[10px] text-zinc-600 tabular-nums leading-3 dark:text-zinc-400">

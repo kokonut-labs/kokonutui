@@ -1,56 +1,20 @@
-import "@/components/landing/home/home.css";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getParts } from "@/components/landing/home/parts";
-import {
-  EASE_COLORS,
-  FOCUS,
-  INK,
-  LINE,
-  META,
-  SOFT,
-} from "@/components/landing/home/styles";
+import { INK, LINE, LINK, META, SOFT } from "@/components/landing/home/styles";
 import { DocsPre } from "@/components/mdx/code-block";
+import { plateFor } from "@/components/mdx/plate-for";
 import { Preview, type PreviewProps } from "@/components/mdx/preview";
 import { siteConfig } from "@/config/site";
-import { readComponentSource } from "@/lib/get-llm-text";
+import { UPDATED_FORMAT } from "@/lib/changelog";
 import { compareSource } from "@/lib/source";
 import { cn } from "@/lib/utils";
 
 /** A demo with the same install bar and Copy code as on its docs page. */
 async function CompareDemo(props: PreviewProps) {
-  const name = props.link.split("/").at(-1);
-  const part = getParts().find((p) => p.name === name);
-  const source =
-    part && name
-      ? await readComponentSource(name).catch(() => undefined)
-      : undefined;
-  return (
-    <Preview
-      {...props}
-      part={
-        part
-          ? { dependencies: part.dependencies, source, url: part.url }
-          : undefined
-      }
-    />
-  );
+  return <Preview {...props} part={await plateFor(props.link)} />;
 }
-
-const UPDATED = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
-const LINK = cn(
-  "underline decoration-black/25 underline-offset-4 hover:text-black hover:decoration-black/60 dark:decoration-white/30 dark:hover:text-white dark:hover:decoration-white/70",
-  EASE_COLORS,
-  FOCUS
-);
 
 export default async function ComparePage(props: PageProps<"/compare/[slug]">) {
   const { slug } = await props.params;
@@ -122,7 +86,7 @@ export default async function ComparePage(props: PageProps<"/compare/[slug]">) {
         <Link className={LINK} href="/compare">
           Compare
         </Link>
-        {modified ? ` · Updated ${UPDATED.format(modified)}` : null}
+        {modified ? ` · Updated ${UPDATED_FORMAT.format(modified)}` : null}
       </p>
       <h1
         className={cn(

@@ -358,7 +358,8 @@ const formatStepTime = (ms: number) =>
 
 /**
  * Times each step from when it starts running to when it ends, so callers
- * only pass statuses. A step back to pending clears its time.
+ * only pass statuses. A step back to pending clears its time, and one that
+ * was already over when the list came in has none.
  */
 function useStepTimes(steps: AgentStep[]) {
   const [times, setTimes] = useState<Record<string, number>>({});
@@ -375,13 +376,14 @@ function useStepTimes(steps: AgentStep[]) {
         changed ||= step.id in times;
         continue;
       }
-      // Running again after it had ended: a new run, so time it afresh.
-      if (step.status === "running" && step.id in times) {
-        starts[step.id] = now;
-        changed = true;
-      }
-      starts[step.id] ??= now;
-      if (step.status === "done" || step.status === "error") {
+      if (step.status === "running") {
+        // Running again after it had ended: a new run, so time it afresh.
+        if (step.id in times) {
+          starts[step.id] = now;
+          changed = true;
+        }
+        starts[step.id] ??= now;
+      } else if (step.id in starts) {
         finished[step.id] = times[step.id] ?? now - starts[step.id];
         changed ||= !(step.id in times);
       }

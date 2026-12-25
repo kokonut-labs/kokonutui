@@ -200,14 +200,38 @@ function statusOf(service: UptimeService, day: number): DayStatus {
   return service.incidents?.[day]?.status ?? "up";
 }
 
-/** Downtime counts in full, degraded time at half. */
+/**
+ * Downtime counts in full, degraded time at half. Null when nothing was
+ * tracked yet.
+ */
 function uptimeOf(service: UptimeService, days: number) {
-  const tracked = days - (service.missing ?? 0);
+  const missing = service.missing ?? 0;
+  const tracked = days - missing;
+  if (tracked <= 0) {
+    return null;
+  }
   let lost = 0;
-  for (const incident of Object.values(service.incidents ?? {})) {
+  for (const [key, incident] of Object.entries(service.incidents ?? {})) {
+    const day = Number(key);
+    // Only the days on show count.
+    if (day < missing || day >= days) {
+      continue;
+    }
     lost += incident.minutes * (incident.status === "down" ? 1 : 0.5);
   }
   return 100 * (1 - lost / (tracked * 1440));
+}
+
+/** What the log says about a day without incidents. */
+function quietDay(services: UptimeService[], day: number) {
+  const untracked = services.filter((s) => statusOf(s, day) === "none");
+  if (untracked.length === 0) {
+    return "No incidents recorded. Every service was operational.";
+  }
+  if (untracked.length === services.length) {
+    return "No data for this day.";
+  }
+  return `No incidents recorded. No data for ${untracked.map((s) => s.name).join(", ")}.`;
 }
 
 /** Target widths: a swell around the focus, flat without one. */
@@ -532,7 +556,7 @@ export default function UptimeCard({
             <div className="mb-1.5 flex justify-between text-xs">
               <span className="font-medium">{service.name}</span>
               <span className="text-zinc-500 tabular-nums dark:text-zinc-400">
-                {uptimes[row].toFixed(2)}%
+                {uptimes[row] === null ? "–" : `${uptimes[row].toFixed(2)}%`}
               </span>
             </div>
             <div className="flex h-7 gap-px sm:gap-[2px]" data-row>
@@ -592,7 +616,7 @@ export default function UptimeCard({
               </div>
               {pinnedIncidents.length === 0 && (
                 <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                  No incidents recorded. Every service was operational.
+                  {quietDay(services, logDay)}
                 </p>
               )}
               {pinnedIncidents.map(({ service, incident }) => (

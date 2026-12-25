@@ -48,7 +48,7 @@ export function getParts(): Part[] {
   const addedDates = getAddedDates();
   const updatedDates = getUpdatedDates();
 
-  const parts: Part[] = categories.flatMap((category) =>
+  return categories.flatMap((category) =>
     category.items.map((item, i) => {
       const entry = entries.get(item.name);
       const added = addedDates.get(item.name);
@@ -65,16 +65,11 @@ export function getParts(): Part[] {
         categorySlug: category.slug,
         dependencies: entry?.dependencies ?? [],
         registryDependencies: entry?.registryDependencies ?? [],
-        files:
-          entry?.files?.map((file) =>
-            typeof file === "string" ? file : file.path
-          ) ?? [],
+        files: entry?.files.map((file) => file.path) ?? [],
         added,
         isNew: added ? isRecent(added) : false,
         updated: updatedDates.get(item.name),
       };
     })
   );
-
-  return parts;
 }
