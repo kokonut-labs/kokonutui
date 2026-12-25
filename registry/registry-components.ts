@@ -1588,4 +1588,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "rotating-text",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/rotating-text.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
