@@ -1603,6 +1603,17 @@ export const component: Registry = [
     ],
   },
   {
+    name: "coach-marks",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/coach-marks.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
     name: "inline-alert",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],

@@ -1,0 +1,37 @@
+---
+title: Coach Marks
+description: "React coach marks for a toolbar. Hold the question mark key, or press the button, and every tool gets a handwritten-style label with its shortcut, all at once. Let go and they are gone."
+when: "Use it when people keep asking what the icons do. For a first visit, use `product-tour`; for a guided first task, use `interactive-walkthrough`."
+keywords: ["coach marks", "hints", "toolbar help", "shortcuts", "tooltips", "onboarding"]
+aka: ["coach marks", "toolbar labels", "keyboard shortcut overlay"]
+icon: CircleQuestionMark
+full: false
+---
+
+import CoachMarks from "@/components/kokonutui/coach-marks";
+
+<Preview link="coach-marks">
+    <CoachMarks />
+</Preview>
+
+## Usage
+
+Pass four to eight tools in toolbar order. The notes alternate above and below the bar and find their own room.
+
+```tsx
+import { Crop, Eraser, Pencil, Type } from "lucide-react";
+import CoachMarks from "@/components/kokonutui/coach-marks";
+
+<CoachMarks
+  image="/sketch.jpg"
+  imageAlt="A pencil sketch of a chair"
+  onValueChange={setTool}
+  tools={[
+    { id: "crop", name: "Crop", note: "Trim the edges", keys: "C", icon: Crop },
+    { id: "draw", name: "Draw", note: "Freehand, any color", keys: "D", icon: Pencil },
+    { id: "erase", name: "Erase", note: "Only your own strokes", keys: "E", icon: Eraser },
+    { id: "type", name: "Text", note: "Click to place it", keys: "T", icon: Type },
+  ]}
+  value={tool}
+/>
+```
