@@ -1610,4 +1610,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "ai-voice-mode",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-voice-mode.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
