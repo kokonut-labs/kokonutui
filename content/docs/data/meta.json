@@ -4,6 +4,7 @@
     "data-table",
     "kanban-board",
     "kitchen-display",
-    "event-calendar"
+    "event-calendar",
+    "agenda-calendar"
   ]
 }
