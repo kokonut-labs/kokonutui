@@ -1610,4 +1610,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "breadcrumb",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/breadcrumb.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

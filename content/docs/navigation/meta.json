@@ -4,6 +4,7 @@
     "sidebar",
     "nested-sidebar",
     "workspace-sidebar",
+    "breadcrumb",
     "morphic-navbar",
     "toolbar",
     "smooth-tab",
