@@ -1587,4 +1587,14 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "bar-chart",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/bar-chart.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
