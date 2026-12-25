@@ -1632,4 +1632,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "color-palette",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/color-palette.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

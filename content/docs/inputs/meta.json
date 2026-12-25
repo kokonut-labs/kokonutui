@@ -24,6 +24,7 @@
     "phone-input",
     "email-tag-input",
     "tag-picker",
-    "color-picker"
+    "color-picker",
+    "color-palette"
   ]
 }
