@@ -157,12 +157,46 @@ function useDemoTargets(enabled: boolean) {
   return { targets, postNow };
 }
 
+const LINK = /https?:\/\/\S+/g;
+/** Characters X counts as one; the rest, such as emoji or Chinese, are two. */
+const X_SINGLE = [
+  [0, 4351],
+  [8192, 8205],
+  [8208, 8223],
+  [8242, 8247],
+];
+/** X shortens every link to this many characters. */
+const X_LINK = 23;
+
+/** The length as each network counts it, so a post that fits isn't marked over. */
+function lengthOn(platform: string, caption: string) {
+  if (platform !== "x" && platform !== "bluesky") {
+    return caption.length;
+  }
+  // One emoji is one character, however many it's stored as.
+  const split = (text: string) => [
+    ...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(text),
+  ];
+  if (platform === "bluesky") {
+    return split(caption).length;
+  }
+  const links = caption.match(LINK)?.length ?? 0;
+  return split(caption.replace(LINK, "")).reduce((sum, { segment }) => {
+    const code = segment.codePointAt(0) ?? 0;
+    const single = X_SINGLE.some(([a, b]) => code >= a && code <= b);
+    return sum + (single ? 1 : 2);
+  }, links * X_LINK);
+}
+
 /** The one line of state above the card: how many are live. */
 function summarize(targets: PostTarget[]) {
   const live = targets.filter((t) => t.status === "posted").length;
   const failed = targets.some((t) => t.status === "failed");
   if (failed) {
     return { tone: "failed" as const, text: "Needs a look" };
+  }
+  if (targets.length === 0) {
+    return { tone: "empty" as const, text: "No accounts yet" };
   }
   if (live === targets.length) {
     return { tone: "done" as const, text: "All live" };
@@ -207,6 +241,7 @@ function Header({ label, targets }: { label: string; targets: PostTarget[] }) {
         <span
           className={cn(
             "size-1.5 rounded-full transition-colors duration-300",
+            summary.tone === "empty" && "bg-zinc-400",
             summary.tone === "done" && "bg-emerald-500",
             summary.tone === "waiting" && "bg-blue-500",
             summary.tone === "failed" && "bg-red-500"
@@ -318,7 +353,7 @@ export default function AIPost({
             <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
               {rows.map((target) => (
                 <TargetRow
-                  captionLength={text.caption.length}
+                  caption={text.caption}
                   key={`${target.platform}:${target.account}`}
                   target={target}
                 />
@@ -356,12 +391,13 @@ export default function AIPost({
 /** One account: its mark, the character count, and where the post is. */
 function TargetRow({
   target,
-  captionLength,
+  caption,
 }: {
   target: PostTarget;
-  captionLength: number;
+  caption: string;
 }) {
   const limit = target.limit ?? LIMITS[target.platform];
+  const captionLength = lengthOn(target.platform, caption);
   const over = limit !== undefined && captionLength > limit;
   const name = NAMES[target.platform] ?? target.platform;
 

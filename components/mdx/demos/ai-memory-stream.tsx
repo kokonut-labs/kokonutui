@@ -4,7 +4,7 @@ import AIMemory, {
   type MemoryChange,
   type MemoryItem,
 } from "@/components/kokonutui/ai-memory";
-import { StreamPlate, useScript } from "@/components/mdx/stream-plate";
+import { StreamPlate, useScript, wait } from "@/components/mdx/stream-plate";
 
 const MEMORIES: MemoryItem[] = [
   { id: "team", text: "Leads the mobile team", group: "Work", saved: "Oct 2" },
@@ -22,8 +22,6 @@ const ANSWERS: Record<string, MemoryChange> = {
     memory: { text: "Vegetarian", group: "Preferences" },
   },
 };
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function AIMemoryStream() {
   const { play, run, key } = useScript([0]);

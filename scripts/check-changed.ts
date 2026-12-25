@@ -6,7 +6,8 @@
  *   biome.jsonc).
  * - The typecheck, when any TypeScript or MDX changed.
  * - knip, which is quick and catches files and packages nothing uses.
- * - The registry check, when a registry entry or a file it ships changed.
+ * - The registry check, when a registry entry, a file it ships or a docs page
+ *   changed.
  *
  * "Changed" means against the merge base with origin/main, plus uncommitted
  * and untracked files.
@@ -17,7 +18,7 @@ import { existsSync } from "node:fs";
 const LINTABLE_RE = /\.(tsx?|jsx?|mjs|json|jsonc|css)$/;
 const TYPED_RE = /\.(tsx?|mdx)$/;
 const REGISTRY_RE =
-  /^(registry|components\/kokonutui|components\/ui|hooks|lib)\//;
+  /^(registry|components\/kokonutui|components\/ui|content\/docs|hooks|lib)\//;
 
 const git = (...args: string[]) =>
   spawnSync("git", args, { encoding: "utf8" }).stdout.trim();
@@ -28,16 +29,23 @@ const run = (label: string, cmd: string, args: string[]) => {
   return status === 0;
 };
 
-const base = git("merge-base", "HEAD", "origin/main") || "HEAD";
+const base = git("merge-base", "HEAD", "origin/main");
+if (!base) {
+  process.stderr.write(
+    "Can't find origin/main to compare with. Run `git fetch origin main:refs/remotes/origin/main` first.\n"
+  );
+  process.exit(1);
+}
+// Deleted files count: whatever still uses them breaks.
 const changed = [
   ...new Set(
     [
-      git("diff", "--name-only", "--diff-filter=d", base),
+      git("diff", "--name-only", "--no-renames", base),
       git("ls-files", "--others", "--exclude-standard"),
     ]
       .join("\n")
       .split("\n")
-      .filter((file) => file && existsSync(file))
+      .filter(Boolean)
   ),
 ];
 
@@ -48,7 +56,9 @@ if (changed.length === 0) {
 
 const results: boolean[] = [];
 
-const lintable = changed.filter((file) => LINTABLE_RE.test(file));
+const lintable = changed.filter(
+  (file) => LINTABLE_RE.test(file) && existsSync(file)
+);
 if (lintable.length > 0) {
   results.push(
     run(`Biome (${lintable.length} files)`, "bunx", [

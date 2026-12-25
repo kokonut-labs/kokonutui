@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Component,
   type ComponentType,
   type LazyExoticComponent,
   lazy,
@@ -44,15 +45,59 @@ function importDemo(path: string) {
 }
 
 function load(path: string): Demo {
-  let Component = loaded.get(path);
-  if (!Component) {
-    Component = lazy(() => importDemo(path));
-    loaded.set(path, Component);
+  let demo = loaded.get(path);
+  if (!demo) {
+    demo = lazy(() => importDemo(path));
+    loaded.set(path, demo);
   }
-  return Component;
+  return demo;
 }
 
 const subscribe = () => () => undefined;
+
+/**
+ * Keeps a demo that failed to load to its own box, instead of taking the page
+ * down with it. Try again starts over, since a failed import stays failed.
+ */
+// biome-ignore lint/style/useReactFunctionComponents: only a class can catch a render error.
+class DemoBoundary extends Component<
+  { demo: string; children: ReactNode; onRetry: () => void },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  retry = () => {
+    const { demo, onRetry } = this.props;
+    imports.delete(demo);
+    loaded.delete(demo);
+    onRetry();
+    this.setState({ failed: false });
+  };
+
+  render() {
+    if (!this.state.failed) {
+      return this.props.children;
+    }
+    return (
+      <div className="flex flex-col items-center gap-3 text-center text-sm">
+        <p className="text-neutral-600 dark:text-neutral-400">
+          This demo didn't load.
+        </p>
+        <button
+          className="font-medium text-neutral-900 underline underline-offset-4 dark:text-neutral-100"
+          onClick={this.retry}
+          type="button"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+}
 
 interface LazyDemoProps extends Record<string, unknown> {
   demo: string;
@@ -84,7 +129,8 @@ const DemoSlot = memo(function DemoSlot({
   canSuspend,
   ...props
 }: LazyDemoProps & { canSuspend: boolean }) {
-  const Component = load(demo);
+  const LoadedDemo = load(demo);
+  const [, setAttempt] = useState(0);
   const [isReady, setReady] = useState(() => ready.has(demo));
 
   useEffect(() => {
@@ -100,9 +146,13 @@ const DemoSlot = memo(function DemoSlot({
     content = <loadedModule.default {...props} />;
   } else if (canSuspend || isReady) {
     // Hydrating, or the import failed and the lazy component rethrows it.
-    content = <Component {...props} />;
+    content = <LoadedDemo {...props} />;
   }
   // The boundary is always there so the server HTML and the hydrating tree
   // have the same shape, whichever of the three renders.
-  return <Suspense fallback={null}>{content}</Suspense>;
+  return (
+    <DemoBoundary demo={demo} onRetry={() => setAttempt((n) => n + 1)}>
+      <Suspense fallback={null}>{content}</Suspense>
+    </DemoBoundary>
+  );
 });

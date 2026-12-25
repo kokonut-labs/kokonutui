@@ -1,7 +1,7 @@
 "use client";
 
 import AISend, { type DraftEmail } from "@/components/kokonutui/ai-send";
-import { StreamPlate, useScript } from "@/components/mdx/stream-plate";
+import { StreamPlate, useScript, wait } from "@/components/mdx/stream-plate";
 
 const DRAFT: DraftEmail = {
   from: "jo@fieldnotes.app",
@@ -16,8 +16,6 @@ const WORDS = DRAFT.body.split(" ");
 const FRAMES = Array.from({ length: Math.ceil(WORDS.length / 3) + 1 }, (_, i) =>
   WORDS.slice(0, i * 3).join(" ")
 );
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function AISendStream() {
   const { frame, play, run, key } = useScript(FRAMES, 90);

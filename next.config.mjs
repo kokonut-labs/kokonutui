@@ -36,18 +36,14 @@ function legacyComponentRedirects() {
 // Old sections that have no page any more. Temporary, so a search engine
 // doesn't treat the docs index as the new home of a removed page.
 const RETIRED_DOCS_PATHS = [
-  "/docs/components",
   "/docs/components/:path*",
-  "/docs/blocks",
   "/docs/blocks/:path*",
-  "/docs/getting-started",
   "/docs/getting-started/:path*",
   "/docs/installation",
   "/docs/setup",
 ];
 
 const nextConfig = {
-  pageExtensions: ["ts", "tsx", "js", "jsx", "md", "mdx"],
   outputFileTracingIncludes: {
     "/**": ["components/kokonutui/**/*"],
   },
@@ -139,43 +135,28 @@ const nextConfig = {
         destination: "/docs",
         permanent: true,
       },
-      // Backgrounds
-      {
-        source: "/docs/components/beams-background",
-        destination: "/docs/backgrounds/dot-field",
-        permanent: true,
-      },
-      {
-        source: "/docs/backgrounds/beams-background",
-        destination: "/docs/backgrounds/dot-field",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/background-paths",
-        destination: "/docs/backgrounds/background-paths",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/shape-hero",
-        destination: "/docs/backgrounds/shape-hero",
-        permanent: true,
-      },
-      // Cards
-      {
-        source: "/docs/components/card",
-        destination: "/docs/cards/card-flip",
-        permanent: true,
-      },
-      {
-        source: "/docs/cards/card",
-        destination: "/docs/cards/card-flip",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/card-stack",
-        destination: "/docs/cards/card-stack",
-        permanent: true,
-      },
+      // Removed components, under the category they had and the old flat path,
+      // go to a sibling.
+      ...[
+        ["/docs/backgrounds/beams-background", "/docs/backgrounds/dot-field"],
+        ["/docs/cards/card", "/docs/cards/card-flip"],
+        ["/docs/cards/mouse-effect-card", "/docs/backgrounds/dot-field"],
+        ["/docs/cards/tweet-card", "/docs/cards/card-flip"],
+        ["/docs/cards/spotlight-cards", "/docs/cards/bento-grid"],
+        ["/docs/texts/scroll-text", "/docs/texts/type-writer"],
+        ["/docs/texts/typewriter", "/docs/texts/type-writer"],
+        ["/docs/texts/matrix-text", "/docs/texts/dynamic-text"],
+        ["/docs/texts/shimmer-text", "/docs/texts/type-writer"],
+        ["/docs/texts/sliced-text", "/docs/texts/glitch-text"],
+        ["/docs/buttons/social-button", "/docs/buttons/morph-popover"],
+      ].flatMap(([source, destination]) => [
+        { source, destination, permanent: true },
+        {
+          source: `/docs/components/${source.split("/").at(-1)}`,
+          destination,
+          permanent: true,
+        },
+      ]),
       // Renamed to match what they render. The old install names still
       // work through REGISTRY_ALIASES in registry/aliases.ts.
       ...[
@@ -195,254 +176,15 @@ const nextConfig = {
         destination: "/docs/cards/now-playing",
         permanent: true,
       },
-      {
-        source: "/docs/components/apple-activity-card",
-        destination: "/docs/cards/apple-activity-card",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/mouse-effect-card",
-        destination: "/docs/backgrounds/dot-field",
-        permanent: true,
-      },
-      {
-        source: "/docs/cards/mouse-effect-card",
-        destination: "/docs/backgrounds/dot-field",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/tweet-card",
-        destination: "/docs/cards/card-flip",
-        permanent: true,
-      },
-      // tweet-card was removed; send old links to a sibling component
-      {
-        source: "/docs/cards/tweet-card",
-        destination: "/docs/cards/card-flip",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/bento-grid",
-        destination: "/docs/cards/bento-grid",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/spotlight-cards",
-        destination: "/docs/cards/bento-grid",
-        permanent: true,
-      },
-      {
-        source: "/docs/cards/spotlight-cards",
-        destination: "/docs/cards/bento-grid",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/currency-transfer",
-        destination: "/docs/cards/currency-transfer",
-        permanent: true,
-      },
-      // Navigation
-      {
-        source: "/docs/components/morphic-navbar",
-        destination: "/docs/navigation/morphic-navbar",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/toolbar",
-        destination: "/docs/navigation/toolbar",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/smooth-tab",
-        destination: "/docs/navigation/smooth-tab",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/profile-dropdown",
-        destination: "/docs/navigation/profile-dropdown",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/action-search-bar",
-        destination: "/docs/navigation/action-search-bar",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/smooth-drawer",
-        destination: "/docs/navigation/smooth-drawer",
-        permanent: true,
-      },
-      // Inputs
-      {
-        source: "/docs/components/file-upload",
-        destination: "/docs/inputs/file-upload",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/avatar-picker",
-        destination: "/docs/inputs/avatar-picker",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/team-selector",
-        destination: "/docs/inputs/team-selector",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/loader",
-        destination: "/docs/feedback/loader",
-        permanent: true,
-      },
-      // slide-text-button moved from components to buttons
-      {
-        source: "/docs/components/slide-text-button",
-        destination: "/docs/buttons/slide-text-button",
-        permanent: true,
-      },
       // Legacy /components/:path* catch-all → map to docs with new category redirects above
       {
         source: "/components/:path*",
         destination: "/docs/components/:path*",
         permanent: true,
       },
-      // AI components moved from /docs/components/ to /docs/ai/
-      {
-        source: "/docs/components/ai-prompt",
-        destination: "/docs/ai/ai-prompt",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/ai-input-search",
-        destination: "/docs/ai/ai-input-search",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/ai-loading",
-        destination: "/docs/ai/ai-loading",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/ai-text-loading",
-        destination: "/docs/ai/ai-text-loading",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/ai-voice",
-        destination: "/docs/ai/ai-voice",
-        permanent: true,
-      },
-      // Text components moved from /docs/components/ to /docs/texts/
-      {
-        source: "/docs/components/scroll-text",
-        destination: "/docs/texts/type-writer",
-        permanent: true,
-      },
-      // scroll-text was removed; send old links to a sibling component
-      {
-        source: "/docs/texts/scroll-text",
-        destination: "/docs/texts/type-writer",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/typewriter",
-        destination: "/docs/texts/type-writer",
-        permanent: true,
-      },
-      {
-        source: "/docs/texts/typewriter",
-        destination: "/docs/texts/type-writer",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/matrix-text",
-        destination: "/docs/texts/dynamic-text",
-        permanent: true,
-      },
-      {
-        source: "/docs/texts/matrix-text",
-        destination: "/docs/texts/dynamic-text",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/dynamic-text",
-        destination: "/docs/texts/dynamic-text",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/glitch-text",
-        destination: "/docs/texts/glitch-text",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/shimmer-text",
-        destination: "/docs/texts/type-writer",
-        permanent: true,
-      },
-      // shimmer-text was removed; send old links to a sibling component
-      {
-        source: "/docs/texts/shimmer-text",
-        destination: "/docs/texts/type-writer",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/sliced-text",
-        destination: "/docs/texts/glitch-text",
-        permanent: true,
-      },
-      {
-        source: "/docs/texts/sliced-text",
-        destination: "/docs/texts/glitch-text",
-        permanent: true,
-      },
       {
         source: "/docs/components/swoosh-text",
         destination: "/docs/texts/extruded-text",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/particle-button",
-        destination: "/docs/buttons/particle-button",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/v0-button",
-        destination: "/docs/buttons/v0-button",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/gradient-button",
-        destination: "/docs/buttons/gradient-button",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/attract-button",
-        destination: "/docs/buttons/attract-button",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/hold-button",
-        destination: "/docs/buttons/hold-button",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/social-button",
-        destination: "/docs/buttons/morph-popover",
-        permanent: true,
-      },
-      // social-button was removed; send old links to a sibling component
-      {
-        source: "/docs/buttons/social-button",
-        destination: "/docs/buttons/morph-popover",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/command-button",
-        destination: "/docs/buttons/command-button",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/switch-button",
-        destination: "/docs/buttons/switch-button",
         permanent: true,
       },
       {
@@ -461,18 +203,10 @@ const nextConfig = {
   images: {
     // Only the hosts the site draws images from. A wildcard let anyone run
     // any image on the web through /_next/image on this project's bill.
-    remotePatterns: [
-      { protocol: "https", hostname: "pbs.twimg.com" },
-      { protocol: "https", hostname: "images.unsplash.com" },
-      { protocol: "https", hostname: "i.ytimg.com" },
-      { protocol: "https", hostname: "vercel.com" },
-      { protocol: "https", hostname: "kokonutui.pro" },
-      { protocol: "https", hostname: "cdn.kokonutui.pro" },
-    ],
+    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
     minimumCacheTTL: 2_678_400,
     qualities: [75, 90],
   },
-  reactStrictMode: true,
   // The CI Typecheck job runs tsc on every PR and push to main, so Vercel
   // builds skip their own pass (about a third of the build). Local builds
   // still check.
@@ -481,9 +215,6 @@ const nextConfig = {
   },
   cacheComponents: true,
   serverExternalPackages: ["twoslash", "typescript"],
-  experimental: {
-    turbopackFileSystemCacheForDev: true,
-  },
 };
 
 export default withMDX(nextConfig);

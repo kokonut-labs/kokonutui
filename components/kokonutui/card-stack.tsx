@@ -26,6 +26,7 @@ import {
   type RefObject,
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
 } from "react";
@@ -217,12 +218,17 @@ function clearance(w: number, h: number, ux: number, uy: number) {
   return along + 24;
 }
 
-function releaseVelocity(samples: Drag["samples"]) {
+function releaseVelocity(samples: Drag["samples"], now: number) {
   const last = samples.at(-1);
   const first = samples.find(
     (sample) => last && last.t - sample.t <= VELOCITY_WINDOW
   );
-  if (!(first && last) || last.t - first.t < 8) {
+  // Holding still before letting go is a placement, not a flick.
+  if (
+    !(first && last) ||
+    last.t - first.t < 8 ||
+    now - last.t > VELOCITY_WINDOW
+  ) {
     return { vx: 0, vy: 0 };
   }
   const dt = last.t - first.t;
@@ -250,7 +256,9 @@ export default function CardStack({
   style,
   ...props
 }: CardStackProps) {
+  const uid = useId();
   const count = cards.length;
+  const ids = cards.map((card) => card.id).join("\n");
   const [order, setOrder] = useState(() => cards.map((_, i) => i));
   const [openId, setOpenId] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
@@ -265,6 +273,8 @@ export default function CardStack({
   const raf = useRef(0);
   const last = useRef(0);
   const reduced = useRef(false);
+  // Cards lifted over the deck so far; the last one lifted goes on top.
+  const lifts = useRef(0);
   const suppressClick = useRef(false);
   const focusTop = useRef(false);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -361,18 +371,20 @@ export default function CardStack({
 
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
-  // A new set of cards (a different count) starts a fresh, squared-up pile.
+  // A new set of cards starts a fresh, squared-up pile.
+  const pileIds = useRef(ids);
   useEffect(() => {
-    if (orderRef.current.length === count) {
+    if (pileIds.current === ids) {
       return;
     }
+    pileIds.current = ids;
     const next = Array.from({ length: count }, (_, i) => i);
     bodies.current = next.map((i) => makeBody(i));
     orderRef.current = next;
     setOrder(next);
     setOpenId(null);
     kick();
-  }, [count, kick]);
+  }, [ids, count, kick]);
 
   const commitOrder = useCallback(
     (next: number[]) => {
@@ -424,7 +436,7 @@ export default function CardStack({
       body.vx = ux * launch;
       body.vy = uy * launch;
       body.vr += ux * launch * 0.05;
-      body.z = TOP_Z;
+      body.z = TOP_Z + lifts.current++;
       body.apexZ = null;
       commitOrder([...current.slice(1), index]);
     },
@@ -456,7 +468,8 @@ export default function CardStack({
     body.vx = ux * 1100;
     body.vy = uy * 1100;
     body.z = 0;
-    body.apexZ = TOP_Z - 1;
+    // Above any card still landing, so two in a row come back in order.
+    body.apexZ = TOP_Z + lifts.current++;
     commitOrder([index, ...current.slice(0, -1)]);
   }, [commitOrder]);
 
@@ -542,6 +555,7 @@ export default function CardStack({
     }
     const dx = event.clientX - current.startX;
     const dy = event.clientY - current.startY;
+    const body = bodies.current[current.index];
     if (!current.moved) {
       if (Math.hypot(dx, dy) < TAP_SLOP) {
         return;
@@ -555,20 +569,18 @@ export default function CardStack({
         }
         return;
       }
+      // It may have kept springing home since the press.
+      current.baseX = (body?.x ?? 0) - dx;
+      current.baseY = (body?.y ?? 0) - dy;
     }
-    const body = bodies.current[current.index];
     if (!body) {
       return;
     }
     current.moved = true;
-    current.samples.push({
-      t: event.timeStamp,
-      x: event.clientX,
-      y: event.clientY,
-    });
-    if (current.samples.length > 24) {
-      current.samples.shift();
-    }
+    current.samples = [
+      ...current.samples.slice(-23),
+      { t: event.timeStamp, x: event.clientX, y: event.clientY },
+    ];
     body.phase = "drag";
     body.x = current.baseX + dx;
     body.y = current.baseY + dy;
@@ -613,7 +625,7 @@ export default function CardStack({
       return;
     }
     suppressClick.current = true;
-    const { vx, vy } = releaseVelocity(current.samples);
+    const { vx, vy } = releaseVelocity(current.samples, event.timeStamp);
     const speed = Math.hypot(vx, vy);
     const distance = Math.hypot(body.x, body.y);
     // A flick back toward the deck is a change of mind, not a throw.
@@ -655,7 +667,7 @@ export default function CardStack({
       <div
         {...props}
         className={cn(
-          "relative mx-auto flex min-h-[32rem] w-full max-w-md flex-col items-center justify-center py-8",
+          "relative isolate mx-auto flex min-h-[32rem] w-full max-w-md flex-col items-center justify-center py-8",
           className
         )}
         style={{ ...({ "--deck-accent": accent } as CSSProperties), ...style }}
@@ -713,13 +725,13 @@ export default function CardStack({
                   <motion.span
                     className="flex h-full flex-col rounded-2xl border border-zinc-200 bg-white p-2 dark:border-zinc-800 dark:bg-zinc-900"
                     layoutDependency={openId}
-                    layoutId={`deck-${card.id}`}
+                    layoutId={`${uid}-deck-${card.id}`}
                     transition={LAYOUT_SPRING}
                   >
                     <motion.span
                       className="relative block min-h-0 flex-1 overflow-hidden rounded-xl"
                       layoutDependency={openId}
-                      layoutId={`deck-art-${card.id}`}
+                      layoutId={`${uid}-deck-art-${card.id}`}
                       transition={LAYOUT_SPRING}
                     >
                       {card.art}
@@ -795,6 +807,7 @@ export default function CardStack({
               onAction={onAction}
               onClose={closeDetails}
               openId={openId}
+              uid={uid}
             />
           )}
         </AnimatePresence>
@@ -810,6 +823,7 @@ function DeckDetails({
   onAction,
   onClose,
   closeRef,
+  uid,
 }: {
   card: DeckCard;
   openId: string | null;
@@ -817,6 +831,7 @@ function DeckDetails({
   onAction?: (card: DeckCard) => void;
   onClose: () => void;
   closeRef: RefObject<HTMLButtonElement | null>;
+  uid: string;
 }) {
   return (
     <motion.div
@@ -836,14 +851,14 @@ function DeckDetails({
         aria-modal="true"
         className="relative flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white p-2 shadow-[0_24px_48px_-12px_rgb(0_0_0/0.25)] dark:border-zinc-800 dark:bg-zinc-900"
         layoutDependency={openId}
-        layoutId={`deck-${card.id}`}
+        layoutId={`${uid}-deck-${card.id}`}
         role="dialog"
         transition={LAYOUT_SPRING}
       >
         <motion.div
           className="relative aspect-[2/1] w-full shrink-0 overflow-hidden rounded-xl"
           layoutDependency={openId}
-          layoutId={`deck-art-${card.id}`}
+          layoutId={`${uid}-deck-art-${card.id}`}
           transition={LAYOUT_SPRING}
         >
           {card.art}

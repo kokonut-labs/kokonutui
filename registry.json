@@ -32,8 +32,6 @@
       "type": "registry:component",
       "title": "Command Button",
       "description": "A button with its shortcut drawn as keycaps that sink as you press the real keys.",
-      "dependencies": [],
-      "registryDependencies": [],
       "files": [
         {
           "path": "components/kokonutui/command-button.tsx",
@@ -78,7 +76,6 @@
       "type": "registry:component",
       "title": "Halftone Background",
       "description": "Any image, or a lit sphere, printed as a halftone dot screen, with a loupe that looks closer under the cursor, built with React and canvas.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/halftone-background.tsx",
@@ -189,7 +186,6 @@
       "type": "registry:component",
       "title": "Cradle Text",
       "description": "A headline hung like a Newton's cradle, so a knock on one letter clacks through the word, built with React and pendulum physics.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/cradle-text.tsx",
@@ -229,7 +225,6 @@
       "type": "registry:component",
       "title": "Dot Field",
       "description": "An interactive dot background. The halftone dot membrane ripples behind a swipe and rings out from a click, built with React and Canvas.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/dot-field.tsx",
@@ -242,7 +237,6 @@
       "type": "registry:component",
       "title": "Wind",
       "description": "A flow field background. Streamlines part around the cursor, swirl in its wake and scatter on click, built with React and Canvas.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/flow-field.tsx",
@@ -255,7 +249,6 @@
       "type": "registry:component",
       "title": "Topo Background",
       "description": "A topographic contour map background that drifts, rises under the cursor and ripples on click, built with React and Canvas.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/topo-background.tsx",
@@ -268,7 +261,6 @@
       "type": "registry:component",
       "title": "Drape Background",
       "description": "A pleated curtain in a breeze that you can push and pull, built with React, WebGL and a cloth simulation.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/drape-background.tsx",
@@ -375,7 +367,6 @@
       "type": "registry:component",
       "title": "Liquid Slider",
       "description": "A vertical slider you fill like a glass, with a sloshing surface and rising bubbles.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/liquid-slider.tsx",
@@ -388,7 +379,6 @@
       "type": "registry:component",
       "title": "Signature Pad",
       "description": "A signature field with a sprung pen tip, speed-weighted ink and SVG output.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/signature-pad.tsx",
@@ -401,8 +391,6 @@
       "type": "registry:component",
       "title": "Switch Button",
       "description": "A light and dark mode theme toggle whose sun folds into a moon while the new theme spreads from the button as a circle.",
-      "dependencies": [],
-      "registryDependencies": [],
       "files": [
         {
           "path": "components/kokonutui/switch-button.tsx",
@@ -415,7 +403,6 @@
       "type": "registry:component",
       "title": "Pull Cord",
       "description": "A lamp switch you pull on a swinging cord, built with React and a rope simulation.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/pull-cord.tsx",
@@ -428,7 +415,6 @@
       "type": "registry:component",
       "title": "Tear Button",
       "description": "A confirm button you tear off like a ticket stub, hole by hole.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/tear-button.tsx",
@@ -441,7 +427,6 @@
       "type": "registry:component",
       "title": "Bell Button",
       "description": "A subscribe button whose bell swings and rings, with a clapper that really strikes.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/bell-button.tsx",
@@ -475,7 +460,6 @@
         "lucide-react",
         "motion"
       ],
-      "registryDependencies": [],
       "files": [
         {
           "path": "components/kokonutui/hold-button.tsx",
@@ -491,7 +475,6 @@
       "dependencies": [
         "lucide-react"
       ],
-      "registryDependencies": [],
       "files": [
         {
           "path": "components/kokonutui/attract-button.tsx",
@@ -867,7 +850,6 @@
       "type": "registry:component",
       "title": "Scroll Index",
       "description": "A table of contents rail for long pages, with a tick per heading that you can hover, click or drag to scrub, built with React.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/scroll-index.tsx",
@@ -880,7 +862,6 @@
       "type": "registry:component",
       "title": "Plucked Text",
       "description": "A headline sitting on a string you can pluck, strum and let ring, built with React and real string physics.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/plucked-text.tsx",
@@ -905,7 +886,6 @@
       "type": "registry:component",
       "title": "Dynamic Text",
       "description": "Morphing text where shared letters travel, old ones fall and new ones land, with decode and cycle modes.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/dynamic-text.tsx",
@@ -1058,7 +1038,6 @@
       "type": "registry:component",
       "title": "Spoiler Text",
       "description": "Inline text hidden under drifting specks, like a chat spoiler. A click blows the specks away from the point you touched.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/spoiler-text.tsx",
@@ -1087,7 +1066,6 @@
       "type": "registry:component",
       "title": "AI Autocomplete",
       "description": "A text box that suggests how your sentence ends in grey after the caret. Tab takes it all, the right arrow takes one word, and typing the same letters keeps it.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/ai-autocomplete.tsx",
@@ -1214,6 +1192,9 @@
         "lucide-react",
         "motion",
         "three"
+      ],
+      "devDependencies": [
+        "@types/three"
       ],
       "files": [
         {
@@ -1693,7 +1674,6 @@
         "motion",
         "@base-ui/react"
       ],
-      "registryDependencies": [],
       "files": [
         {
           "path": "components/kokonutui/ai-composer.tsx",
@@ -1769,7 +1749,6 @@
       "type": "registry:component",
       "title": "Ink Background",
       "description": "A hero written in ink on water. Stir it and the letters bleed, click to drop ink, and the headline gathers itself again. Built with WebGL.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/ink-background.tsx",
@@ -1782,7 +1761,6 @@
       "type": "registry:component",
       "title": "Caustics Background",
       "description": "A hero on the floor of a pool. Light ripples across it, clicks drop rings that bend the light, and the headline's shadow wobbles below.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/caustics-background.tsx",
@@ -1795,7 +1773,6 @@
       "type": "registry:component",
       "title": "Rain Glass Background",
       "description": "A hero seen through a rainy window. Drops gather and run, each a tiny lens on the view, and dragging wipes the fog off the glass.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/rain-glass-background.tsx",
@@ -1808,7 +1785,6 @@
       "type": "registry:component",
       "title": "Shadow Text",
       "description": "A headline that works as a sundial. Each letter casts a long, soft shadow set by the reader's clock, and bringing the pointer close turns it into a lamp.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/shadow-text.tsx",
@@ -1981,7 +1957,6 @@
       "type": "registry:component",
       "title": "Split Flap Text",
       "description": "Departure-board lettering for headlines and status lines. Each tile flips only as far as its new letter, on a hinge, a beat after its neighbour.",
-      "dependencies": [],
       "files": [
         {
           "path": "components/kokonutui/split-flap-text.tsx",

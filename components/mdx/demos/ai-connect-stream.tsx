@@ -4,9 +4,7 @@ import { useEffect, useState } from "react";
 import AIConnect, {
   type ConnectStatus,
 } from "@/components/kokonutui/ai-connect";
-import { StreamPlate, useScript } from "@/components/mdx/stream-plate";
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+import { StreamPlate, useScript, wait } from "@/components/mdx/stream-plate";
 
 /** One run of the tool: it needs GitHub, you connect, it retries. */
 function Run({ fails }: { fails: boolean }) {

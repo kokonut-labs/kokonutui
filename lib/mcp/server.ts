@@ -6,10 +6,10 @@ import { z } from "zod";
 import { siteConfig } from "@/config/site";
 import { apiToMarkdown, getComponentApi } from "@/lib/component-api";
 import { readComponentSource } from "@/lib/get-llm-text";
+import { fence } from "@/lib/llm-blocks";
 import {
   type CatalogComponent,
   getCatalog,
-  getCategories,
   getRegistryItem,
   searchCatalog,
 } from "@/lib/mcp/catalog";
@@ -30,14 +30,10 @@ const READ_ONLY = {
   openWorldHint: false,
 };
 const COMPONENTS_PATH = "components/kokonutui/";
-const WORD_START = /(^|-)([a-z0-9])/g;
 
 const text = (value: string) => ({
   content: [{ type: "text" as const, text: value }],
 });
-
-const pascalCase = (name: string) =>
-  name.replace(WORD_START, (_, _dash, letter: string) => letter.toUpperCase());
 
 const summaryLine = (component: CatalogComponent) =>
   `- ${component.name} (${component.categoryTitle}): ${component.title}. ${component.description}`;
@@ -68,14 +64,11 @@ async function describeComponent(requested: string, includeSource: boolean) {
   }
 
   const docs = getCatalog().find((component) => component.name === name);
-  const files = (item.files ?? []).map((file) =>
-    typeof file === "string" ? file : file.path
-  );
+  const files = item.files.map((file) => file.path);
   const isComponent = files.some((file) => file.startsWith(COMPONENTS_PATH));
   const api = isComponent
     ? await getComponentApi(name).catch(() => undefined)
     : undefined;
-  const exportName = api?.component ?? pascalCase(name);
 
   const parts = [
     `# ${docs?.title ?? name} (\`${name}\`)`,
@@ -92,10 +85,7 @@ async function describeComponent(requested: string, includeSource: boolean) {
     "",
     "## Install",
     "",
-    "```bash",
-    `npx shadcn@latest add @kokonutui/${name}`,
-    "```",
-    "",
+    fence("bash", `npx shadcn@latest add @kokonutui/${name}`),
     `Without the @kokonutui registry in components.json: \`npx shadcn@latest add ${siteConfig.url}/r/${name}.json\``,
     "",
     `Writes: ${files.join(", ") || "nothing"}`,
@@ -103,22 +93,21 @@ async function describeComponent(requested: string, includeSource: boolean) {
     `shadcn/ui primitives: ${item.registryDependencies?.join(", ") || "none"}`,
   ];
 
-  if (isComponent) {
+  if (api) {
     parts.push(
       "",
       "## Usage",
       "",
       "```tsx",
-      `import ${exportName} from "@/components/kokonutui/${name}";`,
+      `import ${api.component} from "@/components/kokonutui/${name}";`,
       "",
-      `<${exportName} />`,
+      `<${api.component} />`,
       "```",
       "",
-      "It renders with demo data on its own. Pass the props below to show real data."
+      "It renders with demo data on its own. Pass the props below to show real data.",
+      "",
+      apiToMarkdown(api)
     );
-  }
-  if (api) {
-    parts.push("", apiToMarkdown(api));
   }
   if (includeSource && isComponent) {
     const code = await readComponentSource(name).catch(() => undefined);
@@ -158,7 +147,7 @@ export async function createKokonutServer(): Promise<McpServer> {
     }
   );
 
-  const categories = getCategories().map((category) => category.id);
+  const categories = [...new Set(getCatalog().map((c) => c.category))];
 
   server.registerTool(
     "search_components",

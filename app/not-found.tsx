@@ -21,6 +21,9 @@ const LINK = cn(
   FOCUS
 );
 
+const ARROW =
+  "size-4 text-black/40 group-hover:text-black dark:text-white/40 dark:group-hover:text-white";
+
 export default function NotFound() {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-white px-4 dark:bg-black">
@@ -43,17 +46,11 @@ export default function NotFound() {
         <nav aria-label="Where to go" className={cn("border-t", LINE)}>
           <Link className={cn(LINK, "border-b", LINE)} href="/docs">
             Browse the components
-            <ArrowRightIcon
-              aria-hidden
-              className="size-4 text-black/40 group-hover:text-black dark:text-white/40 dark:group-hover:text-white"
-            />
+            <ArrowRightIcon aria-hidden className={ARROW} />
           </Link>
           <Link className={LINK} href="/">
             Back to the homepage
-            <ArrowRightIcon
-              aria-hidden
-              className="size-4 text-black/40 group-hover:text-black dark:text-white/40 dark:group-hover:text-white"
-            />
+            <ArrowRightIcon aria-hidden className={ARROW} />
           </Link>
         </nav>
       </div>

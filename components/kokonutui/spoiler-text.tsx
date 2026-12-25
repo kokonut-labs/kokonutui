@@ -87,6 +87,21 @@ function union(rects: DOMRect[]): Box {
   };
 }
 
+/** Calls back when the window moves to a screen with another pixel ratio. */
+function watchPixelRatio(onChange: () => void) {
+  let query: MediaQueryList | null = null;
+  const changed = () => {
+    watch();
+    onChange();
+  };
+  const watch = () => {
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", changed, { once: true });
+  };
+  watch();
+  return () => query?.removeEventListener("change", changed);
+}
+
 /**
  * Puts the canvas over the text and returns each line's box inside it.
  * An inline element split over lines has no single box to position a
@@ -252,7 +267,11 @@ export function Spoiler({
       const canvas = canvasRef.current;
       const rect = canvas?.getBoundingClientRect();
       const first = textRef.current?.getClientRects()[0];
-      if (rect) {
+      // With reduced motion there is no wave, so the specks go at once.
+      const still = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      if (rect && !still) {
         // A keyboard reveal starts from the start of the first line.
         const x = clientX ?? (first ? first.left + 4 : rect.left);
         const y = clientY ?? (first ? first.top + first.height / 2 : rect.top);
@@ -278,6 +297,8 @@ export function Spoiler({
   }, [revealed]);
 
   const showSpecks = !revealed || clearing;
+  const revealedRef = useRef(revealed);
+  revealedRef.current = revealed;
 
   useEffect(() => {
     if (!showSpecks) {
@@ -302,6 +323,8 @@ export function Spoiler({
     let frame = 0;
     let last = 0;
     let visible = true;
+    // A wave has thrown specks about since they were last laid out.
+    let blown = false;
 
     const layout = () => {
       const fitted = fitCanvas(canvas, ctx, text);
@@ -313,9 +336,19 @@ export function Spoiler({
       color = getComputedStyle(root).color;
     };
 
+    /** Still hidden after a wave: cover the words again. */
+    const cover = () => {
+      const waving = Boolean(waveRef.current);
+      if (blown && !waving) {
+        layout();
+      }
+      blown = waving;
+    };
+
     const draw = (now: number) => {
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
+      cover();
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = color;
 
@@ -336,7 +369,9 @@ export function Spoiler({
       if (wave && alive === 0) {
         waveRef.current = null;
         setClearing(false);
-        return;
+        if (revealedRef.current) {
+          return;
+        }
       }
       if ((!reduced || wave) && visible) {
         frame = requestAnimationFrame(draw);
@@ -353,14 +388,16 @@ export function Spoiler({
     restart();
 
     // Text rewraps when its container changes width; lay the specks out again.
-    const resize = new ResizeObserver(() => {
+    const relayout = () => {
       if (!waveRef.current) {
         layout();
         restart();
       }
-    });
+    };
+    const resize = new ResizeObserver(relayout);
     const block = root.parentElement ?? root;
     resize.observe(block);
+    const unwatchRatio = watchPixelRatio(relayout);
 
     // Off screen, the shimmer stops.
     const seen = new IntersectionObserver(([entry]) => {
@@ -373,9 +410,22 @@ export function Spoiler({
     });
     seen.observe(root);
 
+    // Follow light and dark mode without asking the app for a theme.
+    const colorTimer = window.setInterval(() => {
+      const next = getComputedStyle(root).color;
+      if (visible && next !== color) {
+        color = next;
+        if (reduced) {
+          restart();
+        }
+      }
+    }, 500);
+
     return () => {
+      window.clearInterval(colorTimer);
       cancelAnimationFrame(frame);
       resize.disconnect();
+      unwatchRatio();
       seen.disconnect();
     };
   }, [showSpecks]);

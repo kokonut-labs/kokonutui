@@ -87,7 +87,10 @@ const DEMO_ANSWER: AnswerPart[] = [
   ".",
 ];
 
-const mb = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)} MB`;
+const sizeOf = (bytes: number) =>
+  bytes < 999_000
+    ? `${Math.ceil(bytes / 1000)} KB`
+    : `${(bytes / 1_000_000).toFixed(1)} MB`;
 
 const pagesOf = (file: AttachedFile) =>
   `${file.pages} ${file.pages === 1 ? "page" : "pages"}`;
@@ -368,7 +371,7 @@ function FileChip({
   const uploading = phase === "uploading";
   const sent = useTransform(
     progress,
-    (p) => `${mb(file.size * p)} of ${mb(file.size)}`
+    (p) => `${sizeOf(file.size * p)} of ${sizeOf(file.size)}`
   );
   return (
     <div className="flex w-60 max-w-[85%] items-center gap-2.5 rounded-2xl bg-white p-2 pr-3 ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10">
@@ -389,7 +392,7 @@ function FileChip({
           {uploading ? (
             <motion.span>{sent}</motion.span>
           ) : (
-            `${pagesOf(file)} · ${mb(file.size)}`
+            `${pagesOf(file)} · ${sizeOf(file.size)}`
           )}
         </span>
       </span>

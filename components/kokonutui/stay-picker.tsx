@@ -62,11 +62,12 @@ export interface StayPickerProps
   currency?: string;
   /** BCP 47 locale for amounts, such as "fr-FR". */
   locale?: string;
+  /** Return your booking code, or a promise of it, to show it once booked. */
   onReserve?: (stay: {
     checkIn: string;
     checkOut: string;
     total: number;
-  }) => void;
+  }) => string | void | Promise<string> | Promise<void>;
   className?: string;
 }
 
@@ -132,6 +133,9 @@ const ARROW_STEP: Record<string, number> = {
   ArrowDown: 7,
 };
 
+const addedNights = (count: number) =>
+  count === 1 ? "a night" : `${count} nights`;
+
 /**
  * Where a stay from `from` can end if you aim for `to`: it can't run
  * through a sold-out night, and it can't be shorter than the minimum.
@@ -166,7 +170,7 @@ function settleStay(
     end: from + minNights,
     note:
       to - from < minNights
-        ? `${minNights}-night minimum, so we added a night`
+        ? `${minNights}-night minimum, so we added ${addedNights(from + minNights - to)}`
         : note,
   };
 }
@@ -290,6 +294,7 @@ function DayCell({
   edgeDelay,
   focusable,
   money,
+  onChoose,
   onKeyDown,
 }: {
   day: number;
@@ -307,6 +312,7 @@ function DayCell({
   edgeDelay: number;
   focusable: boolean;
   money: (n: number) => string;
+  onChoose: (day: number) => void;
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>, day: number) => void;
 }) {
   return (
@@ -318,6 +324,13 @@ function DayCell({
         dim && "opacity-35"
       )}
       data-day={day}
+      // The grid handles the pointer; this is a click with none behind it, as
+      // assistive tech sends.
+      onClick={(event) => {
+        if (event.detail === 0) {
+          onChoose(day);
+        }
+      }}
       onKeyDown={(event) => onKeyDown(event, day)}
       style={{
         left: `${((cell % 7) / 7) * 100}%`,
@@ -542,7 +555,7 @@ const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const longDate = (day: number) =>
   `${DAY_NAMES[new Date(day * DAY_MS).getUTCDay()]}, ${shortDate(day)}`;
 
-/** A booking code made from the dates, so the same stay reads the same. */
+/** The demo's booking code, made from the dates. */
 function codeFor(start: number, end: number) {
   const n = (start * 2_654_435_761 + end * 40_503) % 2_147_483_647;
   const code = n.toString(36).toUpperCase().padStart(6, "0").slice(-6);
@@ -556,10 +569,12 @@ function codeFor(start: number, end: number) {
 function BookedStay({
   start,
   end,
+  code,
   reduceMotion,
 }: {
   start: number;
   end: number;
+  code: string | null;
   reduceMotion: boolean;
 }) {
   const nights = end - start;
@@ -602,12 +617,14 @@ function BookedStay({
           <p className="font-medium text-sm text-zinc-900 dark:text-zinc-100">
             You're booked
           </p>
-          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-            Confirmation{" "}
-            <span className="font-medium text-zinc-700 tabular-nums dark:text-zinc-300">
-              {codeFor(start, end)}
-            </span>
-          </p>
+          {code ? (
+            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+              Confirmation{" "}
+              <span className="font-medium text-zinc-700 tabular-nums dark:text-zinc-300">
+                {code}
+              </span>
+            </p>
+          ) : null}
         </div>
       </motion.div>
 
@@ -690,6 +707,13 @@ function StatusLine({
  * nights are hatched, and the stay is drawn as one pill that wraps from
  * row to row as you drag across the weeks.
  */
+// As variants, so the month that leaves reads the newest direction too.
+const MONTH_SLIDE = {
+  enter: (direction: number) => ({ opacity: 0, x: 16 * direction }),
+  rest: { opacity: 1, x: 0 },
+  exit: (direction: number) => ({ opacity: 0, x: -16 * direction }),
+};
+
 export default function StayPicker({
   month: initialMonth = "2026-11",
   getNight = demoNight,
@@ -710,6 +734,7 @@ export default function StayPicker({
   const [reserved, setReserved] = useState(false);
   // Reserving plays in the month first, then the card moves on to the booking.
   const [confirmed, setConfirmed] = useState(false);
+  const [code, setCode] = useState<string | null>(null);
   const [stepRef, stepHeight] = useHeight();
   const reduceMotion = Boolean(useReducedMotion());
 
@@ -792,6 +817,20 @@ export default function StayPicker({
     }
     setEnd(out);
     setHover(null);
+  };
+
+  const reserve = async (from: number, to: number) => {
+    setCode(null);
+    if (!onReserve) {
+      setCode(codeFor(from, to));
+      return;
+    }
+    const given = await onReserve({
+      checkIn: isoOf(from),
+      checkOut: isoOf(to),
+      total,
+    });
+    setCode(typeof given === "string" ? given : null);
   };
 
   const dayAt = (event: PointerEvent) => {
@@ -925,6 +964,7 @@ export default function StayPicker({
                 transition={stepFade}
               >
                 <BookedStay
+                  code={code}
                   end={end}
                   reduceMotion={reduceMotion}
                   start={start}
@@ -948,12 +988,14 @@ export default function StayPicker({
                       mode="popLayout"
                     >
                       <motion.p
-                        animate={{ opacity: 1, x: 0 }}
+                        animate="rest"
                         className="font-medium text-sm text-zinc-900 dark:text-zinc-100"
-                        exit={{ opacity: 0, x: -12 * direction }}
-                        initial={{ opacity: 0, x: 12 * direction }}
+                        custom={direction}
+                        exit="exit"
+                        initial="enter"
                         key={`${view.year}-${view.month}`}
                         transition={fade}
+                        variants={MONTH_SLIDE}
                       >
                         {MONTHS[view.month]} {view.year}
                       </motion.p>
@@ -990,12 +1032,14 @@ export default function StayPicker({
                   mode="popLayout"
                 >
                   <motion.div
-                    animate={{ opacity: 1, x: 0 }}
+                    animate="rest"
                     className="mt-1"
-                    exit={{ opacity: 0, x: -16 * direction }}
-                    initial={{ opacity: 0, x: 16 * direction }}
+                    custom={direction}
+                    exit="exit"
+                    initial="enter"
                     key={`${view.year}-${view.month}`}
                     transition={fade}
+                    variants={MONTH_SLIDE}
                   >
                     <div
                       className="relative touch-none"
@@ -1077,6 +1121,7 @@ export default function StayPicker({
                           label={i + 1}
                           money={money}
                           night={nightOf(day)}
+                          onChoose={choose}
                           onKeyDown={onKeyDown}
                         />
                       ))}
@@ -1126,7 +1171,7 @@ export default function StayPicker({
             if (start === null || end === null) {
               return;
             }
-            onReserve?.({ checkIn: isoOf(start), checkOut: isoOf(end), total });
+            reserve(start, end);
             clearTimeout(noteTimer.current);
             setNote(null);
             setReserved(true);

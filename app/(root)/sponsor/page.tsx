@@ -10,6 +10,7 @@ import {
   GRID,
   INK,
   LINE,
+  LINK,
   META,
   MONO,
   SOFT,
@@ -36,14 +37,9 @@ export const metadata: Metadata = {
 };
 
 const H2 = cn("font-medium text-[13.5px]", INK);
-const LINK = cn(
-  "underline decoration-black/25 underline-offset-4 hover:text-black hover:decoration-black/60 dark:decoration-white/30 dark:hover:text-white dark:hover:decoration-white/70",
-  EASE_COLORS,
-  FOCUS
-);
 
 /**
- * What "Your logo" in the sponsor line opens. One narrow column, at the
+ * What "1 seat open" in the sponsor line opens. One narrow column, at the
  * size of the docs: the line itself at its real size, with a bar that types
  * the visitor's own product into the open slot, in red; the traffic; the two
  * places it shows; what comes with it; and the price with a way to book.

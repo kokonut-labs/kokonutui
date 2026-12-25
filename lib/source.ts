@@ -2,8 +2,6 @@ import type { LLMsOptions } from "fumadocs-core/mdx-plugins/remark-llms";
 import { loader } from "fumadocs-core/source";
 import { pageSchema } from "fumadocs-core/source/schema";
 import { defineDocs } from "fumadocs-mdx/macro";
-import { icons } from "lucide-react";
-import { createElement } from "react";
 import { z } from "zod";
 
 /**
@@ -21,7 +19,6 @@ const llmsOptions: LLMsOptions = {
   mdxAsPlaceholder: [
     "Preview",
     "PreviewClient",
-    "PreviewTemplate",
     "ProTemplates",
     "ProShowcase",
     "ProShowcaseIntro",
@@ -36,6 +33,7 @@ const llmsOptions: LLMsOptions = {
     "AgentEndpoints",
     "Release",
     "SetupChoice",
+    "CategoryIndex",
   ],
   // Heading ids would print as `[#slug]` after every heading.
   headingIds: false,
@@ -98,13 +96,4 @@ export const compareSource = loader({
 export const source = loader({
   baseUrl: "/docs",
   source: docs.toFumadocsSource(),
-  icon(icon) {
-    if (!icon) {
-      return;
-    }
-
-    if (icon in icons) {
-      return createElement(icons[icon as keyof typeof icons]);
-    }
-  },
 });

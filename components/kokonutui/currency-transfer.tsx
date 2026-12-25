@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
  * over the initials, so they still show if the image can't load.
  */
 const face = (name: string) =>
-  `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`;
+  `url("https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5")`;
 
 export type TransferStatus = "processing" | "completed" | "failed";
 
@@ -103,6 +103,36 @@ function formatNumber(value: number, locale: string, digits: number) {
     maximumFractionDigits: digits,
   }).format(value);
 }
+
+/** Decimals the currency is written with: 2 for most, 0 for yen or won. */
+function currencyDigits(currency: string, locale: string) {
+  try {
+    return (
+      new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency,
+      }).resolvedOptions().maximumFractionDigits ?? 2
+    );
+  } catch {
+    // Not an ISO 4217 code.
+    return 2;
+  }
+}
+
+const formatAmount = (account: TransferAccount, locale: string) =>
+  formatNumber(
+    account.amount,
+    locale,
+    currencyDigits(account.currency, locale)
+  );
+
+/** Four decimals, or four digits that matter when the rate is tiny. */
+const formatRate = (rate: number, locale: string) =>
+  rate >= 0.01
+    ? formatNumber(rate, locale, 4)
+    : new Intl.NumberFormat(locale, { maximumSignificantDigits: 4 }).format(
+        rate
+      );
 
 function getCurrencySymbol(currency: string, locale: string) {
   try {
@@ -383,7 +413,7 @@ export default function CurrencyTransfer({
   const recipient = to.name ?? to.bank;
   const toAccount = `${to.bank}${to.last4 ? ` ••${to.last4}` : ""}`;
   const fromAccount = `${from.bank}${from.last4 ? ` ••${from.last4}` : ""}`;
-  const rateText = `1 ${from.currency} = ${formatNumber(rate, locale, 4)} ${to.currency}`;
+  const rateText = `1 ${from.currency} = ${formatRate(rate, locale)} ${to.currency}`;
   const arrived = current === "completed";
 
   const steps = [
@@ -427,7 +457,7 @@ export default function CurrencyTransfer({
       </style>
       <output aria-live="polite" className="sr-only">
         {arrived &&
-          `Transfer arrived. ${formatNumber(to.amount, locale, 2)} ${to.currency} to ${recipient}.`}
+          `Transfer arrived. ${formatAmount(to, locale)} ${to.currency} to ${recipient}.`}
         {current === "failed" && `Transfer failed. Refunded to ${fromAccount}.`}
         {current === "processing" && steps[Math.min(done, 3)].title}
       </output>
@@ -487,18 +517,18 @@ export default function CurrencyTransfer({
       <div className="mt-6">
         <p className="font-semibold text-4xl text-zinc-900 tracking-tight dark:text-zinc-50">
           <span className="sr-only">
-            {formatNumber(shown.amount, locale, 2)} {shown.currency}
+            {formatAmount(shown, locale)} {shown.currency}
           </span>
           <SwapSymbol
             from={symbolOf(from, locale)}
             showTo={converted}
             to={symbolOf(to, locale)}
           />
-          <RollingNumber value={formatNumber(shown.amount, locale, 2)} />
+          <RollingNumber value={formatAmount(shown, locale)} />
         </p>
         <p className="mt-1 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
-          {formatNumber(from.amount, locale, 2)} {from.currency} sent ·{" "}
-          {formatNumber(to.amount, locale, 2)} {to.currency} received
+          {formatAmount(from, locale)} {from.currency} sent ·{" "}
+          {formatAmount(to, locale)} {to.currency} received
         </p>
       </div>
 

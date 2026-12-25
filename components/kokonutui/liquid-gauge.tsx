@@ -373,7 +373,8 @@ export default function LiquidGauge({
       const elapsed = s.last ? Math.min((now - s.last) / 1000, 0.05) : STEP;
       s.last = now;
       s.carry += elapsed;
-      let energy = 0;
+      // On a fast screen some frames come before the next step is due.
+      let energy = s.carry >= STEP ? 0 : Number.POSITIVE_INFINITY;
       while (s.carry >= STEP) {
         energy = Math.max(energy, step());
         s.carry -= STEP;

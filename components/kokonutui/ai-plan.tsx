@@ -443,7 +443,7 @@ function Live({
   let text: ReactNode = null;
   if (drafting) {
     key = `draft-${steps.length}`;
-    text = <Shimmer>{`Writing step ${steps.length}`}</Shimmer>;
+    text = <Shimmer>{`Writing step ${Math.max(1, steps.length)}`}</Shimmer>;
   } else if (failed) {
     const stopped = steps.findIndex((s) => s.status === "error");
     key = "failed";
@@ -501,7 +501,7 @@ function Sweep() {
   return (
     <motion.span
       animate={{ transform: "translateX(100%)" }}
-      className="absolute inset-y-0 left-0 w-full max-w-48 bg-gradient-to-r from-transparent via-orange-400 to-transparent dark:via-orange-300"
+      className="absolute inset-y-0 left-0 w-full max-w-48 bg-gradient-to-r from-transparent via-orange-400 to-transparent motion-reduce:hidden dark:via-orange-300"
       initial={{ transform: "translateX(-100%)" }}
       transition={{
         duration: 1.1,

@@ -318,6 +318,10 @@ export default function HoldButton({
 
   return (
     <MotionConfig reducedMotion="user">
+      {/* Outside the button, so it isn't read twice as part of its name. */}
+      <span aria-live="polite" className="sr-only">
+        {phase === "complete" ? (completeLabel ?? defaults.completeLabel) : ""}
+      </span>
       <button
         {...props}
         aria-disabled={phase === "complete" || undefined}
@@ -371,11 +375,6 @@ export default function HoldButton({
               {label}
             </motion.span>
           </AnimatePresence>
-        </span>
-        <span aria-live="polite" className="sr-only">
-          {phase === "complete"
-            ? (completeLabel ?? defaults.completeLabel)
-            : ""}
         </span>
       </button>
     </MotionConfig>

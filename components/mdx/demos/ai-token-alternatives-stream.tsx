@@ -4,7 +4,7 @@ import AITokenAlternatives, {
   fromLogprobs,
   type LogprobToken,
 } from "@/components/kokonutui/ai-token-alternatives";
-import { StreamPlate, useScript } from "@/components/mdx/stream-plate";
+import { StreamPlate, useScript, wait } from "@/components/mdx/stream-plate";
 
 /** A token as a model's logprobs list has it. */
 const tok = (
@@ -61,8 +61,6 @@ const answerFor = (day: string) =>
     ]),
     ...(REST[day] ?? REST.Thursday),
   ]);
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function AITokenAlternativesStream() {
   const { play, run, key } = useScript([0]);

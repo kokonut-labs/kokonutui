@@ -20,8 +20,6 @@ export const component: Registry = [
   {
     name: "command-button",
     type: "registry:component",
-    dependencies: [],
-    registryDependencies: [],
     files: [
       {
         path: "components/kokonutui/command-button.tsx",
@@ -54,7 +52,6 @@ export const component: Registry = [
   {
     name: "halftone-background",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/halftone-background.tsx",
@@ -135,7 +132,6 @@ export const component: Registry = [
   {
     name: "cradle-text",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/cradle-text.tsx",
@@ -167,7 +163,6 @@ export const component: Registry = [
   {
     name: "dot-field",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/dot-field.tsx",
@@ -178,7 +173,6 @@ export const component: Registry = [
   {
     name: "flow-field",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/flow-field.tsx",
@@ -189,7 +183,6 @@ export const component: Registry = [
   {
     name: "topo-background",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/topo-background.tsx",
@@ -200,7 +193,6 @@ export const component: Registry = [
   {
     name: "drape-background",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/drape-background.tsx",
@@ -277,7 +269,6 @@ export const component: Registry = [
   {
     name: "liquid-slider",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/liquid-slider.tsx",
@@ -288,7 +279,6 @@ export const component: Registry = [
   {
     name: "signature-pad",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/signature-pad.tsx",
@@ -299,8 +289,6 @@ export const component: Registry = [
   {
     name: "switch-button",
     type: "registry:component",
-    dependencies: [],
-    registryDependencies: [],
     files: [
       {
         path: "components/kokonutui/switch-button.tsx",
@@ -311,7 +299,6 @@ export const component: Registry = [
   {
     name: "pull-cord",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/pull-cord.tsx",
@@ -322,7 +309,6 @@ export const component: Registry = [
   {
     name: "tear-button",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/tear-button.tsx",
@@ -333,7 +319,6 @@ export const component: Registry = [
   {
     name: "bell-button",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/bell-button.tsx",
@@ -356,7 +341,6 @@ export const component: Registry = [
     name: "hold-button",
     type: "registry:component",
     dependencies: ["class-variance-authority", "lucide-react", "motion"],
-    registryDependencies: [],
     files: [
       {
         path: "components/kokonutui/hold-button.tsx",
@@ -368,7 +352,6 @@ export const component: Registry = [
     name: "attract-button",
     type: "registry:component",
     dependencies: ["lucide-react"],
-    registryDependencies: [],
     files: [
       {
         path: "components/kokonutui/attract-button.tsx",
@@ -647,7 +630,6 @@ export const component: Registry = [
   {
     name: "scroll-index",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/scroll-index.tsx",
@@ -658,7 +640,6 @@ export const component: Registry = [
   {
     name: "plucked-text",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/plucked-text.tsx",
@@ -679,7 +660,6 @@ export const component: Registry = [
   {
     name: "dynamic-text",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/dynamic-text.tsx",
@@ -789,7 +769,6 @@ export const component: Registry = [
   {
     name: "spoiler-text",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/spoiler-text.tsx",
@@ -811,7 +790,6 @@ export const component: Registry = [
   {
     name: "ai-autocomplete",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/ai-autocomplete.tsx",
@@ -1231,7 +1209,6 @@ export const component: Registry = [
     name: "ai-composer",
     type: "registry:component",
     dependencies: ["lucide-react", "motion", "@base-ui/react"],
-    registryDependencies: [],
     files: [
       {
         path: "components/kokonutui/ai-composer.tsx",
@@ -1286,7 +1263,6 @@ export const component: Registry = [
   {
     name: "ink-background",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/ink-background.tsx",
@@ -1297,7 +1273,6 @@ export const component: Registry = [
   {
     name: "caustics-background",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/caustics-background.tsx",
@@ -1308,7 +1283,6 @@ export const component: Registry = [
   {
     name: "rain-glass-background",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/rain-glass-background.tsx",
@@ -1319,7 +1293,6 @@ export const component: Registry = [
   {
     name: "shadow-text",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/shadow-text.tsx",
@@ -1440,7 +1413,6 @@ export const component: Registry = [
   {
     name: "split-flap-text",
     type: "registry:component",
-    dependencies: [],
     files: [
       {
         path: "components/kokonutui/split-flap-text.tsx",

@@ -13,9 +13,11 @@
 import {
   ChevronRight,
   FilePen,
+  FileText,
   Globe,
   Send,
   SquareTerminal,
+  Trash2,
   Wrench,
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
@@ -122,6 +124,8 @@ const DEMO_CALLS: Omit<ToolCall, "state">[] = [
 const OUTPUT_TICK_MS = 380;
 
 const TERMINAL_TOOL = /bash|shell|terminal|exec|command/;
+const READ_TOOL = /(?:^|[^a-z])(?:read|view)/;
+const DELETE_TOOL = /delete|remove/;
 const FILE_TOOL = /write|edit|file|patch/;
 const WEB_TOOL = /fetch|web|browse|http|search/;
 const SEND_TOOL = /mail|send|message|post/;
@@ -248,6 +252,12 @@ function ToolIcon({ call }: { call: ToolCall }) {
   const className = "size-4";
   if (TERMINAL_TOOL.test(name)) {
     return <SquareTerminal aria-hidden="true" className={className} />;
+  }
+  if (READ_TOOL.test(name)) {
+    return <FileText aria-hidden="true" className={className} />;
+  }
+  if (DELETE_TOOL.test(name)) {
+    return <Trash2 aria-hidden="true" className={className} />;
   }
   if (FILE_TOOL.test(name)) {
     return <FilePen aria-hidden="true" className={className} />;
@@ -579,6 +589,12 @@ function verbsFor(tool: string): [string, string] {
   if (TERMINAL_TOOL.test(name)) {
     return ["Running", "Ran"];
   }
+  if (READ_TOOL.test(name)) {
+    return ["Reading", "Read"];
+  }
+  if (DELETE_TOOL.test(name)) {
+    return ["Deleting", "Deleted"];
+  }
   if (FILE_TOOL.test(name)) {
     return ["Editing", "Edited"];
   }
@@ -741,7 +757,7 @@ export default function AIToolApproval({
     }
     root
       ?.querySelector<HTMLElement>(`[data-call-id="${CSS.escape(currentId)}"]`)
-      ?.focus();
+      ?.focus({ preventScroll: true });
   }, [currentId]);
 
   return (

@@ -29,7 +29,8 @@ export interface AccountCardProps
   /** Shown next to the platform, e.g. "Bluesky". Defaults to a known name. */
   platformName?: string;
   avatarUrl?: string;
-  followers?: number;
+  /** Pass null to leave the count out when you don't know it. */
+  followers?: number | null;
   /** Posts per day, oldest first, usually the last 14 days. */
   activity?: number[];
   /** A dead connection swaps the activity line for Reconnect. */
@@ -58,7 +59,8 @@ const DEFAULT_HANDLE_SUFFIX = /\.bsky\.social$/;
 const LEADING_AT = /^@/;
 
 function formatFollowers(count: number): string {
-  if (count >= 1_000_000) {
+  // Rounds up to 1000.0K from here, so it is a million already.
+  if (count >= 999_950) {
     return `${(count / 1_000_000).toFixed(1)}M`;
   }
   if (count >= 1000) {
@@ -136,7 +138,7 @@ export default function AccountCard({
           </p>
           <p className="mt-0.5 truncate text-[13px] text-zinc-500 dark:text-zinc-400">
             {name}
-            {followers === undefined
+            {followers === null
               ? null
               : ` · ${formatFollowers(followers)} ${followers === 1 ? "follower" : "followers"}`}
           </p>

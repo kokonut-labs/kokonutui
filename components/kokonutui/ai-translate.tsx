@@ -151,13 +151,27 @@ const joinParts = ({ parts, joiner = " " }: Translation) =>
 export default function AITranslate({
   source = DEMO_SOURCE,
   translations = DEMO_TRANSLATIONS,
+  ...props
+}: AITranslateProps) {
+  // Nothing to draw until the first language is in.
+  return translations.length === 0 ? null : (
+    <Card {...props} source={source} translations={translations} />
+  );
+}
+
+function Card({
+  source,
+  translations,
   value,
   defaultValue,
   onValueChange,
   className,
   ref,
   ...props
-}: AITranslateProps) {
+}: AITranslateProps & {
+  source: string[];
+  translations: Translation[];
+}) {
   const root = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => root.current as HTMLDivElement, []);
   const [picked, setPicked] = useState(defaultValue ?? translations[0]?.id);

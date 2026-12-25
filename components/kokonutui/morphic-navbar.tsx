@@ -323,6 +323,10 @@ function Segment({
         href={href}
         inert={hidden}
         onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+          // Opens in a new tab or window: this page stays the current one.
+          if (event.metaKey || event.ctrlKey || event.shiftKey) {
+            return;
+          }
           onSelect();
           if (isHash) {
             followHash(event, href);
@@ -558,6 +562,8 @@ export function MorphicNavbar({
     const path = paths[index];
     if (path !== undefined) {
       setActivePath(path);
+      // The choice wins over where the keyboard was.
+      setPreviewIndex(null);
     }
   };
 
@@ -589,6 +595,11 @@ export function MorphicNavbar({
       return;
     }
     if (!drag.scrubbing) {
+      // The button came up somewhere outside the bar.
+      if (event.buttons === 0) {
+        dragRef.current = null;
+        return;
+      }
       if (Math.abs(event.clientX - drag.startX) < DRAG_SLOP) {
         return;
       }

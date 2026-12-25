@@ -81,7 +81,11 @@ export default function PlatformPicker({
   className,
   ...props
 }: PlatformPickerProps) {
-  const [extra, setExtra] = useState<Record<string, number>>({});
+  // Accounts connected here, each kept only until `platforms` reports a new
+  // count for that platform.
+  const [added, setAdded] = useState<
+    Record<string, { from: number; count: number }>
+  >({});
   const [open, setOpen] = useState<Platform | null>(null);
   const [connecting, setConnecting] = useState(false);
   // The step swap unmounts what had focus, so going back puts it on the
@@ -90,10 +94,14 @@ export default function PlatformPicker({
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const platforms = (given ?? DEMO_PLATFORMS).map((platform) => ({
-    ...platform,
-    connected: (platform.connected ?? 0) + (extra[platform.id] ?? 0),
-  }));
+  const platforms = (given ?? DEMO_PLATFORMS).map((platform) => {
+    const reported = platform.connected ?? 0;
+    const local = added[platform.id];
+    return {
+      ...platform,
+      connected: local?.from === reported ? local.count : reported,
+    };
+  });
   const used = platforms.reduce((sum, p) => sum + (p.connected ?? 0), 0);
   const isFull = used >= limit;
 
@@ -103,6 +111,9 @@ export default function PlatformPicker({
   };
 
   const connect = async (platform: Platform) => {
+    const from =
+      (given ?? DEMO_PLATFORMS).find((p) => p.id === platform.id)?.connected ??
+      0;
     setConnecting(true);
     try {
       if (onConnect) {
@@ -112,9 +123,9 @@ export default function PlatformPicker({
           timer.current = setTimeout(resolve, DEMO_CONNECT_MS);
         });
       }
-      setExtra((counts) => ({
-        ...counts,
-        [platform.id]: (counts[platform.id] ?? 0) + 1,
+      setAdded((all) => ({
+        ...all,
+        [platform.id]: { from, count: (platform.connected ?? 0) + 1 },
       }));
       back();
     } catch {
@@ -185,7 +196,7 @@ function Step({
   return (
     <motion.div
       animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -8 * direction }}
+      exit={{ opacity: 0, x: 8 * direction }}
       initial={{ opacity: 0, x: 8 * direction }}
       transition={{ duration: 0.18, ease: EASE_OUT }}
     >
@@ -278,7 +289,10 @@ function ConnectStep({
   onConnect: () => void;
 }) {
   const primary = useRef<HTMLButtonElement>(null);
-  useEffect(() => primary.current?.focus(), []);
+  const backButton = useRef<HTMLButtonElement>(null);
+  // A full plan disables Connect, so focus goes to the way back.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: on mount only
+  useEffect(() => (isFull ? backButton : primary).current?.focus(), []);
 
   return (
     <div className="px-5 pt-4 pb-5">
@@ -286,6 +300,7 @@ function ConnectStep({
         className="-ml-1.5 flex h-7 items-center gap-1 rounded-md px-1.5 text-[13px] text-zinc-500 outline-hidden transition-colors duration-150 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:text-zinc-400 dark:hover:text-zinc-100"
         disabled={connecting}
         onClick={onBack}
+        ref={backButton}
         type="button"
       >
         <ArrowLeft aria-hidden="true" className="size-3.5" />

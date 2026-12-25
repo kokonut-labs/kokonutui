@@ -4,13 +4,12 @@ description: "A flow field background. Streamlines part around the cursor, swirl
 when: "Use it for movement across a whole section. For a texture that stays still until it is touched, use `dot-field` instead."
 keywords: ["wind", "flow field", "streamlines", "particles", "fluid", "hero backdrop", "canvas"]
 aka: ["flow field background", "particle background", "animated wind lines"]
-icon: Wind
 full: true
 ---
 
 import FlowField from "@/components/kokonutui/flow-field";
 
-<Preview link="flow-field" comment={["Canvas"]}>
+<Preview link="flow-field">
     <div className="relative min-h-[560px] w-full self-stretch overflow-hidden bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
         <FlowField>
             <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">

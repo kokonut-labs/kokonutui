@@ -261,7 +261,8 @@ function shownContent(
 function drivenView(
   status: CodeRunStatus,
   activeLine: number | undefined,
-  stdout: string | undefined
+  stdout: string | undefined,
+  hasBars: boolean
 ) {
   // A failed run keeps its marker on the line that failed.
   const marked = status === "running" || status === "error";
@@ -269,7 +270,8 @@ function drivenView(
   return {
     current,
     ranUpTo: (i: number) => !marked || current < 0 || i < current,
-    printed: Boolean(stdout),
+    // A script that only plots prints nothing.
+    printed: Boolean(stdout) || (status === "done" && hasBars),
   };
 }
 
@@ -296,16 +298,21 @@ export default function AICodeRun({
     { prompt, message, filename, stdout, bars, answer },
     isDemo
   );
-  const lines = (code ?? DEMO_CODE).split("\n");
+  const lines = (code ?? (isDemo ? DEMO_CODE : "")).split("\n");
   const playback = usePlayback(lines, lineMs, !driven);
   const status = statusProp ?? playback.status;
-  const view = driven ? drivenView(status, activeLine, shown.stdout) : playback;
+  const view = driven
+    ? drivenView(status, activeLine, shown.stdout, shown.bars.length > 0)
+    : playback;
   const { current, printed } = view;
   const finished = status === "done" || status === "error";
   const run = playback.run;
-  const again = driven ? onRunAgain : playback.again;
-  const seconds = driven ? duration : playback.seconds;
-  const max = Math.max(1, ...shown.bars.map((b) => b.value));
+  const { again, seconds } = driven
+    ? { again: onRunAgain, seconds: duration }
+    : playback;
+  const max = Math.max(0, ...shown.bars.map((b) => b.value)) || 1;
+  const charted = status === "done" && shown.bars.length > 0;
+  const output = printed && (Boolean(shown.stdout) || charted);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -412,7 +419,7 @@ export default function AICodeRun({
             </pre>
 
             <AnimatePresence initial={false}>
-              {printed && (
+              {output && (
                 <motion.div
                   animate={{ opacity: 1, filter: "blur(0px)" }}
                   className="border-black/[0.06] border-t dark:border-white/[0.08]"
@@ -422,20 +429,8 @@ export default function AICodeRun({
                   key={`out-${run}`}
                   transition={{ duration: 0.25, ease: EASE_OUT }}
                 >
-                  <p
-                    className={cn(
-                      "flex items-baseline gap-2 whitespace-pre-wrap px-3.5 pt-3 font-mono text-[11.5px]",
-                      status === "error"
-                        ? "pb-3 text-rose-600 dark:text-rose-400"
-                        : "text-zinc-700 dark:text-zinc-300"
-                    )}
-                  >
-                    <span className="select-none text-zinc-300 dark:text-zinc-600">
-                      ›
-                    </span>
-                    {shown.stdout}
-                  </p>
-                  {status === "done" && shown.bars.length > 0 ? (
+                  <Printed failed={status === "error"} text={shown.stdout} />
+                  {charted ? (
                     <Chart bars={shown.bars} key={`chart-${run}`} max={max} />
                   ) : (
                     <div className="h-3" />
@@ -459,14 +454,46 @@ export default function AICodeRun({
             </motion.div>
           ) : null}
         </AnimatePresence>
-        <p aria-live="polite" className="sr-only">
-          {finished
-            ? `${statusText(status, seconds)}. ${shown.stdout ?? ""}`
-            : statusText(status, seconds)}
-        </p>
+        <Announcement seconds={seconds} status={status} text={shown.stdout} />
       </div>
     </MotionConfig>
   );
+}
+
+/** The run in words, for screen readers. */
+function Announcement({
+  status,
+  seconds,
+  text,
+}: {
+  status: CodeRunStatus;
+  seconds?: number;
+  text?: string;
+}) {
+  const said = statusText(status, seconds);
+  const finished = status === "done" || status === "error";
+  return (
+    <p aria-live="polite" className="sr-only">
+      {finished && text ? `${said}. ${text}` : said}
+    </p>
+  );
+}
+
+/** What the script printed, if it printed anything. */
+function Printed({ text, failed }: { text?: string; failed: boolean }) {
+  return text ? (
+    <p
+      className={cn(
+        "flex items-baseline gap-2 whitespace-pre-wrap px-3.5 pt-3 font-mono text-[11.5px]",
+        failed
+          ? "pb-3 text-rose-600 dark:text-rose-400"
+          : "text-zinc-700 dark:text-zinc-300"
+      )}
+    >
+      <span className="select-none text-zinc-300 dark:text-zinc-600">›</span>
+      {text}
+    </p>
+  ) : null;
 }
 
 /** The line number's colour: marked lines take the run's colour. */

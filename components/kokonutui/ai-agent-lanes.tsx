@@ -59,6 +59,11 @@ export interface AIAgentLanesProps
    * run as it happens; leave it out and the lanes play back on their own.
    */
   elapsed?: number;
+  /**
+   * Live only: the run is over. Steps can all have ended while the next one
+   * is still on its way, so only your app knows.
+   */
+  done?: boolean;
   className?: string;
 }
 
@@ -121,7 +126,8 @@ const TOOL_DITHER: Partial<Record<ToolKind, CSSProperties>> = {
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const LANE_H = 36;
-const TICK = 2;
+/** Seconds between the time labels; the first that leaves 8 or fewer is used. */
+const TICKS = [2, 5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600];
 
 const DEMO_LANES: AgentLane[] = [
   {
@@ -256,17 +262,20 @@ const formatTime = (s: number) => `${s.toFixed(1)}s`;
 
 export default function AIAgentLanes({
   task = "Where should our 30-person team meet for a May offsite?",
-  lanes: lanesProp = DEMO_LANES,
-  answer = DEMO_ANSWER,
+  lanes: lanesProp,
+  answer: answerProp,
   elapsed,
+  done: doneProp = false,
   className,
   ref,
   ...props
 }: AIAgentLanesProps) {
   const reduceMotion = useReducedMotion();
   const live = elapsed !== undefined;
+  // The demo's answer only goes with the demo's run.
+  const answer = answerProp ?? (lanesProp ? "" : DEMO_ANSWER);
   const lanes = useMemo(
-    () => placeLanes(lanesProp, elapsed),
+    () => placeLanes(lanesProp ?? DEMO_LANES, elapsed),
     [lanesProp, elapsed]
   );
   const total = Math.max(
@@ -341,13 +350,15 @@ export default function AIAgentLanes({
     return () => cancelAnimationFrame(frame);
   }, [playing, visible, total, live]);
 
-  const done = now >= total && lanes.every((l) => now >= laneEnd(l));
-  const lead = lanes[0];
+  const done = live ? doneProp : now >= total;
+  // Undefined before the first event of a live run.
+  const lead: PlacedLane | undefined = lanes[0];
   const subs = lanes.slice(1);
   const running = subs.filter(
-    (l) => now >= (l.steps[0]?.start ?? 0) && now < laneEnd(l)
+    (l) => l.steps.length > 0 && now >= l.steps[0].start && now < laneEnd(l)
   ).length;
   const x = (t: number) => `${(t / total) * 100}%`;
+  const shownLane = lanes.find((l) => l.id === selected) ?? lead;
   const hoverStep = hover ? lanes[hover.lane]?.steps[hover.step] : undefined;
 
   const toggle = () => {
@@ -395,19 +406,23 @@ export default function AIAgentLanes({
             {lanes.map((lane, i) => (
               <li key={lane.id} style={{ height: LANE_H }}>
                 <LaneLabel
-                  active={selected === lane.id}
-                  finished={i > 0 && now >= laneEnd(lane)}
+                  active={shownLane === lane}
+                  finished={
+                    i > 0 && lane.steps.length > 0 && now >= laneEnd(lane)
+                  }
                   lane={lane}
                   lead={i === 0}
                   onSelect={() => setSelected(lane.id)}
-                  started={now >= (lane.steps[0]?.start ?? 0)}
+                  started={lane.steps.length > 0 && now >= lane.steps[0].start}
                 />
               </li>
             ))}
           </ul>
 
           <div className="relative min-w-0 flex-1">
-            <Connectors lead={lead} now={now} subs={subs} total={total} />
+            {lead ? (
+              <Connectors lead={lead} now={now} subs={subs} total={total} />
+            ) : null}
             {lanes.map((lane, li) => (
               <div
                 className="relative border-black/[0.05] border-b border-dashed last:border-b-0 dark:border-white/[0.06]"
@@ -468,13 +483,15 @@ export default function AIAgentLanes({
         </div>
       </div>
 
-      <Transcript
-        answer={answer}
-        lane={lanes.find((l) => l.id === selected) ?? lead}
-        lead={selected === lead.id}
-        live={live}
-        now={now}
-      />
+      {shownLane ? (
+        <Transcript
+          answer={answer}
+          lane={shownLane}
+          lead={shownLane === lead}
+          live={live}
+          now={now}
+        />
+      ) : null}
     </div>
   );
 }
@@ -695,14 +712,14 @@ function Connectors({
   }, []);
 
   const fork = lead.steps[0]?.end ?? 0;
-  const join = lead.steps.at(-1)?.start ?? total;
+  // Live, nobody knows when the lead picks the work back up until it does.
+  const join = lead.steps.length > 1 ? lead.steps.at(-1)?.start : undefined;
   const xAt = (t: number) => (t / total) * width;
   const yAt = (lane: number) => lane * LANE_H + LANE_H / 2;
   const reach = (from: number, to: number) =>
     clamp01((now - from) / (to - from));
   const top = yAt(0);
   const fx = xAt(fork);
-  const jx = xAt(join);
 
   return (
     <svg
@@ -717,7 +734,7 @@ function Connectors({
             className="stroke-zinc-300 dark:stroke-zinc-600"
             strokeDasharray="2 3"
             x1={fx}
-            x2={xAt(Math.min(Math.max(now, fork), join))}
+            x2={xAt(Math.min(Math.max(now, fork), join ?? total))}
             y1={top}
             y2={top}
           />
@@ -726,6 +743,7 @@ function Connectors({
             const sx = xAt(lane.steps[0]?.start ?? fork);
             const ex = xAt(laneEnd(lane));
             const out = `M ${fx} ${top} C ${fx + 6} ${top} ${fx + 2} ${y} ${sx} ${y}`;
+            const jx = join === undefined ? 0 : xAt(join);
             const back = `M ${ex} ${y} C ${jx - 18} ${y} ${jx - 12} ${top} ${jx} ${top}`;
             return (
               <g
@@ -738,12 +756,14 @@ function Connectors({
                   strokeDasharray="1 1"
                   strokeDashoffset={1 - reach(fork, fork + 0.2)}
                 />
-                <path
-                  d={back}
-                  pathLength={1}
-                  strokeDasharray="1 1"
-                  strokeDashoffset={1 - reach(join - 0.35, join)}
-                />
+                {join === undefined || lane.steps.length === 0 ? null : (
+                  <path
+                    d={back}
+                    pathLength={1}
+                    strokeDasharray="1 1"
+                    strokeDashoffset={1 - reach(join - 0.35, join)}
+                  />
+                )}
               </g>
             );
           })}
@@ -762,9 +782,10 @@ function Scrubber({
   total: number;
   onScrub: (t: number) => void;
 }) {
+  const every = TICKS.find((t) => total / t <= 8) ?? Math.ceil(total / 8);
   const ticks = Array.from(
-    { length: Math.floor(total / TICK) + 1 },
-    (_, i) => i * TICK
+    { length: Math.floor(total / every) + 1 },
+    (_, i) => i * every
   );
   return (
     <div className="relative min-w-0 flex-1 pt-1 pb-3">

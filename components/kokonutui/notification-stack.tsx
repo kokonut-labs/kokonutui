@@ -124,9 +124,10 @@ interface Drag {
 const opacityFor = (x: number) => Math.max(1 - Math.abs(x) / 240, 0.3);
 
 /** Release velocity in px/ms from the most recent pointer samples. */
-function releaseVelocity(samples: { t: number; x: number }[]) {
+function releaseVelocity(samples: { t: number; x: number }[], now: number) {
   const last = samples.at(-1);
-  if (!last) {
+  // Held still before letting go: no speed left.
+  if (!last || now - last.t > VELOCITY_WINDOW_MS) {
     return 0;
   }
   let first = last;
@@ -264,7 +265,8 @@ export default function NotificationStack({
   const stackHeight = expanded
     ? laidOut.reduce((sum, item) => sum + heightOf(item.id), 0) +
       Math.max(laidOut.length - 1, 0) * GAP
-    : frontHeight + Math.min(laidOut.length - 1, VISIBLE_BEHIND) * PEEK;
+    : frontHeight +
+      Math.max(Math.min(laidOut.length - 1, VISIBLE_BEHIND), 0) * PEEK;
 
   const offsets: number[] = [];
   let running = 0;
@@ -502,7 +504,7 @@ export default function NotificationStack({
     }
     suppressClick.current = true;
 
-    const velocity = releaseVelocity(current.samples);
+    const velocity = releaseVelocity(current.samples, event.timeStamp);
     const direction = dismissDirection(current.dx, velocity);
     if (direction === 0) {
       snapBack(id, velocity);
@@ -557,7 +559,12 @@ export default function NotificationStack({
           <button
             aria-expanded={expanded}
             className="rounded-md px-2 py-1 text-sm text-zinc-500 transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-            onClick={() => setPinned((prev) => !prev)}
+            onClick={() => {
+              // Whatever holds it open lets go: the pin, hover or focus.
+              setPinned(!expanded);
+              setHovered(false);
+              setFocused(false);
+            }}
             type="button"
           >
             {expanded ? "Show less" : "Show all"}
@@ -716,7 +723,7 @@ function NotificationContent({
       <button
         aria-label={`Dismiss ${item.title}`}
         className={cn(
-          "absolute -top-2 -left-2 flex size-6 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-500 opacity-0 transition-opacity duration-150 after:absolute after:-inset-2 after:content-[''] hover:text-zinc-900 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 group-hover/card:opacity-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-100",
+          "pointer-events-none absolute -top-2 -left-2 flex size-6 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-500 opacity-0 transition-opacity duration-150 after:absolute after:-inset-2 after:content-[''] hover:text-zinc-900 focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 group-hover/card:pointer-events-auto group-hover/card:opacity-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-100",
           muted && "hidden"
         )}
         onClick={(event) => {

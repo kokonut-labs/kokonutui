@@ -60,8 +60,9 @@ const WORD = /^[\w$]+/;
 const WAVE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='4'%3E%3Cpath d='M0 3 1.5 1 3 3 4.5 1 6 3' fill='none' stroke='%23f43f5e' stroke-width='1.1'/%3E%3C/svg%3E")`;
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const LIBRARY = /node_modules|^node:|\(node:|^internal\//;
-const PACKAGE = /node_modules\/((?:@[^/]+\/)?[^/]+)/;
-const FRAME = /^\s*at (?:(.+?) \()?(.+?):(\d+)(?::(\d+))?\)?$/;
+/** The last one in the path: pnpm keeps packages inside node_modules/.pnpm. */
+const PACKAGE = /.*node_modules\/((?:@[^/]+\/)?[^/]+)/;
+const FRAME = /^\s*at (?:(.+?) \(|async )?(.+?):(\d+)(?::(\d+))?\)?$/;
 
 /** Turns an `Error.stack` string into frames. Lines that are not frames are skipped. */
 export function parseStack(stack: string): StackFrame[] {
@@ -551,10 +552,11 @@ function LibraryFrames({ frames }: { frames: StackFrame[] }) {
         />
         {/* Folded frames drawn as a short stack of edges. */}
         <span aria-hidden="true" className="flex flex-col gap-[2px]">
-          {frames.slice(0, 3).map((f) => (
+          {frames.slice(0, 3).map((_, i) => (
             <span
               className="h-[2px] w-3 rounded-full bg-zinc-300 dark:bg-zinc-600"
-              key={`${f.file}:${f.line}`}
+              // biome-ignore lint/suspicious/noArrayIndexKey: frames can repeat
+              key={i}
             />
           ))}
         </span>
@@ -572,10 +574,11 @@ function LibraryFrames({ frames }: { frames: StackFrame[] }) {
             initial={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: EASE_OUT }}
           >
-            {frames.map((frame) => (
+            {frames.map((frame, i) => (
               <li
                 className="flex h-7 list-none items-center gap-2 pr-2 pl-7 font-mono text-[11.5px]"
-                key={`${frame.file}:${frame.line}`}
+                // biome-ignore lint/suspicious/noArrayIndexKey: frames can repeat
+                key={i}
               >
                 <span className="shrink-0 text-zinc-500 dark:text-zinc-400">
                   {frame.fn}

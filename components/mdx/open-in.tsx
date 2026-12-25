@@ -57,7 +57,6 @@ export function copyMarkdown(url: string) {
 }
 
 interface Destination {
-  label: string;
   tip: string;
   mark: ComponentType<SVGProps<SVGSVGElement>>;
   color: string;
@@ -72,14 +71,12 @@ function destinations(name: string, markdownUrl: string): Destination[] {
     "text-black/70 group-hover:text-black dark:text-white/75 dark:group-hover:text-white";
   return [
     {
-      label: "Claude",
       tip: "Open in Claude",
       mark: ClaudeMark,
       color: "text-[#D57156]",
       href: `https://claude.ai/new?${new URLSearchParams({ q: prompt })}`,
     },
     {
-      label: "ChatGPT",
       tip: "Open in ChatGPT",
       mark: OpenAIMark,
       color: ink,
@@ -88,7 +85,6 @@ function destinations(name: string, markdownUrl: string): Destination[] {
     // Grok Build is a desktop app and CLI with no prompt link yet, so its
     // button opens Grok on the web with the same prompt.
     {
-      label: "Grok Build",
       tip: "Open in Grok",
       mark: GrokMark,
       color: ink,
@@ -96,7 +92,6 @@ function destinations(name: string, markdownUrl: string): Destination[] {
     },
     // v0 reads the registry entry itself, so it gets the JSON, not a prompt.
     {
-      label: "v0",
       tip: "Open in v0",
       mark: V0,
       color: ink,
@@ -156,8 +151,8 @@ export function OpenIn({
   return (
     <Tooltip.Provider closeDelay={0} delay={250}>
       {destinations(name, markdownUrl).map(
-        ({ label, tip, mark: Mark, color, href }) => (
-          <Tip key={label} tip={tip}>
+        ({ tip, mark: Mark, color, href }) => (
+          <Tip key={tip} tip={tip}>
             <Tooltip.Trigger
               aria-label={tip}
               className={cn(RAIL_CELL, "w-9")}

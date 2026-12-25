@@ -94,7 +94,7 @@ Then ask in plain language, for example: "Add a tool approval card to my chat."
 
 [Kokonut UI Pro](https://kokonutui.pro/?utm_source=github&utm_medium=readme&utm_content=pro-section) is the UI library your agent builds apps with: AI and UI components, app pages and full Next.js [templates](https://kokonutui.com/docs/templates) for AI products and SaaS. Pro components install through the same shadcn CLI.
 
-- 330+ components, 60 of them for AI apps, 90 page sections, 20 app pages and 7 website templates
+- 250+ components, 40+ of them for AI apps, including 90 page sections and 20 app pages, plus 7 website templates
 - One payment, every future release. No subscription. A Team plan covers 10 people
 - Bought by 1,000+ founders, designers and developers
 

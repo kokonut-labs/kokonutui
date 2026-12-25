@@ -1,8 +1,7 @@
 /* Motion for the homepage.
 
    Entrances are CSS animations rather than Motion: they play while the main
-   thread is busy hydrating the page, and CSS keeps them off it. The curve is
-   the project's strong ease-out (EASE_OUT in lib/animation-presets). */
+   thread is busy hydrating the page, and CSS keeps them off it. */
 
 /* From 0.01, not 0: Chrome never counts text that starts fully transparent
    as the page's largest paint, so it timed a later demo label instead. */
@@ -20,17 +19,13 @@
   }
 }
 
-/* The text arrives in three beats, 50ms apart and 300ms each: the headline,
-   then the copy and the agent marks, then the two buttons. The hero's live
+/* The hero arrives in steps, 50ms apart and 300ms each: the headline, the
+   copy, the buttons, then the sponsor line. The hero's live
    parts take the same entrance once their code has loaded (Exhibit in
    gallery.tsx), the composer first and the two sides one beat later. */
 .home-enter {
   animation: home-enter 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  animation-delay: calc(
-    var(--enter-index, 0) *
-    var(--enter-stagger, 50ms) +
-    var(--enter-delay, 0ms)
-  );
+  animation-delay: calc(var(--enter-index, 0) * 50ms);
 }
 
 /* Reduced motion: keep the fade, drop the movement. */
@@ -51,7 +46,6 @@
 
 .live-note-line {
   stroke-dasharray: 1;
-  stroke-dashoffset: 0;
   animation: live-note-draw 700ms cubic-bezier(0.65, 0, 0.35, 1) 300ms both;
 }
 

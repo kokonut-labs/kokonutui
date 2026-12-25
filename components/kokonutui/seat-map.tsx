@@ -210,7 +210,10 @@ export default function SeatMap({
       }
       const left = `${seat.row}${seat.number - 1}`;
       const right = `${seat.row}${seat.number + 1}`;
-      const touchesBooking = selectedSet.has(left) || selectedSet.has(right);
+      // A booking across the aisle is not next to this seat.
+      const touchesBooking = [left, right].some(
+        (id) => selectedSet.has(id) && seats.get(id)?.block === seat.block
+      );
       if (
         touchesBooking &&
         blocked(left, seat.block) &&
@@ -295,6 +298,15 @@ export default function SeatMap({
     paintRef.current = null;
   };
 
+  // The browser took the touch to scroll the page: it was never a pick.
+  const cancelPaint = () => {
+    const paint = paintRef.current;
+    endPaint();
+    if (paint) {
+      update(paint.base);
+    }
+  };
+
   // Clicks from a pointer are handled by the paint above; this is Enter and
   // Space on a focused seat.
   const onSeatClick = (event: MouseEvent<HTMLButtonElement>, seat: Seat) => {
@@ -333,6 +345,10 @@ export default function SeatMap({
     gridRef.current?.querySelector<HTMLElement>(`[data-seat="${id}"]`)?.focus();
   };
 
+  const free = Array.from(seats.keys()).filter(
+    (id) => !(takenSet.has(id) || selectedSet.has(id))
+  ).length;
+
   const tabStop =
     focused ?? picked[0]?.id ?? `${rows.at(-1)}${Math.ceil(perRow / 2)}`;
 
@@ -367,7 +383,7 @@ export default function SeatMap({
           <p className="text-sm text-zinc-500 dark:text-zinc-400">{subtitle}</p>
         </div>
         <p className="shrink-0 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
-          {perRow * rows.length - taken.length - selected.length} left
+          {free} left
         </p>
       </div>
 
@@ -399,7 +415,7 @@ export default function SeatMap({
         className="mt-4 touch-pan-y select-none"
         onKeyDown={onGridKeyDown}
         onLostPointerCapture={endPaint}
-        onPointerCancel={endPaint}
+        onPointerCancel={cancelPaint}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endPaint}

@@ -1,6 +1,5 @@
-// Content for the homepage. Everything here is real: categories come from the
-// docs tree, posts are copied from the existing testimonials, and commands
-// match the registry and the MCP guide.
+// Shapes and copy the homepage and docs share: the category types, the install
+// command, the MCP clients and the Pro offer.
 
 export interface CategoryItem {
   description?: string;
@@ -17,10 +16,8 @@ export interface Category {
   title: string;
 }
 
-const REGISTRY_NAMESPACE = "@kokonutui";
-
 export const installCommand = (name: string) =>
-  `npx shadcn@latest add ${REGISTRY_NAMESPACE}/${name}`;
+  `npx shadcn@latest add @kokonutui/${name}`;
 
 // The four clients with first-class `mcp init` support (see /docs/agents).
 export const MCP_CLIENTS = [

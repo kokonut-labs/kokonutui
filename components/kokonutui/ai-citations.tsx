@@ -360,8 +360,9 @@ export default function AICitations({
             );
             // The last word rides with the chip, so a chip never starts a
             // line on its own.
-            const tail = part.text.match(LAST_WORD)?.[0].trimEnd() ?? "";
-            const head = part.text.slice(0, part.text.length - tail.length);
+            const end = part.text.match(LAST_WORD)?.[0] ?? "";
+            const tail = end.trimEnd();
+            const head = part.text.slice(0, part.text.length - end.length);
             return (
               // biome-ignore lint/suspicious/noArrayIndexKey: parts are an ordered, static answer
               <span key={index}>

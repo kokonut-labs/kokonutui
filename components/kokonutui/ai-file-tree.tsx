@@ -297,7 +297,8 @@ export default function AIFileTree({
   );
   const writing = files.find((f) => f.writing);
   const list = useArrowKeys();
-  const share = all.add + all.del === 0 ? 0 : all.add / (all.add + all.del);
+  // Out of 1 while nothing has changed, so neither side of the bar fills.
+  const lines = Math.max(1, all.add + all.del);
 
   const select = (path: string) => {
     setOwnSelected(path);
@@ -341,11 +342,11 @@ export default function AIFileTree({
             >
               <span
                 className="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-[width] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
-                style={{ width: `${share * 100}%` }}
+                style={{ width: `${(all.add / lines) * 100}%` }}
               />
               <span
                 className="h-full bg-gradient-to-r from-rose-400 to-rose-500 transition-[width] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
-                style={{ width: `${(1 - share) * 100}%` }}
+                style={{ width: `${(all.del / lines) * 100}%` }}
               />
             </span>
           </div>

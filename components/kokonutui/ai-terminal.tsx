@@ -54,6 +54,7 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const LINE = 19;
 const AT_BOTTOM = 6;
 const NEWLINE = /\r?\n/;
+const LAST_NEWLINE = /\r?\n$/;
 const ERROR_LINE = /^(error|Error)\b/;
 
 const DEMO_COMMAND = "bun run build";
@@ -128,12 +129,10 @@ function useDemo(active: boolean) {
 
 /** Seconds since the command started running, frozen when it ends. */
 function useElapsed(running: boolean, key: number) {
-  const start = useRef<number | null>(null);
   const [elapsed, setElapsed] = useState<number | null>(null);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new run restarts the clock
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the demo types its command again
   useEffect(() => {
-    start.current = null;
     setElapsed(null);
   }, [key]);
 
@@ -141,12 +140,12 @@ function useElapsed(running: boolean, key: number) {
     if (!running) {
       return;
     }
-    start.current ??= performance.now();
-    const tick = setInterval(() => {
-      if (start.current !== null) {
-        setElapsed((performance.now() - start.current) / 1000);
-      }
-    }, 100);
+    const start = performance.now();
+    setElapsed(null);
+    const tick = setInterval(
+      () => setElapsed((performance.now() - start) / 1000),
+      100
+    );
     return () => clearInterval(tick);
   }, [running]);
 
@@ -199,7 +198,9 @@ export default function AITerminal({
   const failed = state === "output-error" || (ended && exitCode !== 0);
   const elapsed = useElapsed(running, demo.run);
 
-  const lines = output ? output.split(NEWLINE) : [];
+  // Most commands end with a newline, which isn't a line of its own.
+  const printed = output.replace(LAST_NEWLINE, "");
+  const lines = printed ? printed.split(NEWLINE) : [];
   const [expanded, setExpanded] = useState(false);
   const folded = ended && !expanded && lines.length > tailLines;
 
@@ -289,9 +290,9 @@ function Progress({ running }: { running: boolean }) {
     >
       {running ? (
         <motion.span
-          animate={{ transform: "translateX(250%)" }}
+          animate={{ x: "250%" }}
           className="absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-transparent via-emerald-500 to-transparent dark:via-emerald-400"
-          initial={{ transform: "translateX(-100%)" }}
+          initial={{ x: "-100%" }}
           transition={{
             duration: 1.3,
             ease: [0.65, 0, 0.35, 1],
@@ -318,6 +319,9 @@ function Output({
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroll on each new line
   useLayoutEffect(() => {
     const el = body.current;
+    if (lines.length === 0) {
+      following.current = true;
+    }
     if (el && following.current) {
       el.scrollTop = el.scrollHeight;
     }
@@ -456,8 +460,10 @@ function Footer({
   const bar = useRef<HTMLDivElement>(null);
   const copy = useRef<() => void>(() => undefined);
   copy.current = () => {
-    navigator.clipboard?.writeText(command).catch(() => undefined);
-    setCopied(true);
+    navigator.clipboard?.writeText(command).then(
+      () => setCopied(true),
+      () => undefined
+    );
   };
   useEffect(() => {
     if (!copied) {

@@ -302,6 +302,11 @@ function RollingNumber({ value }: { value: string }) {
 
 type Period = ReturnType<typeof buildPeriod>;
 
+/** New, shorter data can leave a range past the end; it no longer counts. */
+function withinData(range: { a: number; b: number } | null, last: number) {
+  return range && Math.max(range.a, range.b) <= last ? range : null;
+}
+
 /** A range once the drag covers two days or more, else the cursor's day. */
 function spanOf(
   range: { a: number; b: number } | null,
@@ -335,8 +340,9 @@ function readOf(
   const event = day ? events.find((e) => e.date === day.date) : undefined;
   let caption = `vs previous ${period} days`;
   if (ranged && span) {
-    const days = span.hi - span.lo + 1;
-    caption = `${formatShort(info.current[span.lo].date)} – ${formatShort(info.current[span.hi].date)} vs prior ${days} days`;
+    const dates = (points: { date: string }[]) =>
+      `${formatShort(points[span.lo].date)} – ${formatShort(points[span.hi].date)}`;
+    caption = `${dates(info.current)} vs ${dates(info.previous)}`;
   } else if (day) {
     caption = `${formatDay(day.date)} vs ${formatShort(twin?.date ?? day.date)}`;
   }
@@ -457,8 +463,10 @@ export default function MetricCard({
   // The day under the pointer or keyboard cursor.
   const [cursor, setCursor] = useState<number | null>(null);
   // A pinned range: where the drag began and where it is now.
-  const [range, setRange] = useState<{ a: number; b: number } | null>(null);
+  const [stretch, setStretch] = useState<{ a: number; b: number } | null>(null);
   const drag = useRef<number | null>(null);
+  // The pointer that owns the drag; other fingers are ignored.
+  const pointerId = useRef<number | null>(null);
   const info = useMemo(
     () => buildPeriod(data, period, focus),
     [data, period, focus]
@@ -526,6 +534,7 @@ export default function MetricCard({
   }, [info.shape, info.paths]);
 
   const last = info.current.length - 1;
+  const range = withinData(stretch, last);
 
   const pinned = useMemo(
     () =>
@@ -555,22 +564,26 @@ export default function MetricCard({
   );
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "mouse" && event.button !== 0) {
+    if (drag.current !== null || event.button !== 0) {
       return;
     }
+    pointerId.current = event.pointerId;
     event.currentTarget.setPointerCapture(event.pointerId);
     const at = indexAt(event.clientX);
     drag.current = at;
-    setRange(null);
+    setStretch(null);
     setCursor(at);
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (drag.current !== null && pointerId.current !== event.pointerId) {
+      return;
+    }
     const at = indexAt(event.clientX);
     if (drag.current !== null) {
       // Dragging past the first day turns the read into a range.
       const anchor = drag.current;
-      setRange((r) => (r || at !== anchor ? { a: anchor, b: at } : null));
+      setStretch(at === anchor ? null : { a: anchor, b: at });
       setCursor(at);
     } else if (event.pointerType === "mouse" && !range) {
       // Mouse reads on hover; touch only while pressed.
@@ -579,6 +592,10 @@ export default function MetricCard({
   };
 
   const release = (event: PointerEvent<HTMLDivElement>) => {
+    if (pointerId.current !== event.pointerId) {
+      return;
+    }
+    pointerId.current = null;
     drag.current = null;
     if (event.pointerType !== "mouse") {
       setCursor(null);
@@ -586,7 +603,7 @@ export default function MetricCard({
   };
 
   const clearRead = () => {
-    setRange(null);
+    setStretch(null);
     setCursor(null);
   };
 
@@ -602,11 +619,8 @@ export default function MetricCard({
     event.preventDefault();
     const from = range ? range.b : (cursor ?? last);
     const to = clamp(from + move, 0, last);
-    if (event.shiftKey) {
-      setRange({ a: range ? range.a : from, b: to });
-    } else {
-      setRange(null);
-    }
+    const anchor = range ? range.a : from;
+    setStretch(event.shiftKey && to !== anchor ? { a: anchor, b: to } : null);
     setCursor(to);
   };
 

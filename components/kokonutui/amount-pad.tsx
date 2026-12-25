@@ -34,9 +34,10 @@ import { cn } from "@/lib/utils";
  * over the initials, so they still show if the image can't load.
  */
 const face = (name: string) =>
-  `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`;
+  `url("https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5")`;
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+/** Most whole digits you can type, unless `max` is longer. */
 const MAX_WHOLE_DIGITS = 7;
 const DIGIT = /^\d$/;
 const KEY_LABELS: Record<string, string> = {
@@ -105,6 +106,8 @@ interface Notation {
   point: string;
   /** Decimals the currency has: 2 for most, 0 for yen or won. */
   digits: number;
+  /** How many digits sit to the right of each separator in a whole amount. */
+  breaks: (whole: string) => number[];
 }
 
 /** How the big amount is written, taken from the locale. */
@@ -114,7 +117,7 @@ function notationOf(currency: string, locale: string): Notation {
     locale,
     isCode
       ? { style: "currency", currency, currencyDisplay: "narrowSymbol" }
-      : { minimumFractionDigits: 2 }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
   );
   const parts = number.formatToParts(1_234_567.89);
   const of = (type: Intl.NumberFormatPartTypes) =>
@@ -126,6 +129,15 @@ function notationOf(currency: string, locale: string): Notation {
     group: of("group") ?? ",",
     point: of("decimal") ?? ".",
     digits: number.resolvedOptions().maximumFractionDigits ?? 2,
+    breaks: (whole) => {
+      const groups = number
+        .formatToParts(Number(whole))
+        .filter((part) => part.type === "integer")
+        .map((part) => part.value.length);
+      return groups.map((_, i) =>
+        groups.slice(i + 1).reduce((sum, length) => sum + length, 0)
+      );
+    },
   };
 }
 
@@ -134,6 +146,7 @@ function typeKey(
   chars: Char[],
   key: string,
   digits: number,
+  wholeDigits: number,
   make: (char: string) => Char
 ): Char[] | null {
   const point = chars.findIndex((c) => c.char === ".");
@@ -144,7 +157,7 @@ function typeKey(
     return chars.length === 0 ? [make("0"), make(".")] : [...chars, make(".")];
   }
   const centsFull = point !== -1 && chars.length - point > digits;
-  const wholeFull = point === -1 && chars.length >= MAX_WHOLE_DIGITS;
+  const wholeFull = point === -1 && chars.length >= wholeDigits;
   if (centsFull || wholeFull) {
     return null;
   }
@@ -155,7 +168,7 @@ function typeKey(
 }
 
 /**
- * Lays typed characters out as an amount: commas every three whole digits,
+ * Lays typed characters out as an amount: commas where the locale puts them,
  * keyed by the digit they sit in front of, and faint zeros after the point
  * for the cents still to come.
  */
@@ -163,10 +176,11 @@ function layout(chars: Char[], notation: Notation): Glyph[] {
   const point = chars.findIndex((c) => c.char === ".");
   const whole = point === -1 ? chars : chars.slice(0, point);
   const glyphs: Glyph[] = [];
+  const breaks = notation.breaks(whole.map((c) => c.char).join(""));
 
   whole.forEach((c, index) => {
     const fromRight = whole.length - index;
-    if (index > 0 && fromRight % 3 === 0) {
+    if (index > 0 && breaks.includes(fromRight)) {
       glyphs.push({
         key: `comma-${c.id}`,
         char: notation.group,
@@ -280,22 +294,30 @@ export default function AmountPad({
     return { id, char };
   };
 
-  // Touching the pad after a send keeps what you type: the pending reset
-  // would otherwise wipe it.
+  // Touching the pad after a send starts the next amount: the pending reset
+  // would otherwise wipe what you type.
   const clearSent = () => {
     clearTimeout(sentTimer.current);
     setSent(null);
   };
 
   const press = (key: string) => {
+    const typed = sent === null ? chars : [];
     clearSent();
     if (key === "back") {
-      setChars((current) => current.slice(0, -1));
+      setChars(typed.slice(0, -1));
       setCapped(false);
       return;
     }
 
-    const next = typeKey(chars, key, notation.digits, make);
+    const next = typeKey(
+      typed,
+      key,
+      notation.digits,
+      Math.max(MAX_WHOLE_DIGITS, String(Math.floor(max)).length),
+      make
+    );
+    setChars(typed);
     if (!next) {
       refuse(false);
     } else if (toNumber(next) > max) {

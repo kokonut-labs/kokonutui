@@ -741,7 +741,7 @@ export function NowPlaying({
   const [trackIndex, setTrackIndex] = React.useState(() =>
     clamp(defaultTrack, 0, list.length - 1)
   );
-  const track = list[trackIndex] ?? DEFAULT_TRACKS[0];
+  const track = list[trackIndex] ?? list[0];
   const [playing, setPlaying] = React.useState(autoPlay);
   const [clock, setClock] = React.useState<{ s: number; dir: 1 | -1 }>({
     s: 0,
@@ -783,6 +783,23 @@ export function NowPlaying({
     onTrackChangeRef.current?.(nextIndex);
     wakeRef.current();
   }, []);
+
+  // `tracks` can change while it plays: follow the new length, and start over
+  // when the list no longer has this track.
+  const { duration } = track;
+  const gone = trackIndex >= list.length;
+  React.useEffect(() => {
+    if (gone) {
+      loadTrack(0);
+      return;
+    }
+    const e = engineRef.current;
+    if (e && e.duration !== duration) {
+      e.duration = duration;
+      e.time = Math.min(e.time, duration);
+      wakeRef.current();
+    }
+  }, [duration, gone, loadTrack]);
 
   // One rAF loop drives the clock, the meter and the disc whenever it is
   // off cruise. It sleeps once everything rests, and while off screen.

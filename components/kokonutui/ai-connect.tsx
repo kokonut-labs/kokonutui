@@ -157,7 +157,7 @@ function drivenStep(status: ConnectStatus, step: Step): Step {
     return "skipped";
   }
   if (status === "needs-access") {
-    return step;
+    return step === "running" ? "blocked" : step;
   }
   if (status === "done") {
     return "done";
@@ -218,6 +218,15 @@ export default function AIConnect({
     const t = setTimeout(() => setStep(auto[1]), auto[0]);
     return () => clearTimeout(t);
   }, [own, driven]);
+
+  // Access that turned out not to be enough is asked for again.
+  const lastStatus = useRef(status);
+  useEffect(() => {
+    if (status === "needs-access" && lastStatus.current !== status) {
+      setStep((now) => (now === "connected" ? "blocked" : now));
+    }
+    lastStatus.current = status;
+  }, [status]);
 
   const connect = async () => {
     setStep("authorizing");

@@ -4,7 +4,6 @@ import {
   type ComponentType,
   type LazyExoticComponent,
   lazy,
-  type MouseEvent,
   type ReactNode,
   useEffect,
   useLayoutEffect,
@@ -21,16 +20,13 @@ import { cn } from "@/lib/utils";
  */
 export interface LiveEntry {
   Component: LazyExoticComponent<ComponentType>;
-  /** One line telling people what to do with it. */
-  hint: string;
   /** Starts fetching its code now, so it's there by the time it renders. */
   preload: () => void;
 }
 
 function live<M extends { default: unknown }>(
   load: () => Promise<M>,
-  render: (mod: M) => ReactNode,
-  hint: string
+  render: (mod: M) => ReactNode
 ): LiveEntry {
   let loading: Promise<M> | undefined;
   const get = () => {
@@ -38,7 +34,6 @@ function live<M extends { default: unknown }>(
     return loading;
   };
   return {
-    hint,
     preload: () => {
       get().catch(() => undefined);
     },
@@ -52,39 +47,25 @@ function live<M extends { default: unknown }>(
 export const LIVE: Record<string, LiveEntry> = {
   "slide-to-confirm": live(
     () => import("@/components/kokonutui/slide-to-confirm"),
-    ({ default: C }) => <C className="w-[320px]" />,
-    "Slide all the way to pay"
+    ({ default: C }) => <C className="w-[320px]" />
   ),
   "ai-loading": live(
     () => import("@/components/kokonutui/ai-loading"),
-    ({ default: C }) => <C className="w-full max-w-[400px]" />,
-    "An agent working through its steps"
-  ),
-  "ai-input-search": live(
-    () => import("@/components/kokonutui/ai-input-search"),
-    // Its toolbar needs the width, so in a third of the cover it's laid out
-    // wide and Fit reduces it. Stacked, below lg, it takes the cell's width.
-    ({ default: C }) => (
-      <C className="w-full max-w-[480px] lg:w-[480px] lg:max-w-none" />
-    ),
-    "Pick a tool with /, then ask"
+    ({ default: C }) => <C className="w-full max-w-[400px]" />
   ),
   "ai-tool-calls": live(
     () => import("@/components/kokonutui/ai-tool-calls"),
-    ({ default: C }) => <C />,
-    "Calls stream in, then fold away"
+    ({ default: C }) => <C />
   ),
   "ai-checkout": live(
     () => import("@/components/kokonutui/ai-checkout"),
-    ({ default: C }) => <C />,
-    "Pay without leaving the chat"
+    ({ default: C }) => <C />
   ),
   "ai-order-status": live(
     () => import("@/components/kokonutui/ai-order-status"),
     // Slower than the docs demo, so the courier is still on the road once
     // you've read the headline.
-    ({ default: C }) => <C minuteMs={2400} />,
-    "Watch the courier arrive"
+    ({ default: C }) => <C minuteMs={2400} />
   ),
   "receipt-printer": live(
     () => import("@/components/kokonutui/receipt-printer"),
@@ -97,111 +78,81 @@ export const LIVE: Record<string, LiveEntry> = {
         merchant="Northside Roasters"
         order="#2207"
       />
-    ),
-    "Pull the receipt to tear it off"
+    )
   ),
   "spending-ring": live(
     () => import("@/components/kokonutui/spending-ring"),
-    ({ default: C }) => <C />,
-    "Flick the ring and let it settle"
+    ({ default: C }) => <C />
   ),
   "boarding-pass": live(
     () => import("@/components/kokonutui/boarding-pass"),
-    ({ default: C }) => <C />,
-    "Changed details roll over"
+    ({ default: C }) => <C />
   ),
   "stay-picker": live(
     () => import("@/components/kokonutui/stay-picker"),
-    ({ default: C }) => <C />,
-    "Pick check-in, then check-out"
+    ({ default: C }) => <C />
   ),
   "ai-handoff": live(
     () => import("@/components/kokonutui/ai-handoff"),
-    ({ default: C }) => <C className="w-full max-w-[360px]" />,
-    "The queue counts down to a person"
+    ({ default: C }) => <C className="w-full max-w-[360px]" />
   ),
   "amount-pad": live(
     () => import("@/components/kokonutui/amount-pad"),
-    ({ default: C }) => <C />,
-    "Type an amount; it shrinks to fit"
+    ({ default: C }) => <C />
   ),
   "ai-schedule": live(
     () => import("@/components/kokonutui/ai-schedule"),
-    ({ default: C }) => <C className="w-full max-w-[360px]" />,
-    "Pick a time, then book it"
+    ({ default: C }) => <C className="w-full max-w-[360px]" />
   ),
   "ai-connect": live(
     () => import("@/components/kokonutui/ai-connect"),
-    ({ default: C }) => <C />,
-    "Connect GitHub and the call picks up"
+    ({ default: C }) => <C />
   ),
   "ai-code-run": live(
     () => import("@/components/kokonutui/ai-code-run"),
-    ({ default: C }) => <C />,
-    "Watch it run, then run it again"
+    ({ default: C }) => <C />
   ),
   "ai-attachment": live(
     () => import("@/components/kokonutui/ai-attachment"),
-    ({ default: C }) => <C />,
-    "Point at a citation to light its page"
+    ({ default: C }) => <C />
   ),
   "ai-send": live(
     () => import("@/components/kokonutui/ai-send"),
-    ({ default: C }) => <C className="w-full max-w-[360px]" />,
-    "Edit the draft, then send or undo"
+    ({ default: C }) => <C className="w-full max-w-[360px]" />
   ),
   "metric-card": live(
     () => import("@/components/kokonutui/metric-card"),
-    ({ default: C }) => <C />,
-    "Scrub a day, or drag a range"
+    ({ default: C }) => <C />
   ),
   "ai-composer": live(
     () => import("@/components/kokonutui/ai-composer"),
-    ({ default: C }) => <C className="w-full" />,
-    "Type @ to add a file, then send"
+    ({ default: C }) => <C className="w-full" />
   ),
   "ai-voice": live(
     () => import("@/components/kokonutui/ai-voice"),
-    ({ default: C }) => <C />,
-    "Talk, then send or discard"
+    ({ default: C }) => <C />
   ),
   "uptime-card": live(
     () => import("@/components/kokonutui/uptime-card"),
-    ({ default: C }) => <C />,
-    "Point at a day to see what happened"
+    ({ default: C }) => <C />
   ),
   "smooth-tab": live(
     () => import("@/components/kokonutui/smooth-tab"),
-    ({ default: C }) => <C />,
-    "Switch tabs; the panel slides along"
+    ({ default: C }) => <C />
   ),
   "liquid-slider": live(
     () => import("@/components/kokonutui/liquid-slider"),
-    ({ default: C }) => <C />,
-    "Drag the water level"
+    ({ default: C }) => <C />
   ),
   "now-playing": live(
     () => import("@/components/kokonutui/now-playing"),
-    ({ default: C }) => <C />,
-    "Play, pause, or scrub the track"
+    ({ default: C }) => <C />
   ),
   "ai-token-alternatives": live(
     () => import("@/components/kokonutui/ai-token-alternatives"),
-    ({ default: C }) => <C />,
-    "Click a dotted word to swap it"
+    ({ default: C }) => <C />
   ),
 };
-
-/**
- * Demo links point at "#". Inside a frame, following one would jump the page
- * to the top (or open a blank tab), so frames swallow those clicks.
- */
-function stayOnPage(e: MouseEvent<HTMLElement>) {
-  const link = (e.target as HTMLElement).closest("a");
-  if (link?.getAttribute("href") === "#") {
-    e.preventDefault();
-  }
-}
 
 /**
  * True once the element comes within a screen of the viewport, and stays
@@ -316,7 +267,6 @@ export function Fit({
         ALIGN[align],
         className
       )}
-      onClickCapture={stayOnPage}
       ref={outer}
     >
       <div

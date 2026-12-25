@@ -262,7 +262,9 @@ function WheelColumnView({
     if (drag.current || animation.current) {
       return;
     }
-    const current = mod(Math.round(position.get()), count);
+    // A wheel that doesn't loop can be left past its last row when options go.
+    const row = Math.round(position.get());
+    const current = loop ? mod(row, count) : row;
     if (current === selectedIndex) {
       return;
     }
@@ -271,7 +273,7 @@ function WheelColumnView({
     if (loop && Math.abs(delta) > count / 2) {
       delta -= Math.sign(delta) * count;
     }
-    position.jump(Math.round(position.get()) + delta);
+    position.jump(row + delta);
   }, [selectedIndex, count, loop, position]);
 
   useEffect(() => () => animation.current?.stop(), []);

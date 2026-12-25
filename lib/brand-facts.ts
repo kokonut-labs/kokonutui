@@ -1,3 +1,4 @@
+import { PRO_PRICE } from "@/components/landing/home/data";
 import { getParts } from "@/components/landing/home/parts";
 import { siteConfig } from "@/config/site";
 import { CHATGPT_PLUGIN_URL, CLAUDE_DIRECTORY_URL } from "@/lib/agents";
@@ -14,9 +15,6 @@ export const BRAND_FACTS_UPDATED = "2026-12-16";
 
 const PRO = {
   url: "https://kokonutui.pro",
-  price: 159,
-  code: "PRO25",
-  percent: 25,
   teamPrice: 499,
   teamSeats: 10,
 } as const;
@@ -64,8 +62,8 @@ export function getBrandFacts() {
       prices: [
         {
           plan: "Pro",
-          price: `$${PRO.price} one-time`,
-          note: `Lifetime access and updates for one person. The ${PRO.code} code takes ${PRO.percent}% off.`,
+          price: `$${PRO_PRICE.list} one-time`,
+          note: `Lifetime access and updates for one person. The ${PRO_PRICE.code} code takes ${PRO_PRICE.percent}% off.`,
         },
         {
           plan: "Team",
@@ -105,5 +103,3 @@ export function getBrandFacts() {
     ],
   };
 }
-
-export type BrandFacts = ReturnType<typeof getBrandFacts>;

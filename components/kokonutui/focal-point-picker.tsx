@@ -15,7 +15,6 @@ import {
   type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
-  useEffect,
   useRef,
   useState,
 } from "react";
@@ -123,10 +122,16 @@ export default function FocalPointPicker({
   const [gliding, setGliding] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const pointRef = useRef<HTMLButtonElement>(null);
+  // The pointer that owns the drag; other fingers are ignored.
+  const pointerId = useRef<number | null>(null);
 
-  useEffect(() => {
-    onValueChange?.(point);
-  }, [point, onValueChange]);
+  // Read here by keys that repeat faster than a render.
+  const latest = useRef(point);
+  const move = (next: FocalPoint) => {
+    latest.current = next;
+    setPoint(next);
+    onValueChange?.(next);
+  };
 
   const pointAt = (clientX: number, clientY: number) => {
     const rect = frameRef.current?.getBoundingClientRect();
@@ -140,25 +145,31 @@ export default function FocalPointPicker({
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (!event.isPrimary || event.button !== 0) {
+    if (event.button !== 0 || pointerId.current !== null) {
       return;
     }
+    pointerId.current = event.pointerId;
     event.currentTarget.setPointerCapture(event.pointerId);
     const onPoint = pointRef.current?.contains(event.target as Node);
     setGliding(!onPoint);
     setDragging(true);
-    setPoint(pointAt(event.clientX, event.clientY));
+    move(pointAt(event.clientX, event.clientY));
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!dragging) {
+    if (pointerId.current !== event.pointerId) {
       return;
     }
     setGliding(false);
-    setPoint(pointAt(event.clientX, event.clientY));
+    move(pointAt(event.clientX, event.clientY));
   };
 
-  const endDrag = () => setDragging(false);
+  const endDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (pointerId.current === event.pointerId) {
+      pointerId.current = null;
+      setDragging(false);
+    }
+  };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     const step = event.shiftKey ? 0.1 : 0.01;
@@ -168,16 +179,17 @@ export default function FocalPointPicker({
       ArrowUp: [0, -step],
       ArrowDown: [0, step],
     };
-    const move = moves[event.key];
-    if (!move) {
+    const by = moves[event.key];
+    if (!by) {
       return;
     }
     event.preventDefault();
     setGliding(false);
-    setPoint((p) => ({
-      x: clamp(Math.round((p.x + move[0]) * 100) / 100, 0, 1),
-      y: clamp(Math.round((p.y + move[1]) * 100) / 100, 0, 1),
-    }));
+    const { x, y } = latest.current;
+    move({
+      x: clamp(Math.round((x + by[0]) * 100) / 100, 0, 1),
+      y: clamp(Math.round((y + by[1]) * 100) / 100, 0, 1),
+    });
   };
 
   const glide = gliding ? `transform 280ms ${EASE}` : "none";

@@ -108,6 +108,9 @@ const matchesAcceptedType = (file: File, acceptedType: string): boolean => {
   if (!accepted) {
     return false;
   }
+  if (accepted === "*/*" || accepted === "*") {
+    return true;
+  }
   if (accepted.startsWith(".")) {
     return file.name.toLowerCase().endsWith(accepted);
   }
@@ -121,6 +124,9 @@ const matchesAcceptedType = (file: File, acceptedType: string): boolean => {
 // ".pdf" -> "PDF", "image/svg+xml" -> "SVG", "image/*" -> "images".
 const describeAcceptedType = (acceptedType: string): string => {
   const accepted = acceptedType.trim();
+  if (accepted === "*/*" || accepted === "*") {
+    return "";
+  }
   if (accepted.startsWith(".")) {
     return accepted.slice(1).toUpperCase();
   }
@@ -468,10 +474,16 @@ const QueueRow = ({
         {/* The row's hairline divider doubles as its progress bar. */}
         <div className="absolute inset-x-1 bottom-0 h-px bg-zinc-100 dark:bg-zinc-800/80">
           <div
-            aria-label={`Uploading ${name}`}
-            aria-valuemax={100}
-            aria-valuemin={0}
-            aria-valuenow={Math.round(item.progress)}
+            // Only a progress bar while there is progress to hear.
+            {...(inFlight
+              ? {
+                  role: "progressbar",
+                  "aria-label": `Uploading ${name}`,
+                  "aria-valuemax": 100,
+                  "aria-valuemin": 0,
+                  "aria-valuenow": Math.round(item.progress),
+                }
+              : { "aria-hidden": true })}
             className={cn(
               "h-full origin-left transition-[transform,opacity,background-color] duration-200 ease-linear",
               // A retry starts from zero at once instead of rewinding.
@@ -481,7 +493,6 @@ const QueueRow = ({
               failed && "bg-red-500 dark:bg-red-400",
               inFlight && "bg-zinc-900 dark:bg-zinc-100"
             )}
-            role="progressbar"
             style={{ transform: `scaleX(${item.progress / 100})` }}
           />
         </div>

@@ -189,6 +189,8 @@ export default function TearButton({
     speed: 0,
     target: 0,
     held: false,
+    // The pointer that holds the stub; other fingers are ignored.
+    pointerId: -1,
     grabAngle: 0,
     hole: 0,
     raf: 0,
@@ -396,11 +398,13 @@ export default function TearButton({
       s.target = 0;
       s.hole = 0;
       s.flying = false;
+      // The body gets its straight edge back with the new stub.
+      drawTear();
       setGeneration((g) => g + 1);
       setPhase("idle");
     }, resetAfter);
     return () => window.clearTimeout(id);
-  }, [phase, resetAfter]);
+  }, [phase, resetAfter, drawTear]);
 
   // The torn stub unmounts, which would drop focus on <body>. Hold it on the
   // ticket meanwhile and hand it to the fresh stub when one is printed.
@@ -412,7 +416,10 @@ export default function TearButton({
       rootRef.current?.focus({ preventScroll: true });
     } else if (phase === "idle") {
       hadFocusRef.current = false;
-      stubRef.current?.focus({ preventScroll: true });
+      // Not if focus has moved on to something else since.
+      if (document.activeElement === rootRef.current) {
+        stubRef.current?.focus({ preventScroll: true });
+      }
     }
   }, [phase]);
 
@@ -436,7 +443,8 @@ export default function TearButton({
 
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
     const s = sim.current;
-    if (phase === "flying" || phase === "torn") {
+    // A second finger never takes over the stub.
+    if (s.held || phase === "flying" || phase === "torn") {
       return;
     }
     if (event.pointerType === "mouse" && event.button !== 0) {
@@ -449,6 +457,7 @@ export default function TearButton({
       (Math.atan2(event.clientY - h.y, event.clientX - h.x) * 180) / Math.PI -
       s.angle;
     s.held = true;
+    s.pointerId = event.pointerId;
     s.px = event.clientX;
     s.py = event.clientY;
     s.pt = event.timeStamp;
@@ -460,7 +469,7 @@ export default function TearButton({
 
   const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
     const s = sim.current;
-    if (!s.held) {
+    if (!s.held || s.pointerId !== event.pointerId) {
       return;
     }
     const dt = event.timeStamp - s.pt;
@@ -485,9 +494,9 @@ export default function TearButton({
     wake();
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (event: PointerEvent<HTMLButtonElement>) => {
     const s = sim.current;
-    if (!s.held) {
+    if (!s.held || s.pointerId !== event.pointerId) {
       return;
     }
     s.held = false;
@@ -496,20 +505,26 @@ export default function TearButton({
     wake();
   };
 
+  /** With no hand on it, the stub tears itself, hole by hole. */
+  const tearItself = () => {
+    if (phase !== "idle") {
+      return;
+    }
+    const s = sim.current;
+    s.auto = 1;
+    s.target = 0;
+    setPhase("tearing");
+    wake();
+  };
+
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key !== "Enter" && event.key !== " ") {
       return;
     }
     event.preventDefault();
-    const s = sim.current;
-    if (phase !== "idle" || event.repeat) {
-      return;
+    if (!event.repeat) {
+      tearItself();
     }
-    // From the keyboard the stub tears itself, hole by hole.
-    s.auto = 1;
-    s.target = 0;
-    setPhase("tearing");
-    wake();
   };
 
   const done = phase === "flying" || phase === "torn";
@@ -607,6 +622,12 @@ export default function TearButton({
           )}
           // A new stub per tear, so no inline style from the last one lingers.
           key={generation}
+          onClick={(event) => {
+            // A click with no pointer behind it, as assistive tech sends.
+            if (event.detail === 0) {
+              tearItself();
+            }
+          }}
           onKeyDown={handleKeyDown}
           onLostPointerCapture={handlePointerUp}
           onPointerCancel={handlePointerUp}

@@ -69,7 +69,9 @@ interface Match {
   token: string;
 }
 
-type Segment = string | { token: string; value: string; kind: RedactKind };
+type Hidden = Pick<Match, "token" | "value" | "kind">;
+
+type Segment = string | Hidden;
 
 interface Message {
   id: string;
@@ -85,12 +87,32 @@ const PATTERNS: { kind: RedactKind; pattern: RegExp }[] = [
   {
     kind: "secret",
     pattern:
-      /\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{8,}|\bghp_[A-Za-z0-9]{20,}/g,
+      // Stripe, OpenAI and Anthropic, GitHub, Slack, Google.
+      /\b(?:(?:sk|pk|rk)_(?:live|test)_\w{8,}|whsec_[\w+/=]{16,}|sk-[\w-]{20,}|gh[opusr]_\w{20,}|github_pat_\w{20,}|xox[abeoprs]-[\w-]{10,}|AIza[\w-]{35})/g,
   },
+  // AWS access key ids.
+  { kind: "secret", pattern: /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/g },
   { kind: "card", pattern: /\b\d{4}(?:[ -]?\d{4}){3}\b/g },
+  // American Express (4-6-5) and Diners Club (4-6-4).
+  { kind: "card", pattern: /\b3\d{3}[ -]?\d{6}[ -]?\d{4,5}\b/g },
   { kind: "email", pattern: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g },
   { kind: "phone", pattern: /\+\d[\d ().-]{7,}\d/g },
+  // North American, with or without the 1: (415) 555-0132.
+  {
+    kind: "phone",
+    pattern:
+      /(?<![\w+]|\d\.)(?:1[ .-]?)?(?:\([2-9]\d{2}\)|[2-9]\d{2})[ .-]?[2-9]\d{2}[ .-]?\d{4}(?!\w)/g,
+  },
+  // Local numbers that start with 0: 06 12 34 56 78, 020 7946 0958.
+  {
+    kind: "phone",
+    pattern:
+      /(?<![\w+]|\d\.)0(?:\d{9,10}|\d([ .-])\d{2}(?:\1\d{2}){3}|\d{2,4}[ .-]\d{3,4}[ .-]?\d{3,4})(?!\w)/g,
+  },
 ];
+/** Scripts written without spaces, where a name can touch the next word. */
+const UNSPACED =
+  /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
 const TOKEN = /\b(EMAIL|PHONE|CARD|SECRET|PERSON)_\d+\b/g;
 const ESCAPE = /[.*+?^${}()|[\]\\]/g;
 const WORDS = /\S+\s*|\s+/g;
@@ -139,17 +161,32 @@ const demoRespond = (masked: string) => {
   return `Hi ${person}, thanks for bearing with us. Your refund to ${card} is confirmed and should land within 5 to 10 business days. If anything looks off, just reply here${callBack}.${keyNote}`;
 };
 
-/** Finds everything worth masking, numbering repeats with the same token. */
-const detect = (text: string, names: string[]): Match[] => {
+/** A name as a whole word. `\b` only knows ASCII, so it would miss "José". */
+const namePattern = (name: string) => {
+  const literal = name.replace(ESCAPE, "\\$&");
+  return UNSPACED.test(name)
+    ? new RegExp(literal, "gu")
+    : new RegExp(`(?<![\\p{L}\\p{N}_])${literal}(?![\\p{L}\\p{N}_])`, "gu");
+};
+
+/**
+ * Finds everything worth masking. Repeats get the same token, also the ones
+ * `sent` in earlier messages, so a token never means two things in one chat.
+ */
+const detect = (text: string, names: string[], sent: Hidden[]): Match[] => {
   const found: Omit<Match, "token">[] = [];
   const taken = (start: number, end: number) =>
     found.some((m) => start < m.end && end > m.start);
   const patterns = [
     ...PATTERNS,
-    ...names.map((name) => ({
-      kind: "name" as const,
-      pattern: new RegExp(`\\b${name.replace(ESCAPE, "\\$&")}\\b`, "g"),
-    })),
+    // Longest first, so "Dana Whitfield" is found before "Dana".
+    ...names
+      .filter((name) => name.trim())
+      .sort((a, b) => b.length - a.length)
+      .map((name) => ({
+        kind: "name" as const,
+        pattern: namePattern(name),
+      })),
   ];
   for (const { kind, pattern } of patterns) {
     for (const m of text.matchAll(pattern)) {
@@ -161,8 +198,11 @@ const detect = (text: string, names: string[]): Match[] => {
     }
   }
   found.sort((a, b) => a.start - b.start);
-  const tokens = new Map<string, string>();
+  const tokens = new Map(sent.map((h) => [keepKey(h), h.token]));
   const counts: Partial<Record<RedactKind, number>> = {};
+  for (const { kind } of sent) {
+    counts[kind] = (counts[kind] ?? 0) + 1;
+  }
   return found.map((m) => {
     const key = `${m.kind}:${m.value}`;
     let token = tokens.get(key);
@@ -196,7 +236,7 @@ const flatten = (segments: Segment[]) =>
   segments.map((s) => (typeof s === "string" ? s : s.token)).join("");
 
 /** Turns placeholders in the reply back into segments with real values. */
-const restore = (reply: string, matches: Match[]): Segment[] => {
+const restore = (reply: string, matches: Hidden[]): Segment[] => {
   const byToken = new Map(matches.map((m) => [m.token, m]));
   const out: Segment[] = [];
   let at = 0;
@@ -270,7 +310,9 @@ export default function AIRedact({
   const highlightRef = useRef<HTMLDivElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
 
-  const matches = useMemo(() => detect(text, names), [text, names]);
+  /** Everything that has had a token in this chat, once each. */
+  const [sent, setSent] = useState<Hidden[]>([]);
+  const matches = useMemo(() => detect(text, names, sent), [text, names, sent]);
   const tokens = useMemo(
     () => [...new Map(matches.map((m) => [m.token, m])).values()],
     [matches]
@@ -334,7 +376,16 @@ export default function AIRedact({
     const segments = toSegments(text, matches, kept);
     const controller = new AbortController();
     abortRef.current = controller;
-    const result = respond(flatten(segments), controller.signal);
+    let result: Reply;
+    try {
+      result = respond(flatten(segments), controller.signal);
+    } catch (e) {
+      result = Promise.reject(e);
+    }
+    const hidden = [
+      ...new Map([...sent, ...matches].map((h) => [h.token, h])).values(),
+    ];
+    setSent(hidden);
     const id = uid();
     const write = (next: Partial<Message>) =>
       setMessages((list) =>
@@ -346,7 +397,7 @@ export default function AIRedact({
       {
         id,
         role: "assistant",
-        segments: typeof result === "string" ? restore(result, matches) : [],
+        segments: typeof result === "string" ? restore(result, hidden) : [],
       },
     ]);
     setShown(0);
@@ -357,7 +408,7 @@ export default function AIRedact({
       return;
     }
     setReceiving(true);
-    readReply(result, (reply) => write({ segments: restore(reply, matches) }))
+    readReply(result, (reply) => write({ segments: restore(reply, hidden) }))
       .catch((e: unknown) => {
         if (!controller.signal.aborted) {
           write({ segments: [reasonOf(e)], error: true });

@@ -100,39 +100,45 @@ const IDLE_SPIN = 0.25;
 /* ------------------------------------------------------------ the demo's ear */
 
 const GLAZES: [RegExp, string][] = [
-  [/cobalt|blue|navy/, "#12307f"],
-  [/celadon|green|sage/, "#6f9f82"],
-  [/red|oxblood|crimson/, "#a3261d"],
-  [/pink|rose|blush/, "#e59aa0"],
-  [/orange|tangerine/, "#e8682a"],
-  [/black|dark|tenmoku/, "#1c1a19"],
-  [/white|cream|milk/, "#f3efe6"],
-  [/yellow|honey|mustard/, "#dc9d1d"],
-  [/purple|violet|plum/, "#5d3a86"],
+  [/\b(cobalt|blue|navy)/, "#12307f"],
+  [/\b(celadon|green|sage)/, "#6f9f82"],
+  [/\b(red(dish)?\b|oxblood|crimson)/, "#a3261d"],
+  [/\b(pink|rose|blush)/, "#e59aa0"],
+  [/\b(orange|tangerine)/, "#e8682a"],
+  [/\b(black|dark|tenmoku)/, "#1c1a19"],
+  [/\b(white|cream|milk)/, "#f3efe6"],
+  [/\b(yellow|honey|mustard)/, "#dc9d1d"],
+  [/\b(purple|violet|plum)/, "#5d3a86"],
 ];
 
 const CHANGES: [RegExp, (spec: ModelSpec) => Partial<ModelSpec>][] = [
-  [/tall|high|longer/, (s) => ({ height: Math.min(44, s.height * 1.3) })],
-  [/short|low|small/, (s) => ({ height: Math.max(9, s.height * 0.68) })],
-  [/wide|fat|round|big/, (s) => ({ profile: s.profile.map((r) => r * 1.22) })],
-  [/slim|thin|slender/, (s) => ({ profile: s.profile.map((r) => r * 0.78) })],
+  [/\b(tall|high|longer)/, (s) => ({ height: Math.min(44, s.height * 1.3) })],
+  [/\b(short|low|small)/, (s) => ({ height: Math.max(9, s.height * 0.68) })],
   [
-    /bowl/,
+    /\b(wide|fat|round|big)/,
+    (s) => ({ profile: s.profile.map((r) => r * 1.22) }),
+  ],
+  [
+    /\b(slim|thin(ner)?\b|slender)/,
+    (s) => ({ profile: s.profile.map((r) => r * 0.78) }),
+  ],
+  [
+    /\bbowl/,
     () => ({
       height: 11,
       profile: [4, 6.4, 8.6, 10.4, 11.6, 12.4, 12.9, 13.2],
     }),
   ],
   [
-    /cup|mug/,
+    /\b(cup|mug)/,
     () => ({ height: 10, profile: [3.4, 4, 4.2, 4.3, 4.3, 4.3, 4.3, 4.4] }),
   ],
   [
-    /bottle/,
+    /\bbottle/,
     () => ({ height: 30, profile: [5, 5.6, 5.7, 5.6, 4.6, 2.2, 1.7, 2] }),
   ],
   [
-    /twist|spiral|swirl/,
+    /\b(twist|spiral|swirl)/,
     (s) => ({
       ribs: s.ribs || 14,
       ribDepth: s.ribDepth || 0.07,
@@ -140,11 +146,11 @@ const CHANGES: [RegExp, (spec: ModelSpec) => Partial<ModelSpec>][] = [
     }),
   ],
   [
-    /\bribs?\b|ridge|flute|groove/,
+    /\b(ribs?\b|ridge|flute|groove)/,
     (s) => ({ ribs: s.ribs || 14, ribDepth: 0.07 }),
   ],
-  [/smooth|plain|no ribs/, () => ({ ribs: 0, ribDepth: 0, twist: 0 })],
-  [/bare|unglazed|raw clay/, () => ({ glaze: undefined })],
+  [/\b(smooth|plain|no ribs)/, () => ({ ribs: 0, ribDepth: 0, twist: 0 })],
+  [/\b(bare\b|unglazed|raw clay)/, () => ({ glaze: undefined })],
 ];
 
 /** Stands in for a model in the demo: matches a few words in the prompt. */
@@ -457,6 +463,21 @@ interface SceneOptions {
   ) => void;
 }
 
+/** Calls back when the window moves to a screen with another pixel ratio. */
+function watchPixelRatio(onChange: () => void) {
+  let query: MediaQueryList | null = null;
+  const changed = () => {
+    watch();
+    onChange();
+  };
+  const watch = () => {
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", changed, { once: true });
+  };
+  watch();
+  return () => query?.removeEventListener("change", changed);
+}
+
 /** Loads three.js on first use, so it stays out of your main bundle. */
 async function createScene({
   canvas,
@@ -493,8 +514,8 @@ async function createScene({
     alpha: true,
     antialias: true,
   });
-  const density = Math.min(2, window.devicePixelRatio || 1);
-  renderer.setPixelRatio(density);
+  const density = () => Math.min(2, window.devicePixelRatio || 1);
+  renderer.setPixelRatio(density());
   renderer.toneMapping = NeutralToneMapping;
 
   const scene = new Scene();
@@ -513,7 +534,7 @@ async function createScene({
   stand.add(model);
   scene.add(stand);
 
-  const cell = { value: 2 * density };
+  const cell = { value: 2 * density() };
   const ink = { value: new Color("#18181b") };
   const shared: Record<string, IUniform> = {
     uBuild: { value: still ? 2 : -0.5 },
@@ -600,7 +621,7 @@ async function createScene({
     uniforms: {
       uBuild: shared.uBuild,
       uTime: { value: 0 },
-      uSize: { value: 2 * density },
+      uSize: cell,
       uSpread: { value: 1 },
       uInk: ink,
       uShow: { value: 0 },
@@ -695,6 +716,8 @@ async function createScene({
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (w && h) {
+      renderer.setPixelRatio(density());
+      cell.value = 2 * density();
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -781,6 +804,10 @@ async function createScene({
 
   resize();
   observer.observe(canvas);
+  const unwatchRatio = watchPixelRatio(() => {
+    resize();
+    draw(0);
+  });
 
   return {
     show,
@@ -819,6 +846,7 @@ async function createScene({
     dispose: () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      unwatchRatio();
       for (const item of [geometry, dots, shadow.geometry]) {
         item.dispose();
       }

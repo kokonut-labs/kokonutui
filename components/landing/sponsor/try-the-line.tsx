@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   EASE_COLORS,
   FOCUS_INSET,
@@ -82,7 +82,7 @@ function Entry({
 }
 
 /**
- * Prototype B's stage: the sponsor line at twice its size, with the open
+ * The sponsor line at its real size, with the open
  * slot filled by whatever the visitor types into the bar below it. On
  * arrival it types "Your product" into the slot behind a red caret, so the
  * first thing anyone sees is a product that isn't there yet, in red, beside
@@ -95,6 +95,7 @@ export function TryTheLine() {
   const [typed, setTyped] = useState("");
   const [typing, setTyping] = useState(true);
   const [pointed, setPointed] = useState<string | null>(null);
+  const intro = useRef(0);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -102,21 +103,21 @@ export function TryTheLine() {
       return;
     }
     let index = 0;
-    let timer = window.setTimeout(function step() {
+    intro.current = window.setTimeout(function step() {
       index += 1;
       setTyped(INTRO_NAME.slice(0, index));
       if (index < INTRO_NAME.length) {
-        timer = window.setTimeout(step, TYPE_MS);
+        intro.current = window.setTimeout(step, TYPE_MS);
         return;
       }
       setPointed(YOURS);
       // Let the pitch read for a moment, then hand the line back.
-      timer = window.setTimeout(() => {
+      intro.current = window.setTimeout(() => {
         setTyping(false);
         setPointed(null);
       }, 1700);
     }, TYPE_DELAY_MS);
-    return () => window.clearTimeout(timer);
+    return () => window.clearTimeout(intro.current);
   }, []);
 
   const slotName = typing ? typed : name || INTRO_NAME;
@@ -125,6 +126,8 @@ export function TryTheLine() {
       ? pitch || PITCH_HINT
       : (OUR_PRODUCTS.find((p) => p.name === pointed)?.pitch ?? DEFAULT_LINE);
   const editing = () => {
+    // Or the intro would switch the pitch off mid-word.
+    window.clearTimeout(intro.current);
     setTyping(false);
     setPointed(YOURS);
   };

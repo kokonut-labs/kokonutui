@@ -1,6 +1,7 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
+import type { SortedResult } from "fumadocs-core/search";
 import { oramaStaticClient } from "fumadocs-core/search/client/orama-static";
 import type { SharedProps } from "fumadocs-ui/contexts/search";
 import {
@@ -45,7 +46,20 @@ import { cn } from "@/lib/utils";
 
 // Static search: downloads the build-time Orama index from /api/search once,
 // then every keystroke is resolved in-browser — no server round-trips.
-const client = oramaStaticClient();
+let client = oramaStaticClient();
+let failures = 0;
+
+async function searchIndex(query: string) {
+  try {
+    return await client.search(query);
+  } catch (error) {
+    // The client keeps a failed download for its address, so the next search
+    // asks under a new one.
+    failures += 1;
+    client = oramaStaticClient({ from: `/api/search?retry=${failures}` });
+    throw error;
+  }
+}
 
 /* Data ------------------------------------------------------------------ */
 
@@ -53,13 +67,18 @@ let palette: Promise<PaletteData> | undefined;
 
 /** The page list behind the empty state and the instant first results. */
 function loadPalette() {
-  palette ??= fetch("/api/search/palette").then((response) => {
-    if (!response.ok) {
+  palette ??= fetch("/api/search/palette")
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`Palette data: ${response.status}`);
+      }
+      return response.json() as Promise<PaletteData>;
+    })
+    .catch((error) => {
+      // Not kept, so the next call tries again.
       palette = undefined;
-      throw new Error(`Palette data: ${response.status}`);
-    }
-    return response.json() as Promise<PaletteData>;
-  });
+      throw error;
+    });
   return palette;
 }
 
@@ -70,7 +89,7 @@ loadPalette().catch(() => {
 });
 // An empty search downloads and loads the full index, so the first keystroke
 // searches it right away instead of waiting on the download.
-Promise.resolve(client.search("")).catch(() => {
+searchIndex("").catch(() => {
   // Retried on the first keystroke.
 });
 
@@ -281,14 +300,6 @@ function highlight(text: string, query: string): ReactNode {
   );
 }
 
-interface IndexRecord {
-  id: string;
-  url: string;
-  type: "page" | "heading" | "text";
-  content: string;
-  breadcrumbs?: string[];
-}
-
 const MATCHES_PER_PAGE = 3;
 
 interface Group {
@@ -297,7 +308,7 @@ interface Group {
 }
 
 /** A page the palette list doesn't know, like a guide kept out of the sidebar. */
-function pageFromRecord(url: string, record: IndexRecord): PalettePage {
+function pageFromRecord(url: string, record: SortedResult): PalettePage {
   const title =
     record.type === "page"
       ? record.content
@@ -314,7 +325,7 @@ function isKeywordList(text: string) {
 
 /** A heading or line of a guide that matched, or null when it adds nothing. */
 function matchRow(
-  record: IndexRecord,
+  record: SortedResult,
   group: Group,
   query: string
 ): Row | null {
@@ -351,7 +362,7 @@ function matchRow(
  * guides also show the headings and lines that matched, indented under it.
  */
 function remoteSections(
-  records: IndexRecord[],
+  records: SortedResult[],
   data: PaletteData | undefined,
   query: string,
   scope: PaletteCategory | null
@@ -407,7 +418,7 @@ const APPLE = /Mac|iPhone|iPad/;
  * letter, to format results this dialog draws itself.
  */
 function useIndexSearch(search: string) {
-  const [records, setRecords] = useState<IndexRecord[]>();
+  const [records, setRecords] = useState<SortedResult[]>();
   useEffect(() => {
     if (!search) {
       setRecords(undefined);
@@ -417,9 +428,9 @@ function useIndexSearch(search: string) {
     // The letter is drawn first; fast typing skips the searches in between.
     const timer = window.setTimeout(async () => {
       try {
-        const results = await client.search(search);
+        const results = await searchIndex(search);
         if (current) {
-          setRecords(results as IndexRecord[]);
+          setRecords(results);
         }
       } catch {
         // Offline: the titles from the page list still match.
@@ -471,7 +482,11 @@ export default function StaticSearchDialog({
   };
 
   const go = (url: string) => {
-    rememberPage(url.split("#")[0]);
+    const page = url.split("#")[0];
+    // Recent lists components and guides, not categories.
+    if (data?.pages[page]) {
+      rememberPage(page);
+    }
     router.push(url);
     close();
   };
@@ -588,7 +603,12 @@ export default function StaticSearchDialog({
         .map(categoryRow),
       ...commands.filter(
         (row) =>
-          score(String(row.title), term) + score(String(row.detail), term) > 0
+          score(String(row.title), term) +
+            score(
+              typeof row.detail === "string" ? row.detail : undefined,
+              term
+            ) >
+          0
       ),
     ];
     return [...found, { id: "commands", label: "Commands", rows: extra }];
@@ -737,11 +757,7 @@ export default function StaticSearchDialog({
           enterScope(null);
           return;
         }
-        if (next) {
-          onOpenChange(true);
-        } else {
-          close();
-        }
+        close();
       }}
       open={open}
     >
@@ -832,22 +848,16 @@ export default function StaticSearchDialog({
           >
             {visible.length === 0 && (
               <p className="flex h-full min-h-32 flex-col items-center justify-center gap-1 px-3 pb-6 text-center text-[13px] text-black/45 dark:text-white/45">
-                {term ? (
-                  <>
-                    <span>
-                      No results for{" "}
-                      <span className="text-black dark:text-white">
-                        “{search.trim()}”
-                      </span>
-                      {scope && <> in {scope.title}</>}
-                    </span>
-                    <span className="text-[12px] text-black/35 dark:text-white/35">
-                      Try a component name, a category or what it does
-                    </span>
-                  </>
-                ) : (
-                  "Loading"
-                )}
+                <span>
+                  No results for{" "}
+                  <span className="text-black dark:text-white">
+                    “{search.trim()}”
+                  </span>
+                  {scope && <> in {scope.title}</>}
+                </span>
+                <span className="text-[12px] text-black/35 dark:text-white/35">
+                  Try a component name, a category or what it does
+                </span>
               </p>
             )}
             {visible.map((section) => (

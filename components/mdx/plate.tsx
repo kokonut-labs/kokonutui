@@ -56,7 +56,6 @@ export function Picker<T extends string>({
   options,
   value,
   onChange,
-  aside,
   grid = false,
 }: {
   /** Two columns on phones, one row from `sm` up, for longer labels. */
@@ -65,7 +64,6 @@ export function Picker<T extends string>({
   options: readonly { id: T; label?: ReactNode }[];
   value: T;
   onChange: (value: T) => void;
-  aside?: ReactNode;
 }) {
   return (
     <div className={cn("flex flex-wrap items-stretch justify-between", CELL)}>
@@ -96,7 +94,6 @@ export function Picker<T extends string>({
           );
         })}
       </fieldset>
-      {aside ? <div className="flex items-stretch">{aside}</div> : null}
     </div>
   );
 }
@@ -126,11 +123,9 @@ export function CopyRow({
       onClick={() => copy(value)}
       type="button"
     >
-      {prefix ? (
-        <span aria-hidden className={LEAF}>
-          {prefix}
-        </span>
-      ) : null}
+      <span aria-hidden className={LEAF}>
+        {prefix}
+      </span>
       <span className="wrap-anywhere min-w-0 flex-1">{value}</span>
       <CopyIconSwap
         className="mt-[3px] text-black/40 group-hover:text-black dark:text-white/40 dark:group-hover:text-white"

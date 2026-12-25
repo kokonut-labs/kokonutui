@@ -3,7 +3,7 @@
 import AIBranches, {
   type BranchMessage,
 } from "@/components/kokonutui/ai-branches";
-import { StreamPlate, useScript } from "@/components/mdx/stream-plate";
+import { StreamPlate, useScript, wait } from "@/components/mdx/stream-plate";
 
 const AFTER_SPACE = /(?<= )/;
 
@@ -20,15 +20,6 @@ const MESSAGES: BranchMessage[] = [
     text: "Pocket, Tally, Ramen Fund, Semester and Allowance.",
   },
 ];
-
-const wait = (ms: number, signal: AbortSignal) =>
-  new Promise<void>((resolve, reject) => {
-    const t = setTimeout(resolve, ms);
-    signal.addEventListener("abort", () => {
-      clearTimeout(t);
-      reject(signal.reason);
-    });
-  });
 
 export default function AIBranchesStream() {
   const { play, run, key } = useScript([0]);

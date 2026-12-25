@@ -379,7 +379,11 @@ class Deck {
     const now = this.context.currentTime;
     const rate = Math.min(3, Math.max(0.01, speed));
     this.node?.playbackRate.setTargetAtTime(rate, now, 0.015);
-    this.level.gain.setTargetAtTime(Math.min(1, speed * 2.5), now, 0.015);
+    this.level.gain.setTargetAtTime(
+      Math.min(1, Math.max(0, speed * 2.5)),
+      now,
+      0.015
+    );
   }
 
   lift() {
@@ -424,6 +428,8 @@ export default function AIMusic({
   const [playing, setPlaying] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [failed, setFailed] = useState(false);
+  /** The audio is in, so Play has something to play. */
+  const [loaded, setLoaded] = useState(false);
   const [song, setSong] = useState<Song | null>(null);
   const deck = useRef<Deck | null>(null);
 
@@ -461,6 +467,8 @@ export default function AIMusic({
       return;
     }
     let current = true;
+    setFailed(false);
+    setLoaded(false);
     const next = new Deck();
     next
       .load(src)
@@ -468,6 +476,8 @@ export default function AIMusic({
         if (current) {
           deck.current = next;
           state.current.drawn = 0;
+          state.current.at = 0;
+          setLoaded(true);
           setSong({ seconds: buffer.duration, peaks: readPeaks(buffer) });
         }
       })
@@ -480,14 +490,17 @@ export default function AIMusic({
   }, [src, statusProp]);
   useEffect(() => () => deck.current?.close(), []);
 
-  const change = useCallback(
-    (next: boolean) => {
-      state.current.playing = next;
-      setPlaying(next);
-      onPlayingChange?.(next);
-    },
-    [onPlayingChange]
-  );
+  // In a ref, so an inline handler doesn't restart the loop below, which
+  // would stop the song.
+  const onChange = useRef(onPlayingChange);
+  useEffect(() => {
+    onChange.current = onPlayingChange;
+  });
+  const change = useCallback((next: boolean) => {
+    state.current.playing = next;
+    setPlaying(next);
+    onChange.current?.(next);
+  }, []);
 
   // One loop draws the disc, the needle and the sound's speed. It rests when
   // nothing moves.
@@ -685,12 +698,21 @@ export default function AIMusic({
     wake.current();
   };
 
+  /** Takes the needle off, so the loop puts it down again in the new place. */
+  const lift = () => {
+    state.current.down = false;
+    // Paused, the loop won't: the sound still running down ends here.
+    if (!state.current.playing) {
+      deck.current?.lift();
+    }
+    wake.current();
+  };
+
   /** Moves the needle, from the keyboard. */
   const seek = (to: number) => {
-    const s = state.current;
-    s.at = Math.min((song?.seconds ?? 0) - 0.1, Math.max(0, to));
-    s.down = false;
-    wake.current();
+    const end = (song?.seconds ?? 0) - 0.1;
+    state.current.at = Math.min(end, Math.max(0, to));
+    lift();
   };
 
   const angleOf = (event: PointerEvent) => {
@@ -730,8 +752,7 @@ export default function AIMusic({
 
   const release = () => {
     state.current.drag = null;
-    state.current.down = false;
-    wake.current();
+    lift();
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -833,7 +854,7 @@ export default function AIMusic({
               "shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.16)] transition-[background-color,opacity] duration-150 hover:bg-zinc-800 active:bg-zinc-700 disabled:cursor-default disabled:opacity-30",
               "focus-visible:ring-2 focus-visible:ring-zinc-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-white dark:text-zinc-900 dark:active:bg-zinc-300 dark:focus-visible:ring-offset-zinc-900 dark:hover:bg-zinc-200"
             )}
-            disabled={!cut || failed || !(isDemo || src)}
+            disabled={!cut || failed || !(isDemo || (src && loaded))}
             onClick={toggle}
             type="button"
           >

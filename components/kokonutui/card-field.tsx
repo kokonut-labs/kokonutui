@@ -34,6 +34,7 @@ import { cn } from "@/lib/utils";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const NOT_DIGIT = /\D/g;
+const WHOLE_EXPIRY = /^\s*(\d{1,2})\s*[/.-]\s*(\d{2}|\d{4})\s*$/;
 const TEST_CARD = "4242424242424242";
 
 type Brand = "visa" | "mastercard" | "amex" | "discover" | "unknown";
@@ -411,6 +412,11 @@ function playSteps(
 
 /** What typing into the expiry field leaves, as up to four digits. */
 function nextExpiry(previous: string, raw: string, inputType: string) {
+  // Pasted or autofilled whole: 5/28, 05-28 or 05/2028.
+  const whole = WHOLE_EXPIRY.exec(raw);
+  if (whole) {
+    return `${whole[1].padStart(2, "0")}${whole[2].slice(-2)}`;
+  }
   let digits = raw.replace(NOT_DIGIT, "").slice(0, 4);
   // Deleting the " / " takes the month digit with it.
   if (

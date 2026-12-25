@@ -1,4 +1,4 @@
-import { cacheLife, cacheTag } from "next/cache";
+import { cacheLife } from "next/cache";
 
 async function fetchGithubStars(): Promise<number | null> {
   try {
@@ -24,7 +24,6 @@ async function fetchGithubStars(): Promise<number | null> {
  */
 export async function getGithubStars(): Promise<number | null> {
   "use cache";
-  cacheTag("github-stars");
   const stars = await fetchGithubStars();
   if (stars === null) {
     cacheLife("minutes");

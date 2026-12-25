@@ -25,6 +25,8 @@ export interface ApiType {
 export interface ComponentApi {
   /** The component's export name, e.g. `AIToolCalls`. */
   component: string;
+  /** The named export the props belong to, when the default one is its demo. */
+  propsOf?: string;
   props: ApiField[];
   /** What the props also accept, e.g. `<div>` or `ButtonHTMLAttributes<...>`. */
   extendsFrom: string[];
@@ -42,6 +44,8 @@ const MAX_DEFAULT_LENGTH = 48;
 const WHITESPACE = /\s+/g;
 
 const CONSTANT = /^[A-Z][A-Z0-9_]+$/;
+
+const DEMO_SUFFIX = /Demo$/;
 
 const squash = (text: string) =>
   text
@@ -316,6 +320,24 @@ function parse(name: string, source: string): Parsed {
   return { file, declarations };
 }
 
+/** What a component function accepts, or nothing when it takes no props. */
+function takenBy(fn: ts.SignatureDeclaration, parsed: Parsed) {
+  const parameter = fn.parameters[0];
+  if (!parameter) {
+    return;
+  }
+  const { props, extendsFrom } = collectProps(
+    parameter.type,
+    parsed,
+    defaultsOf(parameter, parsed.file)
+  );
+  if (props.length === 0 && extendsFrom.length === 0) {
+    return;
+  }
+  const skip = new Set(namesIn(parameter.type?.getText(parsed.file) ?? ""));
+  return { props, extendsFrom, types: collectTypes(props, skip, parsed) };
+}
+
 /**
  * The props a registry component takes, with their types, defaults and
  * JSDoc, plus the types those props refer to. Read from the source with the
@@ -333,21 +355,23 @@ export async function getComponentApi(
   }
   const parsed = parse(name, source);
   const exported = defaultExport(parsed.file);
-  const parameter = exported?.fn.parameters[0];
-  if (!(exported && parameter)) {
+  let taken = exported && takenBy(exported.fn, parsed);
+  if (!(exported && taken)) {
     return;
   }
-  const { props, extendsFrom } = collectProps(
-    parameter.type,
-    parsed,
-    defaultsOf(parameter, parsed.file)
-  );
-  if (props.length === 0 && extendsFrom.length === 0) {
-    return;
+  let propsOf: string | undefined;
+  if (taken.props.length === 0) {
+    // A demo that fills in every prop: the component it shows has them.
+    const shown = exported.name.replace(DEMO_SUFFIX, "");
+    const fn =
+      shown === exported.name ? undefined : findFunction(parsed.file, shown);
+    const own = fn && takenBy(fn, parsed);
+    if (own) {
+      taken = own;
+      propsOf = shown;
+    }
   }
-  const skip = new Set(namesIn(parameter.type?.getText(parsed.file) ?? ""));
-  const types = collectTypes(props, skip, parsed);
-  return { component: exported.name, props, extendsFrom, types };
+  return { component: exported.name, propsOf, ...taken };
 }
 
 const cell = (text: string) => text.replaceAll("|", "\\|");
@@ -369,9 +393,17 @@ function fieldTable(fields: ApiField[], withDefaults: boolean) {
   return [head, ...rows].join("\n");
 }
 
+/** Says which export the table is about. */
+export const propsOfNote = ({ component, propsOf }: ComponentApi, tick = "") =>
+  `These are the props of the named export ${tick}${propsOf}${tick}. The default export, ${tick}${component}${tick}, is a demo built with it.`;
+
 /** The same API as Markdown, for the `.md` pages agents read. */
 export function apiToMarkdown(api: ComponentApi) {
-  const parts = ["## Props", "", fieldTable(api.props, true), ""];
+  const parts = ["## Props", ""];
+  if (api.propsOf) {
+    parts.push(propsOfNote(api, "`"), "");
+  }
+  parts.push(fieldTable(api.props, true), "");
   if (api.extendsFrom.length > 0) {
     parts.push(
       `Also takes every prop of ${api.extendsFrom.map((t) => `\`${t}\``).join(", ")}.`,

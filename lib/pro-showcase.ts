@@ -1,4 +1,5 @@
-import { getProPeek } from "@/lib/pro-peeks";
+import { getProPeek, PRO_URL } from "@/lib/pro-peeks";
+import { PRO_TEMPLATE_LIST } from "@/lib/pro-templates";
 
 // A wider look at Kokonut UI Pro than the ten peeks spread through the docs:
 // one page of stills, grouped the way Pro's own docs are. The stills come
@@ -20,24 +21,23 @@ export interface ShowcaseGroup {
   items: ShowcaseItem[];
 }
 
-const PRO_URL = "https://kokonutui.pro";
-
 export const PRO_SHOWCASE_PAGE = "/docs/pro";
 
 /**
- * How many components Pro has, rounded down: 154 in its registry on
- * 2026-11-12. Every mention of Pro on this site reads it from here.
+ * How many components Pro has, rounded down: 253 in its registry on
+ * 2026-12-25, page sections and app pages included, templates not. The README
+ * and content/compare repeat it, so change them together.
  */
-const PRO_COMPONENT_COUNT = "150+";
+const PRO_COMPONENT_COUNT = "250+";
 
 /** Pro in one line, for the Pro card beside the docs. Follows the Pro homepage. */
 export const PRO_TAGLINE = `${PRO_COMPONENT_COUNT} AI and UI components, app pages and templates`;
 
-/** Categories counted from Pro's docs on 2026-10-17, templates on 2026-10-23. */
+/** Categories counted from Pro's docs on 2026-10-17. */
 export const PRO_STATS = [
   { value: PRO_COMPONENT_COUNT, label: "components" },
   { value: "20+", label: "categories" },
-  { value: "6", label: "templates" },
+  { value: String(PRO_TEMPLATE_LIST.length), label: "templates" },
 ];
 
 export const PRO_SHOWCASE: ShowcaseGroup[] = [
