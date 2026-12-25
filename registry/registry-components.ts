@@ -1608,4 +1608,14 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "radar-chart",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/radar-chart.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
