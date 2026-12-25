@@ -1610,4 +1610,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "blur-text",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/blur-text.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

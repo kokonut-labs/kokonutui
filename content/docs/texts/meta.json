@@ -15,6 +15,7 @@
     "balloon-text",
     "number-ticker",
     "rotating-text",
-    "scroll-text-reveal"
+    "scroll-text-reveal",
+    "blur-text"
   ]
 }
