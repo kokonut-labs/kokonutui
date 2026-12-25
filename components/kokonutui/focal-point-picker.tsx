@@ -15,7 +15,6 @@ import {
   type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
-  useEffect,
   useRef,
   useState,
 } from "react";
@@ -124,9 +123,13 @@ export default function FocalPointPicker({
   const frameRef = useRef<HTMLDivElement>(null);
   const pointRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    onValueChange?.(point);
-  }, [point, onValueChange]);
+  // Read here by keys that repeat faster than a render.
+  const latest = useRef(point);
+  const move = (next: FocalPoint) => {
+    latest.current = next;
+    setPoint(next);
+    onValueChange?.(next);
+  };
 
   const pointAt = (clientX: number, clientY: number) => {
     const rect = frameRef.current?.getBoundingClientRect();
@@ -147,7 +150,7 @@ export default function FocalPointPicker({
     const onPoint = pointRef.current?.contains(event.target as Node);
     setGliding(!onPoint);
     setDragging(true);
-    setPoint(pointAt(event.clientX, event.clientY));
+    move(pointAt(event.clientX, event.clientY));
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -155,7 +158,7 @@ export default function FocalPointPicker({
       return;
     }
     setGliding(false);
-    setPoint(pointAt(event.clientX, event.clientY));
+    move(pointAt(event.clientX, event.clientY));
   };
 
   const endDrag = () => setDragging(false);
@@ -168,16 +171,17 @@ export default function FocalPointPicker({
       ArrowUp: [0, -step],
       ArrowDown: [0, step],
     };
-    const move = moves[event.key];
-    if (!move) {
+    const by = moves[event.key];
+    if (!by) {
       return;
     }
     event.preventDefault();
     setGliding(false);
-    setPoint((p) => ({
-      x: clamp(Math.round((p.x + move[0]) * 100) / 100, 0, 1),
-      y: clamp(Math.round((p.y + move[1]) * 100) / 100, 0, 1),
-    }));
+    const { x, y } = latest.current;
+    move({
+      x: clamp(Math.round((x + by[0]) * 100) / 100, 0, 1),
+      y: clamp(Math.round((y + by[1]) * 100) / 100, 0, 1),
+    });
   };
 
   const glide = gliding ? `transform 280ms ${EASE}` : "none";

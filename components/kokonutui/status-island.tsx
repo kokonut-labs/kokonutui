@@ -307,12 +307,17 @@ export function StatusIsland({
 
   // Reading restarts the clock, so a task doesn't vanish as the pointer leaves.
   useEffect(() => {
-    if (expanded) {
-      const now = Date.now();
-      for (const id of doneAt.current.keys()) {
-        doneAt.current.set(id, now);
-      }
+    if (!expanded) {
+      return;
     }
+    const times = doneAt.current;
+    // On close, and as a cleanup, so it runs before the timers above are set.
+    return () => {
+      const now = Date.now();
+      for (const id of times.keys()) {
+        times.set(id, now);
+      }
+    };
   }, [expanded]);
 
   const handlePointerEnter = useCallback((event: PointerEvent) => {
@@ -421,7 +426,11 @@ export function StatusIsland({
                     aria-expanded={false}
                     aria-label={`${describe(current)}. ${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}, show all`}
                     className="flex h-10 max-w-[calc(100vw-2rem)] items-center px-4 text-left focus-visible:outline-none"
-                    onClick={() => setOpen(true)}
+                    onClick={() => {
+                      // The pill unmounts, so focus goes on to the list.
+                      focusList.current = true;
+                      setOpen(true);
+                    }}
                     ref={pillRef}
                     type="button"
                   >

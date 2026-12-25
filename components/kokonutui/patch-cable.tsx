@@ -399,6 +399,7 @@ function createBoard(root: HTMLElement, ids: string[]): Board {
         y: r.top + r.height / 2 - box.top - root.clientTop,
       };
     };
+    sockets.clear();
     for (const el of root.querySelectorAll<HTMLElement>("[data-socket]")) {
       sockets.set(el.dataset.socket ?? "", middle(el));
     }
@@ -476,12 +477,9 @@ function createBoard(root: HTMLElement, ids: string[]): Board {
         }
         c.socket = next;
       }
-      if (measured) {
-        wake();
-      } else {
-        measure();
-        observer.observe(root);
-      }
+      // Measuring wakes it, and picks up sockets that changed.
+      measure();
+      observer.observe(root);
     },
     brush: (at, by) => {
       if (still) {
@@ -533,6 +531,7 @@ export default function PatchCable({
   const boardRef = useRef<Board | null>(null);
   const handRef = useRef<Vec>({ x: 0, y: 0 });
   const sourceIds = sources.map((source) => source.id).join("\n");
+  const targetIds = targets.map((target) => target.id).join("\n");
 
   useEffect(() => {
     if (!rootRef.current) {
@@ -546,10 +545,10 @@ export default function PatchCable({
     };
   }, [sourceIds]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new set of sources makes a new board, which needs the patches again.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new sources make a new board, and new targets move the sockets.
   useEffect(() => {
     boardRef.current?.sync(patches);
-  }, [patches, sourceIds]);
+  }, [patches, sourceIds, targetIds]);
 
   const patch = (source: string, target: string | null) => {
     const next: Patches = {};

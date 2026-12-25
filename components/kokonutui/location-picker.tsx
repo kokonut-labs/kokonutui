@@ -120,6 +120,25 @@ function nearestStop(x: number, y: number) {
   return best;
 }
 
+/**
+ * The stop a key press moves to: about KEY_STEP away in that direction, and as
+ * straight ahead as the streets allow.
+ */
+function stopToward(x: number, y: number, dx: number, dy: number) {
+  let best: (typeof STOPS)[number] | null = null;
+  let bestScore = Number.POSITIVE_INFINITY;
+  for (const stop of STOPS) {
+    const ahead = (stop.x - x) * dx + (stop.y - y) * dy;
+    const aside = Math.abs((stop.x - x) * dy) + Math.abs((stop.y - y) * dx);
+    const score = Math.abs(ahead - KEY_STEP) + aside * 2;
+    if (ahead > KEY_STEP / 4 && score < bestScore) {
+      bestScore = score;
+      best = stop;
+    }
+  }
+  return best;
+}
+
 const distanceTo = (street: Street, x: number, y: number) => {
   const [x0, y0] = street.from;
   const [x1, y1] = street.to;
@@ -426,7 +445,15 @@ export default function LocationPicker({
   const [status, setStatus] = useState<Status>("ready");
   const [stop, setStop] = useState(START);
   const [confirmed, setConfirmed] = useState(false);
-  const drag = useRef({ x: 0, y: 0, cx: 0, cy: 0, moved: false, on: false });
+  const drag = useRef({
+    id: -1,
+    x: 0,
+    y: 0,
+    cx: 0,
+    cy: 0,
+    moved: false,
+    on: false,
+  });
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const reduceMotion = Boolean(useReducedMotion());
 
@@ -485,13 +512,15 @@ export default function LocationPicker({
   };
 
   const onDown = (event: PointerEvent<HTMLButtonElement>) => {
-    if (event.button !== 0) {
+    // A second finger never takes over the drag.
+    if (event.button !== 0 || drag.current.on) {
       return;
     }
     cx.stop();
     cy.stop();
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = {
+      id: event.pointerId,
       x: event.clientX,
       y: event.clientY,
       cx: cx.get(),
@@ -503,7 +532,7 @@ export default function LocationPicker({
 
   const onMove = (event: PointerEvent<HTMLButtonElement>) => {
     const d = drag.current;
-    if (!d.on) {
+    if (!d.on || d.id !== event.pointerId) {
       return;
     }
     const dx = event.clientX - d.x;
@@ -523,7 +552,7 @@ export default function LocationPicker({
 
   const onUp = (event: PointerEvent<HTMLButtonElement>) => {
     const d = drag.current;
-    if (!d.on) {
+    if (!d.on || d.id !== event.pointerId) {
       return;
     }
     d.on = false;
@@ -541,15 +570,18 @@ export default function LocationPicker({
 
   const onKey = (event: KeyboardEvent<HTMLButtonElement>) => {
     const moves: Record<string, [number, number]> = {
-      ArrowUp: [0, -KEY_STEP],
-      ArrowDown: [0, KEY_STEP],
-      ArrowLeft: [-KEY_STEP, 0],
-      ArrowRight: [KEY_STEP, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
     };
     const move = moves[event.key];
     if (move) {
       event.preventDefault();
-      settle(clampX(cx.get() + move[0]), clampY(cy.get() + move[1]));
+      const next = stopToward(cx.get(), cy.get(), move[0], move[1]);
+      if (next) {
+        settle(next.x, next.y);
+      }
     }
   };
 

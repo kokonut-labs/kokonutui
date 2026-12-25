@@ -145,6 +145,10 @@ function Receipt({
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
+  const rate = new Intl.NumberFormat(locale, {
+    style: "percent",
+    maximumFractionDigits: 3,
+  });
   const subtotal = items.reduce((sum, i) => sum + i.quantity * i.price, 0);
   const taxAmount = subtotal * tax;
   return (
@@ -181,7 +185,7 @@ function Receipt({
         <span className="tabular-nums">{bare.format(subtotal)}</span>
       </p>
       <p className="flex justify-between text-zinc-600">
-        <span>Tax {Math.round(tax * 100)}%</span>
+        <span>Tax {rate.format(tax)}</span>
         <span className="tabular-nums">{bare.format(taxAmount)}</span>
       </p>
       <p className="mt-1 flex justify-between font-semibold text-[13px]">

@@ -81,7 +81,11 @@ export default function PlatformPicker({
   className,
   ...props
 }: PlatformPickerProps) {
-  const [extra, setExtra] = useState<Record<string, number>>({});
+  // Accounts connected here, each kept only until `platforms` reports a new
+  // count for that platform.
+  const [added, setAdded] = useState<
+    Record<string, { from: number; count: number }>
+  >({});
   const [open, setOpen] = useState<Platform | null>(null);
   const [connecting, setConnecting] = useState(false);
   // The step swap unmounts what had focus, so going back puts it on the
@@ -90,10 +94,14 @@ export default function PlatformPicker({
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const platforms = (given ?? DEMO_PLATFORMS).map((platform) => ({
-    ...platform,
-    connected: (platform.connected ?? 0) + (extra[platform.id] ?? 0),
-  }));
+  const platforms = (given ?? DEMO_PLATFORMS).map((platform) => {
+    const reported = platform.connected ?? 0;
+    const local = added[platform.id];
+    return {
+      ...platform,
+      connected: local?.from === reported ? local.count : reported,
+    };
+  });
   const used = platforms.reduce((sum, p) => sum + (p.connected ?? 0), 0);
   const isFull = used >= limit;
 
@@ -103,6 +111,9 @@ export default function PlatformPicker({
   };
 
   const connect = async (platform: Platform) => {
+    const from =
+      (given ?? DEMO_PLATFORMS).find((p) => p.id === platform.id)?.connected ??
+      0;
     setConnecting(true);
     try {
       if (onConnect) {
@@ -112,9 +123,9 @@ export default function PlatformPicker({
           timer.current = setTimeout(resolve, DEMO_CONNECT_MS);
         });
       }
-      setExtra((counts) => ({
-        ...counts,
-        [platform.id]: (counts[platform.id] ?? 0) + 1,
+      setAdded((all) => ({
+        ...all,
+        [platform.id]: { from, count: (platform.connected ?? 0) + 1 },
       }));
       back();
     } catch {

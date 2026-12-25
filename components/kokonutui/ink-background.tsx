@@ -36,6 +36,10 @@ export interface InkBackgroundProps
   className?: string;
 }
 
+/** What on the content keeps its own clicks. */
+const CONTROLS =
+  "a, button, input, textarea, select, label, summary, [role='button'], [contenteditable]";
+
 // The velocity field is solved on a grid this many cells on its short side;
 // the ink is drawn on a finer one.
 const SIM = 128;
@@ -674,7 +678,10 @@ export default function InkBackground({
     // Time of the last stir, and of the last thing that moved the fluid.
     let touched = -Number.POSITIVE_INFINITY;
     let active = performance.now();
-    const born = performance.now();
+    // Nothing to draw until the background has had a size: it can mount
+    // hidden, in a closed tab panel say.
+    let ready = false;
+    let born = 0;
     const hand = { x: 0, y: 0, on: false, down: false, moved: 0 };
 
     const readColors = () => {
@@ -718,6 +725,14 @@ export default function InkBackground({
       // Reduced motion: the letters, already gathered, and no flow.
       fluid.step(1 / 60, reduceMotion ? 1 : 0);
       fluid.draw();
+      if (!ready) {
+        ready = true;
+        born = performance.now();
+        active = born;
+        if (!reduceMotion) {
+          bloom();
+        }
+      }
     };
 
     // Ink drops land around the letters and the headline pulls them in.
@@ -767,7 +782,7 @@ export default function InkBackground({
     };
 
     const start = () => {
-      if (!raf && visible && !reduceMotion) {
+      if (!raf && ready && visible && !reduceMotion) {
         last = 0;
         raf = requestAnimationFrame(frame);
       }
@@ -776,10 +791,7 @@ export default function InkBackground({
     readColors();
     build();
     canvas.style.opacity = "1";
-    if (!reduceMotion) {
-      bloom();
-      start();
-    }
+    start();
 
     const resizeObserver = new ResizeObserver(() => {
       const rect = root.getBoundingClientRect();
@@ -815,7 +827,7 @@ export default function InkBackground({
       if (!visible) {
         return;
       }
-      if (readColors() && !raf) {
+      if (readColors() && ready && !raf) {
         fluid.draw();
       }
     }, 500);
@@ -829,6 +841,9 @@ export default function InkBackground({
     };
 
     const onMove = (event: PointerEvent) => {
+      if (!ready) {
+        return;
+      }
       const p = local(event);
       if (hand.on) {
         const dx = p.x - hand.x;
@@ -857,7 +872,7 @@ export default function InkBackground({
       hand.down = false;
     };
     const onDown = (event: PointerEvent) => {
-      if ((event.target as HTMLElement).closest("a, button, input, textarea")) {
+      if (!ready || (event.target as HTMLElement).closest(CONTROLS)) {
         return;
       }
       const p = local(event);
@@ -940,7 +955,11 @@ export default function InkBackground({
         className="pointer-events-none absolute inset-x-0 flex justify-center px-6"
         style={{ top: contentTop ?? "62%" }}
       >
-        {children === undefined ? <DefaultContent /> : children}
+        {children === undefined ? (
+          <DefaultContent />
+        ) : (
+          <div className="pointer-events-auto min-w-0">{children}</div>
+        )}
       </div>
     </div>
   );

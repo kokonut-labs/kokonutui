@@ -305,6 +305,7 @@ export function StackPanel({
   useImperativeHandle(ref, () => panelRef.current as HTMLDivElement, []);
   const bodyRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
+  const dragged = useRef(false);
   const observer = useRef<ResizeObserver | null>(null);
   // The row that opened each page, so Back can hand focus to it again.
   const openers = useRef<string[]>([]);
@@ -484,7 +485,21 @@ export function StackPanel({
               dragElastic={{ left: 0, right: 1 }}
               dragMomentum={false}
               key={`${top}-${stack.length}`}
+              onClickCapture={(event) => {
+                // Letting go of a drag also clicks the row under the pointer.
+                if (dragged.current && event.detail !== 0) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                }
+                dragged.current = false;
+              }}
               onDragEnd={onDragEnd}
+              onDragStart={() => {
+                dragged.current = true;
+              }}
+              onPointerDownCapture={() => {
+                dragged.current = false;
+              }}
               style={{
                 x,
                 boxShadow:

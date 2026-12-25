@@ -391,10 +391,12 @@ function Viewer({
       );
       const first = focusable[0];
       const last = focusable.at(-1);
-      if (event.shiftKey && document.activeElement === first) {
+      const active = document.activeElement;
+      const atStart = active === first || active === dialogRef.current;
+      if (event.shiftKey && atStart) {
         event.preventDefault();
         last?.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (!event.shiftKey && active === last) {
         event.preventDefault();
         first?.focus();
       }
@@ -406,10 +408,12 @@ function Viewer({
     <div
       aria-label={image.caption ?? image.alt}
       aria-modal="true"
-      className="fixed inset-0 z-[100]"
+      className="fixed inset-0 z-[100] outline-hidden"
       onKeyDown={handleKeyDown}
       ref={dialogRef}
       role="dialog"
+      // A press on the photo lands focus here, so the keys keep working.
+      tabIndex={-1}
     >
       <motion.div
         aria-hidden="true"

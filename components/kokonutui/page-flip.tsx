@@ -110,6 +110,10 @@ function centerShift({ left, right }: Layers) {
 
 /** Corner the pointer has to be within (px) for the page to lift on hover. */
 const PEEK_ZONE = 64;
+
+// What on a page keeps its own clicks.
+const CONTROLS =
+  "a, button, input, textarea, select, label, summary, [role='button'], [contenteditable]";
 /** How far a hovered corner lifts toward the pointer, at most (px). */
 const PEEK_MAX = 34;
 /** Pointer travel that turns a press into a drag (px). */
@@ -353,6 +357,10 @@ export default function PageFlip({
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || !size.w || committingRef.current) {
+      return;
+    }
+    // Links and fields on a page keep their own presses.
+    if ((event.target as HTMLElement).closest(CONTROLS)) {
       return;
     }
     const p = local(event);

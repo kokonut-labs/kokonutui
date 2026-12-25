@@ -312,6 +312,14 @@ export default function CradleText({
         );
       });
 
+    /** The intro gives up its letter, which swings back on its own. */
+    const dropPull = () => {
+      if (pull) {
+        pull.bob.held = false;
+        pull = null;
+      }
+    };
+
     const onDown = (event: PointerEvent) => {
       if (hand || event.button !== 0) {
         return;
@@ -323,7 +331,7 @@ export default function CradleText({
         return;
       }
       stage.setPointerCapture(event.pointerId);
-      pull = null;
+      dropPull();
       bob.held = true;
       bob.omega = 0;
       hand = {
@@ -372,7 +380,7 @@ export default function CradleText({
         const dt = Math.max(event.timeStamp - sweep.t, 8) / 1000;
         const vx = clamp((p.x - sweep.x) / dt, -MAX_SWEEP, MAX_SWEEP);
         over.omega += (SWEEP_PUSH * vx) / radius;
-        pull = null;
+        dropPull();
         start();
       }
       sweep = { x: p.x, t: event.timeStamp, over };

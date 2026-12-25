@@ -126,7 +126,9 @@ function imageField(
     const k = (j * w + i) * 4;
     const lum =
       (0.2126 * data[k] + 0.7152 * data[k + 1] + 0.0722 * data[k + 2]) / 255;
-    return Math.max(light ? lum : 1 - lum, PAPER);
+    // Where the image is see-through, the paper shows.
+    const alpha = data[k + 3] / 255;
+    return Math.max((light ? lum : 1 - lum) * alpha, PAPER);
   };
 }
 
@@ -406,12 +408,19 @@ export default function HalftoneBackground({
       ([entry]) => {
         onScreen = entry.isIntersecting;
         visible = onScreen && document.visibilityState === "visible";
-        if (visible && introStart === 0 && entry.intersectionRatio > 0.3) {
+        // A third of it, or of the screen when it is taller than that.
+        const screenful = (entry.rootBounds?.height ?? 0) * 0.3;
+        if (
+          visible &&
+          introStart === 0 &&
+          (entry.intersectionRatio > 0.3 ||
+            entry.intersectionRect.height > screenful)
+        ) {
           introStart = performance.now();
         }
         start();
       },
-      { threshold: [0, 0.3] }
+      { threshold: [0, 0.01, 0.02, 0.04, 0.07, 0.12, 0.2, 0.3] }
     );
     intersection.observe(root);
     const onVisibility = () => {

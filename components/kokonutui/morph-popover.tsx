@@ -164,6 +164,11 @@ export default function MorphPopover({
       wasOpen.current = true;
     } else if (phase === "idle" && wasOpen.current) {
       wasOpen.current = false;
+      // Only if nobody has moved on to another field in the meantime.
+      const active = document.activeElement;
+      if (active !== document.body && !rootRef.current?.contains(active)) {
+        return;
+      }
       // Found by query: refs on AnimatePresence children trip React 19 warnings.
       rootRef.current
         ?.querySelector<HTMLButtonElement>("button[aria-haspopup]")

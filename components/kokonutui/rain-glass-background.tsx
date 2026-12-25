@@ -259,6 +259,7 @@ function createPane(gl: WebGL2RenderingContext): Pane | null {
   const waterTex = texture(gl, 1);
   const clearTex = texture(gl, 2);
   let imageAspect = 1;
+  let loaded = false;
 
   // biome-ignore lint/correctness/useHookAtTopLevel: WebGL's useProgram, not a React hook.
   gl.useProgram(program);
@@ -281,6 +282,7 @@ function createPane(gl: WebGL2RenderingContext): Pane | null {
       gl.uniform2f(at("uRes"), cssW, cssH);
     },
     setScene: (image, cssW, cssH) => {
+      loaded = true;
       imageAspect = image.naturalWidth / image.naturalHeight;
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, sceneTex);
@@ -304,6 +306,22 @@ function createPane(gl: WebGL2RenderingContext): Pane | null {
     setFog: (rgb, amount) => {
       gl.uniform3f(at("uFog"), rgb[0], rgb[1], rgb[2]);
       gl.uniform1f(at("uFogAmount"), amount);
+      if (!loaded) {
+        // Until there is a photo, the glass looks out on plain fog.
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGBA,
+          1,
+          1,
+          0,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          new Uint8Array([...rgb.map((c) => Math.round(c * 255)), 255])
+        );
+      }
     },
     upload: (water, clear) => {
       gl.activeTexture(gl.TEXTURE1);

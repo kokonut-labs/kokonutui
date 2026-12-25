@@ -271,7 +271,11 @@ export default function BoardingPass({
   const reduceMotion = Boolean(useReducedMotion());
   const current = flight ?? DEMO[step];
   // What the pass said when it was issued: the baseline for "changed".
-  const [issued] = useState(current);
+  const [issued, setIssued] = useState(current);
+  // Another flight is another pass, not a change to this one.
+  if (issued.number !== current.number) {
+    setIssued(current);
+  }
   const cardRef = useRef<HTMLDivElement>(null);
   const tearRef = useRef<HTMLDivElement>(null);
   const [tearY, setTearY] = useState(0);

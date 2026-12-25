@@ -255,6 +255,13 @@ export default function SlideToConfirm({
     }
   };
 
+  // Taken away by the system, not let go: never a confirmation.
+  const onPointerCancel = () => {
+    if (phase === "dragging") {
+      settleBack(0);
+    }
+  };
+
   const onClick = async (event: MouseEvent<HTMLButtonElement>) => {
     if (disabled || phase !== "idle") {
       return;
@@ -360,7 +367,7 @@ export default function SlideToConfirm({
             phase === "dragging" && "cursor-grabbing"
           )}
           onClick={onClick}
-          onPointerCancel={onPointerUp}
+          onPointerCancel={onPointerCancel}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}

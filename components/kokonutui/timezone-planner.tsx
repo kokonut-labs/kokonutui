@@ -236,7 +236,9 @@ function buildDay(people: PlannerPerson[], date: Date, today: Date): Day {
     shiftLabels: shifts.map(shiftLabel),
     weekday: f.weekday,
     label: new Intl.DateTimeFormat("en-US", {
-      timeZone: ref,
+      // `noon` is the planned date in UTC; in a zone past UTC+12 it is already
+      // the next day.
+      timeZone: "UTC",
       weekday: "short",
       month: "short",
       day: "numeric",
@@ -496,6 +498,10 @@ export default function TimezonePlanner({
   const grabRef = useRef<Grab | null>(null);
   const lastRef = useRef(0);
   const glideRef = useRef<ReturnType<typeof animate> | null>(null);
+  // Where the running glide is heading.
+  const goalRef = useRef<number | null>(null);
+  // A press on empty dial that hasn't moved: its glide is left to finish.
+  const pressRef = useRef<{ x: number; y: number } | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
@@ -550,6 +556,10 @@ export default function TimezonePlanner({
   }, [start, duration]);
 
   useEffect(() => () => glideRef.current?.stop(), []);
+  const stopGlide = () => {
+    glideRef.current?.stop();
+    goalRef.current = null;
+  };
   useMotionValueEvent(start, "change", sync);
   useMotionValueEvent(duration, "change", sync);
 
@@ -579,6 +589,7 @@ export default function TimezonePlanner({
       glideRef.current?.stop();
       const from = start.get();
       const to = from + turn(from, snap(target));
+      goalRef.current = to;
       glideRef.current = animate(
         start,
         to,
@@ -644,7 +655,7 @@ export default function TimezonePlanner({
     lastRef.current = minutes;
     const grab = grabFor(minutes, r);
     if (grab) {
-      glideRef.current?.stop();
+      stopGlide();
       grabRef.current = grab;
     } else {
       // A press anywhere else brings the meeting there, then keeps
@@ -652,6 +663,7 @@ export default function TimezonePlanner({
       const d = duration.get();
       glideTo(minutes - d / 2);
       grabRef.current = { mode: "move", offset: d / 2 };
+      pressRef.current = { x: event.clientX, y: event.clientY };
     }
     setDragging(true);
     setHover(null);
@@ -686,7 +698,15 @@ export default function TimezonePlanner({
     const { minutes, r } = pointAt(event.clientX, event.clientY);
     const grab = grabRef.current;
     if (grab) {
-      glideRef.current?.stop();
+      const press = pressRef.current;
+      if (
+        press &&
+        Math.hypot(event.clientX - press.x, event.clientY - press.y) < 4
+      ) {
+        return;
+      }
+      pressRef.current = null;
+      stopGlide();
       dragTo(minutes, grab);
       return;
     }
@@ -705,6 +725,10 @@ export default function TimezonePlanner({
     }
     grabRef.current = null;
     setDragging(false);
+    if (pressRef.current) {
+      pressRef.current = null;
+      return;
+    }
     if (grab.mode !== "move") {
       commit(start.get(), duration.get());
       return;
@@ -718,11 +742,11 @@ export default function TimezonePlanner({
   const resize = (by: number) => {
     const d = clamp(duration.get() + by, MIN_DURATION, MAX_DURATION);
     duration.set(d);
-    commit(snap(start.get()), d);
+    commit(goalRef.current ?? snap(start.get()), d);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const s = snap(start.get());
+    const s = goalRef.current ?? snap(start.get());
     const d = duration.get();
     const step = event.shiftKey ? 60 : STEP;
     const moves: Record<string, number> = {
@@ -743,7 +767,7 @@ export default function TimezonePlanner({
     }
     event.preventDefault();
     // Keys move instantly: they repeat too often to animate.
-    glideRef.current?.stop();
+    stopGlide();
     start.set(moves[event.key]);
     commit(moves[event.key], d);
   };

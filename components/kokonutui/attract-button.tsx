@@ -94,6 +94,7 @@ export default function AttractButton({
   ...props
 }: AttractButtonProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const fieldRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controlsRef = useRef<Controls | null>(null);
   const disabledRef = useRef(Boolean(disabled));
@@ -101,9 +102,10 @@ export default function AttractButton({
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
+    const field = fieldRef.current;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!(wrapper && canvas && ctx)) {
+    if (!(wrapper && field && canvas && ctx)) {
       return;
     }
 
@@ -114,6 +116,7 @@ export default function AttractButton({
     let filings: Filing[] = [];
     let width = 0;
     let height = 0;
+    let side = { left: 0, right: 0 };
     let box = { left: 0, top: 0, right: 0, bottom: 0, cx: 0, cy: 0 };
     let ink = "currentColor";
     let raf = 0;
@@ -133,10 +136,25 @@ export default function AttractButton({
       ink = getComputedStyle(canvas).color;
     };
 
+    /** Room on each side, up to `radius`, before the page would scroll. */
+    const room = () => {
+      const rect = wrapper.getBoundingClientRect();
+      const page = document.documentElement.clientWidth;
+      const clampRoom = (space: number) =>
+        Math.floor(Math.min(radius, Math.max(0, space)));
+      return {
+        left: clampRoom(rect.left),
+        right: clampRoom(page - rect.right),
+      };
+    };
+
     const layout = () => {
       const bw = wrapper.offsetWidth;
       const bh = wrapper.offsetHeight;
-      width = bw + radius * 2;
+      side = room();
+      field.style.left = `${-side.left}px`;
+      field.style.right = `${-side.right}px`;
+      width = bw + side.left + side.right;
       height = bh + radius * 2;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * dpr);
@@ -144,11 +162,11 @@ export default function AttractButton({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       box = {
-        left: radius,
+        left: side.left,
         top: radius,
-        right: radius + bw,
+        right: side.left + bw,
         bottom: radius + bh,
-        cx: radius + bw / 2,
+        cx: side.left + bw / 2,
         cy: radius + bh / 2,
       };
 
@@ -402,7 +420,7 @@ export default function AttractButton({
       draw();
     };
 
-    const resizeObserver = new ResizeObserver(() => {
+    const relayout = () => {
       layout();
       readInk();
       if (reduced) {
@@ -410,17 +428,29 @@ export default function AttractButton({
       } else {
         settleNow();
       }
-    });
+    };
+    const resizeObserver = new ResizeObserver(relayout);
     resizeObserver.observe(wrapper);
+
+    // The button can move without changing size, and take its room with it.
+    const refit = () => {
+      const next = room();
+      if (next.left !== side.left || next.right !== side.right) {
+        relayout();
+      }
+    };
+    window.addEventListener("resize", refit);
 
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry?.isIntersecting ?? true;
       listen(visible && !reduced);
-      if (!visible) {
+      if (visible) {
+        refit();
+      } else {
         settleNow();
       }
     });
-    intersectionObserver.observe(canvas);
+    intersectionObserver.observe(wrapper);
 
     const handleMotionChange = () => {
       reduced = motionQuery.matches;
@@ -441,6 +471,7 @@ export default function AttractButton({
       cancelAnimationFrame(raf);
       listen(false);
       resizeObserver.disconnect();
+      window.removeEventListener("resize", refit);
       intersectionObserver.disconnect();
       themeObserver.disconnect();
       motionQuery.removeEventListener("change", handleMotionChange);
@@ -478,7 +509,8 @@ export default function AttractButton({
       <span
         aria-hidden="true"
         className="pointer-events-none absolute"
-        style={{ inset: -radius }}
+        ref={fieldRef}
+        style={{ inset: `${-radius}px 0` }}
       >
         <canvas
           className="block size-full text-zinc-900 dark:text-zinc-400"

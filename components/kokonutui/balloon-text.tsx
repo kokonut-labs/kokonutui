@@ -479,7 +479,14 @@ function rotation([ax, ay, az]: [number, number, number]) {
 
 interface Painter {
   skin: (shape: Shape) => Skin | null;
-  size: (w: number, h: number, cssW: number, cssH: number) => void;
+  /** The canvas in device and CSS pixels, and its overhang on each side. */
+  size: (
+    w: number,
+    h: number,
+    cssW: number,
+    cssH: number,
+    side: number
+  ) => void;
   clear: () => void;
   letter: (letter: Letter, scale: number, shadow: boolean) => void;
   light: (
@@ -542,6 +549,7 @@ function createPainter(gl: WebGL2RenderingContext): Painter | null {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
+  let side = 0;
   const made: WebGLTexture[] = [];
   const field = (data: Float32Array, wide: boolean) => {
     const tex = gl.createTexture();
@@ -578,7 +586,8 @@ function createPainter(gl: WebGL2RenderingContext): Painter | null {
       const crease = field(data.crease, false);
       return shape && crease ? { shape, crease } : null;
     },
-    size: (w, h, cssW, cssH) => {
+    size: (w, h, cssW, cssH, bleed) => {
+      side = bleed;
       gl.viewport(0, 0, w, h);
       gl.uniform2f(loc.res, cssW, cssH);
     },
@@ -606,7 +615,7 @@ function createPainter(gl: WebGL2RenderingContext): Painter | null {
         letter.loose < 0
           ? Math.min(1, air * 5)
           : Math.min(1, Math.max(0, (1.5 - letter.loose) * 3));
-      gl.uniform2f(loc.at, letter.x + BLEED, letter.y + BLEED);
+      gl.uniform2f(loc.at, letter.x + side, letter.y + BLEED);
       gl.uniform1f(loc.scale, scale * swell);
       gl.uniformMatrix3fv(loc.spin, false, rotation(letter.tilt));
       gl.uniform1f(loc.air, 0.08 + 0.92 * air);
@@ -927,10 +936,19 @@ function createEngine({
       return;
     }
     const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-    const [w, h] = [width + BLEED * 2, height + BLEED * 2];
+    // As far past the sides as the page allows without scrolling sideways.
+    const rect = stage.getBoundingClientRect();
+    const page = document.documentElement.clientWidth;
+    const side = Math.floor(
+      Math.max(0, Math.min(BLEED, rect.left, page - rect.right))
+    );
+    if (canvas.parentElement) {
+      canvas.parentElement.style.inset = `${-BLEED}px ${-side}px`;
+    }
+    const [w, h] = [width + side * 2, height + BLEED * 2];
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    painter.size(canvas.width, canvas.height, w, h);
+    painter.size(canvas.width, canvas.height, w, h, side);
     layout();
     paint();
   };
@@ -1141,11 +1159,7 @@ export function BalloonText({
       <div
         aria-hidden="true"
         className="pointer-events-none absolute"
-        style={{
-          inset: -BLEED,
-          width: `calc(100% + ${BLEED * 2}px)`,
-          height: `calc(100% + ${BLEED * 2}px)`,
-        }}
+        style={{ inset: `${-BLEED}px 0` }}
       >
         <canvas className="block size-full" ref={canvasRef} />
       </div>

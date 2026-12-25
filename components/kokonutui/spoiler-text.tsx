@@ -252,7 +252,11 @@ export function Spoiler({
       const canvas = canvasRef.current;
       const rect = canvas?.getBoundingClientRect();
       const first = textRef.current?.getClientRects()[0];
-      if (rect) {
+      // With reduced motion there is no wave, so the specks go at once.
+      const still = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      if (rect && !still) {
         // A keyboard reveal starts from the start of the first line.
         const x = clientX ?? (first ? first.left + 4 : rect.left);
         const y = clientY ?? (first ? first.top + first.height / 2 : rect.top);

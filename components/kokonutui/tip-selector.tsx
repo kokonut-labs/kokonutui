@@ -269,13 +269,15 @@ export default function TipSelector({
     }
   };
 
-  const onUp = () => {
+  const onUp = (event: PointerEvent<HTMLDivElement>) => {
     if (!dragging) {
       return;
     }
     setDragging(false);
-    // Carry the flick a little way, then settle on a whole percent.
-    const coast = (-drag.current.v * 160) / TICK;
+    // Carry the flick a little way, then settle on a whole percent. Held
+    // still before letting go, there is no flick left to carry.
+    const held = event.timeStamp - drag.current.t > 80;
+    const coast = held ? 0 : (-drag.current.v * 160) / TICK;
     glide(clamp(Math.round(position.get() + coast), 0, max));
   };
 

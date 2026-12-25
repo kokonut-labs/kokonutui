@@ -428,7 +428,7 @@ export default function SpendingRing({
 
   const current = categories[selected];
   const share = total && current ? (current.amount / total) * 100 : 0;
-  const change = current?.change ?? 0;
+  const change = current?.change;
 
   return (
     <div
@@ -517,18 +517,20 @@ export default function SpendingRing({
             <p className="mt-0.5 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
               {share.toFixed(0)}% of total
             </p>
-            <p
-              className={cn(
-                "mt-0.5 text-xs tabular-nums",
-                change > 0 && "text-rose-600 dark:text-rose-400",
-                change < 0 && "text-emerald-700 dark:text-emerald-400",
-                change === 0 && "text-zinc-500 dark:text-zinc-400"
-              )}
-            >
-              {change === 0
-                ? "Same as last month"
-                : `${change > 0 ? "▲" : "▼"} ${Math.abs(change).toFixed(1)}% vs last month`}
-            </p>
+            {change === undefined ? null : (
+              <p
+                className={cn(
+                  "mt-0.5 text-xs tabular-nums",
+                  change > 0 && "text-rose-600 dark:text-rose-400",
+                  change < 0 && "text-emerald-700 dark:text-emerald-400",
+                  change === 0 && "text-zinc-500 dark:text-zinc-400"
+                )}
+              >
+                {change === 0
+                  ? "Same as last month"
+                  : `${change > 0 ? "▲" : "▼"} ${Math.abs(change).toFixed(1)}% vs last month`}
+              </p>
+            )}
           </div>
         </div>
       </div>

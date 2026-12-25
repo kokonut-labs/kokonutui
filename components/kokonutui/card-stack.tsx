@@ -26,6 +26,7 @@ import {
   type RefObject,
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
 } from "react";
@@ -250,7 +251,9 @@ export default function CardStack({
   style,
   ...props
 }: CardStackProps) {
+  const uid = useId();
   const count = cards.length;
+  const ids = cards.map((card) => card.id).join("\n");
   const [order, setOrder] = useState(() => cards.map((_, i) => i));
   const [openId, setOpenId] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
@@ -361,18 +364,20 @@ export default function CardStack({
 
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
-  // A new set of cards (a different count) starts a fresh, squared-up pile.
+  // A new set of cards starts a fresh, squared-up pile.
+  const pileIds = useRef(ids);
   useEffect(() => {
-    if (orderRef.current.length === count) {
+    if (pileIds.current === ids) {
       return;
     }
+    pileIds.current = ids;
     const next = Array.from({ length: count }, (_, i) => i);
     bodies.current = next.map((i) => makeBody(i));
     orderRef.current = next;
     setOrder(next);
     setOpenId(null);
     kick();
-  }, [count, kick]);
+  }, [ids, count, kick]);
 
   const commitOrder = useCallback(
     (next: number[]) => {
@@ -713,13 +718,13 @@ export default function CardStack({
                   <motion.span
                     className="flex h-full flex-col rounded-2xl border border-zinc-200 bg-white p-2 dark:border-zinc-800 dark:bg-zinc-900"
                     layoutDependency={openId}
-                    layoutId={`deck-${card.id}`}
+                    layoutId={`${uid}-deck-${card.id}`}
                     transition={LAYOUT_SPRING}
                   >
                     <motion.span
                       className="relative block min-h-0 flex-1 overflow-hidden rounded-xl"
                       layoutDependency={openId}
-                      layoutId={`deck-art-${card.id}`}
+                      layoutId={`${uid}-deck-art-${card.id}`}
                       transition={LAYOUT_SPRING}
                     >
                       {card.art}
@@ -795,6 +800,7 @@ export default function CardStack({
               onAction={onAction}
               onClose={closeDetails}
               openId={openId}
+              uid={uid}
             />
           )}
         </AnimatePresence>
@@ -810,6 +816,7 @@ function DeckDetails({
   onAction,
   onClose,
   closeRef,
+  uid,
 }: {
   card: DeckCard;
   openId: string | null;
@@ -817,6 +824,7 @@ function DeckDetails({
   onAction?: (card: DeckCard) => void;
   onClose: () => void;
   closeRef: RefObject<HTMLButtonElement | null>;
+  uid: string;
 }) {
   return (
     <motion.div
@@ -836,14 +844,14 @@ function DeckDetails({
         aria-modal="true"
         className="relative flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white p-2 shadow-[0_24px_48px_-12px_rgb(0_0_0/0.25)] dark:border-zinc-800 dark:bg-zinc-900"
         layoutDependency={openId}
-        layoutId={`deck-${card.id}`}
+        layoutId={`${uid}-deck-${card.id}`}
         role="dialog"
         transition={LAYOUT_SPRING}
       >
         <motion.div
           className="relative aspect-[2/1] w-full shrink-0 overflow-hidden rounded-xl"
           layoutDependency={openId}
-          layoutId={`deck-art-${card.id}`}
+          layoutId={`${uid}-deck-art-${card.id}`}
           transition={LAYOUT_SPRING}
         >
           {card.art}

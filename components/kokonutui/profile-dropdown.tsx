@@ -918,6 +918,11 @@ export default function ProfileDropdown({
           openMenu(via, via === "keyboard" ? "first" : "menu");
         }}
         onKeyDown={(event) => {
+          // Enter still held from signing out must not open it again.
+          if (event.repeat && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            return;
+          }
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault();
             openMenu("keyboard", event.key === "ArrowDown" ? "first" : "last");
@@ -1051,6 +1056,20 @@ export default function ProfileDropdown({
                       </span>
                       <span className="flex-1">Switch account</span>
                       <ChevronRight className="size-4 text-zinc-400 dark:text-zinc-500" />
+                    </button>
+                  ) : null}
+                  {accounts.length === 1 && onAddAccount ? (
+                    <button
+                      className={ITEM_CLASS}
+                      data-menu-item=""
+                      data-row="add"
+                      onClick={(event) => select(event, onAddAccount)}
+                      role="menuitem"
+                      tabIndex={-1}
+                      type="button"
+                    >
+                      <Plus className="size-4 text-zinc-500 dark:text-zinc-400" />
+                      Add account
                     </button>
                   ) : null}
                   <Separator />

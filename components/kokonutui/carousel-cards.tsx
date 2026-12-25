@@ -1044,6 +1044,11 @@ function useMomentumRail(
       if (e.pointerId !== s.pointerId) {
         return;
       }
+      // Let go outside the rail, where it couldn't be seen.
+      if (e.buttons === 0) {
+        onRelease(e);
+        return;
+      }
       const dx = e.clientX - s.startX;
       if (s.mode === "pressing" && Math.abs(dx) > DRAG_THRESHOLD) {
         s.mode = "dragging";

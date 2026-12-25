@@ -302,6 +302,11 @@ function RollingNumber({ value }: { value: string }) {
 
 type Period = ReturnType<typeof buildPeriod>;
 
+/** New, shorter data can leave a range past the end; it no longer counts. */
+function withinData(range: { a: number; b: number } | null, last: number) {
+  return range && Math.max(range.a, range.b) <= last ? range : null;
+}
+
 /** A range once the drag covers two days or more, else the cursor's day. */
 function spanOf(
   range: { a: number; b: number } | null,
@@ -457,7 +462,7 @@ export default function MetricCard({
   // The day under the pointer or keyboard cursor.
   const [cursor, setCursor] = useState<number | null>(null);
   // A pinned range: where the drag began and where it is now.
-  const [range, setRange] = useState<{ a: number; b: number } | null>(null);
+  const [stretch, setStretch] = useState<{ a: number; b: number } | null>(null);
   const drag = useRef<number | null>(null);
   const info = useMemo(
     () => buildPeriod(data, period, focus),
@@ -526,6 +531,7 @@ export default function MetricCard({
   }, [info.shape, info.paths]);
 
   const last = info.current.length - 1;
+  const range = withinData(stretch, last);
 
   const pinned = useMemo(
     () =>
@@ -561,7 +567,7 @@ export default function MetricCard({
     event.currentTarget.setPointerCapture(event.pointerId);
     const at = indexAt(event.clientX);
     drag.current = at;
-    setRange(null);
+    setStretch(null);
     setCursor(at);
   };
 
@@ -570,7 +576,7 @@ export default function MetricCard({
     if (drag.current !== null) {
       // Dragging past the first day turns the read into a range.
       const anchor = drag.current;
-      setRange((r) => (r || at !== anchor ? { a: anchor, b: at } : null));
+      setStretch(at === anchor ? null : { a: anchor, b: at });
       setCursor(at);
     } else if (event.pointerType === "mouse" && !range) {
       // Mouse reads on hover; touch only while pressed.
@@ -586,7 +592,7 @@ export default function MetricCard({
   };
 
   const clearRead = () => {
-    setRange(null);
+    setStretch(null);
     setCursor(null);
   };
 
@@ -602,11 +608,8 @@ export default function MetricCard({
     event.preventDefault();
     const from = range ? range.b : (cursor ?? last);
     const to = clamp(from + move, 0, last);
-    if (event.shiftKey) {
-      setRange({ a: range ? range.a : from, b: to });
-    } else {
-      setRange(null);
-    }
+    const anchor = range ? range.a : from;
+    setStretch(event.shiftKey && to !== anchor ? { a: anchor, b: to } : null);
     setCursor(to);
   };
 

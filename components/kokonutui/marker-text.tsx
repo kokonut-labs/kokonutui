@@ -502,6 +502,12 @@ export function MarkerText({
   }, [gap]);
   measureRef.current = measure;
 
+  // New text can move a mark without resizing the block.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the text or the pacing changes.
+  useLayoutEffect(() => {
+    measureRef.current();
+  }, [children, gap]);
+
   const registry = useRef<Registry>({
     add: (id, entry) => {
       entries.current.set(id, entry);

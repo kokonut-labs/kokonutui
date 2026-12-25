@@ -45,7 +45,10 @@ export interface UndoButtonProps
   resetAfter?: number | null;
   /** Called when the button is pressed and the undo window opens. */
   onAction?: () => void;
-  /** Called when the window closes without an undo: do the real work here. */
+  /**
+   * Called when the window closes without an undo: do the real work here. Also
+   * called if the button unmounts first, since nobody undid it.
+   */
   onCommit?: () => void;
   onUndo?: () => void;
   className?: string;
@@ -148,7 +151,20 @@ export default function UndoButton({
     return () => observer.disconnect();
   }, [paint]);
 
+  // The work someone was told is done, and that hasn't happened yet.
+  const owedRef = useRef(false);
+  useEffect(
+    () => () => {
+      if (owedRef.current) {
+        owedRef.current = false;
+        callbacks.current.onCommit?.();
+      }
+    },
+    []
+  );
+
   const undo = useCallback(() => {
+    owedRef.current = false;
     setPhase("idle");
     callbacks.current.onUndo?.();
   }, []);
@@ -168,7 +184,9 @@ export default function UndoButton({
       // Hovering the button, or leaving the tab, holds the clock: nobody
       // should lose their chance to undo while reading it.
       if (!(hoveredRef.current || document.hidden)) {
-        elapsedRef.current += now - last;
+        // Frames stop in a hidden tab, so the first one back spans the whole
+        // time away. Count it as one frame.
+        elapsedRef.current += Math.min(now - last, 100);
       }
       last = now;
       const left = Math.max(0, duration - elapsedRef.current);
@@ -177,6 +195,7 @@ export default function UndoButton({
       setSeconds(Math.ceil(left / 1000));
       if (left === 0) {
         setPhase("done");
+        owedRef.current = false;
         callbacks.current.onCommit?.();
         return;
       }
@@ -215,6 +234,7 @@ export default function UndoButton({
   const handleClick = () => {
     if (phase === "idle") {
       setPhase("pending");
+      owedRef.current = true;
       callbacks.current.onAction?.();
     } else if (phase === "pending") {
       undo();

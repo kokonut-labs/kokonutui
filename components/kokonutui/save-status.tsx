@@ -10,7 +10,7 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { CloudOff, FileText, Wifi, WifiOff } from "lucide-react";
+import { CloudOff, FileText, TriangleAlert, Wifi, WifiOff } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
   type ComponentProps,
@@ -28,7 +28,10 @@ export interface SaveStatusProps
   defaultText?: string;
   /** Pause after typing before a save starts, in ms. */
   idleMs?: number;
-  /** Stand-in for your save call: resolve when the server has it. */
+  /**
+   * Stand-in for your save call: resolve when the server has it, or throw to
+   * show that it failed, with a Retry.
+   */
   onSave?: (text: string) => Promise<void>;
   className?: string;
 }
@@ -37,6 +40,7 @@ type State =
   | { kind: "saved"; at: number; fresh: boolean }
   | { kind: "editing" }
   | { kind: "saving" }
+  | { kind: "failed" }
   | { kind: "offline"; queued: number }
   | { kind: "syncing"; left: number };
 
@@ -83,6 +87,10 @@ export default function SaveStatus({
   onlineRef.current = online;
   const textRef = useRef(text);
   textRef.current = text;
+  // Typing, going offline or a newer save each start a new run, so what an
+  // older one brings back no longer counts.
+  const run = useRef(0);
+  const unsaved = useRef(false);
 
   // Start the clock after mount, so the server and client agree.
   useEffect(() => {
@@ -101,8 +109,21 @@ export default function SaveStatus({
 
   const save = async () => {
     window.clearTimeout(idle.current);
+    run.current += 1;
+    const id = run.current;
     setState({ kind: "saving" });
-    await onSave(textRef.current);
+    try {
+      await onSave(textRef.current);
+    } catch {
+      if (id === run.current) {
+        setState({ kind: "failed" });
+      }
+      return;
+    }
+    if (id !== run.current) {
+      return;
+    }
+    unsaved.current = false;
     const at = Date.now();
     setNow(at);
     // Saved shows in green for a moment, then settles into a quiet timestamp.
@@ -122,6 +143,8 @@ export default function SaveStatus({
 
   const onType = (value: string) => {
     setText(value);
+    unsaved.current = true;
+    run.current += 1;
     setState((s) => (s.kind === "offline" ? s : { kind: "editing" }));
     window.clearTimeout(idle.current);
     idle.current = window.setTimeout(() => {
@@ -137,16 +160,22 @@ export default function SaveStatus({
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
       event.preventDefault();
-      if (onlineRef.current && state.kind === "editing") {
+      const waiting = state.kind === "editing" || state.kind === "failed";
+      if (onlineRef.current && waiting) {
         save();
       }
     }
   };
 
   const sync = async (count: number) => {
+    run.current += 1;
+    const id = run.current;
     for (let left = count; left > 0; left--) {
       setState({ kind: "syncing", left });
       await wait(380);
+      if (id !== run.current) {
+        return;
+      }
     }
     await save();
   };
@@ -155,15 +184,17 @@ export default function SaveStatus({
     const next = !online;
     setOnline(next);
     window.clearTimeout(idle.current);
+    run.current += 1;
     if (next) {
       const queued = state.kind === "offline" ? state.queued : 0;
-      if (queued > 0) {
-        sync(queued);
+      if (unsaved.current) {
+        sync(Math.max(queued, 1));
       } else {
         setState({ kind: "saved", at: Date.now(), fresh: false });
       }
     } else {
-      setState({ kind: "offline", queued: 0 });
+      // An edit that hadn't gone up yet waits with the rest.
+      setState({ kind: "offline", queued: unsaved.current ? 1 : 0 });
     }
   };
 
@@ -190,6 +221,18 @@ export default function SaveStatus({
             {title}
           </span>
           <div className="ml-auto flex items-center gap-1.5">
+            <output aria-live="polite" className="sr-only">
+              {spoken(state)}
+            </output>
+            {state.kind === "failed" && (
+              <button
+                className="h-8 rounded-full px-2.5 font-medium text-[12.5px] text-zinc-900 outline-hidden transition-colors duration-150 hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-100 dark:hover:bg-zinc-900"
+                onClick={save}
+                type="button"
+              >
+                Retry
+              </button>
+            )}
             <Pill now={now} state={state} />
             <button
               aria-label={online ? "Go offline" : "Go online"}
@@ -282,6 +325,24 @@ function Kbd({ children }: { children: ReactNode }) {
 
 const NEUTRAL = "bg-zinc-100 text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400";
 
+/** What a screen reader hears: the changes, never the ticking time. */
+function spoken(state: State) {
+  switch (state.kind) {
+    case "saved":
+      return "Saved";
+    case "saving":
+      return "Saving";
+    case "syncing":
+      return "Syncing";
+    case "failed":
+      return "Couldn't save";
+    case "offline":
+      return state.queued > 0 ? `Offline, ${state.queued} to sync` : "Offline";
+    default:
+      return "";
+  }
+}
+
 function pillLook(state: State, now: number) {
   switch (state.kind) {
     case "saved":
@@ -299,6 +360,13 @@ function pillLook(state: State, now: number) {
         tone: "bg-sky-500/10 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300",
         icon: <Spinner />,
         label: "Saving",
+      };
+    case "failed":
+      return {
+        key: "failed",
+        tone: "bg-red-500/10 text-red-700 dark:bg-red-500/15 dark:text-red-300",
+        icon: <TriangleAlert aria-hidden="true" className="size-3.5" />,
+        label: "Couldn't save",
       };
     case "offline":
       return {
@@ -340,13 +408,11 @@ function Pill({ state, now }: { state: State; now: number }) {
   const look = pillLook(state, now);
   return (
     <motion.div
-      aria-live="polite"
       className={cn(
         "flex h-8 items-center overflow-hidden px-3 font-medium text-[12.5px] transition-colors duration-300",
         look.tone
       )}
       layout
-      role="status"
       style={{ borderRadius: 999 }}
       transition={{ type: "spring", stiffness: 500, damping: 40 }}
     >

@@ -114,7 +114,7 @@ function notationOf(currency: string, locale: string): Notation {
     locale,
     isCode
       ? { style: "currency", currency, currencyDisplay: "narrowSymbol" }
-      : { minimumFractionDigits: 2 }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
   );
   const parts = number.formatToParts(1_234_567.89);
   const of = (type: Intl.NumberFormatPartTypes) =>

@@ -58,6 +58,8 @@ export interface ToastOptions<T> {
     run: () => Promise<unknown>;
     loading?: ToastLines;
     success?: ToastLines;
+    /** What it says when the undo itself fails. Retry runs the undo again. */
+    error?: ToastLines;
   };
 }
 
@@ -152,20 +154,6 @@ export function usePromiseToast() {
     [settle]
   );
 
-  const retry = useCallback(
-    (toast: ToastState) => {
-      update(toast.id, {
-        status: "loading",
-        title: "Trying again",
-        body: toast.options.waiting ?? "",
-        attempt: toast.attempt + 1,
-        done: undefined,
-      });
-      settle(toast.id, toast.task, toast.options);
-    },
-    [settle, update]
-  );
-
   const undo = useCallback(
     (toast: ToastState) => {
       const back = toast.options.undo;
@@ -183,8 +171,8 @@ export function usePromiseToast() {
             body: doneBody,
           });
         },
-        (error: unknown) => {
-          const [failTitle, failBody] = linesFor(toast.options.error, error);
+        () => {
+          const [failTitle, failBody] = split(back.error ?? "Couldn't undo");
           update(toast.id, {
             status: "error",
             title: failTitle,
@@ -194,6 +182,24 @@ export function usePromiseToast() {
       );
     },
     [update]
+  );
+
+  const retry = useCallback(
+    (toast: ToastState) => {
+      if (toast.undone) {
+        undo(toast);
+        return;
+      }
+      update(toast.id, {
+        status: "loading",
+        title: "Trying again",
+        body: toast.options.waiting ?? "",
+        attempt: toast.attempt + 1,
+        done: undefined,
+      });
+      settle(toast.id, toast.task, toast.options);
+    },
+    [settle, undo, update]
   );
 
   return { toasts, show, dismiss, retry, undo };
@@ -449,6 +455,10 @@ function ToastItem({
     count && toast.done !== undefined ? toast.done / count.total : 0;
   const dismissRef = useRef(onDismiss);
   dismissRef.current = onDismiss;
+
+  // Motion stops a value once its last listener leaves, and the Undo ring
+  // leaves mid-count. This one stays, so the toast always gets to go.
+  useEffect(() => life.on("change", () => undefined), [life]);
 
   // Counted work fills the bar along the bottom edge as the task reports.
   useEffect(() => {

@@ -18,6 +18,7 @@ import {
   type ComponentProps,
   type ReactNode,
   useEffect,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -188,9 +189,11 @@ export default function CommandButton({
   children = "Search",
   shortcut = "mod+k",
   global = true,
+  ref,
   ...props
 }: CommandButtonProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
+  useImperativeHandle(ref, () => buttonRef.current as HTMLButtonElement, []);
   const [isMac, setIsMac] = useState(true);
   const [platformKnown, setPlatformKnown] = useState(false);
   const [held, setHeld] = useState<{ modifiers: Modifier[]; key: boolean }>({

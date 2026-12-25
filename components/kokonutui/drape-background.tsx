@@ -32,6 +32,10 @@ export interface DrapeBackgroundProps
   interactive?: boolean;
 }
 
+/** What on the content keeps its own clicks. */
+const CONTROLS =
+  "a, button, input, textarea, select, label, summary, [role='button'], [contenteditable]";
+
 // Simulation, in px and seconds, stepped at a fixed rate so it behaves the
 // same at any refresh rate.
 const STEP = 1 / 60;
@@ -621,7 +625,7 @@ export default function DrapeBackground({
     };
     const onDown = (event: PointerEvent) => {
       // Clicks on the content (links, buttons) are not meant for the cloth.
-      if ((event.target as HTMLElement).closest("a, button, input, textarea")) {
+      if ((event.target as HTMLElement).closest(CONTROLS)) {
         return;
       }
       const p = local(event);

@@ -89,9 +89,15 @@ export default function ClipTrimmer({
 
   rangeRef.current = range;
 
-  useEffect(() => {
-    onRangeChange?.(range);
-  }, [range, onRangeChange]);
+  const change = (next: ClipRange) => {
+    const { start, end } = rangeRef.current;
+    if (next.start === start && next.end === end) {
+      return;
+    }
+    rangeRef.current = next;
+    setRange(next);
+    onRangeChange?.(next);
+  };
 
   // Playback loops inside the kept range.
   useEffect(() => {
@@ -149,8 +155,7 @@ export default function ClipTrimmer({
       part === "start"
         ? { start: clamp(snap(t), 0, end - minLength), end }
         : { start, end: clamp(snap(t), start + minLength, duration) };
-    rangeRef.current = next;
-    setRange(next);
+    change(next);
     // The preview shows the frame you're cutting at.
     const at = part === "start" ? next.start : next.end;
     timeRef.current = at;
@@ -193,8 +198,7 @@ export default function ClipTrimmer({
         duration - length
       );
       const next = { start, end: start + length };
-      rangeRef.current = next;
-      setRange(next);
+      change(next);
       seek(timeRef.current);
     } else if (d.part === "seek") {
       seek(secondsAt(event.clientX));
@@ -241,8 +245,7 @@ export default function ClipTrimmer({
         part === "start"
           ? { start: clamp(t, 0, end - minLength), end }
           : { start, end: clamp(t, start + minLength, duration) };
-      rangeRef.current = next;
-      setRange(next);
+      change(next);
       seek(part === "start" ? next.start : next.end);
     };
 
@@ -456,8 +459,7 @@ export default function ClipTrimmer({
           disabled={range.start === 0 && range.end === duration}
           onClick={() => {
             const full = { start: 0, end: duration };
-            rangeRef.current = full;
-            setRange(full);
+            change(full);
             seek(timeRef.current);
           }}
           type="button"

@@ -32,8 +32,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-/** Pill widths: "Add +" at rest, "− n +" once something is in the cart. */
-const WIDTH_CLOSED = 80;
+/** The pill's width as "− n +". At rest it fits its label. */
 const WIDTH_OPEN = 108;
 /** Press and hold + or −: wait, then repeat faster and faster. */
 const HOLD_DELAY = 380;
@@ -234,9 +233,9 @@ export function AddToCartButton({
       </AnimatePresence>
 
       <motion.div
-        animate={{ width: open ? WIDTH_OPEN : WIDTH_CLOSED }}
+        animate={{ width: open ? WIDTH_OPEN : "auto" }}
         className={cn(
-          "relative h-9 overflow-hidden rounded-full ring-1 transition-colors duration-200 motion-reduce:transition-none",
+          "relative h-9 min-w-20 overflow-hidden rounded-full ring-1 transition-colors duration-200 motion-reduce:transition-none",
           open
             ? "bg-zinc-900 text-white ring-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:ring-zinc-100"
             : "bg-white text-zinc-900 shadow-xs ring-zinc-200 hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-800 dark:hover:bg-zinc-800/70"
@@ -244,12 +243,19 @@ export function AddToCartButton({
         initial={false}
         transition={{ ...fade, duration: reduceMotion ? 0 : 0.32 }}
       >
+        {/* The label again, unseen, to hold the pill open at its width. */}
+        <span
+          aria-hidden
+          className="invisible block whitespace-nowrap pr-[38px] pl-3.5 font-medium text-sm"
+        >
+          {label}
+        </span>
         <AnimatePresence initial={false}>
           {!open && (
             <motion.span
               animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
               aria-hidden
-              className="pointer-events-none absolute inset-y-0 left-3.5 z-10 flex items-center font-medium text-sm"
+              className="pointer-events-none absolute inset-y-0 left-3.5 z-10 flex items-center whitespace-nowrap font-medium text-sm"
               exit={{ opacity: 0, x: -6, filter: "blur(2px)" }}
               initial={{ opacity: 0, x: -6, filter: "blur(2px)" }}
               key="label"
@@ -492,16 +498,18 @@ function moneyFormatter(
 }
 
 export default function CartButton({
-  items = DEFAULT_ITEMS,
-  defaultQuantities = { croissant: 2 },
+  items: itemsProp,
+  defaultQuantities = itemsProp ? {} : { croissant: 2 },
   currency = "USD",
   locale = "en-US",
   onCheckout,
   className,
   ...props
 }: CartButtonProps) {
+  const items = itemsProp ?? DEFAULT_ITEMS;
   const money = moneyFormatter(currency, locale);
-  const [quantities, setQuantities] = useState(defaultQuantities);
+  const [quantities, setQuantities] =
+    useState<Record<string, number>>(defaultQuantities);
   const reduceMotion = Boolean(useReducedMotion());
 
   const count = items.reduce(
@@ -591,7 +599,16 @@ export default function CartButton({
               : "bg-zinc-900 text-white hover:bg-zinc-800 active:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:active:bg-zinc-300 dark:hover:bg-zinc-200"
           )}
           disabled={count === 0}
-          onClick={() => onCheckout?.(quantities)}
+          onClick={() =>
+            // Only what is on the list, which can have changed since.
+            onCheckout?.(
+              Object.fromEntries(
+                items
+                  .filter((item) => item.id in quantities)
+                  .map((item) => [item.id, quantities[item.id]])
+              )
+            )
+          }
           type="button"
         >
           Checkout

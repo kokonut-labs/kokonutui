@@ -1678,7 +1678,6 @@ export default function WidgetGrid({
       }
       if (e.key === "Escape") {
         e.preventDefault();
-        reorderingRef.current = true;
         endDrag(true);
         return;
       }

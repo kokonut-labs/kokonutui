@@ -295,6 +295,15 @@ export default function SeatMap({
     paintRef.current = null;
   };
 
+  // The browser took the touch to scroll the page: it was never a pick.
+  const cancelPaint = () => {
+    const paint = paintRef.current;
+    endPaint();
+    if (paint) {
+      update(paint.base);
+    }
+  };
+
   // Clicks from a pointer are handled by the paint above; this is Enter and
   // Space on a focused seat.
   const onSeatClick = (event: MouseEvent<HTMLButtonElement>, seat: Seat) => {
@@ -399,7 +408,7 @@ export default function SeatMap({
         className="mt-4 touch-pan-y select-none"
         onKeyDown={onGridKeyDown}
         onLostPointerCapture={endPaint}
-        onPointerCancel={endPaint}
+        onPointerCancel={cancelPaint}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endPaint}

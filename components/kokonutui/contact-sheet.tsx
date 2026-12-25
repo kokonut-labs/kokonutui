@@ -306,23 +306,33 @@ function Sprockets() {
   );
 }
 
+const DEMO_MARKS: Record<number, Mark> = {
+  1: "pick",
+  5: "reject",
+  8: "pick",
+};
+
 /**
  * A photographer's contact sheet, for picking from a shoot. Click a frame to
  * circle it in china marker, again to strike it out, and hover to look
  * through a loupe at the detail before you decide.
  */
 export default function ContactSheet({
-  frames = DEMO_FRAMES,
+  frames: given,
   perStrip = 4,
   firstFrame = 12,
   title = "Roll 14 · Lisbon",
-  defaultMarks = { 1: "pick", 5: "reject", 8: "pick" },
+  defaultMarks,
   onExport,
   className,
   ref,
   ...props
 }: ContactSheetProps) {
-  const [marks, setMarks] = useState<Record<number, Mark>>(defaultMarks);
+  const frames = given ?? DEMO_FRAMES;
+  const [marks, setMarks] = useState<Record<number, Mark>>(
+    // The demo's marks belong to the demo's frames.
+    defaultMarks ?? (given ? {} : DEMO_MARKS)
+  );
   const [lens, setLens] = useState<Lens | null>(null);
   const [loupe, setLoupe] = useState(true);
   const [exported, setExported] = useState(false);

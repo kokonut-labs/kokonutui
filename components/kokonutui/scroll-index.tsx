@@ -135,6 +135,8 @@ export default function ScrollIndex({
     let drag: {
       id: number;
       moved: boolean;
+      /** Where the press landed, to tell a drag from a click. */
+      from: number;
       y: number;
       t: number;
       v: number;
@@ -331,7 +333,14 @@ export default function ScrollIndex({
       rail.setPointerCapture(event.pointerId);
       stopTween();
       const y = railY(event);
-      drag = { id: event.pointerId, moved: false, y, t: event.timeStamp, v: 0 };
+      drag = {
+        id: event.pointerId,
+        moved: false,
+        from: y,
+        y,
+        t: event.timeStamp,
+        v: 0,
+      };
       hover = y;
       rail.dataset.dragging = "";
       placeLabel(nearest(y).index, true);
@@ -343,7 +352,7 @@ export default function ScrollIndex({
       if (drag && event.pointerId === drag.id) {
         const dt = Math.max(event.timeStamp - drag.t, 1);
         drag.v = drag.v * 0.4 + ((y - drag.y) / dt) * 0.6;
-        drag.moved ||= Math.abs(y - drag.y) > 3;
+        drag.moved ||= Math.abs(y - drag.from) > 3;
         drag.y = y;
         drag.t = event.timeStamp;
         if (drag.moved) {

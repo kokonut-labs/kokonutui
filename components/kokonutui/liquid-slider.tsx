@@ -365,7 +365,8 @@ export default function LiquidSlider({
       const elapsed = s.last ? Math.min((now - s.last) / 1000, 0.05) : STEP;
       s.last = now;
       s.carry += elapsed;
-      let energy = 0;
+      // On a fast screen some frames come before the next step is due.
+      let energy = Number.POSITIVE_INFINITY;
       while (s.carry >= STEP) {
         stepLevel();
         energy = stepWaves();
@@ -441,14 +442,15 @@ export default function LiquidSlider({
   // target; the liquid follows on its own.
   useEffect(() => {
     const s = sim.current;
-    if (s.held) {
+    // `dragging` too: letting go re-reads a value the parent capped.
+    if (s.held || dragging) {
       return;
     }
     if (Math.abs(s.target - fraction) > 1e-6) {
       s.target = fraction;
       wake();
     }
-  }, [fraction, wake]);
+  }, [fraction, dragging, wake]);
 
   const localPoint = (event: PointerEvent) => {
     const rect = svgRef.current?.getBoundingClientRect();
@@ -567,7 +569,7 @@ export default function LiquidSlider({
       tabIndex={0}
       {...props}
       className={cn(
-        "relative select-none overflow-hidden rounded-3xl border border-zinc-200 bg-white text-zinc-900 outline-none focus-visible:outline-2 focus-visible:outline-zinc-400 focus-visible:outline-offset-2 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
+        "relative select-none overflow-hidden rounded-3xl border border-zinc-200 bg-white text-zinc-900 focus-visible:outline-2 focus-visible:outline-zinc-400 focus-visible:outline-offset-2 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         className
       )}
       onKeyDown={handleKeyDown}

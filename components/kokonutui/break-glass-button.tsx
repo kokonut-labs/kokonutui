@@ -426,6 +426,9 @@ const powderShard = (hit: Point): Falling => {
   return piece;
 };
 
+// A frame's time can be a little before the tap it follows.
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+
 interface Glass {
   hit: (at: Point | null, last: boolean) => void;
   /** Drops the slivers still stuck in the frame. */
@@ -477,7 +480,7 @@ function createGlass(
   };
 
   const paintWhole = (now: number) => {
-    const t = still ? 1 : Math.min(1, (now - glazeAt) / GLAZE_MS);
+    const t = still ? 1 : clamp01((now - glazeAt) / GLAZE_MS);
     const eased = 1 - (1 - t) ** 4;
     const sweep = still ? 1 : (now - glazeAt - GLAZE_MS * 0.55) / 700;
     ctx.save();
@@ -493,7 +496,7 @@ function createGlass(
 
   const paintCracked = (now: number) => {
     drawPane(ctx, w, h, 0);
-    const t = still ? 1 : Math.min(1, (now - hitAt) / CRACK_MS);
+    const t = still ? 1 : clamp01((now - hitAt) / CRACK_MS);
     if (t < 1 && hits.length > 0) {
       const [x, y] = hits.at(-1) as Point;
       drawCracks(ctx, before);
@@ -565,11 +568,20 @@ function createGlass(
     const resized = Math.abs(inner.width - w) > 1;
     w = inner.width;
     h = inner.height;
-    left = inner.left - outer.left + BLEED.x;
+    // As far past the sides as the page allows without scrolling sideways.
+    const page = document.documentElement.clientWidth;
+    const side = Math.floor(
+      Math.max(0, Math.min(BLEED.x, outer.left, page - outer.right))
+    );
+    if (canvas.parentElement) {
+      canvas.parentElement.style.left = `${-side}px`;
+      canvas.parentElement.style.right = `${-side}px`;
+    }
+    left = inner.left - outer.left + side;
     top = inner.top - outer.top + BLEED.top;
     full = outer.height + BLEED.top + BLEED.bottom;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round((outer.width + BLEED.x * 2) * dpr);
+    canvas.width = Math.round((outer.width + side * 2) * dpr);
     canvas.height = Math.round(full * dpr);
     // Cracks are drawn for one size of pane, so a new size starts clean.
     if (whole || (resized && shards.length > 0)) {
@@ -580,6 +592,7 @@ function createGlass(
   measure();
   const observer = new ResizeObserver(measure);
   observer.observe(root);
+  window.addEventListener("resize", measure);
 
   return {
     hit: (at, final) => {
@@ -631,6 +644,7 @@ function createGlass(
     destroy: () => {
       cancelAnimationFrame(raf);
       observer.disconnect();
+      window.removeEventListener("resize", measure);
     },
   };
 }
@@ -758,10 +772,16 @@ export default function BreakGlassButton({
     }
     glassRef.current?.shake();
     setPhase("running");
-    await (onAction
-      ? onAction()
-      : new Promise((resolve) => setTimeout(resolve, DEMO_RUN_MS)));
-    setPhase("done");
+    try {
+      await (onAction
+        ? onAction()
+        : new Promise((resolve) => setTimeout(resolve, DEMO_RUN_MS)));
+      setPhase("done");
+    } catch {
+      // It didn't go through: live again for a retry, then it reseals.
+      openedAt.current = performance.now();
+      setPhase("open");
+    }
   };
 
   // Holding Enter would tap through the glass and press the button in one go.
@@ -837,12 +857,7 @@ export default function BreakGlassButton({
       <div
         aria-hidden="true"
         className="pointer-events-none absolute z-10"
-        style={{
-          left: -BLEED.x,
-          top: -BLEED.top,
-          width: `calc(100% + ${BLEED.x * 2}px)`,
-          height: `calc(100% + ${BLEED.top + BLEED.bottom}px)`,
-        }}
+        style={{ inset: `${-BLEED.top}px 0 ${-BLEED.bottom}px` }}
       >
         <canvas className="block size-full" ref={canvasRef} />
       </div>
