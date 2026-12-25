@@ -1,6 +1,7 @@
 {
   "title": "Navigation",
   "pages": [
+    "sidebar",
     "morphic-navbar",
     "toolbar",
     "smooth-tab",
