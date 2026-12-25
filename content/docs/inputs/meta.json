@@ -26,6 +26,7 @@
     "combobox",
     "faceted-filter",
     "checkbox",
-    "checkbox-tree"
+    "checkbox-tree",
+    "radio-group"
   ]
 }

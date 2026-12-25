@@ -1654,4 +1654,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "radio-group",
+    type: "registry:component",
+    dependencies: ["motion", "@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/radio-group.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

@@ -1,0 +1,35 @@
+---
+title: Radio Group
+description: "A React radio group for who can see something. You are the dot in the middle, and each choice lights up the crowd around you as far as it reaches."
+when: "Use it for a choice that widens step by step, such as privacy or notifications. For how to pay, use `payment-method-selector`; for plans by size, use `storage-plan-picker`; for a long list, use `select`."
+keywords: ["radio button", "privacy settings", "visibility", "share settings", "audience", "form"]
+aka: ["radio button group", "radio buttons", "visibility settings"]
+icon: CircleDot
+full: false
+---
+
+import RadioGroup from "@/components/kokonutui/radio-group";
+
+<Preview link="radio-group">
+    <RadioGroup />
+</Preview>
+
+## Usage
+
+`reach` says how far the crowd is lit, from 0 for only you to 1 for everyone.
+
+```tsx
+import RadioGroup from "@/components/kokonutui/radio-group";
+
+<RadioGroup
+  label="Who can message you"
+  name="messages"
+  onValueChange={setAudience}
+  options={[
+    { value: "none", label: "Nobody", description: "Messages are off", reach: 0 },
+    { value: "friends", label: "Friends", description: "214 people", reach: 0.4 },
+    { value: "all", label: "Everyone", description: "Anyone with an account", reach: 1 },
+  ]}
+  value={audience}
+/>
+```
