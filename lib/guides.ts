@@ -20,6 +20,11 @@ export const GUIDES = [
     label: "Best shadcn registries",
     href: "/compare/best-shadcn-registries",
   },
+  { label: "Magic UI alternatives", href: "/compare/magic-ui-alternatives" },
+  {
+    label: "Aceternity UI alternatives",
+    href: "/compare/aceternity-ui-alternatives",
+  },
   { label: "shadcn/ui alternatives", href: "/compare/shadcn-ui-alternatives" },
   {
     label: "Kokonut vs AI Elements",

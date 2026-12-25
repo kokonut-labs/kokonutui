@@ -1,0 +1,105 @@
+---
+title: Magic UI alternatives in 2026
+description: Seven Magic UI alternatives for React and Tailwind CSS, from Kokonut UI for app screens and AI chat to React Bits for effects, with nine component swaps, prices and licences.
+keywords: ["magic ui alternatives", "magic ui alternative", "magicui alternatives", "alternatives to magic ui", "libraries like magic ui", "magic ui pro alternative", "free magic ui alternative", "animated react components", "shadcn animated components", "2026"]
+---
+
+import NotificationStack from "@/components/kokonutui/notification-stack";
+
+The best Magic UI alternatives are Kokonut UI for app screens and AI chat, React Bits for text effects and backgrounds, Aceternity UI for dramatic hero sections, and Animate UI for the shadcn/ui controls you already have. All are free to start with, and all install next to Magic UI, so you can swap one part at a time. We make Kokonut UI, so it comes first here. Checked in December 2026.
+
+## The short answer
+
+| If you want | Use |
+| --- | --- |
+| App parts people operate, and AI chat or agent screens | Kokonut UI |
+| The closest swap for Magic UI's effects, with more of them | React Bits |
+| Bigger hero sections and full marketing templates | Aceternity UI |
+| Motion on your existing shadcn/ui components | Animate UI |
+| Device mockups, textured cards and small widgets | Cult UI |
+| A few low-level motion pieces to build with | Motion Primitives |
+| Whole page sections instead of effects | shadcnblocks |
+
+## Why people look past Magic UI
+
+[Magic UI](https://magicui.design) is good at what it does: marquees, beams, device frames and shiny buttons for a landing page. It's free and MIT licensed. There are three common reasons to want something else:
+
+1. **You've moved on to the app.** Magic UI decorates content. It has little for inputs, confirmations, settings or an AI chat.
+2. **You want a different look.** Border beams and animated grids are on a lot of launch pages now.
+3. **You need sections, not details.** The free library is single effects. Its ready-made sections are in Magic UI Pro, $199 once.
+
+## Swap by component
+
+What to use in place of nine Magic UI components:
+
+| Magic UI | In Kokonut UI |
+| --- | --- |
+| Animated List | [Notification Stack](/docs/cards/notification-stack), which fans out on hover and swipes away |
+| Animated Theme Toggler | [Switch Button](/docs/buttons/switch-button), a sun that folds into a moon |
+| Bento Grid | [Widget Grid](/docs/cards/bento-grid), with tiles you can move and resize |
+| Dock | [Tool Dock](/docs/navigation/toolbar), an editor toolbar with shortcuts and flyouts |
+| Dot Pattern | [Dot Field](/docs/backgrounds/dot-field), which ripples behind the cursor |
+| File Tree | [AI File Tree](/docs/ai/ai-file-tree), which shows what an agent changed |
+| Highlighter | [Marker Text](/docs/texts/marker-text), with underlines, circles and strikes |
+| Terminal | [AI Terminal](/docs/ai/ai-terminal), with streamed output and an exit code |
+| Typing Animation | [Typing Text](/docs/texts/type-writer), which makes the odd typo and fixes it |
+
+<Preview link="notification-stack">
+    <NotificationStack />
+</Preview>
+
+Some Magic UI parts have no match in Kokonut UI: Marquee, Globe, Border Beam, Animated Beam, and the iPhone, Android and Safari frames. Keep Magic UI for those.
+
+## At a glance
+
+| | Free components | Licence | Paid plan |
+| --- | --- | --- | --- |
+| [Kokonut UI](/docs) | 130+, 40+ of them for AI apps | MIT | [Pro](https://kokonutui.pro/?utm_source=kokonutui.com&utm_medium=compare), $159 lifetime |
+| [React Bits](https://reactbits.dev) | 239 | MIT + Commons Clause | React Bits Pro, from $129 |
+| [Aceternity UI](https://ui.aceternity.com) | 100+ | Its own, no resale of the source | All-Access, $199 lifetime or $169 for a year |
+| [Animate UI](https://animate-ui.com) | Not listed | MIT + Commons Clause | None listed |
+| [Cult UI](https://www.cult-ui.com) | 154 | MIT | Separate paid products |
+| [Motion Primitives](https://motion-primitives.com) | Not listed | MIT | None listed |
+| [shadcnblocks](https://www.shadcnblocks.com) | A free tier of blocks | Its own | From $149 once |
+
+Counts and prices as listed on each site or in its repository in December 2026.
+
+## 1. Kokonut UI
+
+Kokonut UI is a free, MIT-licensed set of 130+ React components for the product behind the landing page: [inputs](/docs/inputs), [cards](/docs/cards), [buttons](/docs/buttons), [navigation](/docs/navigation) and 40+ parts for [AI chat and agents](/docs/ai). Each one is a finished piece with its own states, not an effect you wrap around content. It installs with the shadcn CLI, the [Kokonut MCP server](/docs/agents) or the ChatGPT and Claude plugin.
+
+Pick it when you're building a SaaS or AI app and want the controls themselves to feel good. Pick something else if you only need a landing page effect. [Kokonut UI vs Magic UI](/compare/kokonut-ui-vs-magic-ui) compares the two directly.
+
+## 2. React Bits
+
+The nearest like-for-like replacement: 33 text animations, 67 backgrounds, and cursor, hover and scroll effects. It comes in JavaScript or TypeScript, with plain CSS or Tailwind. Its licence stops you selling the components themselves, which Magic UI's plain MIT doesn't. Pick it for a portfolio or a launch page.
+
+## 3. Aceternity UI
+
+Bigger and more cinematic than Magic UI: spotlights, 3D cards and scroll-driven heroes, with paid blocks and templates on top. Pick it when the first screen has to impress. If that's too much, see [Aceternity UI alternatives](/compare/aceternity-ui-alternatives).
+
+## 4. Animate UI
+
+It replaces the accordions, tabs, switches and dialogs you already have with animated versions, on Radix UI, Base UI or React Aria. Pick it when you want motion in an existing shadcn/ui app without a new look.
+
+## 5. Cult UI
+
+A varied collection that includes device mockups, cards and illustrations, all free under MIT. Pick it when Magic UI's device frames are what you came for and you want other options.
+
+## 6. Motion Primitives
+
+Building blocks on Motion for composing your own effects. Its repository still says it's in beta. Pick it when you'd rather assemble than install something finished.
+
+## 7. shadcnblocks
+
+Thousands of page sections for shadcn/ui, some free with a sign-in and most paid. Pick it when you need a pricing table and a footer more than a shimmer.
+
+## How to switch
+
+You don't have to remove Magic UI. It copies source into your project, so what you've installed keeps working. Add the new part, swap the import, then delete the old file.
+
+```bash
+npx shadcn@latest add @kokonutui/notification-stack @kokonutui/marker-text
+```
+
+For a wider view, see [the best animated React component libraries](/compare/best-animated-react-component-libraries) and [the best shadcn registries](/compare/best-shadcn-registries).
