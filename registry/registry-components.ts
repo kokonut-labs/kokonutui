@@ -1588,4 +1588,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "dropdown-menu",
+    type: "registry:component",
+    dependencies: ["@base-ui/react", "lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/dropdown-menu.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

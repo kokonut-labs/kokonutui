@@ -1,6 +1,7 @@
 {
   "title": "Overlays",
   "pages": [
-    "dialog"
+    "dialog",
+    "dropdown-menu"
   ]
 }

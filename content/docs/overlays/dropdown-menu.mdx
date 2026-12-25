@@ -1,0 +1,38 @@
+---
+title: Dropdown Menu
+description: "A React dropdown menu for view settings, with a small drawing of your list or board that follows every option as you change it."
+when: "Use it for the view options of a list, a table or a board. To pick one status, use `status-menu` instead. For the actions on a message, use `context-menu`."
+keywords: ["dropdown menu", "dropdown", "menu", "view options", "display settings", "checkbox menu", "radio menu", "toggle", "list", "board", "base ui"]
+aka: ["dropdown", "view menu", "display options menu"]
+icon: SlidersHorizontal
+full: false
+---
+
+import DropdownMenu from "@/components/kokonutui/dropdown-menu";
+
+<Preview link="dropdown-menu" comment={["Base UI", "Motion"]}>
+    <div className="flex h-[480px] w-full items-start justify-center pt-4">
+        <DropdownMenu />
+    </div>
+</Preview>
+
+## Use the settings
+
+`onValueChange` gets the whole set of options on every change. Leave out `value` and the menu keeps its own.
+
+```tsx
+import DropdownMenu, { type ViewOptions } from "@/components/kokonutui/dropdown-menu";
+
+const [view, setView] = useState<ViewOptions>({
+  layout: "list",
+  sort: "Manual",
+  assignee: true,
+  due: true,
+  label: false,
+  completed: true,
+});
+
+<DropdownMenu onValueChange={setView} value={view} />
+```
+
+The dot on the button shows that the view is no longer `defaultValue`, and "Reset view" goes back to it.
