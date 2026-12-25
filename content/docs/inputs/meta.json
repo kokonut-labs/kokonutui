@@ -28,6 +28,7 @@
     "checkbox",
     "checkbox-tree",
     "radio-group",
-    "payment-method-selector"
+    "payment-method-selector",
+    "storage-plan-picker"
   ]
 }

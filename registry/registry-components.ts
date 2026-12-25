@@ -1676,4 +1676,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "storage-plan-picker",
+    type: "registry:component",
+    dependencies: ["motion", "@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/storage-plan-picker.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
