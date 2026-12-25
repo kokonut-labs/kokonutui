@@ -1,0 +1,31 @@
+---
+title: Curved Tab Bar
+description: "A React bottom navigation bar with a curved notch that runs to the tab you tap, while a raised ball dips and comes up under it."
+when: "Use it for three to five tabs in a playful app. For a quieter bar, use `mobile-tab-bar` instead."
+keywords: ["curved bottom navigation", "curved tab bar", "notch", "bottom navigation", "animated tab bar", "mobile navigation"]
+aka: ["curved bottom navigation", "notched tab bar"]
+icon: Spline
+full: false
+---
+
+import CurvedTabBar from "@/components/kokonutui/curved-tab-bar";
+
+<Preview link="curved-tab-bar">
+    <CurvedTabBar />
+</Preview>
+
+## Usage
+
+`accent` is the background of the ball, as a Tailwind class. The icon on it is white, so pick a dark enough color.
+
+```tsx
+<CurvedTabBar
+  accent="bg-violet-600"
+  onValueChange={(id) => router.push(`/${id}`)}
+  tabs={[
+    { id: "home", label: "Home", icon: House },
+    { id: "trips", label: "Trips", icon: Ticket },
+  ]}
+  value={tab}
+/>
+```

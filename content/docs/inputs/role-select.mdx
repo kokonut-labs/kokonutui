@@ -1,0 +1,40 @@
+---
+title: Role Select
+description: "A React role select for sharing and permissions. Move through the roles and the icons under the list light up what each one lets a person do, before you give it to them."
+when: "Use it to set what each person can do in a share dialog or a members page. To choose who gets access, use `multi-select`; for a choice that isn't a role, use `select`."
+keywords: ["permissions", "access control", "members", "share dialog", "roles", "team settings"]
+aka: ["permission select", "role picker", "user role dropdown"]
+icon: UserCog
+full: false
+---
+
+import AccessList from "@/components/kokonutui/role-select";
+
+<Preview link="role-select">
+    <AccessList />
+</Preview>
+
+## Usage
+
+The default export is the whole list of people. `RoleSelect` is the control alone, for your own table or dialog. Describe your roles by what they `can` do.
+
+```tsx
+import { Eye, Pencil, Trash2 } from "lucide-react";
+import { RoleSelect } from "@/components/kokonutui/role-select";
+
+<RoleSelect
+  abilities={[
+    { id: "read", label: "Read", icon: Eye },
+    { id: "write", label: "Write", icon: Pencil },
+    { id: "delete", label: "Delete", icon: Trash2 },
+  ]}
+  aria-label="Role for Mina Park"
+  onValueChange={(role) => updateRole(mina.id, role)}
+  roles={[
+    { value: "owner", label: "Owner", can: ["read", "write", "delete"] },
+    { value: "writer", label: "Writer", can: ["read", "write"] },
+    { value: "reader", label: "Reader", can: ["read"] },
+  ]}
+  value={mina.role}
+/>
+```

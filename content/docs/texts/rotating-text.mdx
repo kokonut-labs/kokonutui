@@ -1,0 +1,44 @@
+---
+title: Rotating Text
+description: "Rotating words on a 3D drum. Scroll, and the next word rolls to the front and takes its color."
+when: "Use it for a headline that ends in several different ways. To swap words by typing, use `type-writer`; to morph one word into the next, use `dynamic-text`."
+keywords: ["rotating text", "word rotate", "text rotator", "scroll text animation", "3D text", "word carousel", "hero headline", "react"]
+aka: ["rotating words animation", "word rotate"]
+icon: RotateCw
+full: false
+---
+
+import RotatingText from "@/components/kokonutui/rotating-text";
+
+<Preview link="rotating-text" comment={["Motion"]} room={[540, 540]}>
+    <RotatingText />
+</Preview>
+
+Scroll inside the demo to turn the drum.
+
+## Pinned while the page scrolls
+
+With `mode="page"` the line stays in the middle of the screen while the page scrolls by, one word at a time. No parent may have `overflow: hidden`, or the line can't stay pinned.
+
+```tsx
+<RotatingText
+  mode="page"
+  prefix="We build"
+  words={["brands", "websites", "mobile apps", "design systems"]}
+/>
+```
+
+## In a headline, by itself
+
+With `mode="auto"` the drum turns every `interval` milliseconds and rests while the pointer is over it. The size comes from the class you pass.
+
+```tsx
+<RotatingText
+  className="text-5xl"
+  colors={["#2563eb"]}
+  interval={2000}
+  mode="auto"
+  prefix="Made for"
+  words={["designers", "founders", "small teams"]}
+/>
+```

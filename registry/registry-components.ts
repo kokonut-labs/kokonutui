@@ -1549,4 +1549,1146 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "ai-image-generator",
+    type: "registry:component",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/kokonutui/ai-image-generator.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-artifact",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-artifact.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-voice-agent",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-voice-agent.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-voice-mode",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-voice-mode.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-code-block",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-code-block.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-chatbot",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-chatbot.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-ask-bar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-ask-bar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "accordion",
+    type: "registry:component",
+    dependencies: ["@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/accordion.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "logo-marquee",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/logo-marquee.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "globe",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/globe.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "before-after-slider",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/before-after-slider.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "animated-beam",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/animated-beam.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "how-it-works",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/how-it-works.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "3d-marquee",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/3d-marquee.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "text-marquee",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/text-marquee.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "data-table",
+    type: "registry:component",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/kokonutui/data-table.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "kanban-board",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/kanban-board.tsx",
+        type: "registry:component",
+      },
+      {
+        path: "hooks/use-board-drag.ts",
+        type: "registry:hook",
+      },
+    ],
+  },
+  {
+    name: "kitchen-display",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/kitchen-display.tsx",
+        type: "registry:component",
+      },
+      {
+        path: "hooks/use-board-drag.ts",
+        type: "registry:hook",
+      },
+    ],
+  },
+  {
+    name: "event-calendar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/event-calendar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "agenda-calendar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/agenda-calendar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "tree-view",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/tree-view.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "org-chart",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/org-chart.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "gantt-chart",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/gantt-chart.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "timeline",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/timeline.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "dialog",
+    type: "registry:component",
+    dependencies: ["@base-ui/react", "lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/dialog.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "dropdown-menu",
+    type: "registry:component",
+    dependencies: ["@base-ui/react", "lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/dropdown-menu.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "tooltip",
+    type: "registry:component",
+    dependencies: ["@base-ui/react", "lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/tooltip.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "context-menu",
+    type: "registry:component",
+    dependencies: ["@base-ui/react", "lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/context-menu.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "hover-card",
+    type: "registry:component",
+    dependencies: ["@base-ui/react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/hover-card.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "export-dialog",
+    type: "registry:component",
+    dependencies: ["@base-ui/react", "lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/export-dialog.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "status-menu",
+    type: "registry:component",
+    dependencies: ["@base-ui/react", "lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/status-menu.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "date-hover-card",
+    type: "registry:component",
+    dependencies: ["@base-ui/react", "lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/date-hover-card.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "select",
+    type: "registry:component",
+    dependencies: ["lucide-react", "@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/select.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "role-select",
+    type: "registry:component",
+    dependencies: ["lucide-react", "@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/role-select.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "multi-select",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion", "@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/multi-select.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "combobox",
+    type: "registry:component",
+    dependencies: ["lucide-react", "@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/combobox.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "faceted-filter",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion", "@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/faceted-filter.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "checkbox",
+    type: "registry:component",
+    dependencies: ["@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/checkbox.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "checkbox-tree",
+    type: "registry:component",
+    dependencies: ["@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/checkbox-tree.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "radio-group",
+    type: "registry:component",
+    dependencies: ["motion", "@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/radio-group.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "payment-method-selector",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion", "@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/payment-method-selector.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "storage-plan-picker",
+    type: "registry:component",
+    dependencies: ["motion", "@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/storage-plan-picker.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "toggle-switch",
+    type: "registry:component",
+    dependencies: ["@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/toggle-switch.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "opening-hours",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/opening-hours.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "otp-input",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/otp-input.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "phone-input",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/phone-input.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "email-tag-input",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/email-tag-input.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "tag-picker",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/tag-picker.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "color-picker",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/color-picker.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "color-palette",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/color-palette.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "sidebar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/sidebar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "nested-sidebar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/nested-sidebar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "workspace-sidebar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/workspace-sidebar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "breadcrumb",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/breadcrumb.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "breadcrumb-switcher",
+    type: "registry:component",
+    dependencies: ["@base-ui/react", "lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/breadcrumb-switcher.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "editable-breadcrumb",
+    type: "registry:component",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/kokonutui/editable-breadcrumb.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "pagination",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/pagination.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "stepper",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/stepper.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "vertical-stepper",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/vertical-stepper.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "mobile-tab-bar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/mobile-tab-bar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "curved-tab-bar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/curved-tab-bar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "collapsing-tab-bar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/collapsing-tab-bar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "line-chart",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/line-chart.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "bar-chart",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/bar-chart.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "drilldown-chart",
+    type: "registry:component",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/kokonutui/drilldown-chart.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "radar-chart",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/radar-chart.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "sankey-chart",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/sankey-chart.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "budget-planner",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/budget-planner.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "number-ticker",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/number-ticker.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "rotating-text",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/rotating-text.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "scroll-text-reveal",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/scroll-text-reveal.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "blur-text",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/blur-text.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "curved-text",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/curved-text.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ribbon-marquee",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/ribbon-marquee.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "countdown-timer",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/countdown-timer.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "pomodoro-timer",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/pomodoro-timer.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "video-player",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/video-player.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "audio-player",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/audio-player.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "comment-thread",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/comment-thread.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "emoji-reactions",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/emoji-reactions.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "avatar-group",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/avatar-group.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "event-card",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/event-card.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "product-card",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/product-card.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "mini-cart",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/mini-cart.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "shopping-cart",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/shopping-cart.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "review-summary",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/review-summary.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "scratch-card",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/scratch-card.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "star-rating",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/star-rating.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "pricing-table",
+    type: "registry:component",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/kokonutui/pricing-table.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "skeleton-loader",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/skeleton-loader.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "skeleton-list",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/skeleton-list.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "image-placeholder",
+    type: "registry:component",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/kokonutui/image-placeholder.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "progress-bar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/progress-bar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "download-progress",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/download-progress.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "video-progress-bar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/video-progress-bar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "announcement-bar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/announcement-bar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "launch-week-banner",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/launch-week-banner.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "airplane-banner",
+    type: "registry:component",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/kokonutui/airplane-banner.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "product-tour",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/product-tour.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "interactive-walkthrough",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/interactive-walkthrough.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "coach-marks",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/coach-marks.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "notification-center",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/notification-center.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "approval-queue",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/approval-queue.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "team-notifications",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/team-notifications.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

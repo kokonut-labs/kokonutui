@@ -1,0 +1,35 @@
+---
+title: Select
+description: "A React select component whose list unfolds out of the field. The row you have stays where it is, the others open above and below it, and the one you pick slides home."
+when: "Use it for one choice out of three to eight, with a second line or a price on each. For a long list, use `combobox`; for a compact one inside a row, use `role-select`."
+keywords: ["dropdown", "select menu", "listbox", "shipping", "delivery options", "form"]
+aka: ["select component", "dropdown select", "select dropdown"]
+icon: ChevronsUpDown
+full: false
+---
+
+import Select from "@/components/kokonutui/select";
+
+<Preview link="select">
+    <Select />
+</Preview>
+
+## Usage
+
+Each option takes a label, and if you like a second line and a short text on the right. It works with the keyboard and by typing the first letters, and `name` sends the value with a form.
+
+```tsx
+import Select from "@/components/kokonutui/select";
+
+<Select
+  defaultValue="team"
+  label="Plan"
+  name="plan"
+  onValueChange={(plan) => setPlan(plan)}
+  options={[
+    { value: "solo", label: "Solo", description: "Just you", meta: "Free", highlight: true },
+    { value: "team", label: "Team", description: "Up to 10 people", meta: "$12" },
+    { value: "business", label: "Business", description: "No limit", meta: "$40" },
+  ]}
+/>
+```

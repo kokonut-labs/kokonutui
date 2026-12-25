@@ -1,0 +1,43 @@
+---
+title: Product Tour
+description: "A React product tour that lights up one part of your page at a time. The spotlight glides between targets, the card stays next to it, and arrow keys, Escape and focus all work."
+when: "Use it to show around a finished page. To have people do the steps, use `interactive-walkthrough`; to explain a toolbar on demand, use `coach-marks`."
+keywords: ["onboarding", "tour", "spotlight", "guide", "walkthrough", "tooltip tour"]
+aka: ["product tour", "onboarding tour", "spotlight tour"]
+icon: Lightbulb
+full: false
+---
+
+import ProductTour from "@/components/kokonutui/product-tour";
+
+<Preview link="product-tour">
+    <ProductTour />
+</Preview>
+
+## Usage
+
+Wrap the page and point each step at an element inside it with a CSS selector.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import ProductTour from "@/components/kokonutui/product-tour";
+
+export function Workspace({ firstVisit }: { firstVisit: boolean }) {
+  const [open, setOpen] = useState(firstVisit);
+
+  return (
+    <ProductTour
+      onOpenChange={setOpen}
+      open={open}
+      steps={[
+        { target: "[data-tour=search]", title: "Find anything", body: "Search looks in files, people and comments." },
+        { target: "[data-tour=invite]", title: "Bring your team", body: "Invite people by email or with a link." },
+      ]}
+    >
+      <YourPage />
+    </ProductTour>
+  );
+}
+```

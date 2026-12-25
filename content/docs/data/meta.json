@@ -1,0 +1,14 @@
+{
+  "title": "Data",
+  "pages": [
+    "data-table",
+    "kanban-board",
+    "kitchen-display",
+    "event-calendar",
+    "agenda-calendar",
+    "tree-view",
+    "org-chart",
+    "gantt-chart",
+    "timeline"
+  ]
+}

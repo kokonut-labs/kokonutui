@@ -1,0 +1,31 @@
+---
+title: Event Card
+description: "An event card with the guests on it. Say you are in, and your face leaves the button and takes the first seat."
+when: "Use it for events, group sign-ups and waitlists. To show who is online on a page, use `avatar-group` instead."
+keywords: ["event", "rsvp", "join button", "attendees", "guests", "meetup", "sign up", "waitlist", "avatars"]
+aka: ["RSVP card", "join event button", "attendee list"]
+icon: CalendarCheck
+full: false
+---
+
+import EventCard from "@/components/kokonutui/event-card";
+
+<Preview link="event-card">
+    <EventCard />
+</Preview>
+
+## Your own event
+
+`count` is everyone else: the card adds you when you join. Leave `spots` out when there is no limit.
+
+```tsx
+<EventCard
+  title="Design book club"
+  details="Thursday, 18:00 · Hall 2"
+  guests={guests}
+  count={41}
+  spots={60}
+  you={{ name: user.name, avatar: user.image }}
+  onGoingChange={(going) => saveRsvp(going)}
+/>
+```

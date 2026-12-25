@@ -1,0 +1,60 @@
+---
+title: AI Artifact
+description: "An AI artifact panel like Claude's: a chat beside the document it writes. Pick a part, say what to change, and only that part is rewritten. Every version stays one click away."
+when: "Use it when the reply is a document people keep and change. For edits to a selection inside your own text, use `ai-inline-edit` instead."
+keywords: ["artifact", "canvas", "document", "versions", "history", "side panel", "ai sdk", "writing"]
+aka: ["Claude Artifacts UI", "ChatGPT Canvas UI", "AI document editor"]
+icon: PanelRight
+full: false
+---
+
+import AIArtifact from "@/components/kokonutui/ai-artifact";
+
+<Preview link="ai-artifact">
+    <AIArtifact />
+</Preview>
+
+## Usage
+
+With no `versions`, a demo document writes itself and answers your changes. Pass `versions` and the component draws yours: each one holds the message it answers and the whole document at that point, split into blocks with stable ids.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import AIArtifact, {
+  type ArtifactVersion,
+} from "@/components/kokonutui/ai-artifact";
+
+export function Editor({ first }: { first: ArtifactVersion }) {
+  const [versions, setVersions] = useState([first]);
+  const [writing, setWriting] = useState(false);
+
+  const change = async (text: string, blockId: string | null) => {
+    setWriting(true);
+    const response = await fetch("/api/document", {
+      method: "POST",
+      body: JSON.stringify({ text, blockId, blocks: versions.at(-1)?.blocks }),
+    });
+    const blocks = await response.json();
+    setVersions((all) => [...all, { prompt: text, blocks }]);
+    setWriting(false);
+  };
+
+  return (
+    <AIArtifact
+      onRestore={(index) => setVersions((all) => all.slice(0, index + 1))}
+      onSend={change}
+      title="Launch plan"
+      versions={versions}
+      writing={writing}
+    />
+  );
+}
+```
+
+`onSend` gets the id of the picked block, or `null` when the change is about the whole document. Keep the ids the same between versions, so the component can show which parts changed.
+
+To stream, add the new version at once with the blocks you have, keep `writing` on, and replace its blocks as the text comes in.
+
+The layout follows the width of the component, not of the screen: under 580px the chat and the document take turns.

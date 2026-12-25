@@ -1,0 +1,29 @@
+---
+title: Breadcrumb
+description: "A React breadcrumb for deep paths. When room runs out the middle folders fold to spines, and pointing at one opens it in place."
+when: "Use it to show where a page sits and go back up. To jump sideways at each level, use `breadcrumb-switcher` instead."
+keywords: ["breadcrumb", "breadcrumbs", "responsive breadcrumb", "collapsed breadcrumb", "file path", "navigation", "overflow"]
+aka: ["breadcrumbs", "collapsible breadcrumb"]
+icon: ChevronsRight
+full: false
+---
+
+import BreadcrumbDemo from "@/components/mdx/demos/breadcrumb-demo";
+
+<Preview link="breadcrumb">
+    <BreadcrumbDemo />
+</Preview>
+
+## Usage
+
+It measures itself, so it folds to whatever width you give it. Items with an `href` are links; the rest are buttons that call `onNavigate`.
+
+```tsx
+<Breadcrumb
+  items={[
+    { label: "Projects", href: "/projects" },
+    { label: "Northwind", href: "/projects/northwind" },
+    { label: "Final selects" },
+  ]}
+/>
+```

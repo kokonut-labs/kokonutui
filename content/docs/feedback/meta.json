@@ -2,11 +2,27 @@
   "title": "Feedback",
   "pages": [
     "promise-toast",
+    "skeleton-loader",
+    "skeleton-list",
+    "image-placeholder",
+    "progress-bar",
+    "download-progress",
+    "video-progress-bar",
+    "announcement-bar",
+    "launch-week-banner",
+    "airplane-banner",
+    "product-tour",
+    "interactive-walkthrough",
+    "coach-marks",
+    "notification-center",
+    "approval-queue",
+    "team-notifications",
     "inline-alert",
     "save-status",
     "empty-state",
     "helpful-rating",
     "stacked-empty-state",
-    "loader"
+    "loader",
+    "emoji-reactions"
   ]
 }

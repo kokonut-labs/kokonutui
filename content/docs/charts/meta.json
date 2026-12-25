@@ -1,0 +1,11 @@
+{
+  "title": "Charts",
+  "pages": [
+    "line-chart",
+    "bar-chart",
+    "drilldown-chart",
+    "radar-chart",
+    "sankey-chart",
+    "budget-planner"
+  ]
+}

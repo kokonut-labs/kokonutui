@@ -1,0 +1,40 @@
+---
+title: Workspace Sidebar
+description: "A React sidebar with several workspaces side by side. Swipe to change one and the color follows your finger, or fold it to a rail of icons."
+when: "Use it when people keep separate sets of links, such as work and personal. For one set of links, use `sidebar` instead."
+keywords: ["workspace sidebar", "workspace switcher", "spaces", "swipe sidebar", "arc sidebar", "collapsible sidebar", "scroll snap"]
+aka: ["workspace switcher", "spaces sidebar"]
+icon: PanelsTopLeft
+full: false
+---
+
+import WorkspaceSidebar from "@/components/kokonutui/workspace-sidebar";
+
+<Preview link="workspace-sidebar">
+    <WorkspaceSidebar className="rounded-3xl" />
+</Preview>
+
+## Usage
+
+`tint` is the color of the window in light and in dark. Each space takes up to four pinned apps, which stay in reach when the sidebar is folded.
+
+```tsx
+<WorkspaceSidebar
+  className="h-dvh"
+  onNavigate={(space, link) => router.push(`/${space}/${link}`)}
+  spaces={[
+    {
+      id: "work",
+      name: "Work",
+      icon: Briefcase,
+      tint: ["#d4e4f5", "#152638"],
+      pinned: [{ name: "GitHub", logo: <GitHub /> }],
+      sections: [
+        { title: "Today", links: [{ id: "notes", label: "Notes", icon: FileText }] },
+      ],
+    },
+  ]}
+>
+  {children}
+</WorkspaceSidebar>
+```

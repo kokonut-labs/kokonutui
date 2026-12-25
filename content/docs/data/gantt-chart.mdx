@@ -1,0 +1,55 @@
+---
+title: Gantt Chart
+description: "A React Gantt chart where tasks push each other. Drag or stretch a bar and everything that depends on it moves, with the new end date on top."
+when: "Use it for tasks over weeks that wait on each other. For the stops of a single day, use `timeline` instead."
+keywords: ["gantt chart", "react gantt", "shadcn gantt", "project timeline", "roadmap", "project plan", "task dependencies", "project management"]
+aka: ["roadmap", "project timeline", "project plan"]
+icon: ChartGantt
+full: false
+---
+
+import GanttChart from "@/components/kokonutui/gantt-chart";
+
+<Preview link="gantt-chart">
+    <GanttChart />
+</Preview>
+
+## Usage
+
+Each task has a `start` in days from `from`, a length in `days`, and `after`, the ids it waits for. Moving a task pushes the ones after it, and never pulls them back. `days` is how much time to show and `today` where the red line sits, both counted from `from`. `onTasksChange` gives the full list after each change. With the keyboard, the arrows move a task and Shift with the arrows changes its length.
+
+```tsx
+import GanttChart from "@/components/kokonutui/gantt-chart";
+
+export function Website() {
+  return (
+    <GanttChart
+      days={28}
+      defaultTasks={[
+        {
+          id: "copy",
+          name: "Copywriting",
+          owner: "Jonas Reiter",
+          start: 0,
+          days: 8,
+          color: "bg-sky-200 text-sky-950 dark:bg-sky-800 dark:text-sky-50",
+        },
+        {
+          id: "pages",
+          name: "Build pages",
+          owner: "Sara Lind",
+          start: 8,
+          days: 9,
+          after: ["copy"],
+          color:
+            "bg-emerald-200 text-emerald-950 dark:bg-emerald-800 dark:text-emerald-50",
+        },
+      ]}
+      from="2027-03-01"
+      onTasksChange={(tasks) => console.log(tasks)}
+      title="New website"
+      today={3}
+    />
+  );
+}
+```

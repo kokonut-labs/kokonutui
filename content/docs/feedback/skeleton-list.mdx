@@ -1,0 +1,33 @@
+---
+title: Skeleton List
+description: "A React skeleton list where every row loads on its own. What you know shows at once, the rest fills in as each answer lands, slow rows say so, and a failed row gets its own retry button."
+when: "Use it for a list that asks several sources at once. For one block of content, use `skeleton-loader`; for photos, use `image-placeholder`."
+keywords: ["skeleton", "list loading", "loading state", "retry", "streaming rows"]
+aka: ["skeleton list", "skeleton table rows", "list loading state"]
+icon: ListChecks
+full: false
+---
+
+import SkeletonList from "@/components/kokonutui/skeleton-list";
+
+<Preview link="skeleton-list">
+    <SkeletonList />
+</Preview>
+
+## Usage
+
+Pass the rows you know and a function that fetches one. Return the row when it is ready, or throw to show its retry button. `attempt` goes up each time a row is asked again.
+
+```tsx
+import SkeletonList from "@/components/kokonutui/skeleton-list";
+
+<SkeletonList
+  airlines={airlines}
+  heading="Lisbon to Tokyo"
+  loadQuote={async (airline) => {
+    const res = await fetch(`/api/quotes/${airline.id}`);
+    if (!res.ok) throw new Error("No answer");
+    return res.json();
+  }}
+/>
+```

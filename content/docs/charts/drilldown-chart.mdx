@@ -1,0 +1,45 @@
+---
+title: Drilldown Chart
+description: "A drill down bar chart for React. Press a month and it opens into its days, press a day and it opens into its hours, then step back out."
+when: "Use it when each bar is made of smaller bars, such as a year of months of days. For one level split by colour, use `bar-chart` instead."
+keywords: ["drilldown chart", "drill down chart", "bar chart", "interactive bar chart", "zoomable chart", "nested data", "sales", "analytics", "dashboard"]
+aka: ["drill down bar chart", "zoomable bar chart"]
+icon: ZoomIn
+full: false
+---
+
+import DrilldownChart from "@/components/kokonutui/drilldown-chart";
+
+<Preview link="drilldown-chart">
+    <DrilldownChart />
+</Preview>
+
+## Usage
+
+`data` is a tree: any bar with `children` can be opened. `levels` names what a bar is at each depth and is used in the hint under the chart. `tick` is a shorter label for the axis. `onPathChange` gives the index of every open bar, so you can load a table for the same period.
+
+```tsx
+import DrilldownChart from "@/components/kokonutui/drilldown-chart";
+
+export function Orders() {
+  return (
+    <DrilldownChart
+      data={[
+        {
+          label: "France",
+          value: 640,
+          children: [
+            { label: "Paris", value: 410 },
+            { label: "Lyon", value: 230 },
+          ],
+        },
+        { label: "Japan", value: 380 },
+      ]}
+      format="number"
+      levels={["country", "city"]}
+      root="All countries"
+      title="Orders"
+    />
+  );
+}
+```

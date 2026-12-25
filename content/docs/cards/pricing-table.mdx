@@ -1,0 +1,40 @@
+---
+title: Pricing Table
+description: A pricing table made of color panels. The open plan shows its price and features in big type, and pressing another one opens it while the rest step aside.
+when: "Use it on a pricing page or in an upgrade dialog, with two to five plans. For what someone is about to buy, use `shopping-cart` instead."
+keywords: ["pricing table", "pricing", "pricing cards", "plans", "subscription", "saas", "upgrade", "accordion"]
+aka: ["pricing section", "pricing cards", "plan picker"]
+icon: Tags
+full: false
+---
+
+import PricingTable from "@/components/kokonutui/pricing-table";
+
+<Preview link="pricing-table" room={[636, 548]}>
+    <PricingTable />
+</Preview>
+
+## Your own plans
+
+`price` takes a number or a text such as "Custom". Give a plan an `href` to turn its button into a link, or listen to `onChoose`.
+
+```tsx
+<PricingTable
+  currency="EUR"
+  defaultValue="pro"
+  onChoose={(plan) => checkout(plan.id)}
+  plans={[
+    { id: "free", name: "Free", price: 0, features: ["1 project"] },
+    { id: "pro", name: "Pro", price: 12, features: ["Unlimited projects"] },
+    {
+      id: "enterprise",
+      name: "Enterprise",
+      price: "Custom",
+      period: "",
+      features: ["Single sign-on"],
+      action: "Talk to us",
+      href: "/contact",
+    },
+  ]}
+/>
+```

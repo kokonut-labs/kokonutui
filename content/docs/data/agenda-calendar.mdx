@@ -1,0 +1,51 @@
+---
+title: Agenda Calendar
+description: "A React agenda view: a month shaded by how full each day is, next to a list of what's on. Scroll the list and the month follows."
+when: "Use it for one person's days as a list with times and people. For a full month with events drawn on it, use `event-calendar` instead."
+keywords: ["agenda", "agenda view", "calendar with events", "react calendar", "shadcn calendar", "schedule list", "heatmap calendar", "mini calendar"]
+aka: ["agenda view", "schedule list", "calendar sidebar"]
+icon: CalendarRange
+full: false
+---
+
+import AgendaCalendar from "@/components/kokonutui/agenda-calendar";
+
+<Preview link="agenda-calendar">
+    <AgendaCalendar />
+</Preview>
+
+## Usage
+
+Events take a `date` as `YYYY-MM-DD`, with `start` and `end` in minutes from midnight. The hours booked shade each day in the month, and the gaps between events show as free time. Pass the real date as `today`, because the default one goes with the demo events. People without an `image` get a portrait drawn by DiceBear from the name.
+
+```tsx
+import AgendaCalendar from "@/components/kokonutui/agenda-calendar";
+
+export function Today() {
+  return (
+    <AgendaCalendar
+      events={[
+        {
+          id: "1",
+          date: "2027-03-10",
+          title: "Stand-up",
+          start: 9 * 60,
+          end: 9 * 60 + 15,
+          people: [{ name: "Maya Chen" }, { name: "Theo Laurent" }],
+        },
+        {
+          id: "2",
+          date: "2027-03-10",
+          title: "Lunch with Ines",
+          start: 12 * 60 + 30,
+          end: 14 * 60,
+          place: "Canal side",
+          color: "bg-emerald-500",
+        },
+      ]}
+      onSelectEvent={(event) => console.log(event.id)}
+      today="2027-03-10"
+    />
+  );
+}
+```

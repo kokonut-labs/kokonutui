@@ -1,0 +1,34 @@
+---
+title: Dialog
+description: "A React dialog that asks before you leave a form. It lists each edit, old value to new, and lets you undo one line before you save."
+when: "Use it when someone closes a form with unsaved edits. To let people pick a file type and download, use `export-dialog` instead. For a short form that grows out of a button, use `morph-popover`."
+keywords: ["dialog", "modal", "alert dialog", "confirm dialog", "unsaved changes", "popup", "form", "discard changes", "base ui"]
+aka: ["modal", "alert dialog", "confirmation dialog", "unsaved changes dialog"]
+icon: PanelTop
+full: false
+---
+
+import DialogDemo from "@/components/kokonutui/dialog";
+
+<Preview link="dialog" comment={["Base UI", "Motion"]}>
+    <DialogDemo />
+</Preview>
+
+## Your own form
+
+Pass the fields that changed. `onLeave` gets the edits to keep, and an empty list means the person discarded them all.
+
+```tsx
+import { UnsavedChangesDialog } from "@/components/kokonutui/dialog";
+
+<UnsavedChangesDialog
+  changes={[
+    { id: "name", label: "Workspace name", from: "Fieldwork", to: "Fieldwork Studio" },
+  ]}
+  onLeave={(kept) => save(kept)}
+  onOpenChange={setOpen}
+  open={open}
+/>
+```
+
+Escape and "Keep editing" both close the dialog and leave the form as it was.

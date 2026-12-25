@@ -1,0 +1,29 @@
+---
+title: Before After Slider
+description: "Drag the edge between two versions of anything: photos, drawings or live components. It leans the way you pull."
+when: "Use it to compare two versions of the same picture or screen. For text changes, use `ai-diff-review` instead."
+keywords: ["before after", "image comparison", "compare slider", "split view", "image slider", "redesign", "renovation"]
+aka: ["image comparison slider", "before and after slider", "compare slider"]
+icon: SquareSplitHorizontal
+full: false
+---
+
+import BeforeAfterSlider from "@/components/kokonutui/before-after-slider";
+
+<Preview link="before-after-slider">
+    <BeforeAfterSlider className="my-6" labels={["Plan", "Built"]} />
+</Preview>
+
+Both sides take any React content, so you can compare two images, or a wireframe with the finished page. The arrow keys work too.
+
+## Usage
+
+```tsx
+<BeforeAfterSlider
+  after={<img alt="The kitchen after" className="size-full object-cover" src="/after.jpg" />}
+  before={<img alt="The kitchen before" className="size-full object-cover" src="/before.jpg" />}
+  labels={["Before", "After"]}
+/>
+```
+
+It is 8:5 by default. Pass `className="aspect-video"` for another shape.

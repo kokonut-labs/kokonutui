@@ -25,6 +25,24 @@ export interface CatalogComponent {
   url: string;
 }
 
+const CATEGORY_TITLES: Record<string, string> = {
+  ai: "AI",
+  backgrounds: "Backgrounds",
+  buttons: "Buttons",
+  cards: "Cards",
+  components: "Sections & Blocks",
+  feedback: "Feedback",
+  inputs: "Inputs",
+  landing: "Landing",
+  media: "Media",
+  navigation: "Navigation",
+  texts: "Texts",
+};
+
+const titleOf = (category: string) =>
+  CATEGORY_TITLES[category] ??
+  category.charAt(0).toUpperCase() + category.slice(1);
+
 let cached: CatalogComponent[] | undefined;
 
 /** Every component with a docs page, in docs order within each category. */

@@ -1,0 +1,55 @@
+---
+title: AI Voice Mode
+description: "Voice mode for an AI chat, made of the words themselves. The agent's line lights up as it is spoken, and tapping it cuts in: what it never got to say is struck out."
+when: "Use it for a spoken conversation people also want to read. For a phone call with an agent, use `ai-voice-agent`; for a mic button inside a composer, use `ai-voice`."
+keywords: ["voice mode", "voice chat", "transcript", "captions", "interrupt", "barge-in", "speech", "realtime"]
+aka: ["ChatGPT voice mode UI", "Voice chat UI", "Live transcript"]
+icon: Speech
+full: false
+---
+
+import AIVoiceMode from "@/components/kokonutui/ai-voice-mode";
+
+<Preview link="ai-voice-mode">
+    <AIVoiceMode />
+</Preview>
+
+## Usage
+
+With no `turns`, a demo conversation plays. Tap the words while the agent talks to cut in. Pass `turns`, `speaker` and `getLevel` from your voice provider and the component draws your conversation instead.
+
+```tsx
+"use client";
+
+import AIVoiceMode, {
+  type VoiceTurn,
+} from "@/components/kokonutui/ai-voice-mode";
+
+export function Voice({
+  turns,
+  speaker,
+  getLevel,
+  interrupt,
+  hangUp,
+}: {
+  turns: VoiceTurn[];
+  speaker: "you" | "agent" | null;
+  getLevel: () => number;
+  interrupt: () => void;
+  hangUp: () => void;
+}) {
+  return (
+    <AIVoiceMode
+      getLevel={getLevel}
+      onEnd={hangUp}
+      onInterrupt={interrupt}
+      speaker={speaker}
+      turns={turns}
+    />
+  );
+}
+```
+
+Each turn has a `text` and, while it is being spoken, `said`: how many of its words are out. Leave `said` off once a turn is finished. When someone cuts in, keep the count it stopped at, and the rest is struck out.
+
+`getLevel` returns the loudness now, from 0 to 1. It moves the five dots and is read on every frame.

@@ -1,0 +1,38 @@
+---
+title: Team Notifications
+description: "React team notifications grouped by person. A ring around each face shows how many are unread, pick a face to read only theirs, and mute anyone who is too loud today."
+when: "Use it when who wrote matters more than when. For one list by time, use `notification-center`; for requests to decide on, use `approval-queue`."
+keywords: ["notifications", "team", "people", "unread", "mute", "story ring"]
+aka: ["team notifications", "notifications by person"]
+icon: Users
+full: false
+---
+
+import TeamNotifications from "@/components/kokonutui/team-notifications";
+
+<Preview link="team-notifications">
+    <TeamNotifications />
+</Preview>
+
+## Usage
+
+Pass up to five people with their notes. Read and muted state is kept inside, and both callbacks tell you what changed.
+
+```tsx
+import TeamNotifications from "@/components/kokonutui/team-notifications";
+
+<TeamNotifications
+  onMuteChange={(name, muted) => saveMute(name, muted)}
+  onReadChange={(ids, read) => saveRead(ids, read)}
+  people={[
+    {
+      name: "Rosa",
+      role: "Design",
+      image: "/faces/rosa.jpg",
+      notes: [
+        { id: "r1", text: "Left two comments on the new cover", where: "Spring campaign", time: "4 min ago" },
+      ],
+    },
+  ]}
+/>
+```

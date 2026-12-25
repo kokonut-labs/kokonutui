@@ -12,6 +12,13 @@
     "shadow-text",
     "split-flap-text",
     "kinetic-type-hero",
-    "balloon-text"
+    "balloon-text",
+    "number-ticker",
+    "rotating-text",
+    "scroll-text-reveal",
+    "blur-text",
+    "curved-text",
+    "ribbon-marquee",
+    "countdown-timer"
   ]
 }

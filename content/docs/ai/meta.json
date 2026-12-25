@@ -3,6 +3,13 @@
   "pages": [
     "ai-todo",
     "ai-reasoning",
+    "ai-image-generator",
+    "ai-artifact",
+    "ai-voice-agent",
+    "ai-voice-mode",
+    "ai-code-block",
+    "ai-chatbot",
+    "ai-ask-bar",
     "ai-vision",
     "ai-sketch",
     "ai-translate",

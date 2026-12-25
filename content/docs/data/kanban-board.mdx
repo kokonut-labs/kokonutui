@@ -1,0 +1,50 @@
+---
+title: Kanban Board
+description: "A React Kanban board for a sales pipeline. Drag a card and the band above swells with the money in each stage, and the forecast follows."
+when: "Use it for cards with an amount that move through stages. For orders against the clock, use `kitchen-display` instead."
+keywords: ["kanban board", "react kanban", "shadcn kanban", "drag and drop board", "sales pipeline", "crm", "trello board", "drag and drop"]
+aka: ["pipeline board", "drag and drop board", "trello board"]
+icon: SquareKanban
+full: false
+---
+
+import KanbanBoard from "@/components/kokonutui/kanban-board";
+
+<Preview link="kanban-board">
+    <KanbanBoard />
+</Preview>
+
+## Usage
+
+`stages` are the columns, with the `odds` that a deal there closes. The forecast is each stage's total times its odds. `deals` lists the cards per stage. `onCardMove` gives the card, its new stage and its place there, so you can save it. Cards drag with a mouse, with a long press on touch, and with the keyboard: Space picks a card up, the arrows move it, Space drops it. Without an `image`, the owner gets a portrait drawn by DiceBear from the name.
+
+```tsx
+import KanbanBoard from "@/components/kokonutui/kanban-board";
+
+export function Partners() {
+  return (
+    <KanbanBoard
+      currency="EUR"
+      deals={{
+        talks: [
+          {
+            id: "a",
+            company: "Harbor Clinics",
+            note: "Wants a call next week",
+            owner: "Maya Chen",
+            value: 9600,
+            days: 1,
+          },
+        ],
+        signed: [],
+      }}
+      onCardMove={(id, stage, index) => console.log(id, stage, index)}
+      stages={[
+        { id: "talks", title: "In talks", odds: 0.3, color: "#38bdf8" },
+        { id: "signed", title: "Signed", odds: 1, color: "#059669" },
+      ]}
+      title="Partners"
+    />
+  );
+}
+```

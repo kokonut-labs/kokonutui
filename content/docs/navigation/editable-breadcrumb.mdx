@@ -1,0 +1,27 @@
+---
+title: Editable Breadcrumb
+description: "A React breadcrumb you can type in. Click the empty space and the path becomes a text field that completes folder names as you go."
+when: "Use it in file managers and storage browsers. For pages people only click through, use `breadcrumb` instead."
+keywords: ["editable breadcrumb", "path input", "address bar", "file path", "autocomplete", "file manager", "file explorer"]
+aka: ["path input", "address bar"]
+icon: FolderPen
+full: false
+---
+
+import EditableBreadcrumb from "@/components/kokonutui/editable-breadcrumb";
+
+<Preview link="editable-breadcrumb">
+    <EditableBreadcrumb />
+</Preview>
+
+## Usage
+
+`tree` is folder names inside folder names. Tab or the right arrow takes the suggestion, Enter goes there, and Escape puts the old path back.
+
+```tsx
+<EditableBreadcrumb
+  onValueChange={(path) => open(path)}
+  tree={{ assets: { icons: {}, photos: { 2026: {} } }, exports: {} }}
+  value="assets/photos"
+/>
+```
