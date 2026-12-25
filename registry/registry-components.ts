@@ -1599,4 +1599,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "scroll-text-reveal",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/scroll-text-reveal.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
