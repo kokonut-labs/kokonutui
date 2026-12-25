@@ -1643,4 +1643,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "pagination",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/pagination.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
