@@ -1610,4 +1610,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "context-menu",
+    type: "registry:component",
+    dependencies: ["@base-ui/react", "lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/context-menu.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

@@ -3,6 +3,7 @@
   "pages": [
     "dialog",
     "dropdown-menu",
-    "tooltip"
+    "tooltip",
+    "context-menu"
   ]
 }
