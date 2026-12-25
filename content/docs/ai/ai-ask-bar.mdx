@@ -1,0 +1,70 @@
+---
+title: AI Ask Bar
+description: "An Ask AI bar that floats at the bottom of a page and answers questions about it. Your question becomes the heading, the answer fills in below, and the page steps back while you read."
+when: "Use it on docs, product or listing pages to answer questions about what is on them. For a support chat in the corner, use `ai-chatbot` instead."
+keywords: ["ask ai", "ask bar", "docs assistant", "question", "answer", "floating bar", "search", "ai sdk"]
+aka: ["Ask AI", "Ask AI button", "Docs AI assistant"]
+icon: MessageCircleQuestionMark
+full: false
+---
+
+import AIAskBar from "@/components/kokonutui/ai-ask-bar";
+
+<Preview link="ai-ask-bar">
+    <div className="relative h-[580px] w-full max-w-[720px] overflow-hidden rounded-[28px] bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.07)] dark:bg-zinc-950 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.09)]">
+        <div className="px-6 pt-9 text-zinc-900 sm:px-10 sm:pt-11 dark:text-zinc-100">
+            <div className="font-semibold text-[34px] leading-none tracking-[-0.04em] sm:text-[44px]">Casa Olmo</div>
+            <div className="mt-3 max-w-[38ch] text-[16px] text-zinc-600 leading-6 dark:text-zinc-400">Five rooms in an old farmhouse, two fields back from the sea.</div>
+            <div className="mt-8 grid max-w-[380px] grid-cols-[96px_1fr] gap-y-5 text-[15px]">
+                <span className="text-zinc-500 dark:text-zinc-400">Rooms</span><span>From €140 a night</span>
+                <span className="text-zinc-500 dark:text-zinc-400">Arrive</span><span>From three o’clock</span>
+                <span className="text-zinc-500 dark:text-zinc-400">Leave</span><span>By noon</span>
+                <span className="text-zinc-500 dark:text-zinc-400">Beach</span><span>Five minutes on foot</span>
+            </div>
+        </div>
+        <AIAskBar className="absolute" />
+    </div>
+</Preview>
+
+## Usage
+
+Put it once on the page it answers for. With no `exchanges`, it answers from a short demo list. Pass your own questions and answers, and grow the last `answer` as it streams.
+
+```tsx
+"use client";
+
+import { useChat } from "@ai-sdk/react";
+import AIAskBar from "@/components/kokonutui/ai-ask-bar";
+
+export function AskThisPage() {
+  const { messages, status, sendMessage } = useChat();
+  const text = (message?: (typeof messages)[number]) =>
+    message?.parts
+      .map((part) => (part.type === "text" ? part.text : ""))
+      .join("") ?? "";
+
+  return (
+    <AIAskBar
+      exchanges={messages.flatMap((message, i) =>
+        message.role === "user"
+          ? [
+              {
+                id: message.id,
+                question: text(message),
+                answer: text(messages[i + 1]),
+              },
+            ]
+          : []
+      )}
+      onAsk={(question) => sendMessage({ text: question })}
+      placeholder="Ask about this page"
+      status={status}
+      suggestions={["What does it cost?", "How do I install it?"]}
+    />
+  );
+}
+```
+
+Send the page's text to your model with the question, and tell it to say so when the page has no answer.
+
+Past questions fold into one line each, above the new one. Escape or a click anywhere else closes the bar and keeps what was asked. To place it inside a box instead of the window, pass `className="absolute"` and make the box `relative`.
