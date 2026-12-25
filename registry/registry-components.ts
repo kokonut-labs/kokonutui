@@ -1599,4 +1599,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "multi-select",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion", "@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/multi-select.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

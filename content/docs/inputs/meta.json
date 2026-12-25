@@ -21,6 +21,7 @@
     "platform-picker",
     "patch-cable",
     "select",
-    "role-select"
+    "role-select",
+    "multi-select"
   ]
 }
