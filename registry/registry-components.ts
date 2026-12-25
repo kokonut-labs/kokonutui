@@ -1599,4 +1599,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "ai-voice-agent",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-voice-agent.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
