@@ -36,6 +36,7 @@ const CODES: Record<string, string> = {
   cards: "CD",
   feedback: "FB",
   inputs: "IN",
+  landing: "LP",
   media: "MD",
   navigation: "NV",
   texts: "TX",

@@ -34,6 +34,7 @@ const CATEGORY_TITLES: Record<string, string> = {
   components: "Sections & Blocks",
   feedback: "Feedback",
   inputs: "Inputs",
+  landing: "Landing",
   media: "Media",
   navigation: "Navigation",
   texts: "Texts",

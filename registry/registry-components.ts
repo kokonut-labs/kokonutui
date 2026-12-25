@@ -1577,4 +1577,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "accordion",
+    type: "registry:component",
+    dependencies: ["@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/accordion.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

@@ -57,6 +57,7 @@ npx shadcn@latest add kokonut-labs/kokonutui/ai-tool-approval
 | Category | Examples |
 | --- | --- |
 | [AI](https://kokonutui.com/docs/ai) | Tool Calls, Tool Approval, Checkout, Diff Review, Model Selector, Inline Citations, Voice |
+| [Landing](https://kokonutui.com/docs/landing) | Accordion, Logo Marquee, 3D Globe, Before After Slider, Animated Beam |
 | [Buttons](https://kokonutui.com/docs/buttons) | Slide to Confirm, Hold Button, Undo Button, Magnet Button, Tear Button |
 | [Cards](https://kokonutui.com/docs/cards) | Apple Activity Card, Boarding Pass, Currency Transfer, Uptime Card, Receipt Printer |
 | [Inputs](https://kokonutui.com/docs/inputs) | Seat Map, Wheel Picker, Signature Pad, Time Zone Planner, Amount Pad |

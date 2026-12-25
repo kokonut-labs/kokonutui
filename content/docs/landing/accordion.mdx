@@ -1,0 +1,33 @@
+---
+title: Accordion
+description: "An FAQ accordion made from one solid slab. The row you open pulls free and the rest closes up around it."
+when: "Use it for an FAQ, help topics or grouped settings. For files and folders, use `ai-file-tree` instead."
+keywords: ["accordion", "faq", "collapse", "disclosure", "questions", "landing page", "base ui"]
+aka: ["FAQ accordion", "collapsible list", "disclosure"]
+icon: Rows3
+full: false
+---
+
+import Accordion from "@/components/kokonutui/accordion";
+
+<Preview link="accordion">
+    <div className="flex min-h-[500px] w-full items-center justify-center">
+        <Accordion className="my-6" />
+    </div>
+</Preview>
+
+Closed answers stay in the HTML, so search engines read them and the browser's find in page opens the right row.
+
+## Usage
+
+```tsx
+<Accordion
+  defaultValue={["price"]}
+  items={[
+    { id: "price", question: "What does it cost?", answer: "Nothing. It is MIT licensed." },
+    { id: "next", question: "Does it need Next.js?", answer: "No, any React app works." },
+  ]}
+/>
+```
+
+Set `multiple` to keep several rows open. To control it, pass `value` and `onValueChange`.
