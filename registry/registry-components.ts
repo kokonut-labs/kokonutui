@@ -1625,6 +1625,17 @@ export const component: Registry = [
     ],
   },
   {
+    name: "approval-queue",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/approval-queue.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
     name: "inline-alert",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
