@@ -1599,4 +1599,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "workspace-sidebar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/workspace-sidebar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

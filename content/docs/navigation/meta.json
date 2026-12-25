@@ -3,6 +3,7 @@
   "pages": [
     "sidebar",
     "nested-sidebar",
+    "workspace-sidebar",
     "morphic-navbar",
     "toolbar",
     "smooth-tab",
