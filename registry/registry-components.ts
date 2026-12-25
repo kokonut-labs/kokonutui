@@ -1687,4 +1687,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "toggle-switch",
+    type: "registry:component",
+    dependencies: ["@base-ui/react"],
+    files: [
+      {
+        path: "components/kokonutui/toggle-switch.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
