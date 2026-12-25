@@ -1662,4 +1662,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "gantt-chart",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/gantt-chart.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

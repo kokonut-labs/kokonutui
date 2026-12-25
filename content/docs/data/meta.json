@@ -7,6 +7,7 @@
     "event-calendar",
     "agenda-calendar",
     "tree-view",
-    "org-chart"
+    "org-chart",
+    "gantt-chart"
   ]
 }
