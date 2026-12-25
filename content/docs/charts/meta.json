@@ -5,6 +5,7 @@
     "bar-chart",
     "drilldown-chart",
     "radar-chart",
-    "sankey-chart"
+    "sankey-chart",
+    "budget-planner"
   ]
 }

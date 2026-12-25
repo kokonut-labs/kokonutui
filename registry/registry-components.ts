@@ -1628,4 +1628,14 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "budget-planner",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/budget-planner.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
