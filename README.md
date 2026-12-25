@@ -70,7 +70,25 @@ Every component has a live demo, its source, and the packages it installs on its
 
 ## Use with AI agents
 
-Claude Code, Cursor, VS Code and Codex can search and install Kokonut UI components through the [shadcn MCP server](https://ui.shadcn.com/docs/mcp), or through Kokonut UI's own MCP server at `https://kokonutui.com/mcp`, which adds a skill that teaches the agent to find and install components (`claude mcp add --transport http kokonutui https://kokonutui.com/mcp`). In Claude, install it from the [Claude Directory](https://claude.ai/plugins/id/plugin_01LCnXTMXb4iAFR2ik4T6mVm). The [Agents page](https://kokonutui.com/docs/agents) has the one-line setup for each editor and a rules file to drop in. The docs are also available as plain text at [kokonutui.com/llms.txt](https://kokonutui.com/llms.txt).
+Kokonut UI has its own MCP server. Your agent searches the components and installs the one you ask for. It is free and needs no account.
+
+| App | How to add it |
+| --- | --- |
+| Claude | [Add from the Claude Directory](https://claude.ai/plugins/id/plugin_01LCnXTMXb4iAFR2ik4T6mVm) |
+| ChatGPT | [Add from the ChatGPT plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6b1576763e508191a4a5c6b1f6af6879) |
+| Claude Code | `claude mcp add --transport http kokonutui https://kokonutui.com/mcp` |
+| Codex | `codex mcp add kokonutui --url https://kokonutui.com/mcp` |
+| Gemini CLI | `gemini mcp add --transport http kokonutui https://kokonutui.com/mcp` |
+| Cursor, VS Code | [One-click install on the Agents page](https://kokonutui.com/docs/agents#kokonut-ui-mcp-server) |
+| Any other app | `https://kokonutui.com/mcp` |
+
+Then ask in plain language, for example: "Add a tool approval card to my chat."
+
+**Also for agents**
+
+- [Rules file](https://kokonutui.com/docs/agents#add-a-rules-file): tells your agent to check Kokonut UI before it builds a component from scratch
+- [shadcn MCP server](https://ui.shadcn.com/docs/mcp): works too, if you already use it
+- [llms.txt](https://kokonutui.com/llms.txt): the docs as plain text
 
 ## Kokonut UI Pro
 
