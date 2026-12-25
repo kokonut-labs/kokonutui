@@ -2,6 +2,7 @@
   "title": "Landing",
   "pages": [
     "accordion",
-    "logo-marquee"
+    "logo-marquee",
+    "3d-marquee"
   ]
 }

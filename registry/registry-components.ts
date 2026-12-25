@@ -1598,4 +1598,14 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "3d-marquee",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/3d-marquee.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

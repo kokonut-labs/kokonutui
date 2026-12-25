@@ -1,0 +1,30 @@
+---
+title: 3D Marquee
+description: "A strip of photos that curves around you, like standing inside a slowly turning drum. Flick it to spin."
+when: "Use it for a gallery of photos or templates that moves by itself. To open photos large, use `lightbox-grid` instead."
+keywords: ["marquee", "3d marquee", "image marquee", "photo carousel", "gallery", "infinite scroll", "panorama"]
+aka: ["image marquee", "photo marquee", "3D carousel"]
+icon: GalleryHorizontalEnd
+full: false
+---
+
+import Marquee3D from "@/components/kokonutui/3d-marquee";
+
+<Preview link="3d-marquee">
+    <Marquee3D className="my-6" />
+</Preview>
+
+## Usage
+
+```tsx
+<Marquee3D
+  items={[
+    { src: "/rooms/loft.jpg", title: "Loft" },
+    { src: "/rooms/garden.jpg", title: "Garden room" },
+    { src: "/rooms/attic.jpg", title: "Attic" },
+  ]}
+  speed={5}
+/>
+```
+
+`speed` is in degrees per second. Photos look best at 5:7.
