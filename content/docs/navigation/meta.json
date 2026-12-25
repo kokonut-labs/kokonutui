@@ -12,6 +12,7 @@
     "vertical-stepper",
     "mobile-tab-bar",
     "curved-tab-bar",
+    "collapsing-tab-bar",
     "morphic-navbar",
     "toolbar",
     "smooth-tab",

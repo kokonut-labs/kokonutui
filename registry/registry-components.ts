@@ -1698,4 +1698,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "collapsing-tab-bar",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/collapsing-tab-bar.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
