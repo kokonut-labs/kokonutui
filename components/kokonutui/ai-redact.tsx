@@ -88,9 +88,26 @@ const PATTERNS: { kind: RedactKind; pattern: RegExp }[] = [
       /\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{8,}|\bghp_[A-Za-z0-9]{20,}/g,
   },
   { kind: "card", pattern: /\b\d{4}(?:[ -]?\d{4}){3}\b/g },
+  // American Express (4-6-5) and Diners Club (4-6-4).
+  { kind: "card", pattern: /\b3\d{3}[ -]?\d{6}[ -]?\d{4,5}\b/g },
   { kind: "email", pattern: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g },
   { kind: "phone", pattern: /\+\d[\d ().-]{7,}\d/g },
+  // North American, with or without the 1: (415) 555-0132.
+  {
+    kind: "phone",
+    pattern:
+      /(?<![\w+]|\d\.)(?:1[ .-]?)?(?:\([2-9]\d{2}\)|[2-9]\d{2})[ .-]?[2-9]\d{2}[ .-]?\d{4}(?!\w)/g,
+  },
+  // Local numbers that start with 0: 06 12 34 56 78, 020 7946 0958.
+  {
+    kind: "phone",
+    pattern:
+      /(?<![\w+]|\d\.)0(?:\d{9,10}|\d([ .-])\d{2}(?:\1\d{2}){3}|\d{2,4}[ .-]\d{3,4}[ .-]?\d{3,4})(?!\w)/g,
+  },
 ];
+/** Scripts written without spaces, where a name can touch the next word. */
+const UNSPACED =
+  /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
 const TOKEN = /\b(EMAIL|PHONE|CARD|SECRET|PERSON)_\d+\b/g;
 const ESCAPE = /[.*+?^${}()|[\]\\]/g;
 const WORDS = /\S+\s*|\s+/g;
@@ -139,6 +156,14 @@ const demoRespond = (masked: string) => {
   return `Hi ${person}, thanks for bearing with us. Your refund to ${card} is confirmed and should land within 5 to 10 business days. If anything looks off, just reply here${callBack}.${keyNote}`;
 };
 
+/** A name as a whole word. `\b` only knows ASCII, so it would miss "José". */
+const namePattern = (name: string) => {
+  const literal = name.replace(ESCAPE, "\\$&");
+  return UNSPACED.test(name)
+    ? new RegExp(literal, "gu")
+    : new RegExp(`(?<![\\p{L}\\p{N}_])${literal}(?![\\p{L}\\p{N}_])`, "gu");
+};
+
 /** Finds everything worth masking, numbering repeats with the same token. */
 const detect = (text: string, names: string[]): Match[] => {
   const found: Omit<Match, "token">[] = [];
@@ -148,7 +173,7 @@ const detect = (text: string, names: string[]): Match[] => {
     ...PATTERNS,
     ...names.map((name) => ({
       kind: "name" as const,
-      pattern: new RegExp(`\\b${name.replace(ESCAPE, "\\$&")}\\b`, "g"),
+      pattern: namePattern(name),
     })),
   ];
   for (const { kind, pattern } of patterns) {

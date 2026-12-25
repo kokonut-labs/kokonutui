@@ -60,7 +60,9 @@ export async function POST(req: Request) {
     system: Object.keys(choice).length ? `Keep these words: ${Object.values(choice).join(", ")}` : undefined,
     providerOptions: { openai: { logprobs: 4 } },
   });
-  return Response.json({ logprobs: providerMetadata?.openai?.logprobs ?? [] });
+  // One list of tokens per text part; `fromLogprobs` reads a single list.
+  const logprobs = (providerMetadata?.openai?.logprobs ?? []) as unknown[];
+  return Response.json({ logprobs: logprobs.flat() });
 }
 ```
 

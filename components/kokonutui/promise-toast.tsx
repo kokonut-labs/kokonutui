@@ -232,7 +232,15 @@ export function Toaster({
       <section
         aria-label="Notifications"
         aria-live="polite"
-        className={cn("relative h-[232px]", className)}
+        // Only the toasts catch the pointer, so the page under the empty box
+        // stays clickable. Fanned out, the gaps between them count too.
+        className={cn(
+          "relative h-[232px]",
+          expanded && toasts.length > 0
+            ? "pointer-events-auto"
+            : "pointer-events-none",
+          className
+        )}
         data-state={
           toasts.some((t) => t.status === "loading") ? "busy" : "idle"
         }

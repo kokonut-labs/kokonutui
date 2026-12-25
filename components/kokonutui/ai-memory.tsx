@@ -157,11 +157,9 @@ const demoRemember = (text: string): MemoryChange =>
     reply: "Got it. Nothing in that I need to remember.",
   };
 
-let counter = 0;
-const uid = (prefix: string) => {
-  counter += 1;
-  return `${prefix}-${counter}`;
-};
+/** Random, so a new memory never reuses the id of one saved earlier. */
+const uid = (prefix: string) =>
+  `${prefix}-${Math.random().toString(36).slice(2)}`;
 
 const reasonOf = (error: unknown) =>
   error instanceof Error && error.message

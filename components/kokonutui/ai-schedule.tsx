@@ -184,11 +184,16 @@ export default function AISchedule({
   const [error, setError] = useState<string>();
   const [selected, setSelected] = useState(slots[0]?.id);
   const [status, setStatus] = useState<Status>("pick");
-  const slot = slots.find((s) => s.id === selected) ?? slots[0];
+  // Undefined when nobody is free.
+  const slot: ScheduleSlot | undefined =
+    slots.find((s) => s.id === selected) ?? slots[0];
   const first = guest.name.split(" ")[0];
-  const visible = status === "booked" ? [slot] : slots;
+  const visible = status === "booked" && slot ? [slot] : slots;
 
   const book = async () => {
+    if (!slot) {
+      return;
+    }
     setStatus("booking");
     setError(undefined);
     try {
@@ -242,6 +247,11 @@ export default function AISchedule({
             disabled={status !== "pick"}
           >
             <legend className="sr-only">Pick a time</legend>
+            {slot ? null : (
+              <p className="px-2.5 py-5 text-center text-[13px] text-zinc-600 dark:text-zinc-400">
+                No time works for you both
+              </p>
+            )}
             <AnimatePresence initial={false}>
               {visible.map((s) => (
                 <motion.div
@@ -254,7 +264,7 @@ export default function AISchedule({
                 >
                   <SlotRow
                     booked={status === "booked"}
-                    checked={s.id === selected}
+                    checked={s.id === slot?.id}
                     guest={first}
                     name={name}
                     onSelect={() => select(s.id)}
@@ -266,39 +276,41 @@ export default function AISchedule({
             </AnimatePresence>
           </fieldset>
 
-          <div className="flex h-12 items-center gap-3 pr-1.5 pl-3">
-            <AnimatePresence initial={false} mode="popLayout">
-              {status === "booked" ? (
-                <motion.span
-                  animate={{ opacity: 1, filter: "blur(0px)" }}
-                  className="flex min-w-0 flex-1 items-center gap-2.5 text-[12.5px] text-zinc-600 dark:text-zinc-300"
-                  initial={{ opacity: 0, filter: "blur(3px)" }}
-                  key="sent"
-                  transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.2 }}
-                >
-                  <span className="flex gap-0.5">
-                    <Avatar person={me} tone="you" />
-                    <Avatar person={guest} tone="them" />
-                  </span>
-                  <span className="truncate">Invite sent to {first}</span>
-                  <DrawnCheck />
-                </motion.span>
-              ) : (
-                <Footnote error={error} key={error ? "error" : "legend"} />
+          {slot ? (
+            <div className="flex h-12 items-center gap-3 pr-1.5 pl-3">
+              <AnimatePresence initial={false} mode="popLayout">
+                {status === "booked" ? (
+                  <motion.span
+                    animate={{ opacity: 1, filter: "blur(0px)" }}
+                    className="flex min-w-0 flex-1 items-center gap-2.5 text-[12.5px] text-zinc-600 dark:text-zinc-300"
+                    initial={{ opacity: 0, filter: "blur(3px)" }}
+                    key="sent"
+                    transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.2 }}
+                  >
+                    <span className="flex gap-0.5">
+                      <Avatar person={me} tone="you" />
+                      <Avatar person={guest} tone="them" />
+                    </span>
+                    <span className="truncate">Invite sent to {first}</span>
+                    <DrawnCheck />
+                  </motion.span>
+                ) : (
+                  <Footnote error={error} key={error ? "error" : "legend"} />
+                )}
+              </AnimatePresence>
+              {status !== "booked" && (
+                <BookButton
+                  busy={status === "booking"}
+                  label={`Book ${slot.weekday}`}
+                  onClick={book}
+                />
               )}
-            </AnimatePresence>
-            {status !== "booked" && (
-              <BookButton
-                busy={status === "booking"}
-                label={`Book ${slot.weekday}`}
-                onClick={book}
-              />
-            )}
-          </div>
+            </div>
+          ) : null}
         </div>
 
         <AnimatePresence>
-          {status === "booked" && shown.confirmation ? (
+          {status === "booked" && slot && shown.confirmation ? (
             <motion.p
               animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
               className="text-pretty text-[15px] text-zinc-800 leading-7 dark:text-zinc-200"

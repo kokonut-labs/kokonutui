@@ -133,15 +133,9 @@ export function AddToCartButton({
     touchRef.current = null;
   }, []);
 
-  // A touch that was neither cancelled by a scroll nor held long enough to
-  // repeat counts as one tap when the finger lifts.
-  const endPress = () => {
-    const delta = touchRef.current;
-    stopHold();
-    if (delta !== null) {
-      step(delta);
-    }
-  };
+  // Lifting only ends the hold. The tap itself counts on the click that
+  // follows, so removing the item can't pass that click on to "Add".
+  const endPress = () => clearTimeout(holdRef.current);
 
   const startHold = (delta: number) => (event: PointerEvent) => {
     if (event.button !== 0) {
@@ -179,10 +173,12 @@ export function AddToCartButton({
     holdRef.current = setTimeout(tick, HOLD_DELAY);
   };
 
-  // Mouse presses step on pointerdown, touch on release; Enter and Space
-  // arrive as a click.
-  const keyStep = (delta: number) => (event: MouseEvent) => {
-    if (event.detail === 0) {
+  // Mouse presses step on pointerdown. Enter, Space and touch taps arrive as
+  // a click; a touch that scrolled or repeated has already cleared touchRef.
+  const clickStep = (delta: number) => (event: MouseEvent) => {
+    const tapped = touchRef.current === delta;
+    touchRef.current = null;
+    if (tapped || event.detail === 0) {
       step(delta);
     }
   };
@@ -272,8 +268,8 @@ export function AddToCartButton({
               aria-label={value === 1 ? `Remove ${name}` : `One less ${name}`}
               className="absolute inset-y-0 left-0 flex w-9 items-center justify-center rounded-full outline-none transition-colors duration-150 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-inset active:bg-white/20 dark:active:bg-black/10 dark:focus-visible:ring-black/30 dark:hover:bg-black/5"
               initial={{ opacity: 0, x: 16 }}
-              onClick={keyStep(-1)}
-              onLostPointerCapture={stopHold}
+              onClick={clickStep(-1)}
+              onLostPointerCapture={endPress}
               onPointerCancel={stopHold}
               onPointerDown={startHold(-1)}
               onPointerUp={endPress}
@@ -319,8 +315,8 @@ export function AddToCartButton({
                   ? "text-white/40 dark:text-zinc-900/35"
                   : "hover:bg-white/10 active:bg-white/20 dark:active:bg-black/10 dark:hover:bg-black/5"
               )}
-              onClick={keyStep(1)}
-              onLostPointerCapture={stopHold}
+              onClick={clickStep(1)}
+              onLostPointerCapture={endPress}
               onPointerCancel={stopHold}
               onPointerDown={startHold(1)}
               onPointerUp={endPress}

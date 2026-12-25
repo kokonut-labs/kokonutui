@@ -26,10 +26,11 @@ import AIFileTree, {
   type ChangedFile,
 } from "@/components/kokonutui/ai-file-tree";
 
+// Fields arrive one by one while the call streams in.
 interface WriteInput {
-  path: string;
-  additions: number;
-  deletions: number;
+  path?: string;
+  additions?: number;
+  deletions?: number;
   created?: boolean;
 }
 
@@ -40,21 +41,30 @@ export function ChangedFiles({
   message: UIMessage;
   onOpen: (path: string) => void;
 }) {
-  const files: ChangedFile[] = message.parts
-    .filter(isToolUIPart)
-    .filter((part) => part.type === "tool-write_file" && part.input)
-    .map((part) => {
-      const input = part.input as WriteInput;
-      return {
-        path: input.path,
-        status: input.created ? "added" : "modified",
-        additions: input.additions,
-        deletions: input.deletions,
-        writing: part.state !== "output-available",
-      };
+  // Keyed by path, so a file written twice shows once, as it stands now.
+  const files = new Map<string, ChangedFile>();
+  for (const part of message.parts) {
+    if (!isToolUIPart(part) || part.type !== "tool-write_file") {
+      continue;
+    }
+    const input = part.input as WriteInput | undefined;
+    // While the call streams in, the last field may be cut short.
+    const cut =
+      part.state === "input-streaming" &&
+      Object.keys(input ?? {}).at(-1) === "path";
+    if (!input?.path || cut) {
+      continue;
+    }
+    files.set(input.path, {
+      path: input.path,
+      status: input.created ? "added" : "modified",
+      additions: input.additions ?? 0,
+      deletions: input.deletions ?? 0,
+      writing: !part.state.startsWith("output"),
     });
+  }
 
-  return <AIFileTree files={files} onSelect={onOpen} />;
+  return <AIFileTree files={[...files.values()]} onSelect={onOpen} />;
 }
 ```
 

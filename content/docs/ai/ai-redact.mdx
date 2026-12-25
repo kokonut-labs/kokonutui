@@ -16,7 +16,7 @@ import AIRedactStream from "@/components/mdx/demos/ai-redact-stream";
 
 ## Usage
 
-Pass `respond` to answer with your model. It gets the masked message, with placeholders like `PERSON_1` and `EMAIL_1` in place of the real values, and returns the reply, a Promise of it, or a stream of deltas. Placeholders the model writes back stay as chips while the reply streams, then the real values are filled in on this side once it ends. A throw shows the error's message as the reply. Pass `names` from your CRM so people are masked too; emails, phone numbers, cards and API keys are found by pattern.
+Pass `respond` to answer with your model. It gets the masked message, with placeholders like `PERSON_1` and `EMAIL_1` in place of the real values, and returns the reply, a Promise of it, or a stream of deltas. Placeholders the model writes back stay as chips while the reply streams, then the real values are filled in on this side once it ends. A throw shows the error's message as the reply. Pass `names` from your CRM so people are masked too. Emails, card numbers, API keys and phone numbers are found by pattern: phones with a country code, North American ones, and local ones that start with 0.
 
 ```tsx
 "use client";

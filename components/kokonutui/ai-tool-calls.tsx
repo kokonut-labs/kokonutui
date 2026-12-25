@@ -328,6 +328,8 @@ export default function AIToolCalls({
   const { elapsed } = useTimings(calls);
   const { finished, summary, total, active } = summarize(calls, elapsed);
   const { doneAtMount, open, toggle, answered } = useFold(finished);
+  // A reply that used no tools: no header, just the answer.
+  const empty = calls.length === 0;
   // The demo brings its own question and answer; a real reply only shows
   // what it's given, since the app draws the conversation around it.
   const shownPrompt = withDemo(prompt, isDemo, DEMO_PROMPT);
@@ -336,7 +338,7 @@ export default function AIToolCalls({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        data-state={finished ? "done" : "running"}
+        data-state={finished || empty ? "done" : "running"}
         {...props}
         className={cn("flex w-full max-w-md flex-col gap-4", className)}
       >
@@ -346,99 +348,55 @@ export default function AIToolCalls({
           </p>
         ) : null}
 
-        <div>
-          <button
-            aria-controls={listId}
-            aria-expanded={open}
-            className="group flex h-7 items-center gap-2 rounded-md text-[13px] outline-hidden focus-visible:ring-2 focus-visible:ring-zinc-400/50"
-            onClick={toggle}
-            type="button"
-          >
-            <AnimatePresence initial={false} mode="popLayout">
-              {finished ? (
-                <motion.span
-                  animate={{ opacity: 1 }}
-                  className="flex items-center"
-                  initial={{ opacity: 0 }}
-                  key="stack"
-                  transition={{ duration: 0.2 }}
-                >
-                  <IconStack calls={calls} still={doneAtMount} />
-                </motion.span>
-              ) : (
-                <motion.span
-                  className="flex size-5 items-center justify-center"
-                  exit={{ opacity: 0 }}
-                  key="spin"
-                >
-                  <Spinner />
-                </motion.span>
-              )}
-            </AnimatePresence>
-            <AnimatePresence initial={false} mode="popLayout">
-              <motion.span
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                className={cn(
-                  "font-medium transition-colors duration-150",
-                  finished
-                    ? "text-zinc-600 group-hover:text-zinc-900 dark:text-zinc-400 dark:group-hover:text-zinc-100"
-                    : "text-zinc-900 dark:text-zinc-100"
-                )}
-                exit={{ opacity: 0, y: -4, filter: "blur(2px)" }}
-                initial={{ opacity: 0, y: 4, filter: "blur(2px)" }}
-                key={finished ? "used" : "working"}
-                transition={{ duration: 0.2, ease: EASE_OUT }}
-              >
-                {finished ? summary : "Working"}
-              </motion.span>
-            </AnimatePresence>
-            {total === undefined ? null : (
-              <span className="font-mono text-[11.5px] text-zinc-500 tabular-nums dark:text-zinc-400">
-                {seconds(total)}
-              </span>
-            )}
-            <ChevronRight
-              aria-hidden="true"
-              className={cn(
-                "size-3.5 text-zinc-400 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] dark:text-zinc-500",
-                open && "rotate-90"
-              )}
+        {empty ? null : (
+          <div>
+            <CallsToggle
+              calls={calls}
+              finished={finished}
+              listId={listId}
+              onToggle={toggle}
+              open={open}
+              still={doneAtMount}
+              summary={summary}
+              total={total}
             />
-          </button>
 
-          <AnimatePresence initial={false}>
-            {open && calls.length > 0 && (
-              <motion.div
-                animate={{ height: "auto", opacity: 1 }}
-                className="overflow-hidden"
-                exit={{ height: 0, opacity: 0 }}
-                id={listId}
-                initial={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3, ease: EASE_OUT }}
-              >
-                <ol className="ml-[9.5px] border-zinc-200 border-l pt-1 pl-[18px] dark:border-zinc-700/80">
-                  <AnimatePresence initial={false}>
-                    {calls.map((call) => (
-                      <CallRow
-                        call={call}
-                        elapsed={elapsed(call.id)}
-                        key={call.id}
-                      />
-                    ))}
-                  </AnimatePresence>
-                </ol>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+            <AnimatePresence initial={false}>
+              {open && (
+                <motion.div
+                  animate={{ height: "auto", opacity: 1 }}
+                  className="overflow-hidden"
+                  exit={{ height: 0, opacity: 0 }}
+                  id={listId}
+                  initial={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.3, ease: EASE_OUT }}
+                >
+                  <ol className="ml-[9.5px] border-zinc-200 border-l pt-1 pl-[18px] dark:border-zinc-700/80">
+                    <AnimatePresence initial={false}>
+                      {calls.map((call) => (
+                        <CallRow
+                          call={call}
+                          elapsed={elapsed(call.id)}
+                          key={call.id}
+                        />
+                      ))}
+                    </AnimatePresence>
+                  </ol>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
 
         <AnimatePresence>
-          {answered && shownAnswer ? (
+          {(answered || empty) && shownAnswer ? (
             <motion.div
               animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
               className="text-pretty text-[15px] text-zinc-800 leading-7 dark:text-zinc-200"
               initial={
-                doneAtMount ? false : { opacity: 0, filter: "blur(4px)", y: 4 }
+                doneAtMount || empty
+                  ? false
+                  : { opacity: 0, filter: "blur(4px)", y: 4 }
               }
               transition={{ duration: 0.4, ease: EASE_OUT, delay: 0.1 }}
             >
@@ -451,6 +409,88 @@ export default function AIToolCalls({
         </p>
       </div>
     </MotionConfig>
+  );
+}
+
+/** The line that folds the list: a spinner while it runs, then the summary. */
+function CallsToggle({
+  calls,
+  finished,
+  listId,
+  onToggle,
+  open,
+  still,
+  summary,
+  total,
+}: {
+  calls: ToolCallItem[];
+  finished: boolean;
+  listId: string;
+  onToggle: () => void;
+  open: boolean;
+  still: boolean;
+  summary: string;
+  total?: number;
+}) {
+  return (
+    <button
+      aria-controls={listId}
+      aria-expanded={open}
+      className="group flex h-7 items-center gap-2 rounded-md text-[13px] outline-hidden focus-visible:ring-2 focus-visible:ring-zinc-400/50"
+      onClick={onToggle}
+      type="button"
+    >
+      <AnimatePresence initial={false} mode="popLayout">
+        {finished ? (
+          <motion.span
+            animate={{ opacity: 1 }}
+            className="flex items-center"
+            initial={{ opacity: 0 }}
+            key="stack"
+            transition={{ duration: 0.2 }}
+          >
+            <IconStack calls={calls} still={still} />
+          </motion.span>
+        ) : (
+          <motion.span
+            className="flex size-5 items-center justify-center"
+            exit={{ opacity: 0 }}
+            key="spin"
+          >
+            <Spinner />
+          </motion.span>
+        )}
+      </AnimatePresence>
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.span
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          className={cn(
+            "font-medium transition-colors duration-150",
+            finished
+              ? "text-zinc-600 group-hover:text-zinc-900 dark:text-zinc-400 dark:group-hover:text-zinc-100"
+              : "text-zinc-900 dark:text-zinc-100"
+          )}
+          exit={{ opacity: 0, y: -4, filter: "blur(2px)" }}
+          initial={{ opacity: 0, y: 4, filter: "blur(2px)" }}
+          key={finished ? "used" : "working"}
+          transition={{ duration: 0.2, ease: EASE_OUT }}
+        >
+          {finished ? summary : "Working"}
+        </motion.span>
+      </AnimatePresence>
+      {total === undefined ? null : (
+        <span className="font-mono text-[11.5px] text-zinc-500 tabular-nums dark:text-zinc-400">
+          {seconds(total)}
+        </span>
+      )}
+      <ChevronRight
+        aria-hidden="true"
+        className={cn(
+          "size-3.5 text-zinc-400 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] dark:text-zinc-500",
+          open && "rotate-90"
+        )}
+      />
+    </button>
   );
 }
 

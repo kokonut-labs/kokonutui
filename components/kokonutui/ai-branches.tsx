@@ -129,6 +129,9 @@ const DEMO_MESSAGES: BranchMessage[] = [
 
 const TRAILING_STOP = /[.!?]+$/;
 
+/** Random, so an edit never reuses the id of one saved on an earlier visit. */
+const newId = () => `edit-${Math.random().toString(36).slice(2)}`;
+
 const demoReply = (prompt: string) => {
   const quoted = prompt.replace(TRAILING_STOP, "");
   const short = quoted.length > 48 ? `${quoted.slice(0, 48)}…` : quoted;
@@ -273,7 +276,6 @@ export default function AIBranches({
     control: Control;
   } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const count = useRef(0);
   // A reply still arriving from your model, shown with a caret.
   const [answering, setAnswering] = useState<string | null>(null);
   const abortRef = useRef<AbortController>(undefined);
@@ -352,8 +354,7 @@ export default function AIBranches({
     if (!trimmed || trimmed === tree[id].text) {
       return;
     }
-    count.current += 1;
-    const user = `edit-${count.current}`;
+    const user = newId();
     const answer = `${user}-reply`;
     const parent = tree[id].parent ?? ROOT;
     abortRef.current?.abort();
