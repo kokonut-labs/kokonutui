@@ -1577,4 +1577,15 @@ export const component: Registry = [
       },
     ],
   },
+  {
+    name: "dialog",
+    type: "registry:component",
+    dependencies: ["@base-ui/react", "lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/dialog.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];
