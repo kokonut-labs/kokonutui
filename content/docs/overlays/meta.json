@@ -2,6 +2,7 @@
   "title": "Overlays",
   "pages": [
     "dialog",
-    "dropdown-menu"
+    "dropdown-menu",
+    "tooltip"
   ]
 }
