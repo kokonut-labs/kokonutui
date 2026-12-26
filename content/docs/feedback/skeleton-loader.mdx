@@ -1,0 +1,29 @@
+---
+title: Skeleton Loader
+description: "A React skeleton loader that draws itself from your real content. It measures every line, picture and button, traces them in grey while the data loads, and fades each one into place."
+when: "Use it for content whose shape you already know. For photos, use `image-placeholder`; for a whole page, use `loader`."
+keywords: ["skeleton", "loading state", "placeholder", "shimmer", "content loader"]
+aka: ["skeleton loader", "skeleton screen", "skeleton loading"]
+icon: ScanLine
+full: false
+---
+
+import SkeletonLoader from "@/components/kokonutui/skeleton-loader";
+
+<Preview link="skeleton-loader">
+    <SkeletonLoader />
+</Preview>
+
+## Usage
+
+Wrap your content and render it with sample data while the real data loads. There is no second layout to keep in step: the skeleton follows your markup, so changing the content changes the skeleton too. It only draws text, pictures and buttons, so keep the card's own border and background outside of it.
+
+```tsx
+import SkeletonLoader from "@/components/kokonutui/skeleton-loader";
+
+<div className="rounded-3xl border p-5">
+  <SkeletonLoader loading={!article}>
+    <Article article={article ?? SAMPLE_ARTICLE} />
+  </SkeletonLoader>
+</div>
+```

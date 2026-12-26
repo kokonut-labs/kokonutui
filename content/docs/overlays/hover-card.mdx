@@ -1,0 +1,37 @@
+---
+title: Hover Card
+description: "A React hover card for people. It shows their local time and working hours, and lets you slide along their day to compare any hour with yours."
+when: "Use it on a name or an @mention in a team spread over time zones. For an icon button, use `tooltip` instead."
+keywords: ["hover card", "profile card", "user card", "mention", "time zone", "working hours", "availability", "preview card", "link preview", "base ui"]
+aka: ["profile hover card", "user hover card", "preview card"]
+icon: IdCard
+full: false
+---
+
+import HoverCard from "@/components/kokonutui/hover-card";
+
+<Preview link="hover-card" comment={["Base UI", "Motion", "Zoish"]}>
+    <div className="max-w-md px-4 text-left text-[17px] text-zinc-700 leading-8 dark:text-zinc-300">
+        The storefront photos are in. <HoverCard person={{ name: "Aiko Mori", role: "Photographer", city: "Tokyo", timeZone: "Asia/Tokyo", hours: [10, 19] }} /> shot them at dusk, and <HoverCard /> will pick the cover this week.
+    </div>
+</Preview>
+
+## Your own people
+
+`timeZone` is an IANA name, and `hours` are in the person's own time.
+
+```tsx
+<HoverCard
+  href="/people/aiko"
+  onMessage={(person) => openChat(person)}
+  person={{
+    name: "Aiko Mori",
+    role: "Photographer",
+    city: "Tokyo",
+    timeZone: "Asia/Tokyo",
+    hours: [10, 19],
+  }}
+/>
+```
+
+On a phone, the first tap opens the card and the second follows the link.

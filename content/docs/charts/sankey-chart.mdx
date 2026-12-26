@@ -1,0 +1,47 @@
+---
+title: Sankey Chart
+description: "A React Sankey diagram that shows where money goes. Pick any part and its share lights up from the first source to the last cost."
+when: "Use it for how an amount splits and joins on its way through several steps. For a total split into parts over time, use `bar-chart` instead."
+keywords: ["sankey chart", "sankey diagram", "react sankey", "flow chart", "income statement", "money flow", "revenue", "finance", "dashboard"]
+aka: ["sankey diagram", "income statement chart", "flow diagram"]
+icon: Waypoints
+full: false
+---
+
+import SankeyChart from "@/components/kokonutui/sankey-chart";
+
+<Preview link="sankey-chart">
+    <SankeyChart />
+</Preview>
+
+## Usage
+
+`links` say how much goes from one node to another, by id. Columns are worked out from the links, and nodes stack in the order you list them. `target` is the end the headline reports on, such as profit: pick Usage and it says how much of it ends there. Links that run back to an earlier node are left out.
+
+```tsx
+import SankeyChart from "@/components/kokonutui/sankey-chart";
+
+export function Visits() {
+  return (
+    <SankeyChart
+      caption="visits this week"
+      format="number"
+      links={[
+        { from: "search", to: "home", value: 5200 },
+        { from: "social", to: "home", value: 2100 },
+        { from: "home", to: "signup", value: 1900 },
+        { from: "home", to: "left", value: 5400 },
+      ]}
+      nodes={[
+        { id: "search", name: "Search", color: "var(--chart-1)" },
+        { id: "social", name: "Social", color: "var(--chart-1)" },
+        { id: "home", name: "Homepage", color: "var(--chart-1)" },
+        { id: "signup", name: "Signed up", color: "var(--chart-2)" },
+        { id: "left", name: "Left", color: "var(--chart-3)" },
+      ]}
+      target="signup"
+      title="Where visits end up"
+    />
+  );
+}
+```

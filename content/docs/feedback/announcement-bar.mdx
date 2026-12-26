@@ -1,0 +1,51 @@
+---
+title: Announcement Bar
+description: "A React announcement bar that opens in place to show the news, with a drawing and one button. When you close it, its label flies up into your header, so the news is never lost."
+when: "Use it for one piece of product news. For a sale, use `airplane-banner`; for a problem on the page, use `inline-alert`."
+keywords: ["announcement", "banner", "top bar", "news", "changelog", "notification bar"]
+aka: ["announcement bar", "announcement banner", "top banner"]
+icon: Megaphone
+full: false
+---
+
+import AnnouncementBarDemo from "@/components/mdx/demos/announcement-bar-demo";
+
+<Preview link="announcement-bar">
+    <AnnouncementBarDemo />
+</Preview>
+
+## Usage
+
+Put the bar above your header. It keeps its own open and closed state, or takes `visible` and `onVisibleChange` if you want to remember that someone closed it. While it is closed, show `AnnouncementBadge` in the header and the label moves there.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import AnnouncementBar, { AnnouncementBadge } from "@/components/kokonutui/announcement-bar";
+
+export function SiteTop() {
+  const [visible, setVisible] = useState(true);
+
+  return (
+    <>
+      <AnnouncementBar
+        actionLabel="Try it"
+        body="Every report can now be sent to people outside your team."
+        heading="Share a report with a link."
+        onAction={() => router.push("/reports")}
+        onVisibleChange={setVisible}
+        shortTitle="Reports have links"
+        title="Share any report with a link"
+        visible={visible}
+      >
+        <YourDrawing />
+      </AnnouncementBar>
+      <header>
+        <Logo />
+        {!visible && <AnnouncementBadge onClick={() => setVisible(true)} />}
+      </header>
+    </>
+  );
+}
+```

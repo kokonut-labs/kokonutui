@@ -1,0 +1,42 @@
+---
+title: Notification Center
+description: "A React notification center with a bell, tabs and grouped threads. Replies open in place, invites are answered in the row, and the bell swings when something new slides in."
+when: "Use it behind the bell in an app header. For passing messages, use `promise-toast`; for a few cards in a pile, use `notification-stack`."
+keywords: ["notifications", "bell", "inbox", "dropdown", "unread", "activity"]
+aka: ["notification center", "notification dropdown", "notification bell"]
+icon: Bell
+full: false
+---
+
+import NotificationCenter from "@/components/kokonutui/notification-center";
+
+<Preview link="notification-center" room={[660, 630]}>
+    <NotificationCenter />
+</Preview>
+
+## Usage
+
+Pass your threads newest first. Add one at the top and it slides in, and the bell swings. Read and answered rows are kept inside until your data catches up.
+
+```tsx
+import NotificationCenter from "@/components/kokonutui/notification-center";
+
+<NotificationCenter
+  defaultOpen={false}
+  onAnswer={(id, answer) => respond(id, answer)}
+  onRead={(ids) => markRead(ids)}
+  threads={[
+    {
+      id: "t1",
+      people: [{ name: "Maya", image: "/faces/maya.jpg" }],
+      what: "commented on",
+      subject: "Spring campaign",
+      time: "2m",
+      unread: true,
+      replies: [
+        { who: { name: "Maya", image: "/faces/maya.jpg" }, text: "Can we try the blue one?", time: "2m" },
+      ],
+    },
+  ]}
+/>
+```

@@ -1,0 +1,54 @@
+---
+title: Video Player
+description: "A video player whose play button opens into the controls, then thins to a line while you watch. With chapters, captions and a preview of any frame."
+when: "Use it for one video on a page. To cut a clip, use `clip-trimmer` instead."
+keywords: ["react video player", "video", "html5 video", "chapters", "captions", "subtitles", "scrubber", "timeline", "media controls"]
+aka: ["HTML5 video player", "video player with chapters", "video controls"]
+icon: CirclePlay
+full: false
+---
+
+import VideoPlayer from "@/components/kokonutui/video-player";
+
+<Preview link="video-player">
+    <VideoPlayer
+        src="/media/five-days.mp4"
+        poster="/media/five-days.jpg"
+        title="Five days off the map"
+        duration={48}
+        chapters={[
+            { title: "First light", start: 0 },
+            { title: "The bay", start: 8 },
+            { title: "Up the coast", start: 15 },
+            { title: "Turning inland", start: 24 },
+            { title: "Above the clouds", start: 36 },
+        ]}
+    />
+</Preview>
+
+## Your own video
+
+Only `src` is required. Chapters split the timeline and name the frame under the pointer. `captions` takes a WebVTT file and adds a captions button.
+
+```tsx
+<VideoPlayer
+  src="/launch.mp4"
+  poster="/launch.jpg"
+  title="Launch day"
+  captions="/launch.en.vtt"
+  chapters={[
+    { title: "Intro", start: 0 },
+    { title: "Demo", start: 24 },
+  ]}
+/>
+```
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| Space or K | Play or pause |
+| Left and right arrows | Back or forward 5 seconds |
+| M | Mute |
+| C | Captions |
+| F | Full screen |

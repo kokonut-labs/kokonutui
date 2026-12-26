@@ -1,12 +1,21 @@
 {
   "title": "Feedback",
   "pages": [
-    "promise-toast",
-    "inline-alert",
-    "save-status",
-    "empty-state",
+    "loader",
     "helpful-rating",
+    "promise-toast",
+    "skeleton-loader",
+    "progress-bar",
+    "empty-state",
+    "notification-center",
+    "product-tour",
+    "announcement-bar",
+    "inline-alert",
+    "download-progress",
+    "emoji-reactions",
+    "image-placeholder",
+    "save-status",
     "stacked-empty-state",
-    "loader"
+    "airplane-banner"
   ]
 }

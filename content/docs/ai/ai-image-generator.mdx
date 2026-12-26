@@ -1,0 +1,51 @@
+---
+title: AI Image Generator
+description: "An AI image generator where the prompt is the picture. Write inside the frame, drag its corner to pick the shape, and your words break into dots that settle into the finished image."
+when: "Use it to write a prompt and show the image it makes, in one frame. To ask about an image people already have, use `ai-vision` instead."
+keywords: ["image generator", "text to image", "prompt", "aspect ratio", "image generation", "ai sdk", "canvas"]
+aka: ["Text to image UI", "AI image prompt box", "Image generation UI"]
+icon: ImagePlus
+full: false
+---
+
+import AIImageGenerator from "@/components/kokonutui/ai-image-generator";
+
+<Preview link="ai-image-generator" room={[560, 640]}>
+    <AIImageGenerator />
+</Preview>
+
+## Usage
+
+Without `onGenerate`, four demo pictures answer. Pass your own function and return the address of the finished image, as a URL or a data URL. The dots keep moving until it resolves, so there is no loading state to handle.
+
+```tsx
+"use client";
+
+import AIImageGenerator from "@/components/kokonutui/ai-image-generator";
+
+export function Studio() {
+  return (
+    <AIImageGenerator
+      aspectRatios={["1:1", "3:2", "16:9"]}
+      onGenerate={async ({ prompt, aspectRatio, signal }) => {
+        const response = await fetch("/api/image", {
+          method: "POST",
+          body: JSON.stringify({ prompt, aspectRatio }),
+          signal,
+        });
+        if (!response.ok) {
+          throw new Error("The image failed");
+        }
+        const { url } = await response.json();
+        return url;
+      }}
+    />
+  );
+}
+```
+
+Stop aborts `signal`, so pass it on and the request ends with it. If your function throws, the prompt comes back with a line that says so, ready to try again.
+
+Drag the corner of the frame to change its shape, or focus it and use the arrow keys. It snaps to the shapes in `aspectRatios`.
+
+Serve the image from your own domain, or with CORS headers: the dots read its colours from a canvas, and Download needs the file.

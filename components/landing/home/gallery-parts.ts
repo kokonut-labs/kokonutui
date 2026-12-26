@@ -11,18 +11,18 @@ export const EXHIBIT = "ai-composer";
  * `width` the column it gets.
  */
 export const SHELF = [
-  { name: "ai-loading", room: 180, width: 360 },
-  { name: "smooth-tab", room: 280, width: 340 },
-  { name: "now-playing", room: 264, width: 280 },
+  { name: "star-rating", room: 208, width: 360 },
+  { name: "event-card", room: 215, width: 400 },
+  { name: "before-after-slider", room: 250, width: 400 },
   { name: EXHIBIT, room: 191, width: 576 },
+  { name: "download-progress", room: 222, width: 400 },
   { name: "ai-voice", room: 200, width: 280 },
-  { name: "ai-tool-calls", room: 220, width: 360 },
-  { name: "ai-token-alternatives", room: 270, width: 360 },
+  { name: "toggle-switch", room: 284, width: 380 },
 ];
 
 /**
- * Two walls under the shelf, split the way the headline is: AI first, each
- * part a turn in a chat, then UI. Three curated columns each; `room` is the
+ * Two walls under the shelf, split the way the headline is: AI first,
+ * then UI. Three curated columns each; `room` is the
  * height (px) that shows a part at its own size (for a chat part, its
  * card's), so nothing shifts as the parts load. Narrower screens read them
  * row by row. Parts the shelf already shows aren't repeated here.
@@ -33,18 +33,19 @@ export const WALLS: Wall[] = [
     title: "AI Components",
     columns: [
       [
-        { name: "ai-connect", room: 488 },
+        { name: "ai-image-generator", room: 443 },
         { name: "ai-checkout", room: 492 },
-        { name: "ai-attachment", room: 424 },
+        { name: "ai-translate", room: 392 },
       ],
       [
-        { name: "ai-code-run", room: 672 },
-        { name: "ai-send", room: 544 },
-      ],
-      [
-        { name: "ai-schedule", room: 524 },
+        { name: "ai-music", room: 457 },
+        { name: "ai-connect", room: 488 },
         { name: "ai-handoff", room: 440 },
-        { name: "ai-order-status", room: 520 },
+      ],
+      [
+        { name: "ai-voice-agent", room: 403 },
+        { name: "ai-schedule", room: 524 },
+        { name: "ai-vision", room: 504 },
       ],
     ],
   },
@@ -53,19 +54,19 @@ export const WALLS: Wall[] = [
     title: "UI Components",
     columns: [
       [
-        { name: "spending-ring", room: 430 },
-        { name: "liquid-slider", room: 370 },
-        { name: "uptime-card", room: 370 },
+        { name: "product-card", room: 532 },
+        { name: "line-chart", room: 410 },
+        { name: "scratch-card", room: 329 },
       ],
       [
-        { name: "receipt-printer", room: 490 },
-        { name: "amount-pad", room: 420 },
-        { name: "slide-to-confirm", room: 160 },
+        { name: "event-calendar", room: 569 },
+        { name: "pomodoro-timer", room: 388 },
+        { name: "color-palette", room: 352 },
       ],
       [
+        { name: "bar-chart", room: 498 },
         { name: "boarding-pass", room: 350 },
-        { name: "stay-picker", room: 500 },
-        { name: "metric-card", room: 470 },
+        { name: "notification-center", room: 534 },
       ],
     ],
   },

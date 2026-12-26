@@ -4,13 +4,13 @@
     "dot-field",
     "background-paths",
     "shape-hero",
-    "flow-field",
+    "ink-background",
     "topo-background",
     "drape-background",
-    "halftone-background",
-    "ink-background",
-    "caustics-background",
+    "flow-field",
     "rain-glass-background",
+    "halftone-background",
+    "caustics-background",
     "rhythm-hero",
     "dither-reveal-hero"
   ]

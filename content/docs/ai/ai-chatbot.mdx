@@ -1,0 +1,65 @@
+---
+title: AI Chatbot
+description: "An AI chatbot widget for your site, with a face that pays attention. It watches the pointer, reads along while you type, looks up to think, and grows from a bubble into the chat."
+when: "Use it for a support or sales chatbot in the corner of a site. For a full-page chat, use `ai-chat` instead."
+keywords: ["chatbot", "chat widget", "support", "chat bubble", "customer support", "floating chat", "ai sdk", "useChat"]
+aka: ["Chat widget", "Support chatbot UI", "Website chat bubble"]
+icon: BotMessageSquare
+full: false
+---
+
+import AIChatbot from "@/components/kokonutui/ai-chatbot";
+
+<Preview link="ai-chatbot">
+    <div className="relative h-[580px] w-full max-w-[720px] overflow-hidden rounded-[28px] bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.07)] dark:bg-zinc-950 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.09)]">
+        <div className="px-6 pt-9 text-zinc-900 sm:px-10 sm:pt-11 dark:text-zinc-100">
+            <div className="font-semibold text-[34px] leading-none tracking-[-0.04em] sm:text-[44px]">Norde City</div>
+            <div className="mt-3 max-w-[34ch] text-[16px] text-zinc-600 leading-6 dark:text-zinc-400">An electric bike for streets with hills in them. €1,890</div>
+            <div className="mt-8 grid max-w-[340px] grid-cols-[96px_1fr] gap-y-5 text-[15px]">
+                <span className="text-zinc-500 dark:text-zinc-400">Range</span><span>90 km</span>
+                <span className="text-zinc-500 dark:text-zinc-400">Weight</span><span>16.8 kg</span>
+                <span className="text-zinc-500 dark:text-zinc-400">Trial</span><span>30 days</span>
+                <span className="text-zinc-500 dark:text-zinc-400">Delivery</span><span>3 to 5 days</span>
+            </div>
+        </div>
+        <AIChatbot className="absolute" />
+    </div>
+</Preview>
+
+## Usage
+
+Put it once in your layout. It sits in the bottom right corner of the window. With no `messages`, it answers from a short demo list; pass `messages` and `status` from `useChat` and it draws your conversation.
+
+```tsx
+"use client";
+
+import { useChat } from "@ai-sdk/react";
+import AIChatbot from "@/components/kokonutui/ai-chatbot";
+
+export function SupportChat() {
+  const { messages, status, sendMessage } = useChat();
+
+  return (
+    <AIChatbot
+      greeting="Hi. Ask me about your order, or anything in the shop."
+      invite="Need a hand?"
+      messages={messages.map((message) => ({
+        id: message.id,
+        role: message.role === "user" ? "user" : "assistant",
+        text: message.parts
+          .map((part) => (part.type === "text" ? part.text : ""))
+          .join(""),
+      }))}
+      name="Odd"
+      onSend={(text) => sendMessage({ text })}
+      role="your shop assistant"
+      status={status}
+      suggestions={["Where is my order?", "How do returns work?"]}
+    />
+  );
+}
+```
+
+`invite` is the line beside the bubble. It shows a moment after the page loads, and not again once the chat has been opened. Leave it out for a bubble on its own.
+
+To open it from a button of your own, pass `open` and `onOpenChange`. Escape closes it. To place it inside a box instead of the window, pass `className="absolute"` and make the box `relative`.

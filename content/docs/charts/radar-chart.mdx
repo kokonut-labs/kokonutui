@@ -1,0 +1,38 @@
+---
+title: Radar Chart
+description: "A React radar chart that compares two things at a time. Swap either side and the shape moves to its new scores, with the biggest gap named."
+when: "Use it to compare two options scored on 5 to 8 things. For amounts over time, use `line-chart` instead."
+keywords: ["radar chart", "react radar chart", "spider chart", "comparison", "scores", "skills", "product comparison", "dashboard"]
+aka: ["spider chart", "web chart"]
+icon: Radar
+full: false
+---
+
+import RadarChart from "@/components/kokonutui/radar-chart";
+
+<Preview link="radar-chart">
+    <RadarChart />
+</Preview>
+
+## Usage
+
+Every item has one score per axis, from 0 to `max`. `value` holds the indexes of the two items on the chart. Keep to 5 to 8 axes, and put related ones next to each other, because the shape depends on their order.
+
+```tsx
+import RadarChart from "@/components/kokonutui/radar-chart";
+
+export function Candidates() {
+  return (
+    <RadarChart
+      axes={["Design", "Code", "Writing", "Speed", "Teamwork"]}
+      items={[
+        { name: "Mina", scores: [9, 6, 7, 8, 8] },
+        { name: "Theo", scores: [5, 9, 6, 7, 9] },
+        { name: "Ines", scores: [7, 7, 9, 6, 8] },
+      ]}
+      max={10}
+      title="Final round"
+    />
+  );
+}
+```

@@ -32,16 +32,10 @@ import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
  * Each sits in a thin card, so it reads as a slice of a chat.
  */
 const IN_CHAT = new Set([
-  "ai-attachment",
   "ai-checkout",
-  "ai-code-run",
   "ai-connect",
   "ai-handoff",
-  "ai-order-status",
   "ai-schedule",
-  "ai-send",
-  "ai-token-alternatives",
-  "ai-tool-calls",
 ]);
 
 /** Space a caption and the gap under it take, for balancing columns. */
@@ -547,7 +541,12 @@ function Tile({
     <figure className="relative">
       <div className="relative" ref={ref} style={{ height: room }}>
         {near && card ? <ChatCard height={room}>{demo}</ChatCard> : null}
-        {near && !card ? <Fit>{demo}</Fit> : null}
+        {near && !card ? (
+          // Past its room on every side, so the part's shadow isn't cut.
+          <Fit className="-inset-x-5 -top-5 -bottom-12 px-5 pt-5 pb-12">
+            {demo}
+          </Fit>
+        ) : null}
       </div>
       <Caption part={part} />
     </figure>
@@ -563,7 +562,7 @@ function Caption({
   aside?: ReactNode;
 }) {
   return (
-    <figcaption className="mt-5 flex items-baseline justify-between gap-3 text-[14px]">
+    <figcaption className="relative mt-5 flex items-baseline justify-between gap-3 text-[14px]">
       <Link
         className={cn(
           "font-medium text-black/70 tracking-[-0.01em] hover:text-black dark:text-white/70 dark:hover:text-white",

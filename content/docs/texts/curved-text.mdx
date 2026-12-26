@@ -1,0 +1,42 @@
+---
+title: Curved Text
+description: "Text on a curve: an arch, a smile or a wave. Take hold of the line anywhere and bend it yourself."
+when: "Use it for a short name or a poster-like headline. For text that keeps moving along a loop, use `text-marquee`."
+keywords: ["curved text", "arched text", "text on a path", "circular text", "wavy text", "svg text", "textPath", "react"]
+aka: ["text on a path", "arched text"]
+icon: Spline
+full: false
+---
+
+import CurvedTextDemo from "@/components/mdx/demos/curved-text-demo";
+
+<Preview link="curved-text" comment={["Motion"]}>
+    <CurvedTextDemo />
+</Preview>
+
+Grab the line anywhere to bend it.
+
+## Pick a shape
+
+`curve` is `arch`, `smile`, `wave`, `rise` or `flat`. Set `interactive={false}` when the text shouldn't move, for example so a finger on it scrolls the page.
+
+```tsx
+<CurvedText
+  className="text-blue-600 dark:text-blue-400"
+  curve="wave"
+  interactive={false}
+  text="Open all summer"
+/>
+```
+
+## Draw your own
+
+Pass the height of each point instead, from -100 to 100. `onCurveChange` gives you those numbers when someone lets go, so you can bend the line by hand and paste the result in your code.
+
+```tsx
+<CurvedText
+  curve={[-40, 60, 20, 60, -40]}
+  onCurveChange={(heights) => console.log(heights)}
+  text="Two hills"
+/>
+```

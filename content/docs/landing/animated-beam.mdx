@@ -1,0 +1,34 @@
+---
+title: Animated Beam
+description: "A beam of light leaves one app, runs round your product and lands in another, and both ends say what happened."
+when: "Use it to show what your product connects. For a plain row of logos, use `logo-marquee` instead."
+keywords: ["animated beam", "integrations", "connect", "automation", "workflow", "light", "landing page"]
+aka: ["integration beam", "connection lines", "integrations diagram"]
+icon: Workflow
+full: false
+---
+
+import AnimatedBeam from "@/components/kokonutui/animated-beam";
+
+<Preview link="animated-beam">
+    <AnimatedBeam className="my-6" />
+</Preview>
+
+Click an app on the left to send its event right away. On phones the words move below the drawing.
+
+## Usage
+
+```tsx
+<AnimatedBeam
+  flows={[
+    {
+      from: { name: "Forms", logo: <FormsLogo /> },
+      to: { name: "Sheets", logo: <SheetsLogo /> },
+      event: "New reply",
+      result: "Row added",
+      colors: ["#7c4dff", "#0ea56b"],
+    },
+  ]}
+  hub={<YourLogo />}
+/>
+```

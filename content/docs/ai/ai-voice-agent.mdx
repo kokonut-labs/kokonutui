@@ -1,0 +1,62 @@
+---
+title: AI Voice Agent
+description: "A call with an AI voice agent, drawn as one string between two people. Whoever talks plucks it from their end, and the words they say appear underneath."
+when: "Use it for a live call with a voice agent, where who is talking matters. For a mic button, use `ai-voice` instead."
+keywords: ["voice agent", "phone call", "waveform", "audio visualizer", "speech", "realtime", "call"]
+aka: ["Voice agent UI", "AI phone call UI", "Voice waveform"]
+icon: AudioLines
+full: false
+---
+
+import AIVoiceAgent from "@/components/kokonutui/ai-voice-agent";
+
+<Preview link="ai-voice-agent">
+    <AIVoiceAgent />
+</Preview>
+
+## Usage
+
+With no `speaker`, a demo call plays. Pass `speaker` and the component draws your call instead. It works with any voice provider, because it only needs to know who is talking, what they said and how loud it is.
+
+```tsx
+"use client";
+
+import AIVoiceAgent, {
+  type CallSpeaker,
+} from "@/components/kokonutui/ai-voice-agent";
+
+export function Call({
+  speaker,
+  caption,
+  seconds,
+  analyser,
+  hangUp,
+}: {
+  speaker: CallSpeaker;
+  caption: string;
+  seconds: number;
+  analyser: AnalyserNode;
+  hangUp: () => void;
+}) {
+  const samples = new Uint8Array(analyser.fftSize);
+
+  return (
+    <AIVoiceAgent
+      agentName="Support"
+      caption={caption}
+      getLevel={() => {
+        analyser.getByteTimeDomainData(samples);
+        const peak = Math.max(...samples.map((s) => Math.abs(s - 128)));
+        return Math.min(1, peak / 64);
+      }}
+      onEnd={hangUp}
+      seconds={seconds}
+      speaker={speaker}
+    />
+  );
+}
+```
+
+`getLevel` is read on every frame and returns a number from 0 to 1. Connect the analyser to both the microphone and the agent's audio. If your provider gives you a volume function, pass that.
+
+Set `live` to `false` when the call ends. The red button then turns green and calls `onStart`.

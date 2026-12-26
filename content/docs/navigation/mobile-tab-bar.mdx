@@ -1,0 +1,34 @@
+---
+title: Mobile Tab Bar
+description: "A React bottom tab bar for phones. Tap a tab or slide a thumb across, and icons fill in as the plate passes over them."
+when: "Use it for the main sections of a web app on phones. For a more playful bar, use `curved-tab-bar`; on a wide screen, use `sidebar`."
+keywords: ["mobile tab bar", "bottom navigation", "bottom tab bar", "mobile navigation", "ios tab bar", "pwa"]
+aka: ["bottom navigation", "bottom nav bar"]
+icon: Smartphone
+full: false
+---
+
+import MobileTabBar from "@/components/kokonutui/mobile-tab-bar";
+
+<Preview link="mobile-tab-bar">
+    <MobileTabBar />
+</Preview>
+
+## Usage
+
+Fix it to the bottom of the screen and leave room for the home indicator.
+
+```tsx
+<div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex justify-center">
+  <MobileTabBar
+    onValueChange={(id) => router.push(`/${id}`)}
+    tabs={[
+      { id: "home", label: "Home", icon: House },
+      { id: "chat", label: "Chat", icon: MessageCircle, badge: 3 },
+    ]}
+    value={tab}
+  />
+</div>
+```
+
+`accent` is the text color of the selected tab, as Tailwind classes.

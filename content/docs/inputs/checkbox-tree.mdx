@@ -1,0 +1,40 @@
+---
+title: Checkbox Tree
+description: "A React checkbox tree with parent and child checkboxes. The parent fills up like a glass as you tick what's inside it, and ticking the parent runs down its branch one box at a time."
+when: "Use it to choose items inside groups, such as columns to export or permissions. For a flat list, use `checkbox`; for files and folders, use `ai-file-tree`."
+keywords: ["nested checkbox", "indeterminate checkbox", "select all", "checkbox group", "parent child", "permissions"]
+aka: ["nested checkbox", "indeterminate checkbox", "select all checkbox"]
+icon: ListTree
+full: false
+---
+
+import CheckboxTree from "@/components/kokonutui/checkbox-tree";
+
+<Preview link="checkbox-tree">
+    <CheckboxTree />
+</Preview>
+
+## Usage
+
+`value` holds the ticked items only. The parents work out their own state, so there is nothing else to store.
+
+```tsx
+import CheckboxTree from "@/components/kokonutui/checkbox-tree";
+
+<CheckboxTree
+  groups={[
+    {
+      value: "billing",
+      label: "Billing",
+      items: [
+        { value: "billing.read", label: "See invoices" },
+        { value: "billing.write", label: "Change the plan" },
+      ],
+    },
+  ]}
+  name="scopes"
+  onValueChange={setScopes}
+  title="What this key can do"
+  value={scopes}
+/>
+```

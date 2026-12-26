@@ -1,0 +1,36 @@
+---
+title: Progress Bar
+description: "A React progress bar split into the steps of the job. Each step is as wide as the time it takes, finished ones join up, and at the end the bar grows into the button for what comes next."
+when: "Use it for a job with known steps. For a file coming in, use `download-progress`; for a quick wait, use `loader`."
+keywords: ["progress", "loading bar", "stages", "deploy", "steps", "percentage"]
+aka: ["progress bar", "multi-step progress bar", "segmented progress bar"]
+icon: ChartNoAxesGantt
+full: false
+---
+
+import ProgressBar from "@/components/kokonutui/progress-bar";
+
+<Preview link="progress-bar">
+    <ProgressBar />
+</Preview>
+
+## Usage
+
+Describe the steps, then pass `value` from 0 to 1. `seconds` is the usual time of a step and sets its share of the bar. Without `value`, the demo plays.
+
+```tsx
+import ProgressBar from "@/components/kokonutui/progress-bar";
+
+<ProgressBar
+  actionLabel="Open report"
+  doneTitle="Report ready"
+  onAction={() => router.push(`/reports/${id}`)}
+  onCancel={cancel}
+  stages={[
+    { label: "Reading the files", short: "Read", seconds: 4 },
+    { label: "Checking the numbers", short: "Check", seconds: 9 },
+    { label: "Writing the report", short: "Write", seconds: 5 },
+  ]}
+  value={done / total}
+/>
+```
