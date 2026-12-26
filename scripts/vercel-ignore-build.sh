@@ -4,8 +4,9 @@
 #
 # 1. Previews build only for commits on an open pull request. Pushes to a
 #    branch with no PR yet are skipped; put "[preview]" in the commit message
-#    to force one, or hit Redeploy in Vercel. Branches under claude/ never
-#    reach this script: git.deploymentEnabled turns their deploys off.
+#    to force one, or hit Redeploy in Vercel. Branches under claude/ and
+#    coconut/ never reach this script: git.deploymentEnabled turns their
+#    deploys off.
 # 2. The registry bot commit after each merge is skipped: the merge build
 #    already ran build-registry.ts (see buildCommand), so it would ship the
 #    same files again.
