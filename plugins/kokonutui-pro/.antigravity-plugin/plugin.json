@@ -1,0 +1,20 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "kokonutui-pro",
+  "displayName": "Kokonut UI Pro",
+  "version": "1.0.0",
+  "description": "Plan pages and install 200+ React components, App Kit screens and templates for SaaS and AI apps. Needs a Kokonut UI Pro account.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Plan a pricing page for my dev tool with Kokonut UI Pro",
+    "Find a Kokonut UI Pro sign-in screen with magic links",
+    "Which Kokonut UI Pro template fits an AI chat app?"
+  ],
+  "author": {
+    "name": "Kokonut UI",
+    "url": "https://kokonutui.pro"
+  },
+  "homepage": "https://kokonutui.pro/docs/agents#pro-mcp-server",
+  "repository": "https://github.com/kokonut-labs/kokonutui",
+  "keywords": ["react", "shadcn", "tailwind", "saas", "ai-chat", "templates"]
+}
