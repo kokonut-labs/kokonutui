@@ -4,6 +4,7 @@ import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 import type { ReactNode, SVGProps } from "react";
 import { CopyIconSwap, useCopy } from "@/components/landing/home/client";
 import {
+  AntigravityMark,
   ClaudeMark,
   CodexMark,
   CursorMark,
@@ -42,6 +43,7 @@ export const MARKS: Record<
   chatgpt: { Mark: OpenAIMark, color: "text-black dark:text-white" },
   codex: { Mark: CodexMark, color: "text-black dark:text-white" },
   windsurf: { Mark: WindsurfMark, color: "text-[#0B100F] dark:text-white" },
+  antigravity: { Mark: AntigravityMark, color: "text-black dark:text-white" },
   gemini: { Mark: GeminiMark, color: "text-[#3186FF]" },
 };
 

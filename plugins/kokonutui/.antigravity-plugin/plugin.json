@@ -1,0 +1,21 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "kokonutui",
+  "displayName": "Kokonut UI",
+  "version": "1.1.0",
+  "description": "Search 100+ React components for AI chat and apps, and get the shadcn install command and props.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Add a Kokonut UI chat input with a model picker to my app",
+    "Find a Kokonut UI card for a checkout page and install it",
+    "Which Kokonut UI button asks people to hold to confirm?"
+  ],
+  "author": {
+    "name": "Kokonut UI",
+    "url": "https://kokonutui.com"
+  },
+  "homepage": "https://kokonutui.com/docs/agents#kokonut-ui-mcp-server",
+  "repository": "https://github.com/kokonut-labs/kokonutui",
+  "license": "MIT",
+  "keywords": ["react", "shadcn", "tailwind", "ui-components", "ai-chat"]
+}
