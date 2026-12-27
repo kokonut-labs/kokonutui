@@ -6,7 +6,7 @@
 agy plugin install https://github.com/kokonut-labs/kokonutui/tree/main/plugins/kokonutui-pro
 ```
 
-Antigravity opens your browser to sign in with your Kokonut UI Pro account the first time it connects. There is no API key to paste.
+Then open `/plugin`, expand `kokonutui-pro` under Installed and choose Sign in. Your Kokonut UI Pro account is enough; there is no API key to paste.
 
 - Without a Pro account the tools don't answer. The free components are in the [Kokonut UI plugin](../kokonutui).
 - This folder holds no Pro component. They are installed from your account, under the [Kokonut UI Pro terms](https://kokonutui.pro/tos).
