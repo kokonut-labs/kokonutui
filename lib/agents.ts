@@ -297,6 +297,16 @@ export const KOKONUT_MCP_CLIENTS = [
     note: "Then refresh the server list in Windsurf's MCP settings.",
   },
   {
+    id: "antigravity",
+    label: "Antigravity",
+    install: {
+      kind: "command",
+      command:
+        "agy plugin install https://github.com/kokonut-labs/kokonutui/tree/main/plugins/kokonutui",
+    },
+    note: "Google's Antigravity CLI, with the skill included.",
+  },
+  {
     id: "gemini",
     label: "Gemini CLI",
     install: {
