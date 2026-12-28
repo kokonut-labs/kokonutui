@@ -678,7 +678,7 @@ function KeysDemo({ className, ...props }: ComponentProps<"div">) {
           className="size-10 shrink-0 rounded-full bg-[#dfe8e1] bg-center bg-cover"
           style={{
             backgroundImage:
-              'url("https://api.dicebear.com/9.x/notionists/png?seed=Maya&size=96&backgroundColor=dfe8e1")',
+              'url("https://cdn.kokonutui.pro/faces/dfe8e1/Maya.webp")',
           }}
         />
         <div className="min-w-0 flex-1">

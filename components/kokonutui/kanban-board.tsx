@@ -37,7 +37,7 @@ const RIBBON = 84;
 const face = (name: string, image?: string) =>
   image
     ? `url(${image})`
-    : `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`;
+    : `url(https://cdn.kokonutui.pro/faces/${encodeURIComponent(name)}.webp)`;
 
 export interface Deal {
   id: string;

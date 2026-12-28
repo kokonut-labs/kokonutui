@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 
 /** A Notionists face by Zoish (CC0), drawn by DiceBear from the name. */
 const face = (name: string) =>
-  `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=128&backgroundColor=e5e5e5)`;
+  `url(https://cdn.kokonutui.pro/faces/${encodeURIComponent(name)}.webp)`;
 
 export interface Person {
   name: string;

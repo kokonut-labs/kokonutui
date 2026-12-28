@@ -54,8 +54,7 @@ export interface StackNotification {
 }
 
 /** Notionists faces by Zoish (CC0), drawn by DiceBear from the name. */
-const face = (name: string) =>
-  `https://api.dicebear.com/9.x/notionists/png?seed=${name}&size=96&backgroundColor=e5e5e5`;
+const face = (name: string) => `https://cdn.kokonutui.pro/faces/${name}.webp`;
 
 const BADGE =
   "flex size-full items-center justify-center rounded-full text-white [&_svg]:size-[55%]";

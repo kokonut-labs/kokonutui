@@ -47,7 +47,7 @@ export interface AvatarGroupProps
 }
 
 const face = (seed: string, tint: string) =>
-  `https://api.dicebear.com/9.x/notionists/png?seed=${seed}&size=128&scale=138&translateY=6&backgroundColor=${tint}`;
+  `https://cdn.kokonutui.pro/faces/close/${tint}/${seed}.webp`;
 
 const DEMO_PEOPLE: AvatarPerson[] = [
   {

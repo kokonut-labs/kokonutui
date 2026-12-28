@@ -34,7 +34,7 @@ import { cn } from "@/lib/utils";
  * over the initials, so they still show if the image can't load.
  */
 const face = (name: string) =>
-  `url("https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5")`;
+  `url("https://cdn.kokonutui.pro/faces/${encodeURIComponent(name)}.webp")`;
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 /** Most whole digits you can type, unless `max` is longer. */

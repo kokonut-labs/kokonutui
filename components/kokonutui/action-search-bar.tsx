@@ -143,7 +143,7 @@ function Face({ name }: { name: string }) {
       <span
         className="absolute inset-0 bg-center bg-cover"
         style={{
-          backgroundImage: `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`,
+          backgroundImage: `url(https://cdn.kokonutui.pro/faces/${encodeURIComponent(name)}.webp)`,
         }}
       />
     </span>

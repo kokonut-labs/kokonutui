@@ -31,7 +31,7 @@ const SPRING = { type: "spring", visualDuration: 0.38, bounce: 0.12 } as const;
 const face = (name: string, image?: string) =>
   image
     ? `url(${image})`
-    : `url(https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5)`;
+    : `url(https://cdn.kokonutui.pro/faces/${encodeURIComponent(name)}.webp)`;
 
 export interface Person {
   id: string;

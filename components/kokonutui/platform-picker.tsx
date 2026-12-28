@@ -56,7 +56,7 @@ export interface PlatformPickerProps
 }
 
 const face = (seed: string) =>
-  `https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(seed)}&size=96&backgroundColor=e5e5e5`;
+  `https://cdn.kokonutui.pro/faces/${encodeURIComponent(seed)}.webp`;
 
 const DEMO_PERMISSIONS = [
   "Publish posts for you",

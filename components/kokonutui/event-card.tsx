@@ -40,7 +40,7 @@ export interface EventCardProps
 }
 
 const face = (seed: string, tint: string) =>
-  `https://api.dicebear.com/9.x/notionists/png?seed=${seed}&size=128&scale=138&translateY=6&backgroundColor=${tint}`;
+  `https://cdn.kokonutui.pro/faces/close/${tint}/${seed}.webp`;
 
 const DEMO_GUESTS: EventGuest[] = [
   { name: "Theo", avatar: face("Theo", "b6e3f4") },

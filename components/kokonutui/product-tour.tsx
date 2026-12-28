@@ -358,7 +358,7 @@ const STEPS: TourStep[] = [
 ];
 
 const face = (name: string) =>
-  `https://api.dicebear.com/9.x/notionists/png?seed=${name}&size=96`;
+  `https://cdn.kokonutui.pro/faces/clear/${name}.webp`;
 
 const PEOPLE = [
   { name: "Ines", tint: "bg-orange-200" },

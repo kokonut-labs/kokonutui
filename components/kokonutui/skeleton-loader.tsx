@@ -267,7 +267,7 @@ interface Story {
 }
 
 const face = (name: string) =>
-  `https://api.dicebear.com/9.x/notionists/png?seed=${name}&size=96`;
+  `https://cdn.kokonutui.pro/faces/clear/${name}.webp`;
 
 const photo = (id: string) =>
   `https://images.unsplash.com/photo-${id}?w=900&h=675&fit=crop&fm=jpg&q=80`;

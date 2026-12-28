@@ -37,7 +37,7 @@ import { cn } from "@/lib/utils";
  * over the initials, so they still show if the image can't load.
  */
 const face = (name: string) =>
-  `url("https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5")`;
+  `url("https://cdn.kokonutui.pro/faces/${encodeURIComponent(name)}.webp")`;
 
 /** Horizontal pixels of drag per step when scrubbing the number. */
 const SCRUB_STEP_PX = 24;

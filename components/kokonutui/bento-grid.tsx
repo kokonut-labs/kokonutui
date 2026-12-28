@@ -421,7 +421,7 @@ const MUTED = "text-zinc-500 dark:text-zinc-400";
 
 /** Notionists faces by Zoish (CC0), drawn by DiceBear from the name. */
 const face = (name: string) =>
-  `url("https://api.dicebear.com/9.x/notionists/png?seed=${name}&size=96&backgroundColor=e5e5e5")`;
+  `url("https://cdn.kokonutui.pro/faces/${name}.webp")`;
 
 function Face({ name, className }: { name: string; className?: string }) {
   return (

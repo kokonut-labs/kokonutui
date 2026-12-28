@@ -87,7 +87,7 @@ export interface NotificationCenterProps
 }
 
 const face = (name: string) =>
-  `https://api.dicebear.com/9.x/notionists/png?seed=${name}&size=96`;
+  `https://cdn.kokonutui.pro/faces/clear/${name}.webp`;
 
 const person = (name: string, tint: string): NotificationPerson => ({
   name,
