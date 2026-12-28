@@ -112,11 +112,11 @@ export const PRO_PEEKS: ProPeek[] = [
   {
     name: "slash-command-menu",
     features: [
-      "Type / to pick a command",
+      "Type / to summarize, reply or translate with AI",
       "A hint bar fills in each argument as you type",
       "Commands post to the thread, polls included",
     ],
-    still: { width: 808, height: 584, pill: 0.932 },
+    still: { width: 808, height: 656, pill: 0.939 },
   },
   {
     name: "image-generation-card",
