@@ -4,6 +4,7 @@
     "profile-dropdown",
     "morphic-navbar",
     "sidebar",
+    "navigation-menu",
     "smooth-tab",
     "breadcrumb",
     "smooth-drawer",
@@ -15,7 +16,6 @@
     "pagination",
     "action-search-bar",
     "toolbar",
-    "curved-tab-bar",
-    "marking-menu"
+    "curved-tab-bar"
   ]
 }

@@ -234,12 +234,12 @@ export const component: Registry = [
     ],
   },
   {
-    name: "marking-menu",
+    name: "navigation-menu",
     type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
+    dependencies: ["@base-ui/react", "lucide-react", "motion"],
     files: [
       {
-        path: "components/kokonutui/marking-menu.tsx",
+        path: "components/kokonutui/navigation-menu.tsx",
         type: "registry:component",
       },
     ],
@@ -371,12 +371,12 @@ export const component: Registry = [
     ],
   },
   {
-    name: "v0-button",
+    name: "open-in-ai-button",
     type: "registry:component",
-    registryDependencies: ["button"],
+    dependencies: ["@base-ui/react", "lucide-react"],
     files: [
       {
-        path: "components/kokonutui/v0-button.tsx",
+        path: "components/kokonutui/open-in-ai-button.tsx",
         type: "registry:component",
       },
     ],
@@ -702,11 +702,11 @@ export const component: Registry = [
     ],
   },
   {
-    name: "slide-text-button",
+    name: "copy-button",
     type: "registry:component",
     files: [
       {
-        path: "components/kokonutui/slide-text-button.tsx",
+        path: "components/kokonutui/copy-button.tsx",
         type: "registry:component",
       },
     ],

@@ -152,6 +152,9 @@ const nextConfig = {
         ["/docs/cards/account-card", "/docs/inputs/platform-picker"],
         ["/docs/media/contact-sheet", "/docs/media/masonry-gallery"],
         ["/docs/media/photo-straighten", "/docs/media/photo-filters"],
+        ["/docs/buttons/slide-text-button", "/docs/buttons/copy-button"],
+        ["/docs/buttons/v0-button", "/docs/buttons/open-in-ai-button"],
+        ["/docs/navigation/marking-menu", "/docs/navigation/navigation-menu"],
       ].flatMap(([source, destination]) => [
         { source, destination, permanent: true },
         {
