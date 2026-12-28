@@ -148,11 +148,11 @@ export const PRO_PEEKS: ProPeek[] = [
   {
     name: "price-range",
     features: [
-      "Two handles over a histogram of the results",
-      "Bars inside the range fill in as you drag",
-      "The count of results updates with every move",
+      "Each handle shows a place at that price, and it changes as you drag",
+      "Drag between the handles to move the whole budget",
+      "The count of results rolls with every move",
     ],
-    still: { width: 808, height: 400, pill: 0.764 },
+    still: { width: 808, height: 560, pill: 0.904 },
   },
   {
     name: "audio-player-card",
