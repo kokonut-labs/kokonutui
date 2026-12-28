@@ -2,6 +2,8 @@
   "title": "Buttons",
   "pages": [
     "liquid-glass-button",
+    "copy-button",
+    "open-in-ai-button",
     "switch-button",
     "slide-to-confirm",
     "particle-button",
@@ -14,11 +16,9 @@
     "undo-button",
     "bell-button",
     "save-button",
-    "slide-text-button",
     "command-button",
     "gradient-button",
     "attract-button",
-    "v0-button",
     "pay-button"
   ]
 }

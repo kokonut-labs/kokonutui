@@ -1,0 +1,38 @@
+---
+title: Navigation Menu
+description: "A React navigation menu for site headers. One panel slides and resizes as you move between menus, and folds into a single menu on phones."
+when: "Use it for the header of a website. For the main navigation of an app, use `sidebar` instead."
+keywords: ["navigation menu", "navbar", "header", "dropdown navigation", "mega menu", "site header", "mobile menu"]
+aka: ["navbar", "header menu", "site header"]
+icon: PanelTop
+full: false
+---
+
+import NavigationMenu from "@/components/kokonutui/navigation-menu";
+
+<Preview link="navigation-menu" room={[440, 380]}>
+    <NavigationMenu className="mb-auto" />
+</Preview>
+
+## Usage
+
+An item with `links` opens a panel, and an item with an `href` is a plain link. `actions` is the right side of the header.
+
+```tsx
+<NavigationMenu
+  actions={<SignInButton />}
+  items={[
+    {
+      label: "Product",
+      links: [
+        { title: "Orders", description: "Pack, ship and refund", href: "/orders", icon: Package },
+        { title: "Bookings", description: "Classes and visits", href: "/bookings", icon: CalendarDays },
+      ],
+    },
+    { label: "Pricing", href: "/pricing" },
+  ]}
+  logo={<Logo />}
+/>
+```
+
+The header measures its own width, not the window's, so it switches to the phone menu wherever it has less than 550px.

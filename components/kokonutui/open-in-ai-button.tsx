@@ -20,6 +20,8 @@ export interface Assistant {
   name: string;
   /** Turns the prompt into a link that opens a new chat with it. */
   href: (prompt: string) => string;
+  /** What this one is asked, when it isn't the usual question. */
+  prompt?: (url: string) => string;
   mark: { path: string; viewBox: string; color?: string };
 }
 
@@ -60,12 +62,17 @@ const ASSISTANTS: Assistant[] = [
     id: "v0",
     name: "v0",
     href: link("https://v0.app/chat", "q"),
+    // v0 starts on the prompt as soon as the link opens, so it gets a task.
+    prompt: (page) => `Build what ${page} describes.`,
     mark: {
       viewBox: "0 0 16 16",
       path: "M9.50321 5.5H13.2532C13.3123 5.5 13.3704 5.5041 13.4273 5.51203L9.51242 9.42692C9.50424 9.36912 9.5 9.31006 9.5 9.25L9.5 5.5L8 5.5L8 9.25C8 10.7688 9.23122 12 10.75 12H14.5V10.5L10.75 10.5C10.6899 10.5 10.6309 10.4958 10.5731 10.4876L14.4904 6.57028C14.4988 6.62897 14.5032 6.68897 14.5032 6.75V10.5H16.0032V6.75C16.0032 5.23122 14.772 4 13.2532 4H9.50321V5.5ZM0 5V5.00405L5.12525 11.5307C5.74119 12.3151 7.00106 11.8795 7.00106 10.8822V5H5.50106V9.58056L1.90404 5H0Z",
     },
   },
 ];
+
+const ask = (page: string) =>
+  `Read ${page} so I can ask you questions about it.`;
 
 /* The choice is kept in the browser and shared by every button on the page. */
 const KEY = "open-in-ai";
@@ -123,7 +130,7 @@ export interface OpenInAIButtonProps
   extends Omit<ComponentProps<"div">, "defaultValue" | "prompt"> {
   /** The page to talk about. The current page when left out. */
   url?: string;
-  /** What the assistant is asked, given the page's address. */
+  /** What every assistant is asked, given the page's address. */
   prompt?: (url: string) => string;
   assistants?: Assistant[];
   /** The assistant offered before the visitor has picked one. */
@@ -133,7 +140,7 @@ export interface OpenInAIButtonProps
 
 export default function OpenInAIButton({
   url,
-  prompt = (page) => `Read ${page} so I can ask you questions about it.`,
+  prompt,
   assistants = ASSISTANTS,
   defaultValue = assistants[0].id,
   onValueChange,
@@ -156,7 +163,8 @@ export default function OpenInAIButton({
 
   // The address can change without a reload, so it is read when needed.
   const locate = () => setHere(window.location.href);
-  const hrefFor = (assistant: Assistant) => assistant.href(prompt(url ?? here));
+  const hrefFor = (assistant: Assistant) =>
+    assistant.href((prompt ?? assistant.prompt ?? ask)(url ?? here));
 
   return (
     <div

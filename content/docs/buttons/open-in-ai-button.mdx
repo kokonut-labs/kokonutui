@@ -1,0 +1,26 @@
+---
+title: Open in AI Button
+description: "A React button that opens the page in Claude, ChatGPT, Grok or v0. Its logo rolls to the one you point at, and it remembers your choice."
+when: "Use it on docs, articles and changelogs people want to ask an AI about. To copy a link instead, use `copy-button`."
+keywords: ["open in chatgpt", "open in claude", "open in ai", "open in v0", "ask ai", "docs", "llm", "split button"]
+aka: ["open in ChatGPT button", "open in Claude button", "ask AI button"]
+---
+
+import OpenInAIButton from "@/components/kokonutui/open-in-ai-button";
+
+<Preview link="open-in-ai-button">
+    <OpenInAIButton />
+</Preview>
+
+## Usage
+
+It sends the current page unless you give it a `url`. The page has to be public for the assistant to read it.
+
+```tsx
+<OpenInAIButton
+  prompt={(url) => `Read ${url} and help me set it up.`}
+  url="https://example.com/docs/install"
+/>
+```
+
+v0 starts on the prompt as soon as the link opens, so by default it is asked to build what the page describes.
