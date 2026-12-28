@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "kokonutui",
   "displayName": "Kokonut UI",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Search 100+ React components for AI chat and apps, and get the shadcn install command and props.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
