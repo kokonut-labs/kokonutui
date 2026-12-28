@@ -1,0 +1,70 @@
+---
+title: AI Recovery
+description: "An agent step that fails and finds another way. It says why in one plain line, offers a few other routes, and takes the first by itself unless you pick one."
+when: "Use it when an agent has another way to finish after a step fails. For a failure someone can only read and retry, use `inline-alert` instead."
+keywords: ["error recovery", "fallback", "retry", "agent", "failed step", "ai agent", "ai sdk"]
+aka: ["AI error state", "Agent fallback UI", "AI failure recovery"]
+icon: Route
+full: false
+---
+
+import AIRecovery from "@/components/kokonutui/ai-recovery";
+
+<Preview link="ai-recovery">
+    <AIRecovery />
+</Preview>
+
+## Usage
+
+With no `state`, the demo above runs. Pass `state` and the component follows your agent: `trying`, then `choosing` once the step fails, `rerouting` while it takes another way, and `done`.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import AIRecovery, {
+  type RecoveryRoute,
+  type RecoveryState,
+} from "@/components/kokonutui/ai-recovery";
+
+export function Booking({
+  failed,
+  routes,
+  run,
+}: {
+  /** True once the first step has failed. */
+  failed: boolean;
+  routes: RecoveryRoute[];
+  /** Does the other way, and resolves when it is finished. */
+  run: (routeId: string) => Promise<void>;
+}) {
+  const [routeId, setRouteId] = useState<string>();
+  const [finished, setFinished] = useState(false);
+
+  let state: RecoveryState = failed ? "choosing" : "trying";
+  if (routeId) {
+    state = finished ? "done" : "rerouting";
+  }
+
+  return (
+    <AIRecovery
+      goal="Table booked"
+      onRouteChange={async (id) => {
+        setRouteId(id);
+        await run(id);
+        setFinished(true);
+      }}
+      reason="Their booking page won’t load."
+      routeId={routeId}
+      routes={routes}
+      state={state}
+      step="Book it online"
+      task="Book a table for four, Friday at 8"
+    />
+  );
+}
+```
+
+`onRouteChange` fires when the person picks a way, and also when `waitMs` runs out, with the first route. So it is the only place that starts the work. Give it two or three routes with labels of two or three words.
+
+Keep a route that spends money or can't be undone out of the first place, since the agent takes that one without a yes.

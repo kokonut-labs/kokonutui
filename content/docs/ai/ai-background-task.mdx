@@ -1,0 +1,62 @@
+---
+title: AI Background Task
+description: "A long AI job that steps out of the way. It leaves the chat as a small pill with its time left, you keep talking, and it comes back with the result."
+when: "Use it for a job that takes minutes, so people can keep chatting while it runs. For a short wait, use `ai-loading`; for a command and its output, use `ai-terminal`."
+keywords: ["background task", "long running", "progress", "async agent", "time left", "chat", "ai sdk"]
+aka: ["AI background job", "Long running task UI", "AI progress pill"]
+icon: Hourglass
+full: false
+---
+
+import AIBackgroundTask from "@/components/kokonutui/ai-background-task";
+
+<Preview link="ai-background-task">
+    <AIBackgroundTask />
+</Preview>
+
+## Usage
+
+With no `progress`, the demo above runs. Pass `progress` from 0 to 1 and the component follows your job. `before` holds the messages up to the moment the job started, `children` the ones sent while it runs, and `result` what comes back at the end.
+
+```tsx
+"use client";
+
+import type { ReactNode } from "react";
+import AIBackgroundTask from "@/components/kokonutui/ai-background-task";
+
+export function VideoJob({
+  job,
+  earlier,
+  since,
+  send,
+}: {
+  job: { progress: number; minutesLeft: number; posters: string[]; url?: string };
+  earlier: ReactNode;
+  since: ReactNode;
+  send: (message: string) => void;
+}) {
+  return (
+    <AIBackgroundTask
+      before={earlier}
+      images={job.posters}
+      name="your video"
+      onSend={send}
+      progress={job.progress}
+      result={
+        job.url && (
+          <video className="rounded-[20px]" controls src={job.url}>
+            <track kind="captions" />
+          </video>
+        )
+      }
+      timeLeft={`${job.minutesLeft} min left`}
+    >
+      {since}
+    </AIBackgroundTask>
+  );
+}
+```
+
+`name` is read in a sentence, as in "Making your video", and the pill shortens it to "Video". `images` takes up to three pictures, which fly between the card and the pill. Leave it out and both show text only.
+
+The person sends the job away with Keep chatting, and pressing the pill brings it back. To move it yourself, pass `away` and `onAwayChange`.

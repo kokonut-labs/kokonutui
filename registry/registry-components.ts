@@ -975,12 +975,12 @@ export const component: Registry = [
     ],
   },
   {
-    name: "ai-stack-trace",
+    name: "ai-recovery",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
     files: [
       {
-        path: "components/kokonutui/ai-stack-trace.tsx",
+        path: "components/kokonutui/ai-recovery.tsx",
         type: "registry:component",
       },
     ],
@@ -1129,12 +1129,12 @@ export const component: Registry = [
     ],
   },
   {
-    name: "ai-branches",
+    name: "ai-rewind",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
     files: [
       {
-        path: "components/kokonutui/ai-branches.tsx",
+        path: "components/kokonutui/ai-rewind.tsx",
         type: "registry:component",
       },
     ],
@@ -1501,6 +1501,17 @@ export const component: Registry = [
     files: [
       {
         path: "components/kokonutui/ai-image-generator.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-background-task",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-background-task.tsx",
         type: "registry:component",
       },
     ],

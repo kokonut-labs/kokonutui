@@ -157,6 +157,8 @@ const nextConfig = {
         ["/docs/navigation/marking-menu", "/docs/navigation/navigation-menu"],
         ["/docs/feedback/stacked-empty-state", "/docs/feedback/empty-state"],
         ["/docs/ai/ai-sources", "/docs/ai/ai-citations"],
+        ["/docs/ai/ai-branches", "/docs/ai/ai-rewind"],
+        ["/docs/ai/ai-stack-trace", "/docs/ai/ai-recovery"],
       ].flatMap(([source, destination]) => [
         { source, destination, permanent: true },
         {
