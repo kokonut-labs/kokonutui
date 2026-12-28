@@ -246,6 +246,36 @@ export const RELEASES: Release[] = [
         pr: 232,
         note: "Deep colour, bolder text and a light that leans towards the pointer.",
       },
+      {
+        name: "file-upload",
+        pr: 232,
+        note: "Each thumbnail is the progress bar, the drop zone folds to one row once files are in, and defaultFiles lists what is already uploaded.",
+      },
+      {
+        name: "stay-picker",
+        pr: 232,
+        note: "Past nights are greyed out and can't be booked, and defaultStay opens it with a stay picked.",
+      },
+      {
+        name: "slot-picker",
+        pr: 232,
+        note: "Changing day keeps your time, or the closest free one, and defaultSlot opens it with a meeting placed.",
+      },
+      {
+        name: "inline-alert",
+        pr: 232,
+        note: "New design for any batch that partly failed: a reason and a retry on each row. checks is now items.",
+      },
+      {
+        name: "liquid-slider",
+        pr: 232,
+        note: "Three looks: a glass, a battery that turns red when low, and a tank.",
+      },
+      {
+        name: "platform-picker",
+        pr: 232,
+        note: "Ten platforms with their logos and a search, and new accounts land in the list. connected is now accounts, and onConnect resolves with the account.",
+      },
     ],
     library: [
       {
@@ -639,7 +669,6 @@ export const RELEASES: Release[] = [
       { name: "activity-terrain", pr: 51 },
       { name: "receipt-printer", pr: 52 },
       { name: "liquid-slider", pr: 53 },
-      { name: "signature-pad", pr: 54 },
       { name: "tear-button", pr: 55 },
       { name: "bell-button", pr: 56 },
       { name: "plucked-text", pr: 57 },

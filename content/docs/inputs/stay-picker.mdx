@@ -1,6 +1,6 @@
 ---
 title: Stay Picker
-description: A date range picker for booking stays. Every night shows its price, sold-out nights are hatched, and your stay is one pill that wraps across weeks.
+description: A date range picker for booking stays. Every night shows its price, sold-out nights are hatched, past ones are greyed out, and your stay is one pill that wraps across weeks.
 when: "Use it for a range of nights with prices. For a single day, use `date-picker`; for a time on one day, use `slot-picker`."
 keywords: ["date range", "calendar", "booking", "hotel", "check-in", "check-out", "nights", "reservation", "airbnb"]
 aka: ["date range picker", "booking calendar"]
@@ -11,3 +11,28 @@ import StayPicker from "@/components/kokonutui/stay-picker";
 <Preview link="stay-picker">
     <StayPicker />
 </Preview>
+
+## Usage
+
+`getNight` gives the price of a night and says if it's sold out. `defaultStay` opens the calendar with a stay already picked. Without it, your own calendar opens empty.
+
+```tsx
+"use client";
+
+import StayPicker from "@/components/kokonutui/stay-picker";
+
+export function BookRoom({ nights }: { nights: Record<string, number> }) {
+  return (
+    <StayPicker
+      currency="EUR"
+      defaultStay={{ checkIn: "2027-03-12", checkOut: "2027-03-15" }}
+      getNight={(date) => ({
+        price: nights[date] ?? 0,
+        blocked: !(date in nights),
+      })}
+      month="2027-03"
+      onReserve={({ checkIn, checkOut }) => bookRoom(checkIn, checkOut)}
+    />
+  );
+}
+```

@@ -35,21 +35,27 @@ export interface SeatTier {
 
 const CURRENCY_CODE = /^[a-z]{3}$/i;
 
-/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
-function moneyFormatter(
-  currency: string,
-  locale: string,
-  digits?: Intl.NumberFormatOptions
-) {
+/**
+ * Formats money for a currency code ("EUR"), or a symbol ("€") put in front.
+ * Whole amounts drop their cents.
+ */
+function moneyFormatter(currency: string, locale: string) {
   const isCode = CURRENCY_CODE.test(currency);
-  const number = new Intl.NumberFormat(
+  const style = isCode ? { style: "currency" as const, currency } : {};
+  const exact = new Intl.NumberFormat(
     locale,
-    isCode
-      ? { style: "currency", currency, ...digits }
-      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+    isCode ? style : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
   );
-  return (value: number) =>
-    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+  const whole = new Intl.NumberFormat(locale, {
+    ...style,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  });
+  return (value: number) => {
+    const isWhole = exact.format(value) === exact.format(Math.round(value));
+    const text = (isWhole ? whole : exact).format(value);
+    return isCode ? text : `${currency}${text}`;
+  };
 }
 
 export interface SeatMapProps
@@ -357,10 +363,7 @@ export default function SeatMap({
     .join(" 0.75rem ");
 
   const money = useMemo(
-    () =>
-      moneyFormatter(currency, locale, {
-        trailingZeroDisplay: "stripIfInteger",
-      }),
+    () => moneyFormatter(currency, locale),
     [currency, locale]
   );
 
