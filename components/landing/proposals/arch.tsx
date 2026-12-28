@@ -20,45 +20,49 @@ interface Column {
   top: number;
   /** How far it drifts up over the page's scroll (px). */
   drift: number;
+  /** Leads the page where the columns stack, on phones and tablets. */
+  first?: boolean;
   parts: Shown[];
 }
 
+/** Every column opens with an AI part, so they fill the first screen. */
 const COLUMNS: Column[] = [
   {
     top: 0,
     drift: 260,
     parts: [
-      { name: "product-card", room: 510 },
+      { name: "ai-vision", room: 500 },
       { name: "ai-translate", room: 400 },
+      { name: "product-card", room: 510 },
       { name: "color-picker", room: 432 },
-      { name: "receipt-printer", room: 480 },
     ],
   },
   {
-    top: 520,
+    top: 456,
     drift: 120,
     parts: [
-      { name: "weather-card", room: 430 },
+      { name: "ai-image-generator", room: 420 },
       { name: "ai-checkout", room: 480 },
       { name: "bar-chart", room: 498 },
     ],
   },
   {
-    top: 600,
+    top: 536,
     drift: 0,
+    first: true,
     parts: [
-      { name: "ai-image-generator", room: 420 },
+      { name: "ai-composer", room: 191 },
+      { name: "ai-product-picks", room: 390 },
       { name: "event-calendar", room: 540 },
-      { name: "scratch-card", room: 329 },
     ],
   },
   {
-    top: 520,
+    top: 456,
     drift: 120,
     parts: [
       { name: "ai-voice-agent", room: 403 },
+      { name: "weather-card", room: 430 },
       { name: "spending-ring", room: 440 },
-      { name: "ai-product-picks", room: 390 },
     ],
   },
   {
@@ -90,7 +94,7 @@ export function Arch() {
   return (
     <div className="overflow-x-clip pb-24">
       <div className="relative" ref={wall}>
-        <section className="relative z-10 mx-auto flex max-w-[760px] flex-col items-center px-5 pt-14 text-center lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-0 lg:max-w-[700px] lg:px-0 lg:pt-20 lg:*:pointer-events-auto">
+        <section className="relative z-10 mx-auto flex max-w-[760px] flex-col items-center px-5 pt-14 text-center lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-0 lg:max-w-[700px] lg:px-0 lg:*:pointer-events-auto">
           <h1
             className={cn(TITLE, "text-[clamp(40px,8vw,68px)] leading-[0.96]")}
           >
@@ -106,7 +110,7 @@ export function Arch() {
 
         <div
           className={cn(
-            "mt-16 grid grid-cols-1 gap-x-7 gap-y-14 px-5 sm:grid-cols-2 sm:px-8",
+            "mt-10 grid grid-cols-1 gap-x-7 gap-y-14 px-5 sm:grid-cols-2 sm:px-8",
             "lg:mt-0 lg:flex lg:justify-center lg:px-0 lg:pt-6"
           )}
         >
@@ -130,7 +134,7 @@ export function Arch() {
 }
 
 function Drift({
-  column: { top, drift, parts },
+  column: { top, drift, first, parts },
   progress,
   still,
 }: {
@@ -142,7 +146,10 @@ function Drift({
   const y = useTransform(progress, [0, 1], [0, -drift]);
   return (
     <motion.div
-      className="max-lg:!mt-0 flex min-w-0 flex-col gap-12 lg:w-[clamp(316px,21vw,380px)] lg:shrink-0"
+      className={cn(
+        "max-lg:!mt-0 flex min-w-0 flex-col gap-12 lg:w-[clamp(316px,21vw,380px)] lg:shrink-0",
+        first && "max-lg:order-first"
+      )}
       style={{ marginTop: top, y: still || reduced ? 0 : y }}
     >
       {parts.map((part) => (
