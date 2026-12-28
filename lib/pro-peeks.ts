@@ -45,7 +45,7 @@ export const PRO_PEEKS: ProPeek[] = [
       "A hint bar fills in each argument as you type",
       "Commands post to the thread, polls included",
     ],
-    still: { width: 808, height: 466, pill: 0.813 },
+    still: { width: 808, height: 584, pill: 0.932 },
   },
   {
     name: "image-generation-card",

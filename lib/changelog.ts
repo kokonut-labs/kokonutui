@@ -156,6 +156,26 @@ export const RELEASES: Release[] = [
         pr: 232,
         note: "The down arrow offers another version, and a second look, Keys, turns the words you accept green before they settle.",
       },
+      {
+        name: "ai-model-selector",
+        pr: 232,
+        note: "Each model carries its maker's mark, and says in one line what it is good for.",
+      },
+      {
+        name: "ai-message-queue",
+        pr: 232,
+        note: "Everything you ask sits in one list: done, working or waiting. Drag a request to move it, or tap it to edit.",
+      },
+      {
+        name: "ai-diff-review",
+        pr: 232,
+        note: "Each file opens with one plain sentence about what changed. The new summary prop sets it.",
+      },
+      {
+        name: "ai-code-run",
+        pr: 232,
+        note: "The answer and its chart come first, with the code one tab away. The new headline prop sets the line over the chart.",
+      },
     ],
     library: [
       {
@@ -313,11 +333,6 @@ export const RELEASES: Release[] = [
         note: "Colored hover pills on accept and reject.",
       },
       {
-        name: "ai-memory",
-        pr: 157,
-        note: "Green switch and a rounded composer.",
-      },
-      {
         name: "ai-loading",
         pr: 157,
         note: "Green spinner, check and rail.",
@@ -331,11 +346,6 @@ export const RELEASES: Release[] = [
         name: "ai-send",
         pr: 157,
         note: "Send icon leans forward on hover.",
-      },
-      {
-        name: "ai-redact",
-        pr: 157,
-        note: "Pill view switch and an accent caret.",
       },
       {
         name: "ai-inline-edit",
@@ -356,11 +366,6 @@ export const RELEASES: Release[] = [
         name: "ai-handoff",
         pr: 157,
         note: "Orange avatar in place of amber.",
-      },
-      {
-        name: "ai-token-alternatives",
-        pr: 157,
-        note: "Orange hover tint on swappable words.",
       },
       {
         name: "ai-autocomplete",
@@ -412,12 +417,9 @@ export const RELEASES: Release[] = [
     added: [
       { name: "timezone-planner", pr: 115 },
       { name: "page-flip", pr: 115 },
-      { name: "ai-token-alternatives", pr: 115 },
       { name: "ai-agent-lanes", pr: 115 },
       { name: "ai-inline-edit", pr: 118 },
       { name: "ai-message-queue", pr: 118 },
-      { name: "ai-redact", pr: 118 },
-      { name: "ai-memory", pr: 118 },
       { name: "seat-map", pr: 117 },
       { name: "amount-pad", pr: 117 },
       { name: "slide-to-confirm", pr: 117 },
