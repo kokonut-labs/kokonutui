@@ -3,6 +3,27 @@
 // `bun run stills` in the Pro repo and copied into `public/pro-peeks/`), and
 // the rest lives on kokonutui.pro. No Pro code ships with this site.
 
+/** A button in the film, in % of the frame. */
+export interface FilmSpot {
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * The component filmed step by step, in `public/media/<name>-<theme>.mp4` with
+ * a `.webp` of the first frame. It waits at each stop until its button is
+ * pressed, `at` seconds in.
+ */
+export interface ProFilm {
+  width: number;
+  height: number;
+  stops: (FilmSpot & { at: number })[];
+  end: FilmSpot & { at: number; note: string; again: FilmSpot };
+}
+
 export interface ProPeek {
   /** The page's name here, and the component's name in the Pro registry. */
   name: string;
@@ -15,6 +36,8 @@ export interface ProPeek {
     /** Where the Unlock pill sits, as a share of the height. */
     pill: number;
   };
+  /** Shown on the component's page in place of the still. */
+  film?: ProFilm;
 }
 
 export const PRO_URL = "https://kokonutui.pro";
@@ -25,9 +48,57 @@ export const PRO_PEEKS: ProPeek[] = [
     features: [
       "The ring fills as steps are checked",
       "Done steps collapse, the next one opens",
-      "An all-set state once every step is done",
+      "The last step brings the first dashboard to life",
     ],
     still: { width: 808, height: 545, pill: 0.823 },
+    film: {
+      width: 480,
+      height: 532,
+      stops: [
+        {
+          at: 0.1,
+          label: "Connect source",
+          x: 15.63,
+          y: 54.79,
+          w: 29.1,
+          h: 6.02,
+        },
+        {
+          at: 1.5,
+          label: "Invite teammates",
+          x: 15.63,
+          y: 63.44,
+          w: 31.15,
+          h: 6.02,
+        },
+        {
+          at: 2.9,
+          label: "Browse templates",
+          x: 15.63,
+          y: 72.09,
+          w: 32.1,
+          h: 6.02,
+        },
+        {
+          at: 4.3,
+          label: "Create alert",
+          x: 15.63,
+          y: 80.73,
+          w: 24.12,
+          h: 6.02,
+        },
+      ],
+      end: {
+        at: 7.4,
+        label: "Go to dashboard",
+        note: "All set, and the first dashboard is live.",
+        x: 6.88,
+        y: 85.51,
+        w: 75.42,
+        h: 8.27,
+        again: { label: "Start again", x: 83.96, y: 85.51, w: 9.17, h: 8.27 },
+      },
+    },
   },
   {
     name: "pay-button",
