@@ -176,6 +176,41 @@ export const RELEASES: Release[] = [
         pr: 232,
         note: "The answer and its chart come first, with the code one tab away. The new headline prop sets the line over the chart.",
       },
+      {
+        name: "bento-grid",
+        pr: 232,
+        note: "The six widgets are redrawn, each with its own color, faces and a fuller chart at every size.",
+      },
+      {
+        name: "notification-stack",
+        pr: 232,
+        note: "Faces, and one action on each card. Reply opens a field in the card, the others confirm and leave.",
+      },
+      {
+        name: "now-playing",
+        pr: 232,
+        note: "Plays real music: each track takes an audio file, and a cover for the record's label if you have one. It waits for a press to start.",
+      },
+      {
+        name: "clip-trimmer",
+        pr: 232,
+        note: "Trims a real video, with frames read from the file, sound and a mute button. `src` now takes a video, not a picture.",
+      },
+      {
+        name: "synced-transcript",
+        pr: 232,
+        note: "Follows a real audio file, with your own word timings and a picture for each speaker.",
+      },
+      {
+        name: "currency-transfer",
+        pr: 232,
+        note: "The money is a coin that flips from one flag to the other when it converts, then crosses to the recipient.",
+      },
+      {
+        name: "apple-activity-card",
+        pr: 232,
+        note: "A week of small rings sits below the big ones. Pick a day, and the rings and numbers move to it.",
+      },
     ],
     library: [
       {
