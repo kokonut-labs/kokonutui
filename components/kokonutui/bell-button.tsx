@@ -3,22 +3,31 @@
 /**
  * @author: @dorianbaffier
  * @description: Bell Button
- * @version: 1.0.0
- * @date: 2026-10-14
+ * @version: 2.0.0
+ * @date: 2026-12-28
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
+ *
+ * How much do you want to hear? All, highlights only, or off, each with its
+ * own ring. Point at a choice to hear it with your eyes, pick it and the bell
+ * in the button rings the same way.
  */
 
+import { Menu } from "@base-ui/react/menu";
+import { Check, ChevronDown } from "lucide-react";
 import {
   type ComponentProps,
-  type PointerEvent,
+  type Ref,
   useCallback,
   useEffect,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
+
+export type BellLevel = "all" | "highlights" | "off";
 
 // The bell and its clapper are two pendulums on the same pivot. Nothing
 // couples them but collisions: the swinging bell catches the clapper with
@@ -36,12 +45,25 @@ const RESTITUTION = 0.45;
 const RECOIL = 0.18;
 // Impacts harder than this ring out (deg/s, relative).
 const STRIKE_SPEED = 260;
-const RING_KICK = 600;
-const NUDGE_KICK = 160;
-const MUTE_KICK = 300;
 const REST = 0.05;
 const PIVOT = { x: 12, y: 2.5 };
 const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+
+/** How hard each choice swings the bell, in deg/s. */
+const KICK: Record<BellLevel, number> = {
+  // Loud: it strikes both sides again and again.
+  all: 780,
+  // One clear ding.
+  highlights: 330,
+  // A dull shake, the clapper held still.
+  off: 320,
+};
+
+const CHOICES: { value: BellLevel; label: string; detail: string }[] = [
+  { value: "all", label: "All", detail: "Every new post" },
+  { value: "highlights", label: "Highlights only", detail: "The big ones" },
+  { value: "off", label: "Off", detail: "No alerts" },
+];
 
 function haptic(ms: number) {
   if (typeof navigator !== "undefined" && "vibrate" in navigator) {
@@ -80,38 +102,21 @@ function RollingNumber({ value }: { value: number }) {
   );
 }
 
-export interface BellButtonProps
-  extends Omit<
-    ComponentProps<"button">,
-    "children" | "onClick" | "onPointerEnter"
-  > {
-  /** `default` shows the label and count, `compact` the label, `icon` the bell alone. */
-  variant?: "default" | "compact" | "icon";
-  /** Controlled state. */
-  subscribed?: boolean;
-  defaultSubscribed?: boolean;
-  onSubscribedChange?: (subscribed: boolean) => void;
-  /** Subscribers, not counting this one. */
-  count?: number;
-  label?: string;
-  subscribedLabel?: string;
-  className?: string;
+interface BellHandle {
+  ring: () => void;
 }
 
-export default function BellButton({
-  variant = "default",
-  subscribed: subscribedProp,
-  defaultSubscribed = false,
-  onSubscribedChange,
-  count = 1284,
-  label = "Notify me",
-  subscribedLabel = "Subscribed",
+/** A bell that hangs, swings and is struck by its clapper. */
+function Bell({
+  level,
   className,
-  ...props
-}: BellButtonProps) {
-  const [internal, setInternal] = useState(defaultSubscribed);
-  const subscribed = subscribedProp ?? internal;
-
+  ref,
+}: {
+  level: BellLevel;
+  className?: string;
+  ref?: Ref<BellHandle>;
+}) {
+  const off = level === "off";
   const bellRef = useRef<SVGGElement>(null);
   const clapperRef = useRef<SVGPathElement>(null);
   const leftWaveRef = useRef<SVGPathElement>(null);
@@ -123,11 +128,10 @@ export default function BellButton({
     clapper: 0,
     clapperSpeed: 0,
     // Muffled: the clapper is held against the bell and can't strike.
-    muffled: false,
+    muffled: off,
     raf: 0,
     last: 0,
     carry: 0,
-    lastNudge: 0,
     reduceMotion: false,
   });
 
@@ -224,20 +228,6 @@ export default function BellButton({
     [draw, step]
   );
 
-  const kick = useCallback(
-    (speed: number) => {
-      const s = sim.current;
-      if (s.reduceMotion) {
-        return;
-      }
-      s.bellSpeed += speed;
-      if (!s.raf) {
-        s.raf = requestAnimationFrame(tick);
-      }
-    },
-    [tick]
-  );
-
   useEffect(() => {
     const s = sim.current;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -253,142 +243,243 @@ export default function BellButton({
     };
   }, []);
 
-  // Unsubscribed means the bell is muted. From the state and not the click,
-  // so a click the parent refuses leaves it as it was.
   useEffect(() => {
-    sim.current.muffled = !subscribed;
-  }, [subscribed]);
+    sim.current.muffled = off;
+  }, [off]);
 
-  const handleClick = () => {
-    const next = !subscribed;
-    if (subscribedProp === undefined) {
+  useImperativeHandle(
+    ref,
+    () => ({
+      ring() {
+        const s = sim.current;
+        s.muffled = off;
+        if (s.reduceMotion) {
+          // No swing: the sound lines alone say it rang.
+          if (!off) {
+            flare(1, 0.6);
+          }
+          if (level === "all") {
+            flare(-1, 0.6);
+          }
+          return;
+        }
+        // Rings again from however it is swinging now.
+        s.bellSpeed = s.bellSpeed >= 0 ? KICK[level] : -KICK[level];
+        if (!s.raf) {
+          s.raf = requestAnimationFrame(tick);
+        }
+      },
+    }),
+    [flare, level, off, tick]
+  );
+
+  return (
+    <svg
+      aria-hidden="true"
+      className={cn("size-5 shrink-0 overflow-visible", className)}
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      viewBox="0 0 24 24"
+    >
+      {/* At rest only "all" keeps its sound lines; a strike flares them. */}
+      <path
+        className={cn(
+          "transition-opacity duration-200",
+          level === "all" ? "opacity-100" : "opacity-0"
+        )}
+        d="M21.5 4.5c1.2 1.6 1.8 3.4 1.8 5.5"
+        ref={rightWaveRef}
+      />
+      <path
+        className={cn(
+          "transition-opacity duration-200",
+          level === "all" ? "opacity-100" : "opacity-0"
+        )}
+        d="M2.5 4.5C1.3 6.1.7 7.9.7 10"
+        ref={leftWaveRef}
+      />
+      <path d="M10.27 21a2 2 0 0 0 3.46 0" ref={clapperRef} />
+      <g ref={bellRef}>
+        <path
+          className={cn(
+            "transition-[fill] duration-200 ease-out",
+            off ? "fill-transparent" : "fill-current"
+          )}
+          d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"
+        />
+        {/* The mute slash, drawn across when off. */}
+        <path
+          className="transition-[stroke-dashoffset] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+          d="M3 3l18 18"
+          strokeDasharray="26"
+          strokeDashoffset={off ? 0 : 26}
+        />
+      </g>
+    </svg>
+  );
+}
+
+function Choice({
+  value,
+  label,
+  detail,
+}: {
+  value: BellLevel;
+  label: string;
+  detail: string;
+}) {
+  const bell = useRef<BellHandle>(null);
+  const ring = () => bell.current?.ring();
+  return (
+    <Menu.RadioItem
+      className="group/choice flex cursor-default select-none items-center gap-3 rounded-[12px] p-2 pr-3 outline-none data-highlighted:bg-zinc-100 dark:data-highlighted:bg-zinc-800"
+      closeOnClick
+      onFocus={ring}
+      value={value}
+    >
+      <span
+        className={cn(
+          "flex size-10 shrink-0 items-center justify-center rounded-xl",
+          value === "all" && "bg-rose-600 text-white",
+          value === "highlights" &&
+            "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300",
+          value === "off" &&
+            "bg-zinc-100 text-zinc-500 group-data-highlighted/choice:bg-white dark:bg-zinc-800 dark:text-zinc-400 dark:group-data-highlighted/choice:bg-zinc-700"
+        )}
+      >
+        <Bell level={value} ref={bell} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium text-sm text-zinc-900 dark:text-zinc-100">
+          {label}
+        </span>
+        <span className="block text-[13px] text-zinc-500 dark:text-zinc-400">
+          {detail}
+        </span>
+      </span>
+      <Menu.RadioItemIndicator className="text-rose-600 dark:text-rose-400">
+        <Check aria-hidden="true" className="size-4" strokeWidth={2.5} />
+      </Menu.RadioItemIndicator>
+    </Menu.RadioItem>
+  );
+}
+
+export interface BellButtonProps
+  extends Omit<
+    ComponentProps<typeof Menu.Trigger>,
+    "children" | "className" | "value" | "defaultValue"
+  > {
+  /** `default` shows the label and count, `compact` the label, `icon` the bell alone. */
+  variant?: "default" | "compact" | "icon";
+  /** Controlled choice. */
+  value?: BellLevel;
+  defaultValue?: BellLevel;
+  onValueChange?: (value: BellLevel) => void;
+  /** People who get alerts, not counting this one. */
+  count?: number;
+  /** The button's words for each choice. */
+  labels?: Record<BellLevel, string>;
+  className?: string;
+}
+
+const LABELS: Record<BellLevel, string> = {
+  all: "All posts",
+  highlights: "Highlights",
+  off: "Notify me",
+};
+
+export default function BellButton({
+  variant = "default",
+  value: valueProp,
+  defaultValue = "off",
+  onValueChange,
+  count = 1284,
+  labels = LABELS,
+  className,
+  ...props
+}: BellButtonProps) {
+  const [internal, setInternal] = useState<BellLevel>(defaultValue);
+  const value = valueProp ?? internal;
+  const total = count + (value === "off" ? 0 : 1);
+  const bell = useRef<BellHandle>(null);
+
+  // Rings when the choice changes, wherever the change came from.
+  const previous = useRef(value);
+  useEffect(() => {
+    if (previous.current !== value) {
+      previous.current = value;
+      bell.current?.ring();
+      haptic(value === "off" ? 4 : 10);
+    }
+  }, [value]);
+
+  const choose = (next: BellLevel) => {
+    if (valueProp === undefined) {
       setInternal(next);
     }
-    onSubscribedChange?.(next);
-    const s = sim.current;
-    if (next) {
-      // Swing the bell away from the clapper so the first hit rings.
-      kick(s.bellSpeed >= 0 ? RING_KICK : -RING_KICK);
-      if (s.reduceMotion) {
-        flare(1, 0.6);
-        flare(-1, 0.6);
-      }
-      haptic(10);
-    } else {
-      // Off: a dull shake, the clapper held still against the bell.
-      kick(-MUTE_KICK);
-    }
-  };
-
-  const handlePointerEnter = (event: PointerEvent) => {
-    // A brush past the bell sets it swaying a little. Mouse only: on touch,
-    // enter fires right before the tap.
-    const s = sim.current;
-    if (event.pointerType !== "mouse" || s.muffled) {
-      return;
-    }
-    if (event.timeStamp - s.lastNudge < 700) {
-      return;
-    }
-    s.lastNudge = event.timeStamp;
-    kick(s.bellSpeed >= 0 ? NUDGE_KICK : -NUDGE_KICK);
+    onValueChange?.(next);
   };
 
   return (
-    <button
-      aria-label={variant === "icon" ? label : undefined}
-      aria-pressed={subscribed}
-      {...props}
-      className={cn(
-        "inline-flex h-11 select-none items-center gap-2.5 rounded-full border font-medium text-sm outline-none transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 dark:ring-offset-zinc-950",
-        variant === "default" && "pr-1.5 pl-4",
-        variant === "compact" && "px-4",
-        variant === "icon" && "w-11 justify-center",
-        subscribed
-          ? "border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800 active:bg-zinc-700 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:active:bg-zinc-300 dark:hover:bg-zinc-200"
-          : "border-zinc-200 bg-white text-zinc-900 hover:bg-zinc-50 active:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:active:bg-zinc-800 dark:hover:bg-zinc-900",
-        className
-      )}
-      onClick={handleClick}
-      onPointerEnter={handlePointerEnter}
-      type="button"
-    >
-      <svg
-        aria-hidden="true"
-        className="size-5 overflow-visible"
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        viewBox="0 0 24 24"
+    <Menu.Root>
+      <Menu.Trigger
+        aria-label={`Notifications: ${labels[value]}`}
+        {...props}
+        className={cn(
+          "inline-flex h-11 select-none items-center gap-2.5 rounded-full font-semibold text-sm outline-none transition-colors duration-200 ease-out",
+          "focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-950",
+          variant === "icon" ? "w-11 justify-center" : "pr-3 pl-4",
+          value === "all" &&
+            "bg-rose-600 text-white hover:bg-rose-700 data-popup-open:bg-rose-700",
+          value === "highlights" &&
+            "bg-rose-100 text-rose-800 hover:bg-rose-200/80 data-popup-open:bg-rose-200/80 dark:bg-rose-500/20 dark:text-rose-200 dark:data-popup-open:bg-rose-500/30 dark:hover:bg-rose-500/30",
+          value === "off" &&
+            "bg-zinc-100 text-zinc-900 hover:bg-zinc-200/80 data-popup-open:bg-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-100 dark:data-popup-open:bg-zinc-700 dark:hover:bg-zinc-700",
+          className
+        )}
       >
-        <path
-          className="opacity-0"
-          d="M21.5 4.5c1.2 1.6 1.8 3.4 1.8 5.5"
-          ref={rightWaveRef}
-        />
-        <path
-          className="opacity-0"
-          d="M2.5 4.5C1.3 6.1.7 7.9.7 10"
-          ref={leftWaveRef}
-        />
-        <path d="M10.27 21a2 2 0 0 0 3.46 0" ref={clapperRef} />
-        <g ref={bellRef}>
-          <path
-            className={cn(
-              "transition-[fill] duration-200 ease-out",
-              subscribed ? "fill-current" : "fill-transparent"
-            )}
-            d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"
-          />
-          {/* The mute slash, drawn across when off. */}
-          <path
-            className="transition-[stroke-dashoffset] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
-            d="M3 3l18 18"
-            strokeDasharray="26"
-            strokeDashoffset={subscribed ? 26 : 0}
-          />
-        </g>
-      </svg>
-
-      {/* aria-pressed carries the state, so the name stays the label: a
-          screen reader hears "Notify me, pressed", not "Subscribed, pressed". */}
-      {variant === "icon" ? null : <span className="sr-only">{label}</span>}
-      {variant === "icon" ? null : (
-        <span aria-hidden="true" className="relative grid">
-          {[
-            { key: "off", on: !subscribed, text: label },
-            { key: "on", on: subscribed, text: subscribedLabel },
-          ].map((line) => (
-            <span
-              className={cn(
-                "col-start-1 row-start-1 whitespace-nowrap transition-[opacity,filter] duration-200 ease-out",
-                line.on ? "opacity-100 blur-0" : "opacity-0 blur-[2px]"
-              )}
-              key={line.key}
-            >
-              {line.text}
-            </span>
-          ))}
-        </span>
-      )}
-
-      {variant === "default" ? (
-        <span
-          className={cn(
-            "rounded-full px-2.5 py-1 text-xs transition-colors duration-200 ease-out",
-            subscribed
-              ? "bg-white/15 text-white/80 dark:bg-zinc-900/10 dark:text-zinc-900/70"
-              : "bg-zinc-100 text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400"
-          )}
-        >
-          <RollingNumber value={count + (subscribed ? 1 : 0)} />
-          <span className="sr-only">
-            {(count + (subscribed ? 1 : 0)).toLocaleString("en-US")} subscribers
+        <Bell level={value} ref={bell} />
+        {variant === "icon" ? null : (
+          <span className="grid text-left">
+            {CHOICES.map((choice) => (
+              <span
+                aria-hidden={choice.value !== value}
+                className={cn(
+                  "col-start-1 row-start-1 whitespace-nowrap transition-[opacity,filter] duration-200 ease-out",
+                  choice.value === value
+                    ? "opacity-100 blur-0"
+                    : "opacity-0 blur-[2px]"
+                )}
+                key={choice.value}
+              >
+                {labels[choice.value]}
+              </span>
+            ))}
           </span>
-        </span>
-      ) : null}
-    </button>
+        )}
+        {variant === "default" ? (
+          <span className="font-normal opacity-80" data-slot="count">
+            <RollingNumber value={total} />
+          </span>
+        ) : null}
+        {variant === "icon" ? null : (
+          <ChevronDown aria-hidden="true" className="size-4 opacity-70" />
+        )}
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner className="z-50" sideOffset={8}>
+          <Menu.Popup className="w-[272px] origin-(--transform-origin) rounded-[20px] bg-white p-1.5 shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_16px_40px_-12px_rgb(0_0_0/0.25)] outline-none transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-ending-style:scale-[0.97] data-starting-style:scale-[0.97] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-opacity dark:bg-zinc-900 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_16px_40px_-12px_rgb(0_0_0/0.7)]">
+            <Menu.RadioGroup onValueChange={choose} value={value}>
+              {CHOICES.map((choice) => (
+                <Choice key={choice.value} {...choice} />
+              ))}
+            </Menu.RadioGroup>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }

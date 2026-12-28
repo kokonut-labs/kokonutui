@@ -308,6 +308,7 @@ export const component: Registry = [
   {
     name: "bell-button",
     type: "registry:component",
+    dependencies: ["@base-ui/react", "lucide-react"],
     files: [
       {
         path: "components/kokonutui/bell-button.tsx",

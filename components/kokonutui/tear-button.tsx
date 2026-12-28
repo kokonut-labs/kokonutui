@@ -3,11 +3,14 @@
 /**
  * @author: @dorianbaffier
  * @description: Tear Button
- * @version: 1.0.0
- * @date: 2026-10-14
+ * @version: 1.1.0
+ * @date: 2026-12-28
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
+ *
+ * Tear the stub off to confirm. It lifts at the corner when you point at it,
+ * gives hole by hole as you pull, and flies off with your throw.
  */
 
 import {
@@ -23,12 +26,14 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
-const HEIGHT = 68;
-const BODY_WIDTH = 236;
-const STUB_WIDTH = 76;
+const HEIGHT = 72;
+const BODY_WIDTH = 238;
+const STUB_WIDTH = 72;
 // How far (deg) the stub swings, about the foot of the perforation, before
 // the last fibre gives.
 const TEAR_ANGLE = 34;
+// Pointed at, the stub lifts this far (deg): the first hole starts to give.
+const LIFT_ANGLE = 4;
 // The perforation tears hole by hole: each one holds for a moment, then
 // gives. That stick-slip is what makes it feel like paper.
 const HOLES = 7;
@@ -96,18 +101,18 @@ function tornEdge(tip: number, width: number, side: 1 | -1) {
 }
 
 // Ticket notches, cut where the perforation meets the top and bottom edges.
-const NOTCH = 7;
+const NOTCH = 8;
 const bodyMask = `radial-gradient(circle at 100% 0, #0000 ${NOTCH}px, #000 ${NOTCH + 0.5}px) top / 100% 51% no-repeat, radial-gradient(circle at 100% 100%, #0000 ${NOTCH}px, #000 ${NOTCH + 0.5}px) bottom / 100% 51% no-repeat`;
 const stubMask = `radial-gradient(circle at 0 0, #0000 ${NOTCH}px, #000 ${NOTCH + 0.5}px) top / 100% 51% no-repeat, radial-gradient(circle at 0 100%, #0000 ${NOTCH}px, #000 ${NOTCH + 0.5}px) bottom / 100% 51% no-repeat`;
 
 const TONES = {
   default: {
     paper: "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900",
-    chip: "bg-white/10 dark:bg-zinc-900/10",
+    chip: "bg-red-500 text-white",
     chipDone: "bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white",
-    sub: "text-white/70 dark:text-zinc-900/75",
-    stub: "text-white/70 dark:text-zinc-900/75",
-    perforation: "border-white/30 dark:border-zinc-900/30",
+    sub: "text-white/75 dark:text-zinc-900/75",
+    stub: "text-white dark:text-zinc-900",
+    perforation: "border-white/40 dark:border-zinc-900/40",
   },
   muted: {
     paper: "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100",
@@ -117,13 +122,21 @@ const TONES = {
     stub: "text-zinc-600 dark:text-zinc-400",
     perforation: "border-zinc-900/20 dark:border-white/25",
   },
+  green: {
+    paper: "bg-emerald-700 text-white",
+    chip: "bg-white/15",
+    chipDone: "bg-white text-emerald-700",
+    sub: "text-white",
+    stub: "text-white",
+    perforation: "border-white/50",
+  },
   danger: {
     paper: "bg-red-600 text-white",
     chip: "bg-white/15",
     chipDone: "bg-white text-red-600",
     sub: "text-white",
     stub: "text-white",
-    perforation: "border-white/40",
+    perforation: "border-white/50",
   },
 } as const;
 
@@ -164,7 +177,7 @@ export default function TearButton({
   tone = "default",
   icon = TRASH,
   label = "Delete workspace",
-  description = "Tear off the stub to confirm",
+  description = "Tear the stub to confirm",
   stubLabel = "Tear",
   confirmedLabel = "Workspace deleted",
   confirmedDescription = "Kept in trash for 30 days",
@@ -209,6 +222,8 @@ export default function TearButton({
     pvx: 0,
     pvy: 0,
     auto: 0,
+    // A mouse is over the stub.
+    over: false,
     flying: false,
     reduceMotion: false,
   });
@@ -349,13 +364,13 @@ export default function TearButton({
       }
       const resting =
         !(s.held || s.auto) &&
-        Math.abs(s.angle) < 0.02 &&
+        Math.abs(s.angle - s.target) < 0.02 &&
         Math.abs(s.speed) < 0.05;
       if (!resting) {
         s.raf = requestAnimationFrame(tick);
         return;
       }
-      s.angle = 0;
+      s.angle = s.target;
       s.speed = 0;
       s.last = 0;
       drawTear();
@@ -397,6 +412,7 @@ export default function TearButton({
       s.speed = 0;
       s.target = 0;
       s.hole = 0;
+      s.over = false;
       s.flying = false;
       // The body gets its straight edge back with the new stub.
       drawTear();
@@ -501,7 +517,18 @@ export default function TearButton({
     }
     s.held = false;
     // Not torn through: the stub swings back and the perforation holds.
-    s.target = 0;
+    s.target = s.over ? LIFT_ANGLE : 0;
+    wake();
+  };
+
+  /** The corner comes up under the mouse, so the stub says it can be torn. */
+  const lift = (over: boolean) => {
+    const s = sim.current;
+    s.over = over;
+    if (s.held || s.auto || s.flying || s.reduceMotion) {
+      return;
+    }
+    s.target = over ? LIFT_ANGLE : 0;
     wake();
   };
 
@@ -540,7 +567,7 @@ export default function TearButton({
     >
       <div
         className={cn(
-          "absolute inset-y-0 left-0 flex items-center gap-3 rounded-l-2xl px-4",
+          "absolute inset-y-0 left-0 flex items-center gap-3 rounded-l-[20px] pr-3 pl-4",
           colors.paper
         )}
         ref={bodyRef}
@@ -549,7 +576,7 @@ export default function TearButton({
         <span
           aria-hidden="true"
           className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ease-out",
+            "flex size-10 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ease-out",
             done ? colors.chipDone : colors.chip
           )}
         >
@@ -564,7 +591,12 @@ export default function TearButton({
               strokeWidth={2}
               viewBox="0 0 24 24"
             >
-              <path d="M5 12.5l4.5 4.5L19 7.5" />
+              <path
+                className="transition-[stroke-dashoffset] duration-300 ease-out starting:[stroke-dashoffset:1] motion-reduce:transition-none"
+                d="M5 12.5l4.5 4.5L19 7.5"
+                pathLength={1}
+                strokeDasharray={1}
+              />
             </svg>
           ) : (
             icon
@@ -591,13 +623,16 @@ export default function TearButton({
               key={line.key}
             >
               <span
-                className="block truncate font-medium text-sm"
+                className="block truncate font-semibold text-[15px] leading-5"
                 title={line.title}
               >
                 {line.title}
               </span>
               <span
-                className={cn("block truncate text-xs", colors.sub)}
+                className={cn(
+                  "block truncate text-[13px] leading-[18px]",
+                  colors.sub
+                )}
                 title={line.sub}
               >
                 {line.sub}
@@ -611,7 +646,7 @@ export default function TearButton({
         <button
           aria-label={`${label}: ${description}`}
           className={cn(
-            "absolute inset-y-0 flex touch-none flex-col items-center justify-center gap-1 rounded-r-2xl outline-none",
+            "absolute inset-y-0 flex touch-none flex-col items-center justify-center gap-1 rounded-r-[20px] outline-none",
             // The notch mask clips anything drawn outside the stub, so the
             // focus ring sits inside it.
             "focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-inset",
@@ -632,6 +667,12 @@ export default function TearButton({
           onLostPointerCapture={handlePointerUp}
           onPointerCancel={handlePointerUp}
           onPointerDown={handlePointerDown}
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") {
+              lift(true);
+            }
+          }}
+          onPointerLeave={() => lift(false)}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           ref={stubRef}
@@ -648,7 +689,7 @@ export default function TearButton({
           <span
             aria-hidden="true"
             className={cn(
-              "absolute inset-y-2.5 left-0 border-l-2 border-dotted",
+              "absolute inset-y-3 left-0 border-l-[3px] border-dotted",
               colors.perforation
             )}
           />
@@ -664,7 +705,7 @@ export default function TearButton({
           >
             <path d="M6 6c6 0 12 3 12 11M14 14l4 4 4-4" />
           </svg>
-          <span className="font-medium text-xs">{stubLabel}</span>
+          <span className="font-semibold text-xs">{stubLabel}</span>
         </button>
       )}
       <span aria-live="polite" className="sr-only">

@@ -175,7 +175,7 @@ export const PRO_PEEKS: ProPeek[] = [
   {
     name: "rhythm-hero",
     features: [
-      "Hairline rings breathe a 4-7-8 cycle",
+      "Rings of color breathe a 4-7-8 cycle",
       "A week of sleep-stage bars below the fold",
       "Pause and resume the breathing",
     ],
