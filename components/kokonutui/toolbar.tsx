@@ -3,11 +3,14 @@
 /**
  * @author: @dorianbaffier
  * @description: Tool Dock
- * @version: 2.0.0
- * @date: 2026-10-14
+ * @version: 3.0.0
+ * @date: 2026-12-28
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
+ *
+ * A tool dock that can be thrown to any edge, over a canvas its tools work
+ * on: draw shapes, lines and freehand, write, comment, move and pan.
  */
 
 import {
@@ -90,7 +93,7 @@ export interface ToolbarProps
   className?: string;
   /** Classes for the dock itself. */
   dockClassName?: string;
-  /** Canvas content drawn behind the dock. Defaults to a dot grid. */
+  /** Your own canvas. Defaults to one the tools draw on. */
   children?: ReactNode;
 }
 
@@ -575,6 +578,11 @@ function ToolSlot({
       press.current.fired = false;
       return;
     }
+    // Already on it: a second press asks for the others.
+    if (subs && selected) {
+      onFlyout(flyout.open ? null : tool.id);
+      return;
+    }
     onPick(shown.id);
   };
 
@@ -660,7 +668,7 @@ function ToolSlot({
           aria-label={`More ${tool.label.toLowerCase()}`}
           className={cn(
             "absolute right-[5px] bottom-[5px] flex size-2.5 items-end justify-end",
-            "before:absolute before:-inset-[7px] before:content-['']",
+            "before:absolute before:-top-0.5 before:-right-[5px] before:-bottom-[5px] before:-left-0.5 before:content-['']",
             "transition-colors duration-150",
             selected
               ? "text-white/70 hover:text-white dark:text-zinc-900/60 dark:hover:text-zinc-900"
@@ -697,20 +705,525 @@ function ToolSlot({
   );
 }
 
-function DotGrid() {
-  const id = `dots${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+/* ----------------------------------------------------------------- canvas */
+
+type MarkKind = "rectangle" | "ellipse" | "line" | "pen" | "text" | "comment";
+
+/** Something drawn. Positions are measured from the middle of the canvas. */
+interface Mark {
+  id: number;
+  kind: MarkKind;
+  color: string;
+  x: number;
+  y: number;
+  /** Size, or the way to the other end for a line. */
+  w: number;
+  h: number;
+  /** Freehand points, relative to `x` and `y`. */
+  points?: [number, number][];
+  text?: string;
+}
+
+const INKS = ["#059669", "#db2777", "#0284c7", "#7c3aed", "#e8490f"];
+/** What a click without a drag puts down. */
+const CLICK_SIZE = { w: 104, h: 76 };
+const DRAWS = new Set(["rectangle", "ellipse", "line", "pen"]);
+const WRITES = new Set(["text", "comment"]);
+
+const STARTING_MARKS: Mark[] = [
+  { id: 1, kind: "ellipse", color: "#e8490f", x: -132, y: -92, w: 92, h: 92 },
+  { id: 2, kind: "rectangle", color: "#0284c7", x: 26, y: -76, w: 116, h: 84 },
+  { id: 3, kind: "line", color: "#7c3aed", x: -30, y: -44, w: 46, h: 8 },
+  {
+    id: 4,
+    kind: "text",
+    color: "",
+    x: -84,
+    y: 34,
+    w: 0,
+    h: 0,
+    text: "Pick a tool and draw",
+  },
+];
+
+/** A smooth line through freehand points. */
+function penPath(points: [number, number][]) {
+  const [first, ...rest] = points;
+  if (!first) {
+    return "";
+  }
+  let d = `M${first[0]} ${first[1]}`;
+  for (const [i, point] of rest.entries()) {
+    const next = rest[i + 1] ?? point;
+    d += ` Q${point[0]} ${point[1]} ${(point[0] + next[0]) / 2} ${(point[1] + next[1]) / 2}`;
+  }
+  return rest.length > 0 ? d : `${d} l0.01 0`;
+}
+
+/** The box around a mark, with positive sizes. */
+function boundsOf(mark: Mark) {
+  if (mark.points) {
+    const xs = mark.points.map((p) => p[0]);
+    const ys = mark.points.map((p) => p[1]);
+    const left = Math.min(...xs);
+    const top = Math.min(...ys);
+    return {
+      x: mark.x + left,
+      y: mark.y + top,
+      w: Math.max(...xs) - left,
+      h: Math.max(...ys) - top,
+    };
+  }
+  return {
+    x: Math.min(mark.x, mark.x + mark.w),
+    y: Math.min(mark.y, mark.y + mark.h),
+    w: Math.abs(mark.w),
+    h: Math.abs(mark.h),
+  };
+}
+
+function MarkShape({
+  mark,
+  drawing,
+  movable,
+}: {
+  mark: Mark;
+  drawing: boolean;
+  movable: boolean;
+}) {
+  const box = boundsOf(mark);
+  const shared = {
+    "data-mark": mark.id,
+    className: cn(
+      "transition-[fill-opacity] duration-300 ease-out",
+      movable ? "pointer-events-auto cursor-move touch-none" : ""
+    ),
+    stroke: mark.color,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+  } as const;
+  // Pale while it is being drawn; the colour comes in on release.
+  const fill = { fill: mark.color, fillOpacity: drawing ? 0.2 : 1 };
+  switch (mark.kind) {
+    case "rectangle":
+      return (
+        <rect
+          {...shared}
+          {...fill}
+          height={box.h}
+          rx={Math.min(16, box.w / 2, box.h / 2)}
+          strokeWidth={2}
+          width={box.w}
+          x={box.x}
+          y={box.y}
+        />
+      );
+    case "ellipse":
+      return (
+        <ellipse
+          {...shared}
+          {...fill}
+          cx={box.x + box.w / 2}
+          cy={box.y + box.h / 2}
+          rx={box.w / 2}
+          ry={box.h / 2}
+          strokeWidth={2}
+        />
+      );
+    case "line":
+      return (
+        <line
+          {...shared}
+          strokeWidth={5}
+          x1={mark.x}
+          x2={mark.x + mark.w}
+          y1={mark.y}
+          y2={mark.y + mark.h}
+        />
+      );
+    case "pen":
+      return (
+        <path
+          {...shared}
+          d={penPath(mark.points ?? [])}
+          fill="none"
+          strokeWidth={5}
+          transform={`translate(${mark.x} ${mark.y})`}
+        />
+      );
+    default:
+      return null;
+  }
+}
+
+/** Words on the canvas: plain, or in a comment's bubble. */
+function MarkText({
+  mark,
+  movable,
+  selected,
+  onText,
+  onDone,
+}: {
+  mark: Mark;
+  movable: boolean;
+  selected: boolean;
+  onText: (text: string) => void;
+  onDone: () => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const text = mark.text ?? "";
+  const comment = mark.kind === "comment";
+  const hint = comment ? "Add a comment" : "Type something";
+  const startedEmpty = useRef(text === "");
+
+  useEffect(() => {
+    if (startedEmpty.current) {
+      inputRef.current?.focus({ preventScroll: true });
+    }
+  }, []);
+
   return (
-    <svg
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 size-full text-zinc-300 dark:text-zinc-800"
+    <span
+      className={cn(
+        "absolute flex items-center whitespace-pre",
+        comment
+          ? "h-10 -translate-y-full rounded-[20px] rounded-bl-[4px] bg-orange-700 px-3.5 text-white shadow-[0_6px_16px_-6px_rgb(0_0_0/0.4)]"
+          : "h-8 rounded-lg px-1.5 font-semibold text-zinc-900 dark:text-zinc-100",
+        movable && "pointer-events-auto cursor-move touch-none",
+        selected && "shadow-[0_0_0_2px_var(--color-sky-500)]"
+      )}
+      data-mark={mark.id}
+      style={{ left: mark.x, top: mark.y }}
     >
-      <defs>
-        <pattern height="20" id={id} patternUnits="userSpaceOnUse" width="20">
-          <circle cx="1" cy="1" fill="currentColor" r="1" />
-        </pattern>
-      </defs>
-      <rect fill={`url(#${id})`} height="100%" width="100%" />
-    </svg>
+      {/* The input takes the width of the words behind it. */}
+      <span aria-hidden="true" className="invisible text-base">
+        {text || hint}
+      </span>
+      <input
+        aria-label={comment ? "Comment" : "Text on the canvas"}
+        className={cn(
+          "absolute inset-0 w-full bg-transparent text-base outline-none",
+          comment
+            ? "px-3.5 placeholder:text-white/80"
+            : "px-1.5 placeholder:text-zinc-400 dark:placeholder:text-zinc-500",
+          !movable && "pointer-events-auto"
+        )}
+        maxLength={40}
+        onBlur={onDone}
+        onChange={(event) => onText(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === "Escape") {
+            event.currentTarget.blur();
+          }
+          event.stopPropagation();
+        }}
+        placeholder={hint}
+        ref={inputRef}
+        // Selecting moves it; a double click on the canvas edits it again.
+        style={{ pointerEvents: movable ? "none" : undefined }}
+        tabIndex={-1}
+        value={text}
+      />
+    </span>
+  );
+}
+
+const NUDGE: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+
+type Gesture =
+  | { kind: "draw"; id: number; x: number; y: number }
+  | { kind: "move"; id: number; x: number; y: number; from: Mark }
+  | { kind: "pan"; x: number; y: number; from: { x: number; y: number } };
+
+/** What the pointer has drawn so far, from where it went down to where it is. */
+function stretch(
+  mark: Mark,
+  from: { x: number; y: number },
+  at: { x: number; y: number },
+  square: boolean
+): Mark {
+  if (mark.kind === "pen") {
+    return {
+      ...mark,
+      points: [...(mark.points ?? []), [at.x - mark.x, at.y - mark.y]],
+    };
+  }
+  let w = at.x - from.x;
+  let h = at.y - from.y;
+  if (square && mark.kind !== "line") {
+    const side = Math.max(Math.abs(w), Math.abs(h));
+    w = side * Math.sign(w || 1);
+    h = side * Math.sign(h || 1);
+  }
+  return { ...mark, w, h };
+}
+
+/** The canvas under the dock: every tool in the default set works on it. */
+function Board({ tool, onDone }: { tool: string; onDone: () => void }) {
+  const boardRef = useRef<HTMLDivElement>(null);
+  const [marks, setMarks] = useState(STARTING_MARKS);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [drawing, setDrawing] = useState<number | null>(null);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const gesture = useRef<Gesture | null>(null);
+  const history = useRef<Mark[][]>([]);
+  const nextId = useRef(STARTING_MARKS.length + 1);
+  const selecting = tool === "select";
+
+  const remember = () => {
+    history.current = [...history.current.slice(-30), marks];
+  };
+  const change = (id: number, edit: (mark: Mark) => Mark) =>
+    setMarks((all) => all.map((m) => (m.id === id ? edit(m) : m)));
+
+  /** Client position to canvas position. */
+  const locate = (event: { clientX: number; clientY: number }) => {
+    const box = boardRef.current?.getBoundingClientRect();
+    return box
+      ? {
+          x: Math.round(event.clientX - box.left - box.width / 2 - pan.x),
+          y: Math.round(event.clientY - box.top - box.height / 2 - pan.y),
+        }
+      : { x: 0, y: 0 };
+  };
+
+  const add = (kind: MarkKind, at: { x: number; y: number }) => {
+    const id = nextId.current;
+    nextId.current += 1;
+    const color = INKS[id % INKS.length] ?? INKS[0];
+    remember();
+    setMarks((all) => [
+      ...all,
+      {
+        id,
+        kind,
+        color,
+        ...at,
+        w: 0,
+        h: 0,
+        points: kind === "pen" ? [[0, 0]] : undefined,
+        text: WRITES.has(kind) ? "" : undefined,
+      },
+    ]);
+    return id;
+  };
+
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || gesture.current) {
+      return;
+    }
+    const at = locate(event);
+    const target = event.target as Element;
+    if (target instanceof HTMLInputElement) {
+      return;
+    }
+    if (tool === "hand") {
+      gesture.current = {
+        kind: "pan",
+        x: event.clientX,
+        y: event.clientY,
+        from: pan,
+      };
+    } else if (selecting) {
+      const hit = Number(
+        target.closest("[data-mark]")?.getAttribute("data-mark")
+      );
+      const from = marks.find((m) => m.id === hit);
+      setSelected(from ? hit : null);
+      if (!from) {
+        return;
+      }
+      remember();
+      gesture.current = { kind: "move", id: hit, ...at, from };
+    } else if (DRAWS.has(tool)) {
+      const id = add(tool as MarkKind, at);
+      setSelected(null);
+      setDrawing(id);
+      gesture.current = { kind: "draw", id, ...at };
+    } else {
+      return;
+    }
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const g = gesture.current;
+    if (!g) {
+      return;
+    }
+    if (g.kind === "pan") {
+      setPan({
+        x: g.from.x + event.clientX - g.x,
+        y: g.from.y + event.clientY - g.y,
+      });
+      return;
+    }
+    const at = locate(event);
+    if (g.kind === "move") {
+      change(g.id, (m) => ({
+        ...m,
+        x: g.from.x + at.x - g.x,
+        y: g.from.y + at.y - g.y,
+      }));
+      return;
+    }
+    change(g.id, (m) => stretch(m, g, at, event.shiftKey));
+  };
+
+  const onPointerUp = () => {
+    const g = gesture.current;
+    gesture.current = null;
+    if (g?.kind !== "draw") {
+      return;
+    }
+    setDrawing(null);
+    if (tool === "pen") {
+      return;
+    }
+    // A click with no drag still puts something down.
+    change(g.id, (m) =>
+      Math.abs(m.w) + Math.abs(m.h) < 6
+        ? {
+            ...m,
+            x: g.x - CLICK_SIZE.w / 2,
+            y: g.y - (m.kind === "line" ? 0 : CLICK_SIZE.h / 2),
+            w: CLICK_SIZE.w,
+            h: m.kind === "line" ? 0 : CLICK_SIZE.h,
+          }
+        : m
+    );
+    setSelected(g.id);
+    onDone();
+  };
+
+  // On click, not on press: the press would take focus from the new input.
+  const onClick = (event: {
+    clientX: number;
+    clientY: number;
+    target: EventTarget;
+  }) => {
+    if (WRITES.has(tool) && !(event.target instanceof HTMLInputElement)) {
+      const at = locate(event);
+      add(tool as MarkKind, {
+        x: at.x,
+        y: tool === "text" ? at.y - 16 : at.y,
+      });
+    }
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "z" && (event.metaKey || event.ctrlKey)) {
+      const before = history.current.pop();
+      if (before) {
+        event.preventDefault();
+        setMarks(before);
+        setSelected(null);
+      }
+      return;
+    }
+    if (selected === null) {
+      return;
+    }
+    const nudge = NUDGE[event.key];
+    if (nudge) {
+      event.preventDefault();
+      const step = event.shiftKey ? 10 : 1;
+      change(selected, (m) => ({
+        ...m,
+        x: m.x + nudge[0] * step,
+        y: m.y + nudge[1] * step,
+      }));
+    } else if (event.key === "Backspace" || event.key === "Delete") {
+      event.preventDefault();
+      remember();
+      setMarks((all) => all.filter((m) => m.id !== selected));
+      setSelected(null);
+    } else if (event.key === "Escape") {
+      setSelected(null);
+    }
+  };
+
+  const finishText = (mark: Mark) => {
+    if (!mark.text?.trim()) {
+      setMarks((all) => all.filter((m) => m.id !== mark.id));
+    }
+    if (!selecting) {
+      onDone();
+    }
+  };
+
+  const chosen = marks.find((m) => m.id === selected && !WRITES.has(m.kind));
+  const frame = chosen ? boundsOf(chosen) : null;
+
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: a drawing canvas; the dock is the keyboard path to its tools
+    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: same as above
+    <div
+      className={cn(
+        "absolute inset-0 select-none overflow-hidden text-zinc-300 outline-none dark:text-zinc-800",
+        "bg-[radial-gradient(circle_at_1px_1px,currentColor_1px,transparent_1.5px)] bg-size-[20px_20px]",
+        !selecting && "touch-none"
+      )}
+      onClick={onClick}
+      onKeyDown={onKeyDown}
+      onPointerCancel={onPointerUp}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      ref={boardRef}
+      style={{
+        backgroundPosition: `calc(50% + ${pan.x}px) calc(50% + ${pan.y}px)`,
+      }}
+      tabIndex={-1}
+    >
+      <div
+        className="pointer-events-none absolute top-1/2 left-1/2"
+        style={{ transform: `translate(${pan.x}px, ${pan.y}px)` }}
+      >
+        <svg
+          aria-hidden="true"
+          className="absolute size-px overflow-visible"
+          fill="none"
+        >
+          {marks.map((mark) => (
+            <MarkShape
+              drawing={drawing === mark.id}
+              key={mark.id}
+              mark={mark}
+              movable={selecting}
+            />
+          ))}
+          {frame ? (
+            <rect
+              height={frame.h + 14}
+              rx={20}
+              stroke="var(--color-sky-500)"
+              strokeWidth={1.5}
+              width={frame.w + 14}
+              x={frame.x - 7}
+              y={frame.y - 7}
+            />
+          ) : null}
+        </svg>
+        {marks.map((mark) =>
+          WRITES.has(mark.kind) ? (
+            <MarkText
+              key={mark.id}
+              mark={mark}
+              movable={selecting}
+              onDone={() => finishText(mark)}
+              onText={(text) => change(mark.id, (m) => ({ ...m, text }))}
+              selected={selected === mark.id}
+            />
+          ) : null
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -1288,7 +1801,7 @@ export function Toolbar({
       data-tool={current}
       {...props}
       className={cn(
-        "relative h-[360px] w-full overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950",
+        "relative h-[420px] w-full overflow-hidden rounded-[24px] bg-zinc-50 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] dark:bg-zinc-950 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1)]",
         className
       )}
       onPointerEnter={(e) => {
@@ -1300,7 +1813,9 @@ export function Toolbar({
       ref={stageRef}
       style={{ cursor: dragging ? "grabbing" : activeLeaf?.cursor, ...style }}
     >
-      {children ?? <DotGrid />}
+      {children ?? (
+        <Board onDone={() => select("select", false)} tool={current} />
+      )}
       <motion.div
         className={cn(
           "absolute z-10 cursor-auto",

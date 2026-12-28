@@ -1,15 +1,26 @@
+"use client";
+
 /**
  * @author: @dorianbaffier
  * @description: Gradient Button
- * @version: 1.1.0
- * @date: 2025-06-26
+ * @version: 3.0.0
+ * @date: 2026-12-28
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
+ *
+ * One deep colour with a light behind it. The light leans towards the pointer
+ * from a distance and runs along the edge when it gets close.
  */
 
-import type { ComponentProps, ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export type GradientButtonVariant = "emerald" | "purple" | "orange";
@@ -26,190 +37,185 @@ export interface GradientButtonProps
   variant?: GradientButtonVariant;
 }
 
-interface VariantClasses {
-  /** Focus ring color on the button itself. */
-  ring: string;
-  /** 2px gradient border (the button's own border-box background). */
-  border: string;
-  /** Solid surface under the color layers. */
-  surface: string;
-  /** Soft base tint, light mode only (dark mode shows the solid surface). */
-  base: string;
-  /** Vertical color wash. */
-  overlay: string;
-  /** Diagonal accent. */
-  accent: string;
-  /** Inset glow. */
-  glow: string;
-  /** Gradient text + dark-mode text glow. */
-  text: string;
-  /** Icon color. */
-  icon: string;
-  /** Hover sheen. */
-  hover: string;
-}
-
-/**
- * Every class is a complete, static string so Tailwind can detect it at build
- * time. Light classes come first, dark ones are explicitly `dark:` prefixed.
- */
-const variantClasses: Record<GradientButtonVariant, VariantClasses> = {
+/** The deep colour, the light inside it, and the light on its edge. */
+const COLORS: Record<
+  GradientButtonVariant,
+  { top: string; bottom: string; light: string; rim: string; ring: string }
+> = {
   emerald: {
-    ring: "focus-visible:ring-emerald-500/60 dark:focus-visible:ring-[#87F6B7]/50",
-    border:
-      "from-emerald-400 via-emerald-300 to-emerald-200 dark:from-[#336C4F] dark:via-[#0C1F21] dark:to-[#0D6437]",
-    surface: "dark:bg-[#0C1F21]",
-    base: "from-emerald-50 via-emerald-50/80 to-emerald-50/90",
-    overlay:
-      "from-emerald-300/30 via-emerald-200/20 to-emerald-400/20 dark:from-[#347B52]/40 dark:via-[#0C1F21] dark:to-[#0D6437]/30",
-    accent:
-      "from-emerald-400/20 via-emerald-300/10 to-emerald-200/30 dark:from-[#87F6B7]/10 dark:via-[#0C1F21] dark:to-[#17362A]/50",
-    glow: "shadow-[inset_0_0_10px_rgba(52,211,153,0.2)] dark:shadow-[inset_0_0_10px_rgba(135,246,183,0.1)]",
-    text: "from-emerald-700 to-emerald-800 dark:from-[#8AEECA] dark:to-[#73F8A8] dark:drop-shadow-[0_0_12px_rgba(135,246,183,0.4)]",
-    icon: "text-emerald-700 dark:text-[#73F8A8]",
-    hover:
-      "from-emerald-300/30 via-emerald-200/20 to-emerald-300/30 dark:from-[#17362A]/20 dark:via-[#87F6B7]/10 dark:to-[#17362A]/20",
+    top: "#0a6b4a",
+    bottom: "#054230",
+    light: "#1c9c6d",
+    rim: "#8ff0c4",
+    ring: "focus-visible:ring-emerald-600 dark:focus-visible:ring-emerald-400",
   },
   purple: {
-    ring: "focus-visible:ring-purple-500/60 dark:focus-visible:ring-[#D6BCFA]/50",
-    border:
-      "from-purple-400 via-purple-300 to-purple-200 dark:from-[#6B46C1] dark:via-[#150D21] dark:to-[#553C9A]",
-    surface: "dark:bg-[#150D21]",
-    base: "from-purple-50 via-purple-50/80 to-purple-50/90",
-    overlay:
-      "from-purple-300/30 via-purple-200/20 to-purple-400/20 dark:from-[#7E22CE]/40 dark:via-[#150D21] dark:to-[#6B46C1]/30",
-    accent:
-      "from-purple-400/20 via-purple-300/10 to-purple-200/30 dark:from-[#E9D8FD]/10 dark:via-[#150D21] dark:to-[#44337A]/50",
-    glow: "shadow-[inset_0_0_10px_rgba(159,122,234,0.2)] dark:shadow-[inset_0_0_10px_rgba(159,122,234,0.1)]",
-    text: "from-purple-700 to-purple-800 dark:from-[#E9D8FD] dark:to-[#D6BCFA] dark:drop-shadow-[0_0_12px_rgba(159,122,234,0.4)]",
-    icon: "text-purple-600 dark:text-[#D6BCFA]",
-    hover:
-      "from-purple-300/30 via-purple-200/20 to-purple-300/30 dark:from-[#44337A]/20 dark:via-[#B794F4]/10 dark:to-[#44337A]/20",
+    top: "#5b2bb5",
+    bottom: "#371478",
+    light: "#8a52ea",
+    rim: "#d9c2ff",
+    ring: "focus-visible:ring-purple-600 dark:focus-visible:ring-purple-400",
   },
   orange: {
-    ring: "focus-visible:ring-orange-500/60 dark:focus-visible:ring-[#FBD38D]/50",
-    border:
-      "from-orange-400 via-orange-300 to-orange-200 dark:from-[#C05621] dark:via-[#1F120A] dark:to-[#9C4221]",
-    surface: "dark:bg-[#1F120A]",
-    base: "from-orange-50 via-orange-50/80 to-orange-50/90",
-    overlay:
-      "from-orange-300/30 via-orange-200/20 to-orange-400/20 dark:from-[#DD6B20]/40 dark:via-[#1F120A] dark:to-[#C05621]/30",
-    accent:
-      "from-orange-400/20 via-orange-300/10 to-orange-200/30 dark:from-[#FED7AA]/10 dark:via-[#1F120A] dark:to-[#7B341E]/50",
-    glow: "shadow-[inset_0_0_10px_rgba(237,137,54,0.2)] dark:shadow-[inset_0_0_10px_rgba(237,137,54,0.1)]",
-    text: "from-orange-700 to-orange-800 dark:from-[#FED7AA] dark:to-[#FBD38D] dark:drop-shadow-[0_0_12px_rgba(237,137,54,0.4)]",
-    icon: "text-orange-600 dark:text-[#FBD38D]",
-    hover:
-      "from-orange-300/30 via-orange-200/20 to-orange-300/30 dark:from-[#7B341E]/20 dark:via-[#ED8936]/10 dark:to-[#7B341E]/20",
+    top: "#b23a0b",
+    bottom: "#7c2206",
+    light: "#d9560f",
+    rim: "#ffc9a3",
+    ring: "focus-visible:ring-orange-600 dark:focus-visible:ring-orange-400",
   },
 };
 
-/**
- * Shared classes for the decorative layers inside the 2px border. They fill
- * the padding box and the button's overflow-hidden clips them to its inner
- * curve, so any radius passed through className (rounded-full too) works.
- */
-const innerLayer = "pointer-events-none absolute inset-0";
+/** How far from the button, in px, the light starts to notice the pointer. */
+const REACH = 160;
+/** Share of the remaining distance the light covers per 60 Hz frame. */
+const FOLLOW = 0.16;
+/** Where the light rests: just above the middle of the top edge. */
+const REST = { x: 0.5, y: -0.1, near: 0 };
 
-// bg-clip-text makes the text transparent, which would also hide element
-// children drawn with currentColor (an svg, a <kbd>), so only plain text gets
-// the gradient.
-function isPlainText(node: ReactNode): boolean {
-  if (typeof node === "string" || typeof node === "number") {
-    return true;
-  }
-  return Array.isArray(node) && node.every(isPlainText);
+const clamp = (v: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, v));
+
+/** Moves the light by writing CSS variables, so nothing re-renders. */
+function usePointerLight(ref: { current: HTMLElement | null }) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) {
+      return;
+    }
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const at = { ...REST };
+    const to = { ...REST };
+    let frame = 0;
+    let last = 0;
+
+    const draw = () => {
+      el.style.setProperty("--light-x", `${(at.x * 100).toFixed(2)}%`);
+      el.style.setProperty("--light-y", `${(at.y * 100).toFixed(2)}%`);
+      el.style.setProperty("--light-near", at.near.toFixed(3));
+    };
+    const tick = (now: number) => {
+      const step = 1 - (1 - FOLLOW) ** (Math.min(now - last, 50) / 16.7);
+      last = now;
+      at.x += (to.x - at.x) * step;
+      at.y += (to.y - at.y) * step;
+      at.near += (to.near - at.near) * step;
+      const done =
+        Math.abs(to.x - at.x) +
+          Math.abs(to.y - at.y) +
+          Math.abs(to.near - at.near) <
+        0.002;
+      if (done) {
+        Object.assign(at, to);
+      }
+      draw();
+      frame = done ? 0 : requestAnimationFrame(tick);
+    };
+    const wake = () => {
+      if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+    const rest = () => {
+      Object.assign(to, REST);
+      wake();
+    };
+    const onMove = (event: PointerEvent) => {
+      if (still.matches) {
+        return;
+      }
+      const box = el.getBoundingClientRect();
+      const dx = Math.max(box.left - event.clientX, event.clientX - box.right);
+      const dy = Math.max(box.top - event.clientY, event.clientY - box.bottom);
+      const away = Math.hypot(Math.max(dx, 0), Math.max(dy, 0));
+      if (away > REACH) {
+        if (to.near !== 0) {
+          rest();
+        }
+        return;
+      }
+      to.x = clamp((event.clientX - box.left) / box.width, -0.05, 1.05);
+      to.y = clamp((event.clientY - box.top) / box.height, -0.2, 1.2);
+      to.near = 1 - away / REACH;
+      wake();
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", rest);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", rest);
+      cancelAnimationFrame(frame);
+    };
+  }, [ref]);
 }
+
+const LAYER = "pointer-events-none absolute rounded-[inherit]";
 
 export default function GradientButton({
   children,
-  label = "Welcome",
+  label = "Get started",
   icon,
   className,
   variant = "emerald",
+  style,
+  ref,
   ...props
 }: GradientButtonProps) {
-  const colors = variantClasses[variant];
-  const content = children ?? label;
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  useImperativeHandle(ref, () => buttonRef.current as HTMLButtonElement, []);
+  usePointerLight(buttonRef);
+  const { top, bottom, light, rim, ring } = COLORS[variant];
 
   return (
-    <Button
+    <button
+      type="button"
+      {...props}
       className={cn(
-        "group relative h-12 overflow-hidden rounded-lg border-2 border-transparent bg-linear-to-b bg-origin-border px-3.5",
-        colors.border,
-        // Ghost variant adds a hover background; the layers below own the look.
-        "hover:bg-transparent dark:hover:bg-transparent",
-        // Press feedback: transform only, short strong ease-out.
-        "transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]",
-        "motion-reduce:transition-none motion-reduce:active:scale-100",
-        colors.ring,
+        "relative isolate inline-flex h-12 select-none items-center justify-center rounded-2xl px-6 font-semibold text-[15px] text-white outline-none",
+        "shadow-[0_1px_2px_rgb(0_0_0/0.2),0_8px_20px_-10px_rgb(0_0_0/0.45)]",
+        "transition-[filter] duration-150 ease-out active:brightness-90 disabled:pointer-events-none disabled:opacity-50",
+        "focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-950",
+        ring,
         className
       )}
-      variant="ghost"
-      {...props}
+      ref={buttonRef}
+      style={
+        {
+          "--light-x": `${REST.x * 100}%`,
+          "--light-y": `${REST.y * 100}%`,
+          "--light-near": REST.near,
+          backgroundImage: `linear-gradient(${top}, ${bottom})`,
+          ...style,
+        } as CSSProperties
+      }
     >
-      {/* Surface */}
       <span
         aria-hidden="true"
-        className={cn(innerLayer, "bg-white", colors.surface)}
+        className={cn(LAYER, "inset-0 -z-10")}
+        style={{
+          backgroundImage: `radial-gradient(110px 70px at var(--light-x) var(--light-y), ${light}, transparent)`,
+          opacity: "calc(0.55 + var(--light-near) * 0.45)",
+        }}
       />
+      {/* The edge: a faint line all round, bright where the light is. */}
       <span
         aria-hidden="true"
-        className={cn(
-          innerLayer,
-          "bg-linear-to-r opacity-90 dark:hidden",
-          colors.base
-        )}
+        className={cn(LAYER, "inset-0 p-px")}
+        style={{
+          backgroundImage: `radial-gradient(90px 60px at var(--light-x) var(--light-y), ${rim}, transparent), linear-gradient(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.06))`,
+          mask: "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)",
+          opacity: "calc(0.7 + var(--light-near) * 0.3)",
+        }}
       />
-      <span
-        aria-hidden="true"
-        className={cn(innerLayer, "bg-linear-to-b opacity-80", colors.overlay)}
-      />
-      <span
-        aria-hidden="true"
-        className={cn(innerLayer, "bg-linear-to-br", colors.accent)}
-      />
-      <span aria-hidden="true" className={cn(innerLayer, colors.glow)} />
-
-      {/* Hover sheen: opacity only. Tailwind v4 gates hover to (hover: hover) devices. */}
-      <span
-        aria-hidden="true"
-        className={cn(
-          innerLayer,
-          "bg-linear-to-r opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100 motion-reduce:transition-none",
-          colors.hover
-        )}
-      />
-
-      <span className="relative flex items-center justify-center gap-2">
+      <span className="inline-flex items-center gap-2">
         {icon ? (
-          <span
-            aria-hidden="true"
-            className={cn("flex shrink-0 items-center", colors.icon)}
-          >
+          <span aria-hidden="true" className="flex shrink-0 items-center">
             {icon}
           </span>
         ) : null}
-        {isPlainText(content) ? (
-          <span
-            className={cn(
-              "bg-linear-to-b bg-clip-text font-light text-lg text-transparent tracking-tighter",
-              colors.text
-            )}
-          >
-            {content}
-          </span>
-        ) : (
-          <span
-            className={cn(
-              "flex items-center gap-2 font-light text-lg tracking-tighter",
-              colors.icon
-            )}
-          >
-            {content}
-          </span>
-        )}
+        {children ?? label}
       </span>
-    </Button>
+    </button>
   );
 }

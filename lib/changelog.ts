@@ -211,6 +211,41 @@ export const RELEASES: Release[] = [
         pr: 232,
         note: "A week of small rings sits below the big ones. Pick a day, and the rings and numbers move to it.",
       },
+      {
+        name: "morphic-navbar",
+        pr: 232,
+        note: "A full site header: logo, softer links and one action. On phones it folds to the current page.",
+      },
+      {
+        name: "smooth-drawer",
+        pr: 232,
+        note: "Always open at the total and the pay button, with product photos. It no longer needs a trigger button.",
+      },
+      {
+        name: "action-search-bar",
+        pr: 232,
+        note: "Finds settings and people too, and offers to ask AI with the same words.",
+      },
+      {
+        name: "toolbar",
+        pr: 232,
+        note: "Comes with a canvas where every tool works: shapes, lines, pen, text, comments, move and undo.",
+      },
+      {
+        name: "hold-button",
+        pr: 232,
+        note: "Solid fill with the label turning white, and a progress value the rest of the row can follow.",
+      },
+      {
+        name: "particle-button",
+        pr: 232,
+        note: "Dots gather in the button while it works, then burst out in colour on success.",
+      },
+      {
+        name: "gradient-button",
+        pr: 232,
+        note: "Deep colour, bolder text and a light that leans towards the pointer.",
+      },
     ],
     library: [
       {
