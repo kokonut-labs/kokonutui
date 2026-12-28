@@ -1,0 +1,39 @@
+---
+title: Photo Filters
+description: "React photo filters shown on your own picture. Swipe across it and the next filter wipes in under your finger, then drag the bar to set how strong it is."
+when: "Use it where people edit a photo before they post it. To choose what stays in each crop, use `focal-point-picker` instead."
+keywords: ["photo filters", "image filters", "css filters", "instagram filters", "photo editor", "presets", "swipe", "strength", "media"]
+aka: ["image filters", "Instagram-style filters", "photo filter picker"]
+icon: Blend
+full: false
+---
+
+import PhotoFilters from "@/components/kokonutui/photo-filters";
+
+<Preview link="photo-filters">
+    <PhotoFilters />
+</Preview>
+
+## Your own filters
+
+A filter is a CSS `filter` plus colors laid over the photo with a blend mode. Keep the first one empty: it shows the photo as it is.
+
+```tsx
+<PhotoFilters
+  src={photo.url}
+  alt={photo.alt}
+  filters={[
+    { name: "Original" },
+    {
+      name: "Warm",
+      filter: "contrast(0.95) saturate(1.1)",
+      tints: [{ color: "#e8a05c", blend: "soft-light" }],
+      accent: "#e39a55",
+    },
+  ]}
+  defaultFilter="Warm"
+  onFilterChange={(name, strength) => saveLook({ name, strength })}
+/>
+```
+
+The photo itself isn't changed. Save the name and the strength, and apply the same CSS wherever you show it.

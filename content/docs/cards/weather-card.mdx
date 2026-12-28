@@ -1,0 +1,33 @@
+---
+title: Weather Card
+description: "A React weather card drawn as the view out of a window. Drag across it to go through the day: the sun crosses, clouds blow in and the rain starts."
+when: "Use it to show one place's weather for the day. For any other number that changes over time, use `metric-card` instead."
+keywords: ["weather", "weather widget", "forecast", "hourly forecast", "temperature", "rain", "sunrise", "sunset", "dashboard", "widget"]
+aka: ["weather widget", "hourly forecast card"]
+icon: CloudSun
+full: false
+---
+
+import WeatherCard from "@/components/kokonutui/weather-card";
+
+<Preview link="weather-card">
+    <WeatherCard />
+</Preview>
+
+## Your own weather
+
+`hours` is 24 entries from midnight. `clouds` and `rain` go from 0 to 1, and the sky follows them. `now`, `sunrise` and `sunset` are hours since midnight, so 13.5 is 1:30 PM.
+
+```tsx
+<WeatherCard
+  place="Lisbon"
+  now={13.5}
+  sunrise={7.8}
+  sunset={17.4}
+  hours={forecast.hourly.map((hour) => ({
+    temperature: Math.round(hour.temperature),
+    clouds: hour.cloudCover / 100,
+    rain: Math.min(hour.precipitation / 4, 1),
+  }))}
+/>
+```

@@ -84,6 +84,15 @@ export const PRO_PEEKS: ProPeek[] = [
     still: { width: 808, height: 400, pill: 0.796 },
   },
   {
+    name: "meeting-recording",
+    features: [
+      "Every speaker has a lane, so you see who talked and when",
+      "Decisions sit on the timeline; press one to hear it",
+      "Drag across the voices to cut a clip",
+    ],
+    still: { width: 808, height: 505, pill: 0.84 },
+  },
+  {
     name: "rhythm-hero",
     features: [
       "Hairline rings breathe a 4-7-8 cycle",
