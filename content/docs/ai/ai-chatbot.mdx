@@ -60,6 +60,8 @@ export function SupportChat() {
 }
 ```
 
+Replies are drawn from Markdown as they stream: paragraphs, headings, nested lists, quotes, code blocks, bold, italic and links. Tables and images show as plain text.
+
 `invite` is the line beside the bubble. It shows a moment after the page loads, and not again once the chat has been opened. Leave it out for a bubble on its own.
 
 To open it from a button of your own, pass `open` and `onOpenChange`. Escape closes it. To place it inside a box instead of the window, pass `className="absolute"` and make the box `relative`.
