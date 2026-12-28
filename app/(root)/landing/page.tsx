@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { PROPOSALS } from "@/components/landing/proposals/ids";
+import { ARCHES } from "@/components/landing/proposals/ids";
 
 export default function LandingIndex() {
-  redirect(`/landing/${PROPOSALS[0].id}`);
+  redirect(`/landing/${ARCHES[0].id}`);
 }

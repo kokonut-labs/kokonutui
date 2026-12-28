@@ -7,6 +7,8 @@ import { Arch } from "@/components/landing/proposals/arch";
 import { Color } from "@/components/landing/proposals/color";
 import { Day } from "@/components/landing/proposals/day";
 import {
+  ARCHES,
+  isArch,
   isProposal,
   PROPOSALS,
   type ProposalId,
@@ -27,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 export function generateStaticParams() {
-  return PROPOSALS.map(({ id }) => ({ variant: id }));
+  return [...ARCHES, ...PROPOSALS].map(({ id }) => ({ variant: id }));
 }
 
 const VIEWS: Record<ProposalId, React.ComponentType> = {
@@ -35,7 +37,6 @@ const VIEWS: Record<ProposalId, React.ComponentType> = {
   touch: Touch,
   day: Day,
   sizes: Sizes,
-  arch: Arch,
   apps: Apps,
   color: Color,
   questions: Questions,
@@ -47,10 +48,10 @@ export default async function LandingProposal({
   params: Promise<{ variant: string }>;
 }) {
   const { variant } = await params;
-  if (!isProposal(variant)) {
+  if (!(isArch(variant) || isProposal(variant))) {
     notFound();
   }
-  const View = VIEWS[variant];
+  const View = isArch(variant) ? null : VIEWS[variant];
   return (
     <PartsProvider
       categories={getCategories().map(({ slug, title }) => ({
@@ -65,7 +66,8 @@ export default async function LandingProposal({
       }))}
     >
       <ReviewBar current={variant} />
-      <View />
+      {isArch(variant) ? <Arch key={variant} set={variant} /> : null}
+      {View ? <View /> : null}
     </PartsProvider>
   );
 }

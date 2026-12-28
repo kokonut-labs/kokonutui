@@ -13,12 +13,9 @@ import { PushActions } from "../home/actions";
 import { ProSection } from "../home/pro-section";
 import { INK } from "../home/styles";
 import { KeptFreeBy } from "../products/kept-free-by";
-import { Live, More, Name, PAGE, Pitch, type Shown, TITLE } from "./kit";
-
-interface ArchPart extends Shown {
-  /** Left out on phones and tablets, where the columns stack. */
-  desktop?: boolean;
-}
+import { ARCH_SETS, type ArchPart } from "./arch-sets";
+import type { ArchId } from "./ids";
+import { Live, More, Name, PAGE, Pitch, TITLE } from "./kit";
 
 interface Column {
   /** Where it starts (px): the outer columns stand beside the headline. */
@@ -27,71 +24,23 @@ interface Column {
   drift: number;
   /** Leads the page where the columns stack, on phones and tablets. */
   first?: boolean;
-  parts: ArchPart[];
 }
 
-/** Two lines, so little room waits empty under the photo while it looks. */
-const COOK = "Green shakshuka. Wilt the {spinach}, then crack in both {eggs}.";
-
-/** Every column opens with an AI part, so they fill the first screen. */
 const COLUMNS: Column[] = [
-  {
-    top: 0,
-    drift: 260,
-    parts: [
-      { name: "ai-vision", room: 380, props: { reply: COOK } },
-      { name: "ai-translate", room: 379, desktop: true },
-      { name: "product-card", room: 508 },
-      { name: "color-picker", room: 432, desktop: true },
-    ],
-  },
-  {
-    top: 456,
-    drift: 120,
-    parts: [
-      { name: "ai-image-generator", room: 297, props: { suggestions: [] } },
-      { name: "ai-checkout", room: 425, desktop: true },
-      { name: "bar-chart", room: 490 },
-    ],
-  },
-  {
-    top: 536,
-    drift: 0,
-    first: true,
-    parts: [
-      { name: "ai-composer", room: 191 },
-      { name: "ai-product-picks", room: 380 },
-      { name: "event-calendar", room: 569 },
-    ],
-  },
-  {
-    top: 456,
-    drift: 120,
-    parts: [
-      { name: "ai-voice-agent", room: 395 },
-      { name: "weather-card", room: 440 },
-      { name: "spending-ring", room: 414, desktop: true },
-    ],
-  },
-  {
-    top: 0,
-    drift: 260,
-    parts: [
-      { name: "ai-music", room: 396 },
-      { name: "notification-center", room: 561 },
-      { name: "pomodoro-timer", room: 376, desktop: true },
-      { name: "photo-filters", room: 383, desktop: true },
-    ],
-  },
+  { top: 0, drift: 260 },
+  { top: 456, drift: 120 },
+  { top: 536, drift: 0, first: true },
+  { top: 456, drift: 120 },
+  { top: 0, drift: 260 },
 ];
 
 /**
- * 5. Arch. The wall comes up on both sides of the headline and closes under
+ * The Arch. The wall comes up on both sides of the headline and closes under
  * it, edge to edge, so the first screen is already full of parts. Scrolling
  * moves the outer columns faster than the middle, and nothing moves by
  * itself.
  */
-export function Arch() {
+export function Arch({ set }: { set: ArchId }) {
   const wall = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: wall,
@@ -122,10 +71,11 @@ export function Arch() {
             "lg:mt-0 lg:flex lg:justify-center lg:px-0 lg:pt-6"
           )}
         >
-          {COLUMNS.map((column) => (
+          {ARCH_SETS[set].map((parts, i) => (
             <Drift
-              column={column}
-              key={column.parts[0].name}
+              column={COLUMNS[i]}
+              key={parts[0].name}
+              parts={parts}
               progress={scrollYProgress}
               still={!wide}
             />
@@ -144,11 +94,13 @@ export function Arch() {
 }
 
 function Drift({
-  column: { top, drift, first, parts },
+  column: { top, drift, first },
+  parts,
   progress,
   still,
 }: {
   column: Column;
+  parts: ArchPart[];
   progress: MotionValue<number>;
   still: boolean;
 }) {
