@@ -28,16 +28,15 @@ The gap between Send and the first word is where users decide the app is broken.
 - [AI Text Loading](/docs/ai/ai-text-loading): thinking words before the first token.
 - [AI State Loading](/docs/ai/ai-loading): a list of steps with a live log and elapsed time.
 - [AI Tool Calls](/docs/ai/ai-tool-calls): each tool call as a row with a timer, folded into one line when the answer lands.
-- [AI Message Queue](/docs/ai/ai-message-queue): let users keep typing; follow-ups wait above the composer.
+- [AI Message Queue](/docs/ai/ai-message-queue): let users keep typing; each follow-up waits its turn in a list they can reorder.
 
 ## 3. Before it acts
 
 Anything that sends, pays, deletes or changes files should ask first, and the ask should say exactly what will happen.
 
 - [AI Tool Approval](/docs/ai/ai-tool-approval): allow or deny each call; destructive ones need a press and hold.
-- [AI Diff Review](/docs/ai/ai-diff-review): a coding agent's edits, accepted or rejected file by file.
+- [AI Diff Review](/docs/ai/ai-diff-review): a coding agent's edits, kept or discarded file by file.
 - [AI Send](/docs/ai/ai-send): a drafted email with a countdown you can undo.
-- [AI Redact](/docs/ai/ai-redact): names, cards and keys masked before the prompt leaves.
 
 ## 4. The answer
 
@@ -45,7 +44,6 @@ An answer people can trust shows its sources and lets them steer.
 
 - [AI Inline Citations](/docs/ai/ai-citations): a source chip beside each claim, with a preview of the passage.
 - [AI Rewind](/docs/ai/ai-rewind): drag back to any version of the result and continue from there.
-- [AI Token Alternatives](/docs/ai/ai-token-alternatives): see the words the model almost chose.
 
 ## 5. Answers that do something
 
@@ -56,7 +54,6 @@ When the reply is an action, a card beats a paragraph.
 ## 6. Around the conversation
 
 - [AI Context Meter](/docs/ai/ai-context-meter): how full the context window is, and a way to compact it.
-- [AI Memory](/docs/ai/ai-memory): what the assistant has learned about the user, editable.
 - [AI Connect](/docs/ai/ai-connect): connect an app right where a tool needs it.
 - [AI Handoff](/docs/ai/ai-handoff): pass the chat to a person without making the user repeat themselves.
 

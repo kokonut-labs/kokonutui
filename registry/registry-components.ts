@@ -820,17 +820,6 @@ export const component: Registry = [
     ],
   },
   {
-    name: "ai-token-alternatives",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/ai-token-alternatives.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "ai-vision",
     type: "registry:component",
     dependencies: ["motion"],
@@ -1179,28 +1168,6 @@ export const component: Registry = [
     files: [
       {
         path: "components/kokonutui/ai-message-queue.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "ai-redact",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/ai-redact.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "ai-memory",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/ai-memory.tsx",
         type: "registry:component",
       },
     ],

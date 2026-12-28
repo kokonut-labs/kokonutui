@@ -29,7 +29,6 @@ Give the model a tool, and pass its `output` (or its streaming `input`) to the c
 | `find_times` | [AI Schedule](/docs/ai/ai-schedule) | The free slots from both calendars are back |
 | `draft_email` | [AI Send](/docs/ai/ai-send) | While its input streams, so the draft writes itself in |
 | `create_post` | [AI Post](/docs/ai/ai-post) | Poll or stream to move rows from scheduled to posted |
-| `save_memory` | [AI Memory](/docs/ai/ai-memory) | The model decides to keep or replace a fact |
 | `handoff_to_human` | [AI Handoff](/docs/ai/ai-handoff) | Its part reaches `output-available` with your ticket id |
 | A tool that needs an app | [AI Connect](/docs/ai/ai-connect) | The call stops for a missing connection, then retries |
 
@@ -38,8 +37,7 @@ Give the model a tool, and pass its `output` (or its streaming `input`) to the c
 | Stream | Component | Prop |
 | --- | --- | --- |
 | `streamText(...).textStream` for a rewrite | [AI Inline Edit](/docs/ai/ai-inline-edit) | `rewrite` returns the stream |
-| A coding agent's file edits | [AI Diff Review](/docs/ai/ai-diff-review) | `files`, and `onDecision` per file |
-| Token log probabilities | [AI Token Alternatives](/docs/ai/ai-token-alternatives) | `slots` with what else the model weighed, and `compose` to write the rest after a pick |
+| A coding agent's file edits | [AI Diff Review](/docs/ai/ai-diff-review) | `files` with a `summary` each, and `onDecision` per file |
 
 ## The prompt box
 
