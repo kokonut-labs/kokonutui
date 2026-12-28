@@ -1,14 +1,34 @@
 ---
 title: AI State Loading
-description: "AI agent progress as a list of steps with a live log, elapsed time and a summary when done."
+description: "AI agent progress as a list of steps with a live log, elapsed time and a summary when done. Two looks: a timeline, or a band of dots that fills as the work moves."
 when: "Use it for a long job where a live log helps. For a short wait before the first word, use `ai-text-loading`; for named steps in a plan, use `ai-plan`."
 keywords: ["terminal log", "console", "agent status", "task runner", "thinking", "processing"]
 aka: ["AI agent progress", "AI loading state"]
 ---
 
 
-import AILoadingState from "@/components/kokonutui/ai-loading";
+import AILoadingDemo from "@/components/mdx/demos/ai-loading-demo";
 
-<Preview link="ai-loading">
-    <AILoadingState />
+<Preview link="ai-loading" room={[560, 560]}>
+    <AILoadingDemo />
 </Preview>
+
+## Usage
+
+Pass the agent's `steps` and update them as work progresses: it times each one, shows the latest line of `detail` while it runs, and folds into one line when every step is done. `variant` picks the look: `timeline`, the default, or `dots`, a card where a band of dots fills with every line of work and each finished step opens to show what it did.
+
+```tsx
+import AILoadingState, {
+  type AgentStep,
+} from "@/components/kokonutui/ai-loading";
+
+const steps: AgentStep[] = [
+  { id: "search", label: "Looking for flights", status: "done", detail: ["212 flights found"] },
+  { id: "compare", label: "Comparing prices", status: "running", detail: ["Cheapest so far is $742"] },
+  { id: "write", label: "Writing your options", status: "pending" },
+];
+
+<AILoadingState steps={steps} variant="dots" />;
+```
+
+Set `collapseWhenDone={false}` to keep the list open at the end.

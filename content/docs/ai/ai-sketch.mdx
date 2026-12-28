@@ -1,6 +1,6 @@
 ---
 title: AI Sketch
-description: A canvas that understands rough drawings. Boxes, circles, diamonds and arrows snap into clean shapes as you lift the pen, ready to send to a model as data.
+description: A canvas that understands rough drawings. Boxes, circles, diamonds and arrows snap into clean shapes as you lift the pen, and Build it turns the flow into screens you can press through.
 when: "Use it when a rough diagram should become clean shapes a model can read. For a signature or free drawing, use `signature-pad` instead."
 keywords: ["sketch", "drawing", "canvas", "whiteboard", "diagram", "flowchart", "shape recognition", "handwriting", "sketch to code"]
 aka: ["sketch input", "drawing input", "draw to prompt"]
@@ -12,7 +12,7 @@ import AISketch from "@/components/kokonutui/ai-sketch";
     <AISketch />
 </PreviewClient>
 
-Draw over the demo to start your own. Drag a line from one shape to another to link them, tap a shape to name it, and scribble over something to erase it.
+Draw over the demo to start your own. Drag a line from one shape to another to link them, tap a shape to name it, and scribble over something to erase it. Press Build it and each shape opens as a screen, with a button for every arrow that leaves it. Edit brings the drawing back.
 
 ## Usage
 
@@ -47,4 +47,17 @@ Passing `read` turns the demo off. It runs each time the pen rests, and can retu
 />;
 ```
 
-Names people type themselves are never replaced. `sendLabel` renames the button and `height` sets the canvas height.
+Names people type themselves are never replaced.
+
+## Your own screens
+
+Build it calls `onSend`, then opens the first shape as a simple screen. Pass `renderScreen` to draw your own for the shape someone is on, and call `go` with a shape's id to move to it. Return nothing to keep the simple one.
+
+```tsx
+<AISketch
+  onSend={build}
+  renderScreen={(shape, go) => <Preview onNext={go} screen={shape} />}
+/>
+```
+
+`sendLabel` renames the button and `height` sets the canvas height.
