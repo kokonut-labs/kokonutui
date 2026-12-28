@@ -15,6 +15,11 @@ import { INK } from "../home/styles";
 import { KeptFreeBy } from "../products/kept-free-by";
 import { Live, More, Name, PAGE, Pitch, type Shown, TITLE } from "./kit";
 
+interface ArchPart extends Shown {
+  /** Left out on phones and tablets, where the columns stack. */
+  desktop?: boolean;
+}
+
 interface Column {
   /** Where it starts (px): the outer columns stand beside the headline. */
   top: number;
@@ -22,8 +27,11 @@ interface Column {
   drift: number;
   /** Leads the page where the columns stack, on phones and tablets. */
   first?: boolean;
-  parts: Shown[];
+  parts: ArchPart[];
 }
+
+/** Two lines, so little room waits empty under the photo while it looks. */
+const COOK = "Green shakshuka. Wilt the {spinach}, then crack in both {eggs}.";
 
 /** Every column opens with an AI part, so they fill the first screen. */
 const COLUMNS: Column[] = [
@@ -31,19 +39,19 @@ const COLUMNS: Column[] = [
     top: 0,
     drift: 260,
     parts: [
-      { name: "ai-vision", room: 500 },
-      { name: "ai-translate", room: 400 },
-      { name: "product-card", room: 510 },
-      { name: "color-picker", room: 432 },
+      { name: "ai-vision", room: 380, props: { reply: COOK } },
+      { name: "ai-translate", room: 379, desktop: true },
+      { name: "product-card", room: 508 },
+      { name: "color-picker", room: 432, desktop: true },
     ],
   },
   {
     top: 456,
     drift: 120,
     parts: [
-      { name: "ai-image-generator", room: 420 },
-      { name: "ai-checkout", room: 480 },
-      { name: "bar-chart", room: 498 },
+      { name: "ai-image-generator", room: 320, props: { suggestions: [] } },
+      { name: "ai-checkout", room: 425, desktop: true },
+      { name: "bar-chart", room: 490 },
     ],
   },
   {
@@ -52,27 +60,27 @@ const COLUMNS: Column[] = [
     first: true,
     parts: [
       { name: "ai-composer", room: 191 },
-      { name: "ai-product-picks", room: 390 },
-      { name: "event-calendar", room: 540 },
+      { name: "ai-product-picks", room: 380 },
+      { name: "event-calendar", room: 569 },
     ],
   },
   {
     top: 456,
     drift: 120,
     parts: [
-      { name: "ai-voice-agent", room: 403 },
-      { name: "weather-card", room: 430 },
-      { name: "spending-ring", room: 440 },
+      { name: "ai-voice-agent", room: 395 },
+      { name: "weather-card", room: 440 },
+      { name: "spending-ring", room: 414, desktop: true },
     ],
   },
   {
     top: 0,
     drift: 260,
     parts: [
-      { name: "ai-music", room: 440 },
-      { name: "notification-center", room: 540 },
-      { name: "pomodoro-timer", room: 388 },
-      { name: "photo-filters", room: 440 },
+      { name: "ai-music", room: 396 },
+      { name: "notification-center", room: 561 },
+      { name: "pomodoro-timer", room: 376, desktop: true },
+      { name: "photo-filters", room: 383, desktop: true },
     ],
   },
 ];
@@ -126,7 +134,9 @@ export function Arch() {
       </div>
 
       <div className={PAGE}>
-        <More className="pt-28 md:pt-40" />
+        {/* The outer columns drift up past the wall's end, which already leaves
+            the room. Without the drift it takes its own. */}
+        <More className="pt-28 lg:pt-4 motion-reduce:lg:pt-28" />
         <ProSection />
       </div>
     </div>
@@ -148,12 +158,13 @@ function Drift({
     <motion.div
       className={cn(
         "max-lg:!mt-0 flex min-w-0 flex-col gap-12 lg:w-[clamp(316px,21vw,380px)] lg:shrink-0",
+        "sm:max-lg:last:col-span-2 sm:max-lg:last:grid sm:max-lg:last:grid-cols-2 sm:max-lg:last:gap-x-7",
         first && "max-lg:order-first"
       )}
       style={{ marginTop: top, y: still || reduced ? 0 : y }}
     >
-      {parts.map((part) => (
-        <figure className={INK} key={part.name}>
+      {parts.map(({ desktop, ...part }) => (
+        <figure className={cn(INK, desktop && "max-lg:hidden")} key={part.name}>
           <Live {...part} />
           <Name className="mt-4" name={part.name} />
         </figure>
