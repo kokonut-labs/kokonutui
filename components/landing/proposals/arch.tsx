@@ -100,6 +100,8 @@ export function Arch() {
           <div className="mt-8">
             <PushActions />
           </div>
+          {/* In the opening of the arch, so it's seen without scrolling. */}
+          <KeptFreeBy className="mt-9" placement="kept-free-by" />
         </section>
 
         <div
@@ -121,7 +123,6 @@ export function Arch() {
 
       <div className={PAGE}>
         <More className="pt-28 md:pt-40" />
-        <KeptFreeBy className="mt-14" placement="kept-free-by" />
         <ProSection />
       </div>
     </div>
