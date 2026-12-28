@@ -5,7 +5,7 @@
  * @description: Glitch Text (Signal Text). Flat text that bursts into hard-cut
  * horizontal bands with a thin red/cyan channel split, on idle, hover, or as
  * the transition to new text.
- * @version: 2.0.0
+ * @version: 2.1.0
  * @date: 2026-10-14
  * @license: MIT
  * @website: https://kokonutui.com
@@ -24,7 +24,7 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * - `idle`: a burst every 4-9s while on screen, plus on text changes.
+ * - `idle`: a burst every 1.5-3s while on screen, plus on text changes.
  * - `hover`: a burst on pointer enter (or tap), plus on text changes.
  * - `change`: only text changes glitch; the burst is the transition.
  */
@@ -64,9 +64,9 @@ interface Settings {
 }
 
 const INTENSITY: Record<GlitchTextIntensity, Settings> = {
-  subtle: { bands: 3, shift: 0.05, split: 1, frames: 5, frame: 55 },
-  medium: { bands: 4, shift: 0.12, split: 2, frames: 6, frame: 55 },
-  strong: { bands: 5, shift: 0.18, split: 3, frames: 7, frame: 50 },
+  subtle: { bands: 3, shift: 0.05, split: 1, frames: 5, frame: 33 },
+  medium: { bands: 4, shift: 0.12, split: 2, frames: 6, frame: 33 },
+  strong: { bands: 5, shift: 0.18, split: 3, frames: 7, frame: 33 },
 };
 
 const MAX_BANDS = 5;
@@ -75,9 +75,9 @@ const DEFAULT_ACCENT = "oklch(0.63 0.24 25)";
 const CYAN = "oklch(0.78 0.14 205)";
 // Each keyframe holds until the next one: a glitch cuts, it doesn't glide.
 const HOLD = "steps(1, end)";
-const FIRST_IDLE = 1200;
-const IDLE_MIN = 4000;
-const IDLE_SPREAD = 5000;
+const FIRST_IDLE = 600;
+const IDLE_MIN = 1500;
+const IDLE_SPREAD = 1500;
 // Chance that a band stays put on a given frame, so the cut reads as broken
 // signal rather than a uniform shake.
 const STILL_CHANCE = 0.3;
@@ -284,7 +284,7 @@ const GlitchText = ({
     burst(true, settle);
   }, [shown.from, shown.id, burst]);
 
-  // Idle: a rare burst every 4-9s, only while on screen and the tab is visible.
+  // Idle: a burst every 1.5-3s, only while on screen and the tab is visible.
   useEffect(() => {
     const root = layersRef.current;
     if (trigger !== "idle" || !root) {
