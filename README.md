@@ -64,7 +64,7 @@ npx shadcn@latest add kokonut-labs/kokonutui/ai-tool-approval
 | [Media](https://kokonutui.com/docs/media) | Video Player, Clip Trimmer, Masonry Gallery, Photo Filters, Synced Transcript |
 | [Feedback](https://kokonutui.com/docs/feedback) | Promise Toast, Inline Alert, Save Status, Empty State, Helpful Rating |
 | [Text](https://kokonutui.com/docs/texts) | Split Flap Text, Spoiler Text, Typing Text, Marker Text |
-| [Backgrounds](https://kokonutui.com/docs/backgrounds) | Caustics, Halftone, Topo, Rain Glass, Drape |
+| [Backgrounds](https://kokonutui.com/docs/backgrounds) | Caustics, Halftone, Topo, Dot Field, Drape |
 
 Every component has a live demo, its source, and the packages it installs on its docs page. New ones land in the [changelog](https://kokonutui.com/docs/changelog).
 

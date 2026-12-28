@@ -276,6 +276,51 @@ export const RELEASES: Release[] = [
         pr: 232,
         note: "Ten platforms with their logos and a search, and new accounts land in the list. connected is now accounts, and onConnect resolves with the account.",
       },
+      {
+        name: "dot-field",
+        pr: 232,
+        note: "The dots shrink away around your words, so small text stays easy to read.",
+      },
+      {
+        name: "shape-hero",
+        pr: 232,
+        note: "Five colors, and pills named after the new components.",
+      },
+      {
+        name: "halftone-background",
+        pr: 232,
+        note: "Prints a photo by default, drops its plain backdrop, and takes its ink from the text color. The demo prints your own photo.",
+      },
+      {
+        name: "flow-field",
+        pr: 232,
+        note: "The wind goes around your words instead of through them.",
+      },
+      {
+        name: "drape-background",
+        pr: 232,
+        note: "A red curtain in light and dark, and a color prop for any other.",
+      },
+      {
+        name: "dynamic-text",
+        pr: 232,
+        note: "The demo shows it at the end of a full headline.",
+      },
+      {
+        name: "type-writer",
+        pr: 232,
+        note: "Your site's font instead of a code font, and better default phrases.",
+      },
+      {
+        name: "shadow-text",
+        pr: 232,
+        note: "Long evening shadows by default. Set clock to follow the time of day, as before.",
+      },
+      {
+        name: "glitch-text",
+        pr: 232,
+        note: "Each glitch is faster, and they come more often.",
+      },
     ],
     library: [
       {
@@ -528,7 +573,6 @@ export const RELEASES: Release[] = [
       { name: "marker-text", pr: 119 },
       { name: "ink-background", pr: 119 },
       { name: "caustics-background", pr: 119 },
-      { name: "rain-glass-background", pr: 119 },
       { name: "shadow-text", pr: 119 },
     ],
     improved: [

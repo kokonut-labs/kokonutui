@@ -1192,16 +1192,6 @@ export const component: Registry = [
     ],
   },
   {
-    name: "rain-glass-background",
-    type: "registry:component",
-    files: [
-      {
-        path: "components/kokonutui/rain-glass-background.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "shadow-text",
     type: "registry:component",
     files: [
