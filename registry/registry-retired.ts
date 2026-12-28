@@ -18,4 +18,102 @@ export const retired: Registry = [
       },
     ],
   },
+  {
+    name: "ai-branches",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-branches.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-sources",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-sources.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-stack-trace",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-stack-trace.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "contact-sheet",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/contact-sheet.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "marking-menu",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/marking-menu.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "photo-straighten",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/photo-straighten.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "slide-text-button",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/slide-text-button.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "stacked-empty-state",
+    type: "registry:component",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/kokonutui/stacked-empty-state.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "v0-button",
+    type: "registry:component",
+    registryDependencies: ["button"],
+    files: [
+      {
+        path: "components/kokonutui/v0-button.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
 ];

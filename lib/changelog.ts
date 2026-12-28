@@ -193,7 +193,6 @@ export const RELEASES: Release[] = [
       { name: "ai-checkpoint", pr: 179 },
       { name: "ai-file-tree", pr: 179 },
       { name: "ai-terminal", pr: 179 },
-      { name: "ai-stack-trace", pr: 179 },
       { name: "ai-test-results", pr: 179 },
     ],
     improved: [],
@@ -214,7 +213,6 @@ export const RELEASES: Release[] = [
     added: [
       { name: "ai-post", pr: 164 },
       { name: "ai-upload", pr: 165 },
-      { name: "stacked-empty-state", pr: 165 },
       { name: "platform-picker", pr: 165 },
     ],
     improved: [],
@@ -288,11 +286,6 @@ export const RELEASES: Release[] = [
         name: "ai-citations",
         pr: 157,
         note: "Each site gets its own tint.",
-      },
-      {
-        name: "ai-branches",
-        pr: 157,
-        note: "The active path and its nodes light up in violet.",
       },
       {
         name: "ai-diff-review",
@@ -400,7 +393,6 @@ export const RELEASES: Release[] = [
       { name: "timezone-planner", pr: 115 },
       { name: "page-flip", pr: 115 },
       { name: "ai-token-alternatives", pr: 115 },
-      { name: "ai-branches", pr: 115 },
       { name: "ai-agent-lanes", pr: 115 },
       { name: "ai-inline-edit", pr: 118 },
       { name: "ai-message-queue", pr: 118 },
