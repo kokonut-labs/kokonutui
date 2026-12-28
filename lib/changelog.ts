@@ -247,6 +247,16 @@ export const RELEASES: Release[] = [
         note: "Deep colour, bolder text and a light that leans towards the pointer.",
       },
       {
+        name: "tear-button",
+        pr: 232,
+        note: "Bigger text, a green tone, and a stub that lifts at the corner when you point at it.",
+      },
+      {
+        name: "bell-button",
+        pr: 232,
+        note: "Opens a choice of all, highlights only or off. The props are now value, defaultValue and onValueChange.",
+      },
+      {
         name: "file-upload",
         pr: 232,
         note: "Each thumbnail is the progress bar, the drop zone folds to one row once files are in, and defaultFiles lists what is already uploaded.",
