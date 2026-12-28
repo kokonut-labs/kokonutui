@@ -4,7 +4,8 @@
   "ignoreCommand": "bash scripts/vercel-ignore-build.sh",
   "git": {
     "deploymentEnabled": {
-      "claude/**": false
+      "claude/**": false,
+      "coconut/**": false
     }
   }
 }

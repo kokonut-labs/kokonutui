@@ -45,4 +45,6 @@ export function Chat() {
 }
 ```
 
+Replies are drawn from Markdown as they stream: paragraphs, headings, nested lists, quotes, code blocks, bold, italic and links. Tables and images show as plain text.
+
 The root carries `data-state` with the status (`ready`, `submitted`, `streaming` or `error`). Its height is 560px by default; pass a `className` such as `h-full` to fill your layout.

@@ -32,11 +32,11 @@ export const PRO_PEEKS: ProPeek[] = [
   {
     name: "pay-button",
     features: [
-      "Digits roll when the seats or the period change",
-      "Press shows Processing, then Paid",
-      "A declined card says so on the button",
+      "The total rolls when the seats or the period change",
+      "Pressing slides the card into the reader",
+      "Its lights turn green for Paid, red with Retry when declined",
     ],
-    still: { width: 808, height: 400, pill: 0.695 },
+    still: { width: 808, height: 400, pill: 0.83 },
   },
   {
     name: "slash-command-menu",

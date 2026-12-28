@@ -30,7 +30,7 @@ const pick = (name: string): ProPick => {
 const CATEGORY_PICKS: Record<string, [name: string, w: number, h: number]> = {
   ai: ["slash-command-menu", 640, 443],
   backgrounds: ["dither-reveal-hero", 640, 375],
-  buttons: ["pay-button", 620, 297],
+  buttons: ["pay-button", 620, 374],
   cards: ["onboarding-checklist", 640, 485],
   inputs: ["natural-date-input", 500, 250],
   media: ["audio-player-card", 640, 339],

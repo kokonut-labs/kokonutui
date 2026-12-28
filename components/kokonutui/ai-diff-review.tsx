@@ -416,14 +416,18 @@ function FileRow({
           />
           <span
             className={cn(
-              "min-w-0 truncate font-mono text-[13px] transition-colors duration-200",
+              // The folder gives way first, so the file name stays readable.
+              "flex min-w-0 font-mono text-[13px] transition-colors duration-200",
               decision === "rejected" &&
                 "text-zinc-400 line-through decoration-zinc-300 dark:text-zinc-500 dark:decoration-zinc-600"
             )}
           >
-            <span className="text-zinc-500 dark:text-zinc-400">{dir}</span>
+            <span className="min-w-0 shrink-[9999] truncate text-zinc-500 dark:text-zinc-400">
+              {dir}
+            </span>
             <span
               className={cn(
+                "min-w-0 truncate",
                 decision !== "rejected" && "text-zinc-900 dark:text-zinc-100"
               )}
             >
@@ -641,7 +645,8 @@ export default function AIDiffReview({
               </AnimatePresence>
             </output>
             <motion.span
-              className="font-mono text-[11px] tabular-nums"
+              // Phones keep the room for the buttons; each file has its own count.
+              className="whitespace-nowrap font-mono text-[11px] tabular-nums max-sm:hidden"
               layout="position"
               transition={SWAP_IN}
             >
@@ -671,18 +676,18 @@ export default function AIDiffReview({
                     key="review"
                   >
                     <button
-                      className="h-7 rounded-full px-3 text-xs text-zinc-600 outline-hidden transition-colors duration-150 hover:bg-black/5 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white"
+                      className="h-7 whitespace-nowrap rounded-full px-3 text-xs text-zinc-600 outline-hidden transition-colors duration-150 hover:bg-black/5 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white"
                       onClick={() => decideAll("rejected")}
                       type="button"
                     >
-                      Reject all
+                      Reject<span className="max-[359px]:sr-only"> all</span>
                     </button>
                     <button
-                      className="h-7 rounded-full bg-zinc-900 px-3 font-medium text-white text-xs shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.16)] outline-hidden transition-colors duration-150 hover:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-zinc-400/60 active:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:active:bg-zinc-300 dark:hover:bg-zinc-200"
+                      className="h-7 whitespace-nowrap rounded-full bg-zinc-900 px-3 font-medium text-white text-xs shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.16)] outline-hidden transition-colors duration-150 hover:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-zinc-400/60 active:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:active:bg-zinc-300 dark:hover:bg-zinc-200"
                       onClick={() => decideAll("accepted")}
                       type="button"
                     >
-                      Accept all
+                      Accept<span className="max-[359px]:sr-only"> all</span>
                     </button>
                   </motion.div>
                 )}
