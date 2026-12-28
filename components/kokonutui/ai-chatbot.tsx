@@ -15,6 +15,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   type ComponentProps,
   type FormEvent,
+  Fragment,
+  type ReactNode,
   useCallback,
   useEffect,
   useId,
@@ -27,7 +29,10 @@ export interface ChatbotMessage {
   /** Stable across renders, e.g. the AI SDK message id. */
   id: string;
   role: "user" | "assistant";
-  /** The message's text. For AI SDK messages, join the text parts. */
+  /**
+   * The message's text. For AI SDK messages, join the text parts. Replies are
+   * drawn from Markdown: paragraphs, headings, lists, quotes, code and links.
+   */
   text: string;
 }
 
@@ -67,7 +72,7 @@ const DEMO: Record<string, string> = {
   "Can I try it first?":
     "Yes, for 30 days. Ride it to work, up your worst hill, in the rain. If it isn’t right, we collect it and refund you in full.",
   "How far does it go?":
-    "About 90 km on one charge in Eco, or 55 km if you keep it on full power. Most people charge it once a week.",
+    "On one charge, it depends on the mode:\n\n- **Eco:** about 90 km\n- **Full power:** about 55 km\n\nMost people charge it once a week.",
   "Can I carry it upstairs?":
     "It weighs 16.8 kg with the battery, so one or two floors is fine. Take the battery out and it’s 14.2 kg.",
 };
@@ -430,6 +435,377 @@ function Invite({
   );
 }
 
+/** A line of the reply and where it starts, so its parts keep their keys. */
+interface Line {
+  text: string;
+  at: number;
+}
+
+type Block =
+  | { kind: "text"; at: number; lines: Line[] }
+  | { kind: "quote"; at: number; blocks: Block[] }
+  | { kind: "heading"; at: number; line: Line }
+  | { kind: "code"; at: number; code: string }
+  | { kind: "rule"; at: number }
+  | {
+      kind: "list";
+      at: number;
+      ordered: boolean;
+      start: number;
+      items: { at: number; blocks: Block[] }[];
+    };
+
+const FENCE = /^ {0,3}(`{3,}|~{3,})/;
+const HEADING = /^ {0,3}#{1,6}\s+/;
+const RULE = /^ {0,3}([-*_])(?:\s*\1){2,}\s*$/;
+const QUOTE = /^ {0,3}> ?/;
+const ITEM = /^( {0,3}(?:[-*+]|(\d{1,9})[.)])\s+)\S/;
+const INDENT = /^\s*/;
+
+const cut = (line: Line, chars: number): Line => ({
+  text: line.text.slice(chars),
+  at: line.at + chars,
+});
+
+const indentOf = (line: Line) => INDENT.exec(line.text)?.[0].length ?? 0;
+
+const startsBlock = ({ text }: Line) =>
+  FENCE.test(text) ||
+  HEADING.test(text) ||
+  RULE.test(text) ||
+  QUOTE.test(text) ||
+  ITEM.test(text);
+
+/** A fenced block, up to its closing fence or as far as it has streamed. */
+function readCode(lines: Line[], from: number, fence: string) {
+  const inset = indentOf(lines[from]);
+  let end = from + 1;
+  while (end < lines.length && !lines[end].text.trim().startsWith(fence)) {
+    end++;
+  }
+  const code = lines
+    .slice(from + 1, end)
+    .map((line) => line.text.slice(Math.min(inset, indentOf(line))))
+    .join("\n");
+  const block: Block = {
+    kind: "code",
+    at: lines[from].at,
+    code,
+  };
+  return { block, next: end + 1 };
+}
+
+/** Whether line `i` belongs to the list item above it. */
+function inItem(lines: Line[], i: number) {
+  const line = lines[i];
+  if (!line.text.trim()) {
+    // A blank line stays in the item only when indented text follows it.
+    const after = lines[i + 1];
+    return Boolean(after?.text.trim()) && indentOf(after) >= 2;
+  }
+  return (
+    indentOf(line) >= 2 || !(startsBlock(line) || !lines[i - 1].text.trim())
+  );
+}
+
+const skipBlank = (lines: Line[], from: number) => {
+  let i = from;
+  while (i < lines.length && !lines[i].text.trim()) {
+    i++;
+  }
+  return i;
+};
+
+/** A list with everything indented under its items, other lists included. */
+function readList(lines: Line[], from: number) {
+  const number = ITEM.exec(lines[from].text)?.[2];
+  const items: { at: number; blocks: Block[] }[] = [];
+  let next = from;
+  // Items may sit a blank line apart.
+  for (let i = from; i < lines.length; i = skipBlank(lines, next)) {
+    const marker = RULE.test(lines[i].text) ? null : ITEM.exec(lines[i].text);
+    if (!marker || (marker[2] === undefined) !== (number === undefined)) {
+      break;
+    }
+    const inset = marker[1].length;
+    const own = [cut(lines[i], inset)];
+    next = i + 1;
+    while (next < lines.length && inItem(lines, next)) {
+      own.push(cut(lines[next], Math.min(inset, indentOf(lines[next]))));
+      next++;
+    }
+    items.push({ at: lines[i].at, blocks: toBlocks(own) });
+  }
+  const block: Block = {
+    kind: "list",
+    at: lines[from].at,
+    ordered: number !== undefined,
+    start: Number(number ?? 1),
+    items,
+  };
+  return { block, next };
+}
+
+function readQuote(lines: Line[], from: number) {
+  const own: Line[] = [];
+  let next = from;
+  while (next < lines.length && QUOTE.test(lines[next].text)) {
+    const mark = QUOTE.exec(lines[next].text)?.[0].length ?? 0;
+    own.push(cut(lines[next], mark));
+    next++;
+  }
+  const block: Block = {
+    kind: "quote",
+    at: lines[from].at,
+    blocks: toBlocks(own),
+  };
+  return { block, next };
+}
+
+function readText(lines: Line[], from: number) {
+  let next = from + 1;
+  while (
+    next < lines.length &&
+    lines[next].text.trim() &&
+    !startsBlock(lines[next])
+  ) {
+    next++;
+  }
+  const block: Block = {
+    kind: "text",
+    at: lines[from].at,
+    lines: lines.slice(from, next),
+  };
+  return { block, next };
+}
+
+function readBlock(
+  lines: Line[],
+  from: number
+): { block: Block; next: number } {
+  const line = lines[from];
+  const { text, at } = line;
+  const fence = FENCE.exec(text)?.[1];
+  if (fence) {
+    return readCode(lines, from, fence);
+  }
+  const heading = HEADING.exec(text)?.[0];
+  if (heading) {
+    const block: Block = {
+      kind: "heading",
+      at,
+      line: cut(line, heading.length),
+    };
+    return { block, next: from + 1 };
+  }
+  if (RULE.test(text)) {
+    return { block: { kind: "rule", at }, next: from + 1 };
+  }
+  if (ITEM.test(text)) {
+    return readList(lines, from);
+  }
+  return QUOTE.test(text) ? readQuote(lines, from) : readText(lines, from);
+}
+
+/** The Markdown chat models write, as blocks. Anything else stays text. */
+function toBlocks(lines: Line[]): Block[] {
+  const blocks: Block[] = [];
+  let i = skipBlank(lines, 0);
+  while (i < lines.length) {
+    const { block, next } = readBlock(lines, i);
+    blocks.push(block);
+    i = skipBlank(lines, next);
+  }
+  return blocks;
+}
+
+function toLines(text: string): Line[] {
+  let at = 0;
+  return text.split("\n").map((line) => {
+    const start = at;
+    at += line.length + 1;
+    return { text: line, at: start };
+  });
+}
+
+/** Code, bold, italic and links, in that order. */
+const INLINE =
+  /(`+)([^`]+?)\1(?!`)|\*\*(?=\S)(.+?)\*\*|(?<![*\w])\*(?=[^\s*])([^*]+?)\*(?![*\w])|(?<!\w)_(?=[^\s_])([^_]+?)_(?!\w)|\[([^\]]+)\]\(([^()\s]*(?:\([^()\s]*\)[^()\s]*)*)\)/g;
+const SAFE_LINK = /^(?:https?:\/\/|mailto:|\/(?!\/)|#)/i;
+
+// A reply is read while it is being written, so its last line often stops
+// halfway through a mark. These find what it has left open.
+const LOOSE_MARK = /(?:\*{1,2}|`|\[)$/;
+const OPEN_MARK = /(\*\*|`|(?<![*\w])\*)(?=[^\s*`])[^*`]+$/;
+const OPEN_LINK = /\[[^\]]+(\]\(\S*)?$/;
+const HALF_MARKER = /^\s*(?:[-*+]|\d{1,9}[.)]?|#{1,6}|`{1,2}|>)\s*$/;
+
+/** Blanks out the finished marks, keeping every other character in place. */
+const unmarked = (text: string) =>
+  text.replace(INLINE, (match) => " ".repeat(match.length));
+
+/** Closes what a half-written line has opened, so marks never show as text. */
+function settleMarks(line: string) {
+  const text = LOOSE_MARK.test(unmarked(line))
+    ? line.replace(LOOSE_MARK, "")
+    : line;
+  const rest = unmarked(text);
+  const link = OPEN_LINK.exec(rest);
+  if (link) {
+    const address = link[1];
+    if (!address) {
+      return `${text}]()`;
+    }
+    // Addresses can hold brackets of their own.
+    const open = address.split("(").length - address.split(")").length;
+    return text + ")".repeat(Math.max(0, open));
+  }
+  return text + (OPEN_MARK.exec(rest)?.[1] ?? "");
+}
+
+/** Where the last line ends while the reply is written, or null once it's done. */
+type Tip = number | null;
+
+function ReplyLink({ href, children }: { href: string; children: ReactNode }) {
+  const safe = SAFE_LINK.test(href);
+  const away = safe && !(href.startsWith("/") || href.startsWith("#"));
+  return (
+    <a
+      className="rounded-sm underline decoration-zinc-300 underline-offset-[3px] outline-hidden transition-colors duration-150 hover:decoration-zinc-500 focus-visible:ring-2 focus-visible:ring-zinc-900/70 dark:decoration-zinc-600 dark:focus-visible:ring-white/70 dark:hover:decoration-zinc-400"
+      href={safe ? href : undefined}
+      rel={away ? "noopener noreferrer" : undefined}
+      target={away ? "_blank" : undefined}
+    >
+      {children}
+    </a>
+  );
+}
+
+/** Text with its code, bold, italic and links drawn. */
+function Inline({ text, at }: { text: string; at: number }) {
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const match of text.matchAll(INLINE)) {
+    const [whole, , code, bold, starred, lined, label, href] = match;
+    const key = at + match.index;
+    out.push(text.slice(last, match.index));
+    last = match.index + whole.length;
+    if (code) {
+      out.push(
+        <code
+          className="rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[13px] dark:bg-zinc-800"
+          key={key}
+        >
+          {code}
+        </code>
+      );
+    } else if (bold) {
+      out.push(
+        <strong
+          className="font-semibold text-zinc-900 dark:text-zinc-50"
+          key={key}
+        >
+          <Inline at={key + 2} text={bold} />
+        </strong>
+      );
+    } else if (label) {
+      out.push(
+        <ReplyLink href={href ?? ""} key={key}>
+          <Inline at={key + 1} text={label} />
+        </ReplyLink>
+      );
+    } else {
+      out.push(
+        <em key={key}>
+          <Inline at={key + 1} text={starred ?? lined ?? ""} />
+        </em>
+      );
+    }
+  }
+  out.push(text.slice(last));
+  return out;
+}
+
+function ReplyLine({ line, tip }: { line: Line; tip: Tip }) {
+  const writing = tip !== null && line.at + line.text.length >= tip;
+  return (
+    <Inline at={line.at} text={writing ? settleMarks(line.text) : line.text} />
+  );
+}
+
+function ReplyBlock({ block, tip }: { block: Block; tip: Tip }) {
+  if (block.kind === "text") {
+    return (
+      <p className="whitespace-pre-line">
+        {block.lines.map((line, i) => (
+          <Fragment key={line.at}>
+            {i > 0 ? "\n" : null}
+            <ReplyLine line={line} tip={tip} />
+          </Fragment>
+        ))}
+      </p>
+    );
+  }
+  if (block.kind === "heading") {
+    return (
+      <h3 className="mt-2 font-semibold text-zinc-900 first:mt-0 dark:text-zinc-50">
+        <ReplyLine line={block.line} tip={tip} />
+      </h3>
+    );
+  }
+  if (block.kind === "code") {
+    return (
+      <pre className="overflow-x-auto rounded-2xl bg-zinc-100 px-4 py-3 font-mono text-[13px] leading-[21px] [scrollbar-width:thin] dark:bg-zinc-800/70">
+        <code>{block.code}</code>
+      </pre>
+    );
+  }
+  if (block.kind === "quote") {
+    return (
+      <blockquote className="flex flex-col gap-2.5 border-zinc-200 border-l-2 pl-4 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+        <ReplyBlocks blocks={block.blocks} tip={tip} />
+      </blockquote>
+    );
+  }
+  if (block.kind === "rule") {
+    return <hr className="my-1 border-zinc-200 dark:border-zinc-800" />;
+  }
+  const items = block.items.map((item) => (
+    <li className="pl-1" key={item.at}>
+      <div className="flex flex-col gap-1">
+        <ReplyBlocks blocks={item.blocks} tip={tip} />
+      </div>
+    </li>
+  ));
+  const list =
+    "flex list-outside flex-col gap-1 pl-5 marker:text-zinc-500 dark:marker:text-zinc-400";
+  return block.ordered ? (
+    <ol className={cn(list, "list-decimal")} start={block.start}>
+      {items}
+    </ol>
+  ) : (
+    <ul className={cn(list, "list-disc")}>{items}</ul>
+  );
+}
+
+function ReplyBlocks({ blocks, tip }: { blocks: Block[]; tip: Tip }) {
+  return blocks.map((block) => (
+    <ReplyBlock block={block} key={`${block.kind}-${block.at}`} tip={tip} />
+  ));
+}
+
+/** A reply drawn from its Markdown, while it is written and after. */
+function ReplyText({ text, streaming }: { text: string; streaming: boolean }) {
+  const lines = toLines(text);
+  // A list number or a heading mark on its own waits for its first word.
+  if (streaming && HALF_MARKER.test(lines.at(-1)?.text ?? "")) {
+    lines.pop();
+  }
+  const last = lines.findLast((line) => line.text.trim());
+  const tip = streaming && last ? last.at + last.text.length : null;
+  return <ReplyBlocks blocks={toBlocks(lines)} tip={tip} />;
+}
+
 function Log({
   messages,
   status,
@@ -473,9 +849,15 @@ function Log({
             {m.text}
           </motion.p>
         ) : (
-          <p className="max-w-[88%] whitespace-pre-wrap text-pretty" key={m.id}>
-            {m.text}
-          </p>
+          <div
+            className="flex max-w-[88%] flex-col gap-2.5 text-pretty break-words"
+            key={m.id}
+          >
+            <ReplyText
+              streaming={status === "streaming" && m === messages.at(-1)}
+              text={m.text}
+            />
+          </div>
         )
       )}
       {status === "submitted" ? (
