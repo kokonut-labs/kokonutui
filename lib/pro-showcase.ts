@@ -305,7 +305,7 @@ export const PRO_SHOWCASE: ShowcaseGroup[] = [
       {
         name: "storefront-page",
         title: "Storefront",
-        line: "Garments that recolour live, quick add and a bag drawer.",
+        line: "Drawn clothes that change color as you point, and a bag drawer.",
       },
     ],
   },
