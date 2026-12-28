@@ -18,7 +18,7 @@ import { REGISTRY_ALIASES } from "@/registry/aliases";
 // The listing in the MCP Registry. Its version and icons are the server's.
 import listing from "@/server.json";
 
-const INSTRUCTIONS = `Kokonut UI is a shadcn/ui registry of 100+ React components (AI chat, buttons, cards, inputs, text effects, backgrounds). Use it when the user asks for Kokonut UI or the project already uses it. Use search_components to find one, get_component to read its install command and props, then install it with \`npx ${SHADCN_CLI} add @kokonutui/<name>\`. The "${SKILL_NAME}" skill has the full workflow.`;
+const INSTRUCTIONS = `Kokonut UI is a shadcn/ui registry of 100+ React components (AI chat, buttons, cards, inputs, text effects, backgrounds). Use search_components to find one, get_component to read its install command and props, then install it with \`npx ${SHADCN_CLI} add @kokonutui/<name>\`. The "${SKILL_NAME}" skill has the full workflow.`;
 
 const DEFAULT_LIMIT = 10;
 
