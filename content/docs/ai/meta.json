@@ -13,8 +13,11 @@
     "ai-tool-calls",
     "ai-voice-agent",
     "ai-text-loading",
+    "ai-thinking-mark",
     "ai-checkout",
+    "ai-product-picks",
     "ai-attachment",
+    "ai-photo-drop",
     "ai-input-search",
     "ai-context-meter",
     "ai-tool-approval",
@@ -45,13 +48,13 @@
     "ai-branches",
     "ai-terminal",
     "ai-file-tree",
-    "ai-sources",
     "ai-post",
     "ai-redact",
     "ai-test-results",
     "ai-checkpoint",
     "ai-stack-trace",
     "image-generation-card",
+    "ai-voice-mode",
     "slash-command-menu"
   ]
 }

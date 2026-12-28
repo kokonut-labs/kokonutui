@@ -1,0 +1,56 @@
+---
+title: AI Thinking Mark
+description: "One drawn line that shows what the assistant is doing. It pours from a sound wave into a knot, a magnifier, handwriting and a check."
+when: "Use it next to a reply that isn't there yet, when people should see whether the assistant listens, thinks, searches or writes. For words alone, use `ai-text-loading`; for the steps themselves, use `ai-reasoning`."
+keywords: ["thinking", "loading", "status", "spinner", "animated icon", "searching", "listening", "streaming"]
+aka: ["AI thinking indicator", "AI loading animation", "AI status icon"]
+---
+
+import AIThinkingMark from "@/components/kokonutui/ai-thinking-mark";
+
+<Preview link="ai-thinking-mark">
+    <AIThinkingMark />
+</Preview>
+
+## Usage
+
+The card above shows the five states. In a chat you only need the mark, so import `ThinkingMark` and give it a `state`. It redraws itself when the state changes.
+
+```tsx
+"use client";
+
+import type { UIMessage } from "ai";
+import {
+  ThinkingMark,
+  type ThinkingState,
+} from "@/components/kokonutui/ai-thinking-mark";
+
+function stateOf(message: UIMessage | undefined, busy: boolean): ThinkingState {
+  if (!busy) {
+    return "done";
+  }
+  const part = message?.parts.at(-1);
+  if (part?.type === "tool-search") {
+    return "searching";
+  }
+  return part?.type === "text" ? "writing" : "thinking";
+}
+
+export function Status({
+  message,
+  busy,
+}: {
+  message?: UIMessage;
+  busy: boolean;
+}) {
+  const state = stateOf(message, busy);
+  return (
+    <p className="flex items-center gap-2 text-sm">
+      <ThinkingMark size={20} state={state} />
+      <span role="status">{state}</span>
+    </p>
+  );
+}
+```
+
+`size` is in pixels and works from 16 up. Each state has its own colour. To use yours, set a light and a dark text colour in `className`. The mark is hidden from screen readers, so keep words next to it. With reduced motion on, it switches shape without moving.
