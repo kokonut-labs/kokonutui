@@ -107,7 +107,7 @@ const DEALS: Record<string, Deal[]> = {
   demo: [
     {
       id: "d4",
-      company: "Northwind",
+      company: "Fable Press",
       note: "Demo on Tuesday with ops",
       owner: "Ines Okafor",
       value: 26_000,
