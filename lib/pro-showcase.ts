@@ -279,7 +279,7 @@ export const PRO_SHOWCASE: ShowcaseGroup[] = [
       {
         name: "pay-button",
         title: "Pay Button",
-        line: "Digits roll as seats change, then Processing and Paid.",
+        line: "A card in a reader: it slides in, then lights up Paid or Retry.",
       },
     ],
   },

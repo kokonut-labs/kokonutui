@@ -21,6 +21,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { cn } from "@/lib/utils";
 
@@ -52,7 +53,7 @@ export interface Night {
 
 export interface StayPickerProps
   extends Omit<ComponentProps<"div">, "children"> {
-  /** First month shown, as YYYY-MM. */
+  /** First month shown, as YYYY-MM. Defaults to next month. */
   month?: string;
   /** Price and availability for one night, by date (YYYY-MM-DD). */
   getNight?: (date: string) => Night;
@@ -113,9 +114,37 @@ function demoNight(iso: string): Night {
   return { price, blocked: seed % 11 === 0 };
 }
 
-function useMonth(initial: string) {
-  const [y, m] = initial.split("-").map(Number);
-  return useState({ year: y, month: m - 1 });
+const never = () => () => undefined;
+
+/** Next month as YYYY-MM, so every night in it is still ahead. */
+const nextMonth = () => {
+  const now = new Date();
+  const month = now.getMonth() + 1;
+  return `${now.getFullYear() + Math.floor(month / 12)}-${String((month % 12) + 1).padStart(2, "0")}`;
+};
+
+/** Holds the month's place on the server, which can't know the visitor's date. */
+const PLACEHOLDER = "2027-01";
+
+/** The month on show, or `known: false` until the visitor's date is read. */
+function useMonth(initial: string | undefined) {
+  const upcoming = useSyncExternalStore(never, nextMonth, () => null);
+  const [turned, setTurned] = useState<{ year: number; month: number } | null>(
+    null
+  );
+  const opening = initial ?? upcoming;
+  const [y, m] = (opening ?? PLACEHOLDER).split("-").map(Number);
+  const view = turned ?? { year: y, month: m - 1 };
+  const turn = (delta: number) =>
+    setTurned((current) => {
+      const { year, month } = current ?? view;
+      const next = month + delta;
+      return {
+        year: year + Math.floor(next / 12),
+        month: ((next % 12) + 12) % 12,
+      };
+    });
+  return { view, turn, known: opening !== null };
 }
 
 interface Segment {
@@ -715,7 +744,7 @@ const MONTH_SLIDE = {
 };
 
 export default function StayPicker({
-  month: initialMonth = "2026-11",
+  month: initialMonth,
   getNight = demoNight,
   minNights = 2,
   currency = "USD",
@@ -725,7 +754,7 @@ export default function StayPicker({
   ref,
   ...props
 }: StayPickerProps) {
-  const [view, setView] = useMonth(initialMonth);
+  const { view, turn, known } = useMonth(initialMonth);
   const [direction, setDirection] = useState(1);
   const [start, setStart] = useState<number | null>(null);
   const [end, setEnd] = useState<number | null>(null);
@@ -902,10 +931,7 @@ export default function StayPicker({
 
   const go = (delta: number) => {
     setDirection(delta);
-    setView(({ year, month }) => {
-      const m = month + delta;
-      return { year: year + Math.floor(m / 12), month: ((m % 12) + 12) % 12 };
-    });
+    turn(delta);
   };
 
   const segments = segmentsFor(start, shownEnd ?? null, first, daysIn, lead);
@@ -948,7 +974,8 @@ export default function StayPicker({
       {/* The card's height follows its step, so booking folds the month
         away into the stay instead of jumping. */}
       <motion.div
-        animate={{ height: stepHeight ?? "auto" }}
+        // The box includes its own 4px padding, top and bottom.
+        animate={{ height: stepHeight === null ? "auto" : stepHeight + 8 }}
         className="relative -m-1 overflow-hidden p-1"
         initial={false}
         transition={spring}
@@ -989,7 +1016,10 @@ export default function StayPicker({
                     >
                       <motion.p
                         animate="rest"
-                        className="font-medium text-sm text-zinc-900 dark:text-zinc-100"
+                        className={cn(
+                          "font-medium text-sm text-zinc-900 dark:text-zinc-100",
+                          !known && "invisible"
+                        )}
                         custom={direction}
                         exit="exit"
                         initial="enter"
@@ -1033,7 +1063,7 @@ export default function StayPicker({
                 >
                   <motion.div
                     animate="rest"
-                    className="mt-1"
+                    className={cn("mt-1", !known && "invisible")}
                     custom={direction}
                     exit="exit"
                     initial="enter"

@@ -22,6 +22,7 @@ import {
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
   type ComponentProps,
+  Fragment,
   type KeyboardEvent,
   type ReactNode,
   useCallback,
@@ -36,7 +37,10 @@ export interface ChatMessage {
   /** Stable across renders, e.g. the AI SDK message id. */
   id: string;
   role: "user" | "assistant";
-  /** The message's text. For AI SDK messages, join the text parts. */
+  /**
+   * The message's text. For AI SDK messages, join the text parts. Replies are
+   * drawn from Markdown: paragraphs, headings, lists, quotes, code and links.
+   */
   text: string;
 }
 
@@ -93,7 +97,15 @@ const DEMO_HISTORY: ChatMessage[] = [
 const DEMO_DRAFT = "Where should I eat at the end of the day?";
 
 const DEMO_REPLIES = [
-  "Walk ten minutes east to Tongin Market before it closes at six and buy a tray of small dishes with the old brass coins they sell at the door. For dinner, go back toward Sajik-ro for Korean barbecue: most places there grill pork neck over charcoal, and the side dishes keep coming without asking. Book nothing. On a Saturday the wait is short before seven, and the street gets quieter once the market shuts. If you still have room, the hotteok stand at the corner of Jahamun-ro stays open late, and it is the only queue worth joining all day. End on the bench by the Sajik Park gate: the lanterns come on around half past seven and it is the slowest part of the neighbourhood.",
+  `Keep it on foot, all within ten minutes of Gyeongbokgung:
+
+1. **Tongin Market**, before it closes at six. Buy a tray of small dishes with the old brass coins they sell at the door.
+2. **Korean barbecue near Sajik-ro.** Most places grill pork neck over charcoal, and the side dishes keep coming without asking.
+3. **Hotteok on Jahamun-ro**, if you still have room. The stand at the corner stays open late, and it is the only queue worth joining all day.
+
+Book nothing. On a Saturday the wait is short *before seven*, and the street gets quieter once the market shuts.
+
+End on the bench by the Sajik Park gate: the lanterns come on around half past seven, and it is the slowest part of the neighbourhood.`,
   "Take the 7022 bus up to Buam-dong and ride it to the last stop for the view back over the city. The cafés up there stay open late and are almost empty after dark.",
 ];
 
@@ -422,54 +434,445 @@ function UserBubble({ text, fresh }: { text: string; fresh: boolean }) {
   );
 }
 
-/**
- * Words that arrive while streaming fade in; the text that was already
- * there never re-renders its animation.
- */
-function StreamedText({
-  text,
-  streaming,
-}: {
+/** A line of the reply and where it starts, so its words keep their keys. */
+interface Line {
   text: string;
+  at: number;
+}
+
+type Block =
+  | { kind: "text"; at: number; lines: Line[] }
+  | { kind: "quote"; at: number; blocks: Block[] }
+  | { kind: "heading"; at: number; line: Line }
+  /** `open` until its closing fence arrives. */
+  | { kind: "code"; at: number; code: string; open: boolean }
+  | { kind: "rule"; at: number }
+  | {
+      kind: "list";
+      at: number;
+      ordered: boolean;
+      start: number;
+      items: { at: number; blocks: Block[] }[];
+    };
+
+const FENCE = /^ {0,3}(`{3,}|~{3,})/;
+const HEADING = /^ {0,3}#{1,6}\s+/;
+const RULE = /^ {0,3}([-*_])(?:\s*\1){2,}\s*$/;
+const QUOTE = /^ {0,3}> ?/;
+const ITEM = /^( {0,3}(?:[-*+]|(\d{1,9})[.)])\s+)\S/;
+const INDENT = /^\s*/;
+
+const cut = (line: Line, chars: number): Line => ({
+  text: line.text.slice(chars),
+  at: line.at + chars,
+});
+
+const indentOf = (line: Line) => INDENT.exec(line.text)?.[0].length ?? 0;
+
+const startsBlock = ({ text }: Line) =>
+  FENCE.test(text) ||
+  HEADING.test(text) ||
+  RULE.test(text) ||
+  QUOTE.test(text) ||
+  ITEM.test(text);
+
+/** A fenced block, up to its closing fence or as far as it has streamed. */
+function readCode(lines: Line[], from: number, fence: string) {
+  const inset = indentOf(lines[from]);
+  let end = from + 1;
+  while (end < lines.length && !lines[end].text.trim().startsWith(fence)) {
+    end++;
+  }
+  const code = lines
+    .slice(from + 1, end)
+    .map((line) => line.text.slice(Math.min(inset, indentOf(line))))
+    .join("\n");
+  const block: Block = {
+    kind: "code",
+    at: lines[from].at,
+    code,
+    open: end >= lines.length,
+  };
+  return { block, next: end + 1 };
+}
+
+/** Whether line `i` belongs to the list item above it. */
+function inItem(lines: Line[], i: number) {
+  const line = lines[i];
+  if (!line.text.trim()) {
+    // A blank line stays in the item only when indented text follows it.
+    const after = lines[i + 1];
+    return Boolean(after?.text.trim()) && indentOf(after) >= 2;
+  }
+  return (
+    indentOf(line) >= 2 || !(startsBlock(line) || !lines[i - 1].text.trim())
+  );
+}
+
+const skipBlank = (lines: Line[], from: number) => {
+  let i = from;
+  while (i < lines.length && !lines[i].text.trim()) {
+    i++;
+  }
+  return i;
+};
+
+/** A list with everything indented under its items, other lists included. */
+function readList(lines: Line[], from: number) {
+  const number = ITEM.exec(lines[from].text)?.[2];
+  const items: { at: number; blocks: Block[] }[] = [];
+  let next = from;
+  // Items may sit a blank line apart.
+  for (let i = from; i < lines.length; i = skipBlank(lines, next)) {
+    const marker = RULE.test(lines[i].text) ? null : ITEM.exec(lines[i].text);
+    if (!marker || (marker[2] === undefined) !== (number === undefined)) {
+      break;
+    }
+    const inset = marker[1].length;
+    const own = [cut(lines[i], inset)];
+    next = i + 1;
+    while (next < lines.length && inItem(lines, next)) {
+      own.push(cut(lines[next], Math.min(inset, indentOf(lines[next]))));
+      next++;
+    }
+    items.push({ at: lines[i].at, blocks: toBlocks(own) });
+  }
+  const block: Block = {
+    kind: "list",
+    at: lines[from].at,
+    ordered: number !== undefined,
+    start: Number(number ?? 1),
+    items,
+  };
+  return { block, next };
+}
+
+function readQuote(lines: Line[], from: number) {
+  const own: Line[] = [];
+  let next = from;
+  while (next < lines.length && QUOTE.test(lines[next].text)) {
+    const mark = QUOTE.exec(lines[next].text)?.[0].length ?? 0;
+    own.push(cut(lines[next], mark));
+    next++;
+  }
+  const block: Block = {
+    kind: "quote",
+    at: lines[from].at,
+    blocks: toBlocks(own),
+  };
+  return { block, next };
+}
+
+function readText(lines: Line[], from: number) {
+  let next = from + 1;
+  while (
+    next < lines.length &&
+    lines[next].text.trim() &&
+    !startsBlock(lines[next])
+  ) {
+    next++;
+  }
+  const block: Block = {
+    kind: "text",
+    at: lines[from].at,
+    lines: lines.slice(from, next),
+  };
+  return { block, next };
+}
+
+function readBlock(
+  lines: Line[],
+  from: number
+): { block: Block; next: number } {
+  const line = lines[from];
+  const { text, at } = line;
+  const fence = FENCE.exec(text)?.[1];
+  if (fence) {
+    return readCode(lines, from, fence);
+  }
+  const heading = HEADING.exec(text)?.[0];
+  if (heading) {
+    const block: Block = {
+      kind: "heading",
+      at,
+      line: cut(line, heading.length),
+    };
+    return { block, next: from + 1 };
+  }
+  if (RULE.test(text)) {
+    return { block: { kind: "rule", at }, next: from + 1 };
+  }
+  if (ITEM.test(text)) {
+    return readList(lines, from);
+  }
+  return QUOTE.test(text) ? readQuote(lines, from) : readText(lines, from);
+}
+
+/** The Markdown chat models write, as blocks. Anything else stays text. */
+function toBlocks(lines: Line[]): Block[] {
+  const blocks: Block[] = [];
+  let i = skipBlank(lines, 0);
+  while (i < lines.length) {
+    const { block, next } = readBlock(lines, i);
+    blocks.push(block);
+    i = skipBlank(lines, next);
+  }
+  return blocks;
+}
+
+function toLines(text: string): Line[] {
+  let at = 0;
+  return text.split("\n").map((line) => {
+    const start = at;
+    at += line.length + 1;
+    return { text: line, at: start };
+  });
+}
+
+/** Code, bold, italic and links, in that order. */
+const INLINE =
+  /(`+)([^`]+?)\1(?!`)|\*\*(?=\S)(.+?)\*\*|(?<![*\w])\*(?=[^\s*])([^*]+?)\*(?![*\w])|(?<!\w)_(?=[^\s_])([^_]+?)_(?!\w)|\[([^\]]+)\]\(([^()\s]*(?:\([^()\s]*\)[^()\s]*)*)\)/g;
+const SAFE_LINK = /^(?:https?:\/\/|mailto:|\/(?!\/)|#)/i;
+
+// A reply is read while it is being written, so its last line often stops
+// halfway through a mark. These find what it has left open.
+const LOOSE_MARK = /(?:\*{1,2}|`|\[)$/;
+const OPEN_MARK = /(\*\*|`|(?<![*\w])\*)(?=[^\s*`])[^*`]+$/;
+const OPEN_LINK = /\[[^\]]+(\]\(\S*)?$/;
+const HALF_MARKER = /^\s*(?:[-*+]|\d{1,9}[.)]?|#{1,6}|`{1,2}|>)\s*$/;
+
+/** Blanks out the finished marks, keeping every other character in place. */
+const unmarked = (text: string) =>
+  text.replace(INLINE, (match) => " ".repeat(match.length));
+
+/** Closes what a half-written line has opened, so marks never show as text. */
+function settleMarks(line: string) {
+  const text = LOOSE_MARK.test(unmarked(line))
+    ? line.replace(LOOSE_MARK, "")
+    : line;
+  const rest = unmarked(text);
+  const link = OPEN_LINK.exec(rest);
+  if (link) {
+    const address = link[1];
+    if (!address) {
+      return `${text}]()`;
+    }
+    // Addresses can hold brackets of their own.
+    const open = address.split("(").length - address.split(")").length;
+    return text + ")".repeat(Math.max(0, open));
+  }
+  return text + (OPEN_MARK.exec(rest)?.[1] ?? "");
+}
+
+/** How the reply is being written, shared by all of its parts. */
+interface Ink {
   streaming: boolean;
-}) {
-  const [settled] = useState(() => (streaming ? 0 : text.length));
-  const words = text.split(WORDS);
-  let offset = 0;
+  /** Text before this was there from the start, so it doesn't fade in. */
+  settled: number;
+  /** Where the last line ends: the cursor sits there while streaming. */
+  end: number;
+}
+
+function Words({ text, at, ink }: { text: string; at: number; ink: Ink }) {
+  let offset = at;
+  return text.split(WORDS).map((word) => {
+    const start = offset;
+    offset += word.length;
+    // Text that opens with a space splits into an empty first word.
+    if (start < ink.settled || !word) {
+      return word;
+    }
+    return (
+      <motion.span
+        animate={{ opacity: 1, filter: "blur(0px)" }}
+        initial={{ opacity: 0, filter: "blur(3px)" }}
+        key={start}
+        transition={{ duration: 0.35, ease: "easeOut" }}
+      >
+        {word}
+      </motion.span>
+    );
+  });
+}
+
+function ReplyLink({ href, children }: { href: string; children: ReactNode }) {
+  const safe = SAFE_LINK.test(href);
+  const away = safe && !(href.startsWith("/") || href.startsWith("#"));
+  return (
+    <a
+      className="rounded-sm underline decoration-zinc-300 underline-offset-[3px] outline-hidden transition-colors duration-150 hover:decoration-zinc-500 focus-visible:ring-2 focus-visible:ring-indigo-500/40 dark:decoration-zinc-600 dark:hover:decoration-zinc-400"
+      href={safe ? href : undefined}
+      rel={away ? "noopener noreferrer" : undefined}
+      target={away ? "_blank" : undefined}
+    >
+      {children}
+    </a>
+  );
+}
+
+/** Text with its code, bold, italic and links drawn. */
+function Inline({ text, at, ink }: { text: string; at: number; ink: Ink }) {
+  const out: ReactNode[] = [];
+  let last = 0;
+  const plain = (to: number) => {
+    if (to > last) {
+      const start = at + last;
+      out.push(
+        <Words at={start} ink={ink} key={start} text={text.slice(last, to)} />
+      );
+    }
+  };
+  for (const match of text.matchAll(INLINE)) {
+    const [whole, ticks, code, bold, starred, lined, label, href] = match;
+    const key = at + match.index;
+    plain(match.index);
+    last = match.index + whole.length;
+    if (code) {
+      out.push(
+        <code
+          className="rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[13px] dark:bg-zinc-800"
+          key={key}
+        >
+          <Words at={key + ticks.length} ink={ink} text={code} />
+        </code>
+      );
+    } else if (bold) {
+      out.push(
+        <strong
+          className="font-semibold text-zinc-900 dark:text-zinc-50"
+          key={key}
+        >
+          <Inline at={key + 2} ink={ink} text={bold} />
+        </strong>
+      );
+    } else if (label) {
+      out.push(
+        <ReplyLink href={href ?? ""} key={key}>
+          <Inline at={key + 1} ink={ink} text={label} />
+        </ReplyLink>
+      );
+    } else {
+      out.push(
+        <em key={key}>
+          <Inline at={key + 1} ink={ink} text={starred ?? lined ?? ""} />
+        </em>
+      );
+    }
+  }
+  plain(text.length);
+  return out;
+}
+
+/** The dot at the end of what has been written so far. */
+function Cursor() {
+  return (
+    <motion.span
+      animate={{ opacity: [1, 0.45, 1] }}
+      aria-hidden="true"
+      className="ml-1 inline-block size-2 translate-y-[-1px] rounded-full bg-gradient-to-br from-indigo-400 to-fuchsia-500 align-middle shadow-[0_0_8px_rgb(139_92_246/0.6)]"
+      transition={{
+        duration: 1,
+        ease: "easeInOut",
+        repeat: Number.POSITIVE_INFINITY,
+      }}
+    />
+  );
+}
+
+function ReplyLine({ line, ink }: { line: Line; ink: Ink }) {
+  const writing = ink.streaming && line.at + line.text.length >= ink.end;
   return (
     <>
-      {words.map((word) => {
-        const start = offset;
-        offset += word.length;
-        // Text that opens with a space splits into an empty first word.
-        if (start < settled || !word) {
-          return word;
-        }
-        return (
-          <motion.span
-            animate={{ opacity: 1, filter: "blur(0px)" }}
-            initial={{ opacity: 0, filter: "blur(3px)" }}
-            key={start}
-            transition={{ duration: 0.35, ease: "easeOut" }}
-          >
-            {word}
-          </motion.span>
-        );
-      })}
-      {streaming ? (
-        <motion.span
-          animate={{ opacity: [1, 0.45, 1] }}
-          aria-hidden="true"
-          className="ml-1 inline-block size-2 translate-y-[-1px] rounded-full bg-gradient-to-br from-indigo-400 to-fuchsia-500 align-middle shadow-[0_0_8px_rgb(139_92_246/0.6)]"
-          transition={{
-            duration: 1,
-            ease: "easeInOut",
-            repeat: Number.POSITIVE_INFINITY,
-          }}
-        />
-      ) : null}
+      <Inline
+        at={line.at}
+        ink={ink}
+        text={writing ? settleMarks(line.text) : line.text}
+      />
+      {writing ? <Cursor /> : null}
     </>
   );
+}
+
+function ReplyBlock({ block, ink }: { block: Block; ink: Ink }) {
+  if (block.kind === "text") {
+    return (
+      <p className="whitespace-pre-line">
+        {block.lines.map((line, i) => (
+          <Fragment key={line.at}>
+            {i > 0 ? "\n" : null}
+            <ReplyLine ink={ink} line={line} />
+          </Fragment>
+        ))}
+      </p>
+    );
+  }
+  if (block.kind === "heading") {
+    return (
+      <h3 className="mt-2 font-semibold text-zinc-900 first:mt-0 dark:text-zinc-50">
+        <ReplyLine ink={ink} line={block.line} />
+      </h3>
+    );
+  }
+  if (block.kind === "code") {
+    return (
+      <pre className="overflow-x-auto rounded-2xl bg-zinc-100 px-4 py-3 font-mono text-[13px] leading-6 [scrollbar-width:thin] dark:bg-zinc-800/70">
+        <code>{block.code}</code>
+        {ink.streaming && block.open ? <Cursor /> : null}
+      </pre>
+    );
+  }
+  if (block.kind === "quote") {
+    return (
+      <blockquote className="flex flex-col gap-3 border-zinc-200 border-l-2 pl-4 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+        <ReplyBlocks blocks={block.blocks} ink={ink} />
+      </blockquote>
+    );
+  }
+  if (block.kind === "rule") {
+    return <hr className="my-1 border-zinc-200 dark:border-zinc-800" />;
+  }
+  const items = block.items.map((item) => (
+    <li className="pl-1" key={item.at}>
+      <div className="flex flex-col gap-1.5">
+        <ReplyBlocks blocks={item.blocks} ink={ink} />
+      </div>
+    </li>
+  ));
+  const list =
+    "flex list-outside flex-col gap-1.5 pl-6 marker:text-zinc-500 dark:marker:text-zinc-400";
+  return block.ordered ? (
+    <ol className={cn(list, "list-decimal")} start={block.start}>
+      {items}
+    </ol>
+  ) : (
+    <ul className={cn(list, "list-disc")}>{items}</ul>
+  );
+}
+
+function ReplyBlocks({ blocks, ink }: { blocks: Block[]; ink: Ink }) {
+  return blocks.map((block) => (
+    <ReplyBlock block={block} ink={ink} key={`${block.kind}-${block.at}`} />
+  ));
+}
+
+/**
+ * A reply drawn from its Markdown. Words that arrive while streaming fade
+ * in; the text that was already there never re-renders its animation.
+ */
+function ReplyText({ text, streaming }: { text: string; streaming: boolean }) {
+  const [settled] = useState(() => (streaming ? 0 : text.length));
+  const lines = toLines(text);
+  // A list number or a heading mark on its own waits for its first word.
+  if (streaming && HALF_MARKER.test(lines.at(-1)?.text ?? "")) {
+    lines.pop();
+  }
+  const last = lines.findLast((line) => line.text.trim());
+  const ink = {
+    streaming,
+    settled,
+    end: last ? last.at + last.text.length : 0,
+  };
+  return <ReplyBlocks blocks={toBlocks(lines)} ink={ink} />;
 }
 
 function Reply({
@@ -487,8 +890,8 @@ function Reply({
 }) {
   return (
     <div className="group/reply flex flex-col gap-1.5">
-      <div className="text-pretty break-words text-[15px] text-zinc-800 leading-7 dark:text-zinc-200">
-        <StreamedText streaming={streaming} text={message.text} />
+      <div className="flex flex-col gap-3 text-pretty break-words text-[15px] text-zinc-800 leading-7 dark:text-zinc-200">
+        <ReplyText streaming={streaming} text={message.text} />
       </div>
       <AnimatePresence initial={false}>
         {streaming ? null : (

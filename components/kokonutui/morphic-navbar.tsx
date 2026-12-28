@@ -312,7 +312,8 @@ function Segment({
       <NavLink
         aria-current={current ? "page" : undefined}
         className={cn(
-          "relative flex h-9 items-center rounded-xl px-4 font-medium text-sm transition-colors duration-150",
+          // Tighter on phones, so five links and the split fit the screen.
+          "relative flex h-9 items-center rounded-xl px-2 font-medium text-sm transition-colors duration-150 sm:px-4 min-[360px]:px-3",
           SURFACE,
           FOCUS_RING,
           highlighted
@@ -712,7 +713,7 @@ export function MorphicNavbar({
     <nav
       aria-label="Main"
       {...props}
-      className={cn("flex justify-center px-4 py-2", className)}
+      className={cn("flex justify-center px-1 py-2 sm:px-4", className)}
     >
       {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: the row only adds scrubbing and arrow keys on top of real links */}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: same as above */}

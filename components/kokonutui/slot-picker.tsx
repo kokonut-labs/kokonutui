@@ -23,8 +23,10 @@ import {
   type MouseEvent,
   type PointerEvent,
   useId,
+  useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { cn } from "@/lib/utils";
 
@@ -59,6 +61,7 @@ export interface SlotPickerProps
   extends Omit<ComponentProps<"div">, "children"> {
   /** Who you're booking. `offset` is their clock minus yours, in minutes. */
   host?: { name: string; title?: string; city?: string; offset?: number };
+  /** The days on offer. A demo week, starting next Monday, when omitted. */
   days?: SlotDay[];
   /** Lengths offered, in minutes. */
   durations?: number[];
@@ -70,9 +73,9 @@ export interface SlotPickerProps
 
 const h = (hours: number, minutes = 0) => hours * 60 + minutes;
 
-const DEMO_DAYS: SlotDay[] = [
+/** The demo's working week, Monday to Friday. Its dates come from today's. */
+const DEMO_WEEK: Omit<SlotDay, "date">[] = [
   {
-    date: "2026-11-02",
     open: [h(9), h(17)],
     busy: [
       [h(9), h(10)],
@@ -81,7 +84,6 @@ const DEMO_DAYS: SlotDay[] = [
     ],
   },
   {
-    date: "2026-11-03",
     open: [h(9), h(17)],
     busy: [
       [h(9), h(9, 30)],
@@ -92,7 +94,6 @@ const DEMO_DAYS: SlotDay[] = [
     ],
   },
   {
-    date: "2026-11-04",
     open: [h(9), h(13)],
     busy: [
       [h(9, 30), h(10)],
@@ -102,7 +103,6 @@ const DEMO_DAYS: SlotDay[] = [
     ],
   },
   {
-    date: "2026-11-05",
     open: [h(10), h(17)],
     busy: [
       [h(11), h(12)],
@@ -111,7 +111,6 @@ const DEMO_DAYS: SlotDay[] = [
     ],
   },
   {
-    date: "2026-11-06",
     open: [h(9), h(15)],
     busy: [
       [h(9), h(11)],
@@ -119,6 +118,28 @@ const DEMO_DAYS: SlotDay[] = [
     ],
   },
 ];
+
+const DAY_MS = 86_400_000;
+
+/** Next Monday as YYYY-MM-DD, so the demo week is always still ahead. */
+const nextMonday = () => {
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const wait = (8 - now.getDay()) % 7 || 7;
+  return new Date(today + wait * DAY_MS).toISOString().slice(0, 10);
+};
+
+/** A Monday that holds the week's place on the server. */
+const PLACEHOLDER = "2027-01-04";
+const never = () => () => undefined;
+
+const weekFrom = (monday: string): SlotDay[] =>
+  DEMO_WEEK.map((day, i) => ({
+    ...day,
+    date: new Date(parse(monday).getTime() + i * DAY_MS)
+      .toISOString()
+      .slice(0, 10),
+  }));
 
 const WEEKDAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTH = [
@@ -212,6 +233,7 @@ function freeMinutes(day: SlotDay) {
 
 function DayStrip({
   days,
+  dated,
   active,
   minutes,
   onPick,
@@ -219,6 +241,8 @@ function DayStrip({
   layoutId,
 }: {
   days: SlotDay[];
+  /** False until the visitor's date is known. */
+  dated: boolean;
   active: number;
   minutes: number;
   onPick: (index: number) => void;
@@ -258,6 +282,7 @@ function DayStrip({
             <span
               className={cn(
                 "font-semibold text-lg tabular-nums leading-tight",
+                !dated && "invisible",
                 full
                   ? "text-zinc-300 dark:text-zinc-700"
                   : "text-zinc-900 dark:text-zinc-100"
@@ -421,13 +446,20 @@ export default function SlotPicker({
     city: "Lisbon",
     offset: 300,
   },
-  days = DEMO_DAYS,
+  days: daysProp,
   durations = [30, 60, 90],
   timezone = "Eastern Time, New York",
   onBook,
   className,
   ...props
 }: SlotPickerProps) {
+  // The server can't know the visitor's date, so it draws the week without
+  // its day numbers and the browser fills them in.
+  const monday = useSyncExternalStore(never, nextMonday, () => null);
+  const days = useMemo(
+    () => daysProp ?? weekFrom(monday ?? PLACEHOLDER),
+    [daysProp, monday]
+  );
   const [minutes, setMinutes] = useState(durations[0] ?? 30);
   const [dayIndex, setDayIndex] = useState(0);
   const [start, setStart] = useState<number | null>(null);
@@ -617,6 +649,7 @@ export default function SlotPicker({
 
       <DayStrip
         active={dayIndex}
+        dated={daysProp !== undefined || monday !== null}
         days={days}
         layoutId={`${layoutScope}-day`}
         minutes={minutes}
