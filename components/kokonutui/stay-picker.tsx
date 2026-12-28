@@ -98,7 +98,8 @@ function moneyFormatter(currency: string, locale: string) {
     maximumFractionDigits: 0,
   });
   return (value: number) => {
-    const text = (Number.isInteger(value) ? whole : exact).format(value);
+    const isWhole = exact.format(value) === exact.format(Math.round(value));
+    const text = (isWhole ? whole : exact).format(value);
     return isCode ? text : `${currency}${text}`;
   };
 }
