@@ -371,7 +371,7 @@ function SourceList({ id, sources }: { id: string; sources: SearchSource[] }) {
             >
               {source.title}
             </span>
-            <span className="hidden shrink-0 text-black/60 sm:block dark:text-white/60">
+            <span className="@md:block hidden shrink-0 text-black/60 dark:text-white/60">
               {source.domain}
             </span>
             <span className="w-5 shrink-0 text-right text-[11px] text-black/30 tabular-nums dark:text-white/30">
@@ -650,11 +650,13 @@ function ToolPill({
                 </motion.span>
               </AnimatePresence>
             </span>
-            <span className="relative inline-grid">
+            {/* The name takes what the row can spare. In a very narrow box the
+                icon stands alone; the header above still says what it does. */}
+            <span className="relative inline-grid @max-[18.5rem]:hidden">
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.span
                   animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                  className="col-start-1 row-start-1 max-w-[4rem] truncate whitespace-nowrap sm:max-w-none"
+                  className="col-start-1 row-start-1 @[21.5rem]:max-w-[calc(100cqw-17rem)] @md:max-w-none max-w-[calc(100cqw-15.5rem)] truncate whitespace-nowrap"
                   exit={{ opacity: 0, filter: "blur(2px)", y: -4 }}
                   initial={{ opacity: 0, filter: "blur(2px)", y: 4 }}
                   key={label}
@@ -767,7 +769,9 @@ function ToolPill({
               animate={{ opacity: 1, filter: "blur(0px)" }}
               aria-label={`Remove ${tool.label}`}
               className={cn(
-                "relative flex size-6 shrink-0 items-center justify-center rounded-full text-black/60 outline-hidden after:absolute after:-inset-1 after:content-[''] dark:text-white/60",
+                // Gives its room to the name in a narrow box: the menu and
+                // Backspace clear the tool too.
+                "relative flex @max-[21.5rem]:hidden size-6 shrink-0 items-center justify-center rounded-full text-black/60 outline-hidden after:absolute after:-inset-1 after:content-[''] dark:text-white/60",
                 "transition-[background-color,color] duration-150",
                 EASE_OUT_CSS,
                 "hover:bg-black/[0.06] hover:text-black dark:hover:bg-white/10 dark:hover:text-white",
@@ -821,9 +825,10 @@ function ModelMenu({
               key={selected}
               transition={{ duration: 0.15, ease: EASE_OUT }}
             >
-              {/* Phones get the family name only, to leave room for the chip. */}
-              <span className="sm:hidden">{selected.split(" ")[0]}</span>
-              <span className="hidden sm:inline">{selected}</span>
+              {/* A narrow box gets the family name only, to leave room for the
+                  chip. */}
+              <span className="@md:hidden">{selected.split(" ")[0]}</span>
+              <span className="@md:inline hidden">{selected}</span>
             </motion.span>
           </AnimatePresence>
         </span>
@@ -987,7 +992,7 @@ function SendStopButton({
   const live = running || canSubmit;
   // A worded key rather than an arrow: "Ask" with the return glyph, which
   // turns into "Stop" while a run is going. Only the face swaps; the key
-  // eases to the new width. Phones get the glyph alone.
+  // eases to the new width. A narrow box gets the glyph alone.
   const face = running ? "stop" : "ask";
   return (
     <motion.button
@@ -1011,7 +1016,7 @@ function SendStopButton({
         <AnimatePresence initial={false} mode="popLayout">
           <motion.span
             animate={{ opacity: 1, filter: "blur(0px)" }}
-            className="flex h-8 items-center gap-1.5 px-2 font-medium text-xs sm:pr-2 sm:pl-3"
+            className="flex h-8 items-center gap-1.5 px-2 @md:pr-2 @md:pl-3 font-medium text-xs"
             exit={{
               opacity: 0,
               filter: "blur(2px)",
@@ -1023,17 +1028,17 @@ function SendStopButton({
           >
             {face === "stop" ? (
               <>
-                <span className="max-sm:hidden">Stop</span>
+                <span className="@max-md:hidden">Stop</span>
                 <span className="flex size-4 items-center justify-center">
                   <span className="size-2 rounded-[2px] bg-current" />
                 </span>
               </>
             ) : (
               <>
-                <span className="max-sm:hidden">Ask</span>
+                <span className="@max-md:hidden">Ask</span>
                 <CornerDownLeft
                   aria-hidden="true"
-                  className="size-4 sm:size-3.5 sm:opacity-60"
+                  className="@md:size-3.5 size-4 @md:opacity-60"
                 />
               </>
             )}
@@ -1189,7 +1194,10 @@ export default function AI_Input_Search({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div {...props} className={cn("mx-auto w-full max-w-lg py-4", className)}>
+      <div
+        {...props}
+        className={cn("@container mx-auto w-full max-w-lg py-4", className)}
+      >
         {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents lint/a11y/noNoninteractiveElementInteractions: pointer-only shortcut; the textarea and buttons inside are keyboard reachable */}
         <div
           className="relative w-full cursor-text rounded-[22px] bg-black/[0.04] p-1 text-left dark:bg-white/[0.04]"
