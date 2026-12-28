@@ -156,6 +156,7 @@ const nextConfig = {
         ["/docs/buttons/v0-button", "/docs/buttons/open-in-ai-button"],
         ["/docs/navigation/marking-menu", "/docs/navigation/navigation-menu"],
         ["/docs/feedback/stacked-empty-state", "/docs/feedback/empty-state"],
+        ["/docs/inputs/signature-pad", "/docs/ai/ai-sketch"],
         ["/docs/ai/ai-sources", "/docs/ai/ai-citations"],
         ["/docs/ai/ai-branches", "/docs/ai/ai-rewind"],
         ["/docs/ai/ai-stack-trace", "/docs/ai/ai-recovery"],

@@ -59,7 +59,7 @@ npx shadcn@latest add kokonut-labs/kokonutui/ai-tool-approval
 | [AI](https://kokonutui.com/docs/ai) | Tool Calls, Tool Approval, Checkout, Diff Review, Model Selector, Inline Citations, Voice |
 | [Buttons](https://kokonutui.com/docs/buttons) | Slide to Confirm, Hold Button, Undo Button, Magnet Button, Tear Button |
 | [Cards](https://kokonutui.com/docs/cards) | Apple Activity Card, Boarding Pass, Currency Transfer, Uptime Card, Receipt Printer |
-| [Inputs](https://kokonutui.com/docs/inputs) | Seat Map, Wheel Picker, Signature Pad, Time Zone Planner, Amount Pad |
+| [Inputs](https://kokonutui.com/docs/inputs) | Seat Map, Wheel Picker, Date Picker, Time Zone Planner, Amount Pad |
 | [Navigation](https://kokonutui.com/docs/navigation) | Command Palette, Navigation Menu, Smooth Drawer, Swipe Tabs, Status Island |
 | [Media](https://kokonutui.com/docs/media) | Video Player, Clip Trimmer, Masonry Gallery, Photo Filters, Synced Transcript |
 | [Feedback](https://kokonutui.com/docs/feedback) | Promise Toast, Inline Alert, Save Status, Empty State, Helpful Rating |

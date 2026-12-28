@@ -1,33 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { FOCUS, SOFT } from "@/components/landing/home/styles";
+import LiquidSlider, {
+  type LiquidSliderProps,
+} from "@/components/kokonutui/liquid-slider";
+import { EASE_COLORS, FOCUS } from "@/components/landing/home/styles";
 import { cn } from "@/lib/utils";
-import InlineAlert from "./inline-alert";
-import LiquidSlider, { type LiquidSliderProps } from "./liquid-slider";
-
-/** Dismissing it would leave the stage empty, so it can be brought back. */
-export function InlineAlertDemo() {
-  const [dismissed, setDismissed] = useState(false);
-  return dismissed ? (
-    <button
-      className={cn(
-        "h-9 rounded-full px-3 text-sm underline underline-offset-4",
-        SOFT,
-        FOCUS
-      )}
-      onClick={() => setDismissed(false)}
-      type="button"
-    >
-      Show the alert again
-    </button>
-  ) : (
-    <InlineAlert onDismiss={() => setDismissed(true)} />
-  );
-}
 
 const LIQUIDS: { name: string; props: LiquidSliderProps }[] = [
-  { name: "Water", props: {} },
+  { name: "Glass", props: {} },
   {
     name: "Battery",
     props: {
@@ -52,9 +33,11 @@ const LIQUIDS: { name: string; props: LiquidSliderProps }[] = [
   },
 ];
 
-export function LiquidSliderDemo() {
+/** Docs demo only: the three looks. */
+export default function LiquidSliderDemo() {
   const [picked, setPicked] = useState(0);
   const { name, props } = LIQUIDS[picked];
+
   return (
     <div className="flex flex-col items-center gap-5">
       <LiquidSlider key={name} {...props} />
@@ -66,10 +49,11 @@ export function LiquidSliderDemo() {
           <button
             aria-pressed={i === picked}
             className={cn(
-              "h-8 rounded-full px-4 font-medium text-sm transition-colors duration-150",
+              "h-9 rounded-full px-4 font-medium text-sm",
               i === picked
                 ? "bg-white text-black shadow-[0_0_0_1px_rgb(0_0_0/0.05),0_1px_2px_rgb(0_0_0/0.08)] dark:bg-zinc-600 dark:text-white dark:shadow-none"
                 : "text-zinc-600 hover:text-black dark:text-zinc-400 dark:hover:text-white",
+              EASE_COLORS,
               FOCUS
             )}
             key={liquid.name}

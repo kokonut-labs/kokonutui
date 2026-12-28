@@ -85,6 +85,16 @@ export const retired: Registry = [
     ],
   },
   {
+    name: "signature-pad",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/signature-pad.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
     name: "slide-text-button",
     type: "registry:component",
     files: [

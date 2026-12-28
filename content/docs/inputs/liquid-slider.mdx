@@ -1,13 +1,31 @@
 ---
 title: Liquid Slider
-description: A vertical slider you fill like a glass, with a sloshing surface and rising bubbles.
+description: A vertical slider you fill like a glass, a battery or a tank, with a sloshing surface and rising bubbles.
 when: "Use it for volume, brightness and other loose amounts. For exact steps, use `detent-dial` instead."
-keywords: ["slider", "range", "volume", "water", "fluid", "physics", "wave"]
+keywords: ["slider", "range", "volume", "water", "fluid", "physics", "wave", "battery", "tank"]
 aka: ["vertical slider", "volume slider"]
 ---
 
-import LiquidSlider from "@/components/kokonutui/liquid-slider";
+import LiquidSliderDemo from "@/components/mdx/demos/liquid-slider-demo";
 
 <Preview link="liquid-slider">
-    <LiquidSlider />
+    <LiquidSliderDemo />
 </Preview>
+
+## Usage
+
+`look` is `glass`, `battery` or `tank`. A battery turns red under 20%.
+
+```tsx
+import LiquidSlider from "@/components/kokonutui/liquid-slider";
+
+<LiquidSlider
+  defaultValue={80}
+  label="Charge limit"
+  look="battery"
+  max={100}
+  onValueChange={setChargeLimit}
+  step={1}
+  unit="%"
+/>
+```
