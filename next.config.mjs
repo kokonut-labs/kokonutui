@@ -155,6 +155,7 @@ const nextConfig = {
         ["/docs/buttons/slide-text-button", "/docs/buttons/copy-button"],
         ["/docs/buttons/v0-button", "/docs/buttons/open-in-ai-button"],
         ["/docs/navigation/marking-menu", "/docs/navigation/navigation-menu"],
+        ["/docs/feedback/stacked-empty-state", "/docs/feedback/empty-state"],
       ].flatMap(([source, destination]) => [
         { source, destination, permanent: true },
         {

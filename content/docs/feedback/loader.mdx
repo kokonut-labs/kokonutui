@@ -1,14 +1,32 @@
 ---
 title: Loader
-description: Animated loading indicator with rotating gradient rings, size variants and customizable title text. Built with React and Tailwind CSS.
+description: "A React loader made of 49 square pixels. Six patterns run through the same grid, and when the wait is over the pixels draw a check or a cross. Plain CSS, no JavaScript."
 when: "Use it for a full panel or page that loads. For an AI reply, use `ai-text-loading`; for a button, use `particle-button`."
-keywords: ["spinner", "loading state", "progress", "waiting", "busy indicator"]
+keywords: ["spinner", "loading state", "pixel loader", "dot matrix", "waiting", "busy indicator"]
 aka: ["loading spinner", "loader"]
 ---
 
-
-import Loader from "@/components/kokonutui/loader";
+import LoaderDemo from "@/components/mdx/demos/loader-demo";
 
 <Preview link="loader">
-    <Loader />
+    <LoaderDemo />
 </Preview>
+
+## Usage
+
+Pick a pattern with `variant`: `ripple`, `wave`, `orbit`, `spiral`, `rain` or `snake`. Set `status` to `done` or `error` when the work ends, and each one has its own title and subtitle. Pass `title=""` for the grid alone, and any `text-*` class to color it. It renders on the server and moves with CSS, so it keeps running while the page is busy.
+
+```tsx
+import Loader from "@/components/kokonutui/loader";
+
+<Loader
+  doneSubtitle="Opening your dashboard"
+  doneTitle="Import finished"
+  errorSubtitle="Check the file and try again"
+  errorTitle="We couldn't read that file"
+  status={status}
+  subtitle="About ten seconds"
+  title="Importing your contacts"
+  variant="wave"
+/>
+```

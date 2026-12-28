@@ -1,0 +1,34 @@
+---
+title: Plan Calculator
+description: "A React pricing calculator with one bar per seat. Slide to your team size and the cheapest plan takes over by itself, with a line that says when the next one becomes the better deal."
+when: "Use it to show which plan is cheapest for a team size. To choose seats on a plan people already have, use `team-selector`; to compare features, use `pricing-table`."
+keywords: ["pricing calculator", "seat pricing", "pricing slider", "saas pricing", "plans", "cost estimator", "per seat"]
+aka: ["pricing calculator", "pricing slider", "seat calculator"]
+---
+
+import PlanCalculator from "@/components/kokonutui/plan-calculator";
+
+<Preview link="plan-calculator">
+    <PlanCalculator />
+</Preview>
+
+## Usage
+
+List your plans from the smallest to the largest. `base` is the monthly price with the `included` seats, and `perSeat` the price of each one after those. Leave `perSeat` out for a plan that stops there. The chart, the ranges under each plan and the tip all follow from these numbers. `onSelect` gets the plan, the seats and the price.
+
+```tsx
+import PlanCalculator from "@/components/kokonutui/plan-calculator";
+
+<PlanCalculator
+  currency="EUR"
+  defaultSeats={8}
+  locale="de-DE"
+  maxSeats={50}
+  onSelect={({ plan, seats }) => router.push(`/checkout?plan=${plan.id}&seats=${seats}`)}
+  plans={[
+    { id: "free", name: "Free", base: 0, included: 2 },
+    { id: "pro", name: "Pro", base: 0, included: 0, perSeat: 10 },
+    { id: "scale", name: "Scale", base: 250, included: 30, perSeat: 7 },
+  ]}
+/>
+```

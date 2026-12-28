@@ -7,6 +7,7 @@
     "skeleton-loader",
     "progress-bar",
     "empty-state",
+    "no-results",
     "notification-center",
     "product-tour",
     "announcement-bar",
@@ -15,7 +16,6 @@
     "emoji-reactions",
     "image-placeholder",
     "save-status",
-    "stacked-empty-state",
     "airplane-banner"
   ]
 }
