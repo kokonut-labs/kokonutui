@@ -34,7 +34,7 @@ const CATEGORY_PICKS: Record<string, [name: string, w: number, h: number]> = {
   cards: ["onboarding-checklist", 640, 485],
   inputs: ["natural-date-input", 500, 250],
   media: ["audio-player-card", 640, 339],
-  navigation: ["docs-search", 433, 333],
+  navigation: ["docs-search", 640, 492],
   texts: ["kinetic-type-hero", 640, 212],
 };
 
