@@ -41,7 +41,7 @@ export interface NoResultsProps
   onQueryChange?: (query: string) => void;
   /** An item in the list was picked. */
   onSelect?: (item: SearchItem) => void;
-  /** Ids offered when nothing comes close. The first three items otherwise. */
+  /** Ids to offer under the word. The first three other items otherwise. */
   popular?: string[];
 }
 

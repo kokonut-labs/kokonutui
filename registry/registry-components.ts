@@ -1118,17 +1118,6 @@ export const component: Registry = [
     ],
   },
   {
-    name: "stacked-empty-state",
-    type: "registry:component",
-    dependencies: ["lucide-react"],
-    files: [
-      {
-        path: "components/kokonutui/stacked-empty-state.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "account-card",
     type: "registry:component",
     dependencies: ["lucide-react"],
@@ -2299,6 +2288,39 @@ export const component: Registry = [
     files: [
       {
         path: "components/kokonutui/notification-center.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "no-results",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/no-results.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "date-picker",
+    type: "registry:component",
+    dependencies: ["@base-ui/react", "lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/date-picker.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "plan-calculator",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/plan-calculator.tsx",
         type: "registry:component",
       },
     ],

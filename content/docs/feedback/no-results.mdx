@@ -1,0 +1,35 @@
+---
+title: No Results
+description: "A React search with a no results state that fixes the typo. The wrong letters are struck out, and when you take the suggestion the letters you typed slide over to spell it right."
+when: "Use it for a search that can come back empty. For a list with nothing in it yet, use `empty-state` instead."
+keywords: ["no results", "did you mean", "search empty state", "zero results", "typo", "fuzzy search", "autocorrect"]
+aka: ["no results found", "empty search state", "did you mean"]
+---
+
+import NoResults from "@/components/kokonutui/no-results";
+
+<Preview link="no-results">
+    <NoResults />
+</Preview>
+
+## Usage
+
+Pass your `items` and it does the rest: it filters by name, and when nothing matches it offers the closest one. `meta` is the short text on the right and `color` the dot in front. `popular` takes the ids to offer below the word. `onSelect` runs when someone picks an item, and `query` with `onQueryChange` let you hold the text yourself.
+
+```tsx
+import NoResults from "@/components/kokonutui/no-results";
+
+<NoResults
+  defaultQuery=""
+  items={[
+    { id: "lisbon", label: "Lisbon", meta: "Portugal", color: "#d9480f" },
+    { id: "kyoto", label: "Kyoto", meta: "Japan", color: "#2b8a3e" },
+    { id: "marrakesh", label: "Marrakesh", meta: "Morocco", color: "#c2255c" },
+    { id: "reykjavik", label: "Reykjavik", meta: "Iceland", color: "#1971c2" },
+  ]}
+  label="Search cities"
+  onSelect={(city) => router.push(`/cities/${city.id}`)}
+  placeholder="Search cities"
+  popular={["lisbon", "kyoto"]}
+/>
+```

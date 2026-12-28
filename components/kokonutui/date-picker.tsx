@@ -132,22 +132,17 @@ function landing(
   }
 }
 
-/** How far off a day is, in the words people use. */
-function away(days: number) {
-  if (days === 0) {
-    return "Today";
-  }
-  if (Math.abs(days) === 1) {
-    return days > 0 ? "Tomorrow" : "Yesterday";
-  }
+/** How far off a day is, in the words people use: "Tomorrow", "In 9 days". */
+function away(days: number, locale: string) {
   const size = Math.abs(days);
-  let text = `${size} days`;
-  if (size >= 14 && size % 7 === 0 && size <= 84) {
-    text = `${size / 7} weeks`;
-  } else if (size > 84) {
-    text = `${Math.round(size / 30.4)} months`;
+  const words = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  let text = words.format(days, "day");
+  if (size > 84) {
+    text = words.format(Math.round(days / 30.4), "month");
+  } else if (size >= 14 && size % 7 === 0) {
+    text = words.format(days / 7, "week");
   }
-  return days > 0 ? `In ${text}` : `${text} ago`;
+  return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 }
 
 /**
@@ -201,6 +196,14 @@ export default function DatePicker({
     setOpen(defaultOpen);
     return () => window.clearTimeout(timer.current);
   }, []);
+
+  // A date set from outside brings the calendar to its month.
+  useEffect(() => {
+    if (selected !== null) {
+      setMonth(monthOf(selected));
+      setCursor(selected);
+    }
+  }, [selected]);
 
   // After the arrow keys, focus follows the cursor into the new month.
   useEffect(() => {
@@ -331,7 +334,7 @@ export default function DatePicker({
                     })}
                   </span>
                   <span className="mt-0.5 block text-[13px] text-zinc-500 leading-[18px] dark:text-zinc-400">
-                    {today === null ? "\u00a0" : away(selected - today)}
+                    {today === null ? "\u00a0" : away(selected - today, locale)}
                   </span>
                 </>
               )}

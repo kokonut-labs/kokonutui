@@ -1,0 +1,38 @@
+---
+title: Date Picker
+description: "A React date picker with shortcuts that show you where they land. Point at Tomorrow or In 2 weeks and a ring hops to the day, then the red disc glides over when you choose."
+when: "Use it to pick a single day. For a range of nights, use `stay-picker`; for a time on one day, use `slot-picker`."
+keywords: ["date picker", "calendar", "due date", "shadcn date picker", "date input", "deadline", "schedule"]
+aka: ["date picker", "calendar input", "due date picker"]
+---
+
+import DatePickerDemo from "@/components/mdx/demos/date-picker-demo";
+
+<Preview link="date-picker">
+    <DatePickerDemo />
+</Preview>
+
+## Usage
+
+Dates go in and out as plain days such as `2027-01-04`, with no time and no time zone, so a day never shifts. `min`, `max` and `isDisabled` close the days people can't pick. A shortcut is a number of days from today, or a function that takes today and returns a date. `name` sends the date with a form.
+
+The arrow keys move by day and week, Home and End go to the ends of the week, and Page Up and Page Down turn the month, or the year with Shift.
+
+```tsx
+import DatePicker from "@/components/kokonutui/date-picker";
+
+<DatePicker
+  isDisabled={(date) => holidays.includes(date)}
+  label="Delivery"
+  max="2027-06-30"
+  min="2027-01-04"
+  name="delivery"
+  onValueChange={(date) => setDate(date)}
+  shortcuts={[
+    { label: "Tomorrow", date: 1 },
+    { label: "In a week", date: 7 },
+    { label: "In a month", date: 30 },
+  ]}
+  value={date}
+/>
+```

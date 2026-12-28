@@ -67,6 +67,8 @@ export const RELEASES: Release[] = [
       { name: "toggle-switch", pr: 232 },
       { name: "checkbox", pr: 232 },
       { name: "phone-input", pr: 232 },
+      { name: "date-picker", pr: 232 },
+      { name: "plan-calculator", pr: 232 },
       { name: "multi-select", pr: 232 },
       { name: "star-rating", pr: 232 },
       { name: "radio-group", pr: 232 },
@@ -98,6 +100,7 @@ export const RELEASES: Release[] = [
       { name: "text-marquee", pr: 232 },
       { name: "skeleton-loader", pr: 232 },
       { name: "progress-bar", pr: 232 },
+      { name: "no-results", pr: 232 },
       { name: "notification-center", pr: 232 },
       { name: "product-tour", pr: 232 },
       { name: "announcement-bar", pr: 232 },
@@ -114,7 +117,13 @@ export const RELEASES: Release[] = [
       { name: "video-player", pr: 232 },
       { name: "audio-player", pr: 232 },
     ],
-    improved: [],
+    improved: [
+      {
+        name: "loader",
+        pr: 232,
+        note: "New design: a grid of square pixels with six patterns, which draws a check or a cross when the wait is over.",
+      },
+    ],
     library: [
       {
         note: "Four new categories: Data, Overlays, Charts and Landing.",

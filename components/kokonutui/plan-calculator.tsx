@@ -33,7 +33,8 @@ export interface CalculatorPlan {
 }
 
 export interface PlanCalculatorProps
-  extends Omit<ComponentProps<"section">, "children" | "onSelect"> {
+  extends Omit<ComponentProps<"section">, "children" | "onSelect" | "title"> {
+  title?: string;
   /** From the smallest to the largest. */
   plans?: CalculatorPlan[];
   seats?: number;
@@ -82,6 +83,7 @@ const FOCUS =
  * where the next plan starts to pay off.
  */
 export default function PlanCalculator({
+  title = "How big is your team?",
   plans = DEMO_PLANS,
   seats: controlled,
   defaultSeats = 12,
@@ -193,7 +195,7 @@ export default function PlanCalculator({
             className="text-[14px] text-zinc-500 leading-5 dark:text-zinc-400"
             id={`${id}-title`}
           >
-            How big is your team?
+            {title}
           </h3>
           <p className="mt-2 flex items-baseline gap-2">
             <Rolling text={money(price)} />
