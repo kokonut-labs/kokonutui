@@ -166,6 +166,11 @@ export const RELEASES: Release[] = [
         pr: 232,
         note: "The money is a coin that flips from one flag to the other when it converts, then crosses to the recipient.",
       },
+      {
+        name: "apple-activity-card",
+        pr: 232,
+        note: "A week of small rings sits below the big ones. Pick a day, and the rings and numbers move to it.",
+      },
     ],
     library: [
       {
