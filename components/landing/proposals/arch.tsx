@@ -49,7 +49,7 @@ const COLUMNS: Column[] = [
     top: 456,
     drift: 120,
     parts: [
-      { name: "ai-image-generator", room: 320, props: { suggestions: [] } },
+      { name: "ai-image-generator", room: 297, props: { suggestions: [] } },
       { name: "ai-checkout", room: 425, desktop: true },
       { name: "bar-chart", room: 490 },
     ],
