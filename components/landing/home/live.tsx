@@ -48,7 +48,7 @@ function live<M extends { default: unknown }>(
  * Presses a part's main button once, a second after it comes into view, for a
  * part that rests empty. Skipped if the visitor got there first.
  */
-function PressOnce({
+export function PressOnce({
   label,
   children,
 }: {
