@@ -13,12 +13,17 @@ import {
   getRegistryItem,
   searchCatalog,
 } from "@/lib/mcp/catalog";
-import { getSkillsExtension, SKILL_NAME } from "@/lib/mcp/skill";
+import {
+  getSkillsExtension,
+  SHADCN_CLI,
+  SKILL_NAME,
+  type SkillAudience,
+} from "@/lib/mcp/skill";
 import { REGISTRY_ALIASES } from "@/registry/aliases";
 // The listing in the MCP Registry. Its version and icons are the server's.
 import listing from "@/server.json";
 
-const INSTRUCTIONS = `Kokonut UI is a shadcn/ui registry of 100+ React components (AI chat, buttons, cards, inputs, text effects, backgrounds). Use search_components to find one, get_component to read its install command and props, then install it with \`npx shadcn@latest add @kokonutui/<name>\`. The "${SKILL_NAME}" skill has the full workflow.`;
+const INSTRUCTIONS = `Kokonut UI is a shadcn/ui registry of 100+ React components (AI chat, buttons, cards, inputs, text effects, backgrounds). Use search_components to find one, get_component to read its install command and props, then install it with \`npx ${SHADCN_CLI} add @kokonutui/<name>\`. The "${SKILL_NAME}" skill has the full workflow.`;
 
 const DEFAULT_LIMIT = 10;
 
@@ -85,8 +90,8 @@ async function describeComponent(requested: string, includeSource: boolean) {
     "",
     "## Install",
     "",
-    fence("bash", `npx shadcn@latest add @kokonutui/${name}`),
-    `Without the @kokonutui registry in components.json: \`npx shadcn@latest add ${siteConfig.url}/r/${name}.json\``,
+    fence("bash", `npx ${SHADCN_CLI} add @kokonutui/${name}`),
+    `Without the @kokonutui registry in components.json: \`npx ${SHADCN_CLI} add ${siteConfig.url}/r/${name}.json\``,
     "",
     `Writes: ${files.join(", ") || "nothing"}`,
     `npm packages: ${item.dependencies?.join(", ") || "none"}`,
@@ -125,7 +130,9 @@ async function describeComponent(requested: string, includeSource: boolean) {
 }
 
 /** A fresh server per request: the handler is stateless. */
-export async function createKokonutServer(): Promise<McpServer> {
+export async function createKokonutServer(
+  audience: SkillAudience
+): Promise<McpServer> {
   const server = new McpServer(
     {
       name: "kokonutui",
@@ -219,7 +226,7 @@ export async function createKokonutServer(): Promise<McpServer> {
       describeComponent(name.trim().toLowerCase(), include_source)
   );
 
-  (await getSkillsExtension()).attach(server);
+  (await getSkillsExtension(audience)).attach(server);
 
   return server;
 }
