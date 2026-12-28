@@ -8,7 +8,7 @@ import {
   useTransform,
 } from "motion/react";
 import { useRef, useState } from "react";
-import HoldButton from "./hold-button";
+import HoldButton from "@/components/kokonutui/hold-button";
 
 interface Album {
   name: string;
@@ -87,41 +87,52 @@ function AlbumRow({ album, onDelete }: { album: Album; onDelete: () => void }) {
   );
 }
 
-/** Hold a button and its album goes; the last one brings the list back. */
+/**
+ * Docs demo only: hold a button and its album goes, and the other four actions
+ * wait underneath.
+ */
 export default function HoldButtonDemo() {
   const [albums, setAlbums] = useState(ALBUMS);
   const listRef = useRef<HTMLDivElement>(null);
 
   return (
     <MotionConfig reducedMotion="user">
-      <div
-        className="@container flex min-h-[208px] w-full max-w-[420px] flex-col justify-center rounded-3xl bg-white p-2 shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_12px_32px_-16px_rgb(0_0_0/0.2)] outline-none dark:bg-zinc-900 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]"
-        ref={listRef}
-        tabIndex={-1}
-      >
-        <ul className="mb-auto">
-          <AnimatePresence initial={false}>
-            {albums.map((album) => (
-              <AlbumRow
-                album={album}
-                key={album.name}
-                onDelete={() => {
-                  setAlbums((all) => all.filter((a) => a !== album));
-                  listRef.current?.focus({ preventScroll: true });
-                }}
-              />
-            ))}
-          </AnimatePresence>
-        </ul>
-        {albums.length < ALBUMS.length ? (
-          <button
-            className="h-10 shrink-0 rounded-xl font-medium text-sm text-zinc-600 outline-none transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-            onClick={() => setAlbums(ALBUMS)}
-            type="button"
-          >
-            Put them back
-          </button>
-        ) : null}
+      <div className="flex w-full max-w-[420px] flex-col gap-4">
+        <div
+          className="@container flex min-h-[208px] w-full flex-col justify-center rounded-3xl bg-white p-2 shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_12px_32px_-16px_rgb(0_0_0/0.2)] outline-none dark:bg-zinc-900 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]"
+          ref={listRef}
+          tabIndex={-1}
+        >
+          <ul className="mb-auto">
+            <AnimatePresence initial={false}>
+              {albums.map((album) => (
+                <AlbumRow
+                  album={album}
+                  key={album.name}
+                  onDelete={() => {
+                    setAlbums((all) => all.filter((a) => a !== album));
+                    listRef.current?.focus({ preventScroll: true });
+                  }}
+                />
+              ))}
+            </AnimatePresence>
+          </ul>
+          {albums.length < ALBUMS.length ? (
+            <button
+              className="h-10 shrink-0 rounded-xl font-medium text-sm text-zinc-600 outline-none transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              onClick={() => setAlbums(ALBUMS)}
+              type="button"
+            >
+              Put them back
+            </button>
+          ) : null}
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <HoldButton variant="green" />
+          <HoldButton variant="blue" />
+          <HoldButton variant="orange" />
+          <HoldButton variant="grey" />
+        </div>
       </div>
     </MotionConfig>
   );

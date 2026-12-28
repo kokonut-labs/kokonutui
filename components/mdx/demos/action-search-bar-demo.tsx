@@ -20,7 +20,7 @@ function run(item: CommandItem) {
 export default function ActionSearchBarDemo() {
   return (
     <div className="flex min-h-[500px] w-full justify-center px-4 pt-6">
-      <ActionSearchBar onSelect={run} />
+      <ActionSearchBar defaultOpen onSelect={run} />
     </div>
   );
 }

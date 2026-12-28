@@ -3,15 +3,15 @@
 /**
  * @author: @dorianbaffier
  * @description: Particle Button
- * @version: 2.0.0
- * @date: 2026-10-16
+ * @version: 3.0.0
+ * @date: 2026-12-28
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
  *
- * A status button for async actions. Return a promise from `onClick` and the
- * label crossfades to a spinner, then to a drawn check with a burst of
- * particles, or to an error with a shake. The width follows every label.
+ * A status button for async actions. Return a promise from `onClick`: coloured
+ * dots are drawn into the button while it works, and all come back out when it
+ * succeeds. An error shakes it instead. The width follows every label.
  */
 
 import type { VariantProps } from "class-variance-authority";
@@ -27,6 +27,7 @@ import {
   type ComponentProps,
   type MouseEvent,
   type ReactNode,
+  useCallback,
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
@@ -71,137 +72,314 @@ export interface ParticleButtonProps
   errorLabel?: ReactNode;
   /** Icon rendered after the idle label. */
   icon?: ReactNode;
-  /** Fire the particle burst on success. */
+  /** Dots gather while pending and burst out on success. */
   particles?: boolean;
+  /** Colours of the particles. */
+  particleColors?: readonly string[];
 }
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const LABEL_TRANSITION = { duration: 0.2, ease: EASE_OUT };
 const WIDTH_TRANSITION = { type: "spring", duration: 0.35, bounce: 0 } as const;
 const SHAKE = { x: [0, -5, 5, -3, 3, 0] };
-// A computed color with zero alpha: rgba(0, 0, 0, 0) or oklch(… / 0). An
-// opaque rgb(0, 0, 0) ends in 0 too, so the comma form has to be rgba.
-const ZERO_ALPHA = /^rgba\(.*,\s*0\)$|\/\s*0\)$/;
-
 // --- Particles -------------------------------------------------------------
 
+const COLORS = ["#f4511e", "#e11d74", "#7c3aed", "#0284c7", "#059669"];
+/** Room around the button the canvas can draw into, in px. */
+const BLEED = 150;
+
+/** While pending: dots spiral in and are swallowed by the button. */
+const GATHER_EVERY = 38; // ms
+const GATHER_TIME = 720; // ms
+/** On success: everything it swallowed comes back out. */
+const BURST_COUNT = 64;
+const BURST_TIME = 1300; // ms
+const GRAVITY = 0.001_15; // px per ms²
+const DRAG = 0.0034; // share of the speed lost per ms
+
+type Shape = "dot" | "bar" | "ring";
+const SHAPES: Shape[] = ["dot", "bar", "dot", "ring", "bar"];
+
 interface Particle {
+  color: string;
+  shape: Shape;
+  size: number;
+  born: number;
+  // Gathering: where it starts, and where on the edge it goes in.
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  bend: number;
+  // Bursting.
   x: number;
   y: number;
   vx: number;
   vy: number;
   angle: number;
   spin: number;
-  w: number;
-  h: number;
 }
 
-const PARTICLE_COUNT = 18;
-const GRAVITY = 0.0016; // px per ms²
-const DRAG = 0.0022; // fraction of velocity lost per ms
-const LIFETIME = 650;
-const BLEED = 64; // room around the button the canvas can draw into
+const pick = <T,>(list: readonly T[]) =>
+  list[Math.floor(Math.random() * list.length)] as T;
 
-function createParticles(originX: number, width: number): Particle[] {
-  return Array.from({ length: PARTICLE_COUNT }, (_, i) => {
-    // Spread across the top edge, biased toward the press point.
-    const spread = (Math.random() - 0.5) * Math.min(width, 120);
-    const x = Math.min(Math.max(originX + spread, 4), width - 4);
-    const side = x < width / 2 ? -1 : 1;
-    const speed = 0.18 + Math.random() * 0.22;
-    const angle = -Math.PI / 2 + side * Math.random() * 0.9;
-    const isChip = i % 3 === 0;
-    return {
-      x,
-      y: 0,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      angle: Math.random() * Math.PI,
-      spin: (Math.random() - 0.5) * 0.02,
-      w: isChip ? 5 : 3,
-      h: isChip ? 2 : 3,
-    };
-  });
+/** The point of the button's edge that faces away from its centre at `angle`. */
+function edgePoint(angle: number, w: number, h: number) {
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  const k = Math.min(
+    w / 2 / Math.max(Math.abs(c), 0.001),
+    h / 2 / Math.max(Math.abs(s), 0.001)
+  );
+  return { x: w / 2 + c * k, y: h / 2 + s * k };
 }
 
-/**
- * Small chips of the button's own color fly off its top edge with gravity,
- * drag and spin, on one canvas that unmounts when the burst is over.
- */
-function Burst({
-  originX,
-  color,
-  onDone,
+function gatherParticle(
+  now: number,
+  w: number,
+  h: number,
+  colors: readonly string[]
+): Particle {
+  const angle = Math.random() * Math.PI * 2;
+  const reach = 46 + Math.random() * 40;
+  const edge = edgePoint(angle, w, h);
+  return {
+    color: pick(colors),
+    shape: "dot",
+    size: 4 + Math.random() * 4,
+    born: now,
+    fromX: edge.x + Math.cos(angle) * reach,
+    fromY: edge.y + Math.sin(angle) * reach,
+    toX: edge.x - Math.cos(angle) * 8,
+    toY: edge.y - Math.sin(angle) * 8,
+    bend: (Math.random() - 0.5) * 46,
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    angle: 0,
+    spin: 0,
+  };
+}
+
+function burstParticle(
+  i: number,
+  now: number,
+  w: number,
+  h: number,
+  colors: readonly string[]
+): Particle {
+  // Evenly round the button, so it opens like a flower, a little stronger up.
+  const angle = ((i + Math.random()) / BURST_COUNT) * Math.PI * 2;
+  const edge = edgePoint(angle, w, h);
+  const speed = 0.16 + Math.random() * 0.34;
+  return {
+    color: colors[i % colors.length] ?? "currentColor",
+    shape: SHAPES[i % SHAPES.length] ?? "dot",
+    size: 5 + Math.random() * 6,
+    born: now,
+    fromX: 0,
+    fromY: 0,
+    toX: 0,
+    toY: 0,
+    bend: 0,
+    x: edge.x,
+    y: edge.y,
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed - 0.12,
+    angle: Math.random() * Math.PI,
+    spin: (Math.random() - 0.5) * 0.016,
+  };
+}
+
+function drawShape(
+  ctx: CanvasRenderingContext2D,
+  { shape, color }: Particle,
+  size: number
+) {
+  if (shape === "bar") {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(-size * 0.8, -size * 0.28, size * 1.6, size * 0.56, size);
+    ctx.fill();
+    return;
+  }
+  ctx.beginPath();
+  ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
+  if (shape === "ring") {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.5, size * 0.24);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+}
+
+/** Draws one dot on its way in; false once the button has swallowed it. */
+function drawGathering(
+  ctx: CanvasRenderingContext2D,
+  p: Particle,
+  now: number
+) {
+  const t = (now - p.born) / GATHER_TIME;
+  if (t >= 1) {
+    return false;
+  }
+  const pull = t * t * t;
+  const curve = Math.sin(t * Math.PI) * p.bend;
+  const dx = p.toX - p.fromX;
+  const dy = p.toY - p.fromY;
+  const length = Math.hypot(dx, dy) || 1;
+  ctx.save();
+  ctx.translate(
+    p.fromX + dx * pull - (dy / length) * curve,
+    p.fromY + dy * pull + (dx / length) * curve
+  );
+  ctx.globalAlpha = Math.min(1, t * 4);
+  drawShape(ctx, p, p.size * Math.min(1, t * 4));
+  ctx.restore();
+  return true;
+}
+
+/** Moves and draws one piece of the burst; false once it has gone. */
+function drawBursting(
+  ctx: CanvasRenderingContext2D,
+  p: Particle,
+  now: number,
+  dt: number
+) {
+  const t = (now - p.born) / BURST_TIME;
+  if (t >= 1) {
+    return false;
+  }
+  p.vx *= 1 - DRAG * dt;
+  p.vy = p.vy * (1 - DRAG * dt) + GRAVITY * dt * 0.6;
+  p.x += p.vx * dt;
+  p.y += p.vy * dt;
+  p.angle += p.spin * dt;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.angle);
+  // Pops out at full size and shrinks at the end instead of fading to grey.
+  drawShape(ctx, p, p.size * Math.min(1, (1 - t) * 2.4));
+  ctx.restore();
+  return true;
+}
+
+/** One canvas behind the button: dots go in while pending, burst on success. */
+function Particles({
+  gathering,
+  burst,
+  colors,
 }: {
-  originX: number;
-  color: string;
-  onDone: () => void;
+  gathering: boolean;
+  /** Changes for every burst; 0 before the first. */
+  burst: number;
+  colors: readonly string[];
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const onDoneRef = useRef(onDone);
-  onDoneRef.current = onDone;
+  const state = useRef({
+    gather: [] as Particle[],
+    burst: [] as Particle[],
+    on: false,
+    nextDot: 0,
+    frame: 0,
+    last: 0,
+  });
+  const colorsRef = useRef(colors);
+  colorsRef.current = colors;
 
-  useEffect(() => {
+  const wake = useCallback(() => {
+    const s = state.current;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    const parent = canvas?.parentElement?.parentElement;
-    if (!(canvas && ctx && parent)) {
+    const box = canvas?.parentElement;
+    if (!(canvas && ctx && box) || s.frame) {
       return;
     }
-    const dpr = window.devicePixelRatio || 1;
-    const width = parent.offsetWidth;
-    const cssW = width + BLEED * 2;
-    const cssH = parent.offsetHeight + BLEED * 2;
-    canvas.width = cssW * dpr;
-    canvas.height = cssH * dpr;
-    ctx.scale(dpr, dpr);
-
-    const particles = createParticles(originX, width);
-    const start = performance.now();
-    let last = start;
-    let frame = 0;
-
     const tick = (now: number) => {
-      const dt = Math.min(now - last, 32);
-      last = now;
-      const t = (now - start) / LIFETIME;
+      const dt = Math.min(now - s.last, 32);
+      s.last = now;
+      const w = box.offsetWidth;
+      const h = box.offsetHeight;
+      const dpr = window.devicePixelRatio || 1;
+      // Never past the sides of the page, where it would add a scrollbar. The
+      // button changes width with its label, and the canvas with it.
+      const at = box.getBoundingClientRect();
+      const pageWidth = document.documentElement.clientWidth;
+      const left = Math.max(0, Math.min(BLEED, at.left));
+      const right = Math.max(0, Math.min(BLEED, pageWidth - at.right));
+      const cssW = Math.floor(left + w + right);
+      const cssH = h + BLEED * 2;
+      if (canvas.width !== Math.round(cssW * dpr)) {
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+        canvas.style.width = `${cssW}px`;
+        canvas.style.height = `${cssH}px`;
+      }
+      canvas.style.left = `${-left}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssW, cssH);
-      if (t >= 1) {
-        onDoneRef.current();
-        return;
+      ctx.translate(left, BLEED);
+      if (s.on && now >= s.nextDot) {
+        s.gather.push(gatherParticle(now, w, h, colorsRef.current));
+        s.nextDot = now + GATHER_EVERY;
       }
-      ctx.fillStyle = color;
-      ctx.globalAlpha = 1 - t * t;
-      for (const p of particles) {
-        p.vx *= 1 - DRAG * dt;
-        p.vy = p.vy * (1 - DRAG * dt) + GRAVITY * dt;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.angle += p.spin * dt;
-        ctx.save();
-        ctx.translate(p.x + BLEED, p.y + BLEED);
-        ctx.rotate(p.angle);
-        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        ctx.restore();
-      }
-      frame = requestAnimationFrame(tick);
+      s.gather = s.gather.filter((p) => drawGathering(ctx, p, now));
+      s.burst = s.burst.filter((p) => drawBursting(ctx, p, now, dt));
+      const alive = s.on || s.gather.length > 0 || s.burst.length > 0;
+      s.frame = alive ? requestAnimationFrame(tick) : 0;
+      canvas.style.display = alive ? "block" : "none";
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [originX, color]);
+    s.last = performance.now();
+    s.frame = requestAnimationFrame(tick);
+  }, []);
+
+  useEffect(() => {
+    state.current.on = gathering;
+    if (gathering) {
+      wake();
+    }
+  }, [gathering, wake]);
+
+  useEffect(() => {
+    const box = canvasRef.current?.parentElement;
+    if (!(burst && box)) {
+      return;
+    }
+    const s = state.current;
+    const now = performance.now();
+    s.gather = [];
+    s.burst.push(
+      ...Array.from({ length: BURST_COUNT }, (_, i) =>
+        burstParticle(
+          i,
+          now,
+          box.offsetWidth,
+          box.offsetHeight,
+          colorsRef.current
+        )
+      )
+    );
+    wake();
+  }, [burst, wake]);
+
+  useEffect(() => {
+    const s = state.current;
+    return () => {
+      cancelAnimationFrame(s.frame);
+      s.frame = 0;
+    };
+  }, []);
 
   return (
-    <span
-      aria-hidden="true"
-      className="pointer-events-none absolute"
-      style={{
-        top: -BLEED,
-        left: -BLEED,
-        width: `calc(100% + ${BLEED * 2}px)`,
-        height: `calc(100% + ${BLEED * 2}px)`,
-      }}
-    >
-      <canvas className="block h-full w-full" ref={canvasRef} />
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <canvas
+        className="absolute hidden max-w-none"
+        ref={canvasRef}
+        style={{ top: -BLEED }}
+      />
     </span>
   );
 }
@@ -253,15 +431,6 @@ function Check() {
 
 // --- Button ----------------------------------------------------------------
 
-// Chips take the button's fill; outline, ghost and link buttons have none, so
-// those burst in the text color instead.
-function burstColor(button: HTMLElement) {
-  const style = getComputedStyle(button);
-  const fill = style.backgroundColor;
-  const clear = fill === "transparent" || ZERO_ALPHA.test(fill);
-  return clear ? style.color : fill;
-}
-
 function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
   return (
     typeof value === "object" &&
@@ -283,6 +452,7 @@ export default function ParticleButton({
   errorLabel = "Try again",
   icon,
   particles = true,
+  particleColors = COLORS,
   variant,
   size,
   className,
@@ -293,17 +463,12 @@ export default function ParticleButton({
   const [internalStatus, setInternalStatus] =
     useState<ParticleButtonStatus>("idle");
   const status = controlledStatus ?? internalStatus;
-  const [burst, setBurst] = useState<{
-    id: number;
-    originX: number;
-    color: string;
-  } | null>(null);
+  const [burst, setBurst] = useState(0);
   const [width, setWidth] = useState<number | undefined>();
 
   const buttonRef = useRef<HTMLButtonElement>(null);
   useImperativeHandle(ref, () => buttonRef.current as HTMLButtonElement, []);
   const contentRef = useRef<HTMLSpanElement>(null);
-  const pressXRef = useRef<number | null>(null);
   const resetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const runRef = useRef(0);
   const previousStatusRef = useRef(status);
@@ -358,14 +523,8 @@ export default function ParticleButton({
     if (previous === status) {
       return;
     }
-    const button = buttonRef.current;
-    if (status === "success" && particles && !shouldReduceMotion && button) {
-      const originX = pressXRef.current ?? button.offsetWidth / 2;
-      setBurst({
-        id: Date.now(),
-        originX,
-        color: burstColor(button),
-      });
+    if (status === "success" && particles && !shouldReduceMotion) {
+      setBurst((n) => n + 1);
     }
     if (status === "error" && !shouldReduceMotion) {
       shake.start(SHAKE, { duration: 0.32, ease: "easeOut" });
@@ -387,13 +546,6 @@ export default function ParticleButton({
     if (status === "pending") {
       return;
     }
-    const rect = event.currentTarget.getBoundingClientRect();
-    // Keyboard clicks report 0,0, so they burst from the center.
-    pressXRef.current =
-      event.clientX === 0 && event.clientY === 0
-        ? null
-        : event.clientX - rect.left;
-
     if (resetRef.current) {
       clearTimeout(resetRef.current);
       resetRef.current = null;
@@ -470,58 +622,59 @@ export default function ParticleButton({
         {status === "success" && successLabel}
         {status === "error" && errorLabel}
       </span>
-      <motion.button
-        animate={width === undefined ? undefined : { width }}
-        aria-busy={status === "pending" || undefined}
-        aria-disabled={status === "pending" || undefined}
-        className={cn(
-          buttonVariants({ variant, size }),
-          "group/status relative overflow-visible",
-          "transition-[background-color,color,opacity] duration-200 ease-out",
-          status === "error" &&
-            "bg-red-600 text-white hover:bg-red-600/90 dark:bg-red-500 dark:text-white dark:hover:bg-red-500/90",
-          className
-        )}
-        data-status={status}
-        disabled={disabled}
-        onClick={handleClick}
-        ref={buttonRef}
-        transition={shouldReduceMotion ? { duration: 0 } : WIDTH_TRANSITION}
-        type="button"
-        {...props}
-      >
-        {burst && (
-          <Burst
-            color={burst.color}
-            key={burst.id}
-            onDone={() => setBurst(null)}
-            originX={burst.originX}
+      <span className="relative inline-flex">
+        {particles ? (
+          <Particles
+            burst={burst}
+            colors={particleColors}
+            gathering={status === "pending" && !shouldReduceMotion}
           />
-        )}
-        {/* Clips the sliding labels to the button's box (the -my/py pair
-            stretches it to full height) while the canvas can still overflow. */}
-        <motion.span
-          animate={shake}
-          className="relative -my-2 flex items-center justify-center self-stretch overflow-hidden py-2"
-          ref={contentRef}
+        ) : null}
+        <motion.button
+          animate={width === undefined ? undefined : { width }}
+          aria-busy={status === "pending" || undefined}
+          aria-disabled={status === "pending" || undefined}
+          className={cn(
+            buttonVariants({ variant, size }),
+            "group/status relative h-11 rounded-2xl px-5 font-semibold",
+            "transition-[background-color,color,opacity] duration-200 ease-out",
+            status === "error" &&
+              "bg-red-600 text-white hover:bg-red-600/90 dark:bg-red-500 dark:text-white dark:hover:bg-red-500/90",
+            className
+          )}
+          data-status={status}
+          disabled={disabled}
+          onClick={handleClick}
+          ref={buttonRef}
+          transition={shouldReduceMotion ? { duration: 0 } : WIDTH_TRANSITION}
+          type="button"
+          {...props}
         >
-          {/* The entering label keeps its place in the flow (and so the
+          {/* Clips the sliding labels to the button's box (the -my/py pair
+            stretches it to full height) while the canvas can still overflow. */}
+          <motion.span
+            animate={shake}
+            className="relative -my-2 flex items-center justify-center self-stretch overflow-hidden py-2"
+            ref={contentRef}
+          >
+            {/* The entering label keeps its place in the flow (and so the
               measured width); the leaving one floats out on top of it. */}
-          <AnimatePresence initial={false} mode="popLayout">
-            <motion.span
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap"
-              data-label={status}
-              exit={{ opacity: 0, y: -8, filter: "blur(2px)" }}
-              initial={{ opacity: 0, y: 8, filter: "blur(2px)" }}
-              key={status}
-              transition={LABEL_TRANSITION}
-            >
-              {label}
-            </motion.span>
-          </AnimatePresence>
-        </motion.span>
-      </motion.button>
+            <AnimatePresence initial={false} mode="popLayout">
+              <motion.span
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap"
+                data-label={status}
+                exit={{ opacity: 0, y: -8, filter: "blur(2px)" }}
+                initial={{ opacity: 0, y: 8, filter: "blur(2px)" }}
+                key={status}
+                transition={LABEL_TRANSITION}
+              >
+                {label}
+              </motion.span>
+            </AnimatePresence>
+          </motion.span>
+        </motion.button>
+      </span>
     </MotionConfig>
   );
 }

@@ -40,8 +40,7 @@ export const component: Registry = [
   {
     name: "smooth-drawer",
     type: "registry:component",
-    dependencies: ["lucide-react", "motion", "vaul"],
-    registryDependencies: ["button"],
+    dependencies: ["@radix-ui/react-dialog", "lucide-react", "motion", "vaul"],
     files: [
       {
         path: "components/kokonutui/smooth-drawer.tsx",
@@ -340,7 +339,7 @@ export const component: Registry = [
   {
     name: "hold-button",
     type: "registry:component",
-    dependencies: ["class-variance-authority", "lucide-react", "motion"],
+    dependencies: ["lucide-react", "motion"],
     files: [
       {
         path: "components/kokonutui/hold-button.tsx",
@@ -362,7 +361,6 @@ export const component: Registry = [
   {
     name: "gradient-button",
     type: "registry:component",
-    registryDependencies: ["button"],
     files: [
       {
         path: "components/kokonutui/gradient-button.tsx",

@@ -1,18 +1,14 @@
 ---
 title: Hold Button
-description: Press and hold to confirm, with a fill that drains back on early release and a drawn check on completion.
+description: Press and hold to confirm, with a solid fill that crosses the button and drains back on early release.
 when: "Use it to confirm a delete without a dialog. For payments, use `slide-to-confirm`; if the action can be reversed, use `undo-button`."
 keywords: ["long press", "confirm action", "destructive", "delete confirmation", "press and hold"]
 aka: ["hold to confirm button", "long press button"]
 ---
 
 
-import HoldButton from "@/components/kokonutui/hold-button";
+import HoldButtonDemo from "@/components/mdx/demos/hold-button-demo";
 
 <Preview link="hold-button">
-    <div className="flex flex-col items-center gap-3">
-        <HoldButton />
-        <HoldButton variant="green" />
-        <HoldButton variant="grey" holdDuration={2000} />
-    </div>
+    <HoldButtonDemo />
 </Preview>
