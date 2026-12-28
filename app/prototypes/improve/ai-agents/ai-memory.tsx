@@ -194,9 +194,17 @@ export default function AIMemory({
     if (!freshId) {
       return;
     }
-    listRef.current
-      ?.querySelector(`[data-memory="${CSS.escape(freshId)}"]`)
-      ?.scrollIntoView({ block: "nearest" });
+    // Moves the list alone: scrollIntoView would scroll the page too.
+    const list = listRef.current;
+    const row = list?.querySelector<HTMLElement>(
+      `[data-memory="${CSS.escape(freshId)}"]`
+    );
+    if (list && row) {
+      const box = list.getBoundingClientRect();
+      const at = row.getBoundingClientRect();
+      list.scrollTop +=
+        Math.max(0, at.bottom - box.bottom) + Math.min(0, at.top - box.top);
+    }
     const settle = (change: Partial<Row>) =>
       setRows((list) =>
         list.map((r) => (r.id === freshId ? { ...r, ...change } : r))
