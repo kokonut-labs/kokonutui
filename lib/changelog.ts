@@ -136,6 +136,26 @@ export const RELEASES: Release[] = [
         pr: 232,
         note: "New design: a grid of square pixels with six patterns, which draws a check or a cross when the wait is over.",
       },
+      {
+        name: "ai-chat",
+        pr: 232,
+        note: "Replies can hold photos and any component of yours, and an answer picked inside one flies up as your next message.",
+      },
+      {
+        name: "ai-loading",
+        pr: 232,
+        note: "A second look, Dots: a band of dots that fills with every line of work, and steps that open to show what they did.",
+      },
+      {
+        name: "ai-sketch",
+        pr: 232,
+        note: "Build it now builds: each shape opens as a screen you can press through, and Edit brings the drawing back.",
+      },
+      {
+        name: "ai-autocomplete",
+        pr: 232,
+        note: "The down arrow offers another version, and a second look, Keys, turns the words you accept green before they settle.",
+      },
     ],
     library: [
       {

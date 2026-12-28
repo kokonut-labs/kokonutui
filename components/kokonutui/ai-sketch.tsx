@@ -3,17 +3,18 @@
 /**
  * @author: @kokonutui
  * @description: AI Sketch
- * @version: 1.0.0
- * @date: 2026-12-22
+ * @version: 2.0.0
+ * @date: 2026-12-28
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { ArrowUp, Check, Eraser, Pencil, Undo2 } from "lucide-react";
+import { Eraser, Pencil, Play, Undo2 } from "lucide-react";
 import {
   AnimatePresence,
   animate,
+  MotionConfig,
   motion,
   useInView,
   useReducedMotion,
@@ -21,11 +22,13 @@ import {
 import { getStroke } from "perfect-freehand";
 import {
   type ComponentProps,
+  type ReactNode,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -74,6 +77,11 @@ export interface AISketchProps
   read?: (sketch: Sketch) => Promise<SketchReading> | SketchReading;
   onChange?: (sketch: Sketch) => void;
   onSend?: (sketch: Sketch) => void;
+  /**
+   * Draws a screen of your own for the shape someone is on. Without it, each
+   * shape becomes a simple screen that follows the arrows.
+   */
+  renderScreen?: (shape: SketchShape, go: (id: string) => void) => ReactNode;
   sendLabel?: string;
   /** Canvas height in pixels. */
   height?: number;
@@ -106,7 +114,7 @@ const UNSAFE_ID = /[^\w-]/g;
 const KINDS: Record<ShapeKind, { color: string; name: string }> = {
   box: { color: "text-sky-600 dark:text-sky-400", name: "box" },
   circle: { color: "text-emerald-700 dark:text-emerald-400", name: "circle" },
-  diamond: { color: "text-orange-600 dark:text-orange-400", name: "diamond" },
+  diamond: { color: "text-orange-600 dark:text-orange-500", name: "diamond" },
   triangle: { color: "text-violet-600 dark:text-violet-400", name: "triangle" },
 };
 
@@ -630,6 +638,7 @@ export default function AISketch({
   read,
   onChange,
   onSend,
+  renderScreen,
   sendLabel = "Build it",
   height = DEFAULT_HEIGHT,
   className,
@@ -645,7 +654,9 @@ export default function AISketch({
   const [history, setHistory] = useState<Drawing[]>([]);
   const [caption, setCaption] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
+  /** The shape whose screen is showing, once built, and where it came from. */
+  const [stop, setStop] = useState<Stop | null>(null);
+  const built = stop !== null;
   const isDemo = !read;
 
   const latest = useRef(drawing);
@@ -674,7 +685,7 @@ export default function AISketch({
     latest.current = next;
     setHistory((all) => [...all, before]);
     setDrawing(next);
-    setSent(false);
+    setStop(null);
     callbacks.current.onChange?.({ shapes: next.shapes, links: next.links });
   }, []);
 
@@ -697,12 +708,20 @@ export default function AISketch({
     setDrawing(next);
   }, []);
 
+  const build = useCallback(() => {
+    const first = startOf(latest.current);
+    if (first) {
+      setStop({ at: first.id, turn: 0 });
+    }
+  }, []);
+
   const stopDemo = useDemo({
     enabled: isDemo,
     canvas,
     showLive,
     finish,
     name,
+    build,
     drawing: latest,
   });
 
@@ -750,7 +769,7 @@ export default function AISketch({
   };
 
   const start = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (stroke.current || event.button !== 0 || editing) {
+    if (stroke.current || event.button !== 0 || editing || built) {
       return;
     }
     if (stopDemo()) {
@@ -798,7 +817,7 @@ export default function AISketch({
       stopDemo();
       latest.current = before;
       setDrawing(before);
-      setSent(false);
+      setStop(null);
       setHistory((all) => all.slice(0, -1));
       onChange?.({ shapes: before.shapes, links: before.links });
     }
@@ -811,180 +830,585 @@ export default function AISketch({
 
   const send = () => {
     stopDemo();
-    setSent(true);
+    if (built) {
+      setStop(null);
+      return;
+    }
+    build();
     onSend?.({ shapes, links });
   };
 
+  const go = (id: string) =>
+    setStop((now) =>
+      now ? { at: id, from: now.at, turn: now.turn + 1 } : now
+    );
+  const here = shapes.find((s) => s.id === stop?.at);
+
   const empty =
     shapes.length === 0 && links.length === 0 && drawing.ink.length === 0;
-  const text = caption || describe(drawing);
+  const text = built
+    ? `${shapes.length} ${shapes.length === 1 ? "screen" : "screens"}. Press through them.`
+    : caption || describe(drawing);
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: only adds the undo shortcut; Undo has its own button
-    <div
-      {...props}
-      className={cn(
-        "w-full max-w-lg overflow-hidden rounded-[26px] bg-white text-zinc-900 outline-hidden ring-1 ring-black/[0.07] dark:bg-zinc-900 dark:text-zinc-100 dark:ring-white/[0.08]",
-        "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_16px_40px_-20px_rgb(0_0_0/0.2)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]",
-        className
-      )}
-      onKeyDown={(e) => {
-        if ((e.metaKey || e.ctrlKey) && e.key === "z" && !editing) {
-          e.preventDefault();
-          undo();
-        }
-      }}
-      // A press on the canvas focuses the card, so the shortcut reaches it.
-      tabIndex={-1}
-    >
+    <MotionConfig reducedMotion="user">
+      {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: only adds the undo shortcut; Undo has its own button */}
       <div
-        className="relative cursor-crosshair touch-none select-none bg-[length:16px_16px] bg-[radial-gradient(circle,rgb(0_0_0/0.13)_0.75px,transparent_1px)] dark:bg-[radial-gradient(circle,rgb(255_255_255/0.14)_0.75px,transparent_1px)]"
-        onPointerCancel={end}
-        onPointerDown={start}
-        onPointerMove={move}
-        onPointerUp={end}
-        ref={canvas}
-        style={{ height }}
+        {...props}
+        className={cn(
+          "w-full max-w-lg overflow-hidden rounded-[26px] bg-white text-zinc-900 outline-hidden ring-1 ring-black/[0.07] dark:bg-zinc-900 dark:text-zinc-100 dark:ring-white/[0.08]",
+          "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_16px_40px_-20px_rgb(0_0_0/0.2)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]",
+          className
+        )}
+        onKeyDown={(e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === "z" && !editing) {
+            e.preventDefault();
+            undo();
+          }
+        }}
+        // A press on the canvas focuses the card, so the shortcut reaches it.
+        tabIndex={-1}
       >
-        <svg
-          aria-label={text || "Empty canvas"}
-          className="absolute inset-0 size-full"
-          role="img"
+        <div
+          className={cn(
+            "relative select-none overflow-hidden",
+            built ? "cursor-default" : "cursor-crosshair touch-none",
+            "bg-[length:16px_16px] bg-[radial-gradient(circle,rgb(0_0_0/0.13)_0.75px,transparent_1px)] dark:bg-[radial-gradient(circle,rgb(255_255_255/0.14)_0.75px,transparent_1px)]"
+          )}
+          onPointerCancel={end}
+          onPointerDown={start}
+          onPointerMove={move}
+          onPointerUp={end}
+          ref={canvas}
+          style={{ height }}
         >
-          <defs>
-            {(Object.keys(KINDS) as ShapeKind[]).map((kind) =>
-              FILL_STEPS.map((step) => (
-                <pattern
-                  className={KINDS[kind].color}
-                  height={PIXEL * 4}
-                  id={`${uid}-${kind}-${step}`}
-                  key={`${kind}-${step}`}
-                  patternUnits="userSpaceOnUse"
-                  width={PIXEL * 4}
-                >
-                  {BAYER.map((order, i) =>
-                    Math.floor(order / 2) === step ? (
-                      <rect
-                        fill="currentColor"
-                        height={PIXEL}
-                        key={order}
-                        width={PIXEL}
-                        x={(i % 4) * PIXEL}
-                        y={Math.floor(i / 4) * PIXEL}
-                      />
-                    ) : null
-                  )}
-                </pattern>
-              ))
-            )}
-          </defs>
-          <AnimatePresence>
-            {drawing.ink.map((ink) => (
-              <InkMark ink={ink} key={ink.id} />
-            ))}
-            {links.map((link) => {
-              const ends = linkEnds(link, shapes);
-              return ends ? (
-                <LinkMark
-                  ends={ends}
-                  key={link.id}
-                  raw={drawing.raw[link.id]}
+          <MapLayer canvas={canvas} shapes={shapes} small={built}>
+            <svg
+              aria-label={text || "Empty canvas"}
+              className="absolute inset-0 size-full"
+              role="img"
+            >
+              <defs>
+                {(Object.keys(KINDS) as ShapeKind[]).map((kind) =>
+                  FILL_STEPS.map((step) => (
+                    <pattern
+                      className={KINDS[kind].color}
+                      height={PIXEL * 4}
+                      id={`${uid}-${kind}-${step}`}
+                      key={`${kind}-${step}`}
+                      patternUnits="userSpaceOnUse"
+                      width={PIXEL * 4}
+                    >
+                      {BAYER.map((order, i) =>
+                        Math.floor(order / 2) === step ? (
+                          <rect
+                            fill="currentColor"
+                            height={PIXEL}
+                            key={order}
+                            width={PIXEL}
+                            x={(i % 4) * PIXEL}
+                            y={Math.floor(i / 4) * PIXEL}
+                          />
+                        ) : null
+                      )}
+                    </pattern>
+                  ))
+                )}
+              </defs>
+              <AnimatePresence>
+                {drawing.ink.map((ink) => (
+                  <InkMark ink={ink} key={ink.id} />
+                ))}
+                {links.map((link) => {
+                  const ends = linkEnds(link, shapes);
+                  return ends ? (
+                    <LinkMark
+                      dim={built}
+                      ends={ends}
+                      key={link.id}
+                      raw={drawing.raw[link.id]}
+                    />
+                  ) : null;
+                })}
+                {shapes.map((shape) => (
+                  <ShapeMark
+                    dim={built && shape.id !== stop.at}
+                    key={shape.id}
+                    raw={drawing.raw[shape.id]}
+                    shape={shape}
+                    uid={uid}
+                  />
+                ))}
+              </AnimatePresence>
+              <path className="fill-current" ref={live} />
+              {stop?.from ? (
+                <Hop
+                  from={stop.from}
+                  key={stop.turn}
+                  shapes={shapes}
+                  to={stop.at}
                 />
-              ) : null;
-            })}
+              ) : null}
+            </svg>
+
             {shapes.map((shape) => (
-              <ShapeMark
+              <ShapeLabel
+                built={built}
+                editing={editing === shape.id}
                 key={shape.id}
-                raw={drawing.raw[shape.id]}
+                onEdit={() => (built ? go(shape.id) : setEditing(shape.id))}
+                onName={(label) => {
+                  setEditing(null);
+                  if (label === (shape.label ?? "")) {
+                    return;
+                  }
+                  commit({
+                    ...latest.current,
+                    shapes: latest.current.shapes.map((s) =>
+                      s.id === shape.id ? { ...s, label } : s
+                    ),
+                  });
+                }}
+                shape={shape}
+              />
+            ))}
+          </MapLayer>
+
+          <AnimatePresence>
+            {stop && here ? (
+              <Screen
+                canvas={canvas}
+                drawing={drawing}
+                key="screen"
+                onGo={go}
+                renderScreen={renderScreen}
+                shape={here}
+                uid={uid}
+              />
+            ) : null}
+          </AnimatePresence>
+
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-0 opacity-0 transition-opacity duration-150"
+            ref={pen}
+          >
+            <Pencil
+              className="absolute -left-px size-[18px] -translate-y-[17px] fill-white text-zinc-900 dark:fill-zinc-900 dark:text-zinc-100"
+              strokeWidth={1.75}
+            />
+          </span>
+
+          <p
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute inset-0 flex items-center justify-center px-8 text-center text-[14px] text-zinc-400 transition-opacity duration-200 dark:text-zinc-500",
+              empty && history.length > 0 ? "opacity-100" : "opacity-0"
+            )}
+          >
+            Draw a box, a circle, a line between them
+          </p>
+        </div>
+
+        <div className="flex items-center gap-1 border-black/[0.06] border-t py-2.5 pr-2.5 pl-4 max-sm:gap-0 dark:border-white/[0.07]">
+          <p
+            aria-live="polite"
+            className="mr-1 line-clamp-2 min-h-9 min-w-0 flex-1 content-center text-pretty text-[12px] text-zinc-500 leading-[18px] sm:mr-2 sm:text-[13px] dark:text-zinc-400"
+            title={text}
+          >
+            {text}
+          </p>
+          <Tool
+            disabled={history.length === 0 || built}
+            label="Undo"
+            onClick={undo}
+          >
+            <Undo2 className="size-4" strokeWidth={1.75} />
+          </Tool>
+          <Tool disabled={empty || built} label="Clear" onClick={clear}>
+            <Eraser className="size-4" strokeWidth={1.75} />
+          </Tool>
+          <button
+            className={cn(
+              "ml-1 flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-zinc-900 pr-4 pl-3.5 font-medium text-[13px] text-white outline-hidden",
+              "shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.16)] transition-[background-color,opacity] duration-150 hover:bg-zinc-800 active:bg-zinc-700 disabled:opacity-40",
+              "focus-visible:ring-2 focus-visible:ring-zinc-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-white dark:text-zinc-900 dark:active:bg-zinc-300 dark:focus-visible:ring-offset-zinc-900 dark:hover:bg-zinc-200"
+            )}
+            disabled={shapes.length === 0}
+            onClick={send}
+            type="button"
+          >
+            {built ? (
+              <Pencil aria-hidden="true" className="size-3.5" strokeWidth={2} />
+            ) : (
+              <Play
+                aria-hidden="true"
+                className="size-3 fill-current"
+                strokeWidth={2}
+              />
+            )}
+            {built ? "Edit" : sendLabel}
+          </button>
+        </div>
+      </div>
+    </MotionConfig>
+  );
+}
+
+/* ------------------------------------------------------------- prototype */
+
+/** Which shape's screen is showing, and the one before it. */
+interface Stop {
+  at: string;
+  from?: string;
+  /** Counts the moves, so going the same way twice still shows. */
+  turn: number;
+}
+
+const INSET = 14;
+
+/** Where the flow begins: a shape nothing points to, else the first drawn. */
+function startOf({ shapes, links }: Sketch) {
+  return (
+    shapes.find(
+      (s) =>
+        links.some((l) => l.from === s.id) && !links.some((l) => l.to === s.id)
+    ) ?? shapes.at(0)
+  );
+}
+
+const screenWidth = (canvas: number) =>
+  Math.min(236, Math.max(168, canvas * 0.47));
+
+/** The drawing, which steps aside and becomes a map while a screen is open. */
+function MapLayer({
+  canvas,
+  small,
+  shapes,
+  children,
+}: {
+  canvas: RefObject<HTMLDivElement | null>;
+  small: boolean;
+  shapes: SketchShape[];
+  children: ReactNode;
+}) {
+  const [transform, setTransform] = useState("translate(0px, 0px) scale(1)");
+
+  useLayoutEffect(() => {
+    const el = canvas.current;
+    if (!(small && el && shapes.length > 0)) {
+      setTransform("translate(0px, 0px) scale(1)");
+      return;
+    }
+    const fit = () => {
+      const room = el.clientWidth - screenWidth(el.clientWidth) - INSET;
+      const area = boundsOf(
+        shapes.flatMap((s) => cornersOf({ ...s, kind: "box" }))
+      );
+      const scale = Math.min(
+        0.62,
+        (room - INSET * 2) / area.w,
+        (el.clientHeight - INSET * 2) / area.h
+      );
+      const x = room / 2 - (area.x + area.w / 2) * scale;
+      const y = el.clientHeight / 2 - (area.y + area.h / 2) * scale;
+      setTransform(`translate(${x}px, ${y}px) scale(${scale})`);
+    };
+    const sizes = new ResizeObserver(fit);
+    sizes.observe(el);
+    return () => sizes.disconnect();
+  }, [canvas, small, shapes]);
+
+  return (
+    <div
+      className="absolute inset-0 origin-top-left transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
+      style={{ transform }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** A dot that runs along the arrow from one screen to the next. */
+function Hop({
+  from,
+  to,
+  shapes,
+}: {
+  from: string;
+  to: string;
+  shapes: SketchShape[];
+}) {
+  const ends = linkEnds({ id: "", from, to }, shapes);
+  if (!ends) {
+    return null;
+  }
+  const [[x1, y1], [x2, y2]] = ends;
+  return (
+    <motion.circle
+      animate={{ cx: x2, cy: y2, opacity: [0, 1, 1, 0] }}
+      className="fill-zinc-900 dark:fill-white"
+      initial={{ cx: x1, cy: y1, opacity: 0 }}
+      r={9}
+      transition={{ duration: 0.5, ease: [0.45, 0.05, 0.35, 1] }}
+    />
+  );
+}
+
+const ACCOUNT = /sign|log ?in|account|regist|join/i;
+const PAYMENT = /pay|check ?out|card|buy|billing/i;
+const MESSAGE = /remind|mail|notif|message|invite/i;
+
+/** What a screen is probably for, from its name. */
+function partsOf(label: string): { name: string; value: string }[] {
+  if (ACCOUNT.test(label)) {
+    return [
+      { name: "Email", value: "jo@hey.com" },
+      { name: "Password", value: "••••••••" },
+    ];
+  }
+  if (PAYMENT.test(label)) {
+    return [
+      { name: "Card", value: "•••• 4242" },
+      { name: "Expires", value: "08 / 29" },
+    ];
+  }
+  return [];
+}
+
+/** What can be pressed on a screen: one button for each arrow out of it. */
+function choicesOf(shape: SketchShape, { shapes, links }: Sketch) {
+  const next = links.filter((l) => l.from === shape.id);
+  if (next.length === 1) {
+    return [{ to: next[0].to, name: "Continue" }];
+  }
+  const asks = next.length === 2 && shape.label?.trim().endsWith("?");
+  return next.map(({ to }, i) => ({
+    to,
+    name: asks
+      ? ["Yes", "No"][i]
+      : shapes.find((s) => s.id === to)?.label || `Option ${i + 1}`,
+  }));
+}
+
+/** The screen of the shape someone is on. It opens out of that shape. */
+function Screen({
+  shape,
+  drawing,
+  canvas,
+  uid,
+  renderScreen,
+  onGo,
+}: {
+  shape: SketchShape;
+  drawing: Drawing;
+  canvas: RefObject<HTMLDivElement | null>;
+  uid: string;
+  renderScreen: AISketchProps["renderScreen"];
+  onGo: (id: string) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const origin = useRef(shape);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!(el && canvas.current) || still) {
+      return;
+    }
+    const { x, y, w, h } = origin.current;
+    const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = el;
+    const dx = x + w / 2 - (offsetLeft + offsetWidth / 2);
+    const dy = y + h / 2 - (offsetTop + offsetHeight / 2);
+    const cut = `${Math.max(0, (offsetHeight - h) / 2)}px ${Math.max(0, (offsetWidth - w) / 2)}px`;
+    const run = el.animate(
+      [
+        {
+          clipPath: `inset(${cut} round 14px)`,
+          transform: `translate(${dx}px, ${dy}px)`,
+          opacity: 0,
+        },
+        { opacity: 1, offset: 0.25 },
+        {
+          clipPath: "inset(0px 0px round 22px)",
+          transform: "translate(0px, 0px)",
+          opacity: 1,
+        },
+      ],
+      { duration: 520, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
+    );
+    return () => run.cancel();
+  }, [canvas]);
+
+  return (
+    <motion.div
+      className="absolute rounded-[22px] shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_14px_32px_-18px_rgb(0_0_0/0.35)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_14px_32px_-18px_rgb(0_0_0/0.9)]"
+      exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.16 } }}
+      ref={ref}
+      style={{
+        top: INSET,
+        right: INSET,
+        bottom: INSET,
+        width: "clamp(168px, 47%, 236px)",
+      }}
+    >
+      <div className="relative h-full overflow-hidden rounded-[22px] bg-white dark:bg-zinc-800">
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.div
+            animate={{ x: 0, opacity: 1, filter: "blur(0px)" }}
+            className="flex h-full w-full flex-col"
+            exit={{ x: -28, opacity: 0, filter: "blur(4px)" }}
+            initial={{ x: 28, opacity: 0, filter: "blur(4px)" }}
+            key={shape.id}
+            transition={{ duration: 0.32, ease: EASE_OUT }}
+          >
+            {renderScreen?.(shape, onGo) ?? (
+              <PlainScreen
+                drawing={drawing}
+                onGo={onGo}
                 shape={shape}
                 uid={uid}
               />
-            ))}
-          </AnimatePresence>
-          <path className="fill-current" ref={live} />
-        </svg>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </motion.div>
+  );
+}
 
-        {shapes.map((shape) => (
-          <ShapeLabel
-            editing={editing === shape.id}
-            key={shape.id}
-            onEdit={() => setEditing(shape.id)}
-            onName={(label) => {
-              setEditing(null);
-              if (label === (shape.label ?? "")) {
-                return;
-              }
-              commit({
-                ...latest.current,
-                shapes: latest.current.shapes.map((s) =>
-                  s.id === shape.id ? { ...s, label } : s
-                ),
-              });
-            }}
-            shape={shape}
+const PRESS =
+  "h-9 min-w-0 flex-1 truncate rounded-full px-3 font-medium text-[13px] outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-zinc-900/70 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-white/70 dark:focus-visible:ring-offset-zinc-800";
+
+/** A simple screen made from a shape: its colour, its name, its arrows. */
+function PlainScreen({
+  shape,
+  drawing,
+  uid,
+  onGo,
+}: {
+  shape: SketchShape;
+  drawing: Drawing;
+  uid: string;
+  onGo: (id: string) => void;
+}) {
+  const label =
+    shape.label ||
+    `Screen ${drawing.shapes.findIndex((s) => s.id === shape.id) + 1}`;
+  const choices = choicesOf(shape, drawing);
+  const first = startOf(drawing);
+
+  return (
+    <>
+      <svg aria-hidden="true" className="h-14 w-full shrink-0 opacity-60">
+        {FILL_STEPS.map((step) => (
+          <rect
+            fill={`url(#${uid}-${shape.kind}-${step})`}
+            height="100%"
+            key={step}
+            width="100%"
           />
         ))}
-
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 opacity-0 transition-opacity duration-150"
-          ref={pen}
-        >
-          <Pencil
-            className="absolute -left-px size-[18px] -translate-y-[17px] fill-white text-zinc-900 dark:fill-zinc-900 dark:text-zinc-100"
-            strokeWidth={1.75}
-          />
-        </span>
-
-        <p
-          aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute inset-0 flex items-center justify-center px-8 text-center text-[14px] text-zinc-400 transition-opacity duration-200 dark:text-zinc-500",
-            empty && history.length > 0 ? "opacity-100" : "opacity-0"
-          )}
-        >
-          Draw a box, a circle, a line between them
-        </p>
+      </svg>
+      <div className="flex min-h-0 flex-1 flex-col gap-3 p-4 pt-3.5">
+        <h3 className="truncate font-semibold text-[17px] text-zinc-900 leading-6 tracking-[-0.01em] dark:text-zinc-50">
+          {label}
+        </h3>
+        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
+          <Body label={label} shape={shape} />
+        </div>
+        <div className="flex shrink-0 gap-2">
+          {choices.map(({ to, name }, i) => (
+            <button
+              className={cn(
+                PRESS,
+                i === 0
+                  ? "bg-zinc-900 text-white hover:bg-zinc-700 active:bg-zinc-600 dark:bg-white dark:text-zinc-900 dark:active:bg-zinc-300 dark:hover:bg-zinc-200"
+                  : "bg-zinc-100 text-zinc-900 hover:bg-zinc-200 active:bg-zinc-300 dark:bg-white/[0.1] dark:text-zinc-100 dark:active:bg-white/[0.2] dark:hover:bg-white/[0.15]"
+              )}
+              key={to}
+              onClick={() => onGo(to)}
+              type="button"
+            >
+              {name}
+            </button>
+          ))}
+          {choices.length === 0 && first && first.id !== shape.id ? (
+            <button
+              className={cn(
+                PRESS,
+                "bg-zinc-100 text-zinc-900 hover:bg-zinc-200 active:bg-zinc-300 dark:bg-white/[0.1] dark:text-zinc-100 dark:active:bg-white/[0.2] dark:hover:bg-white/[0.15]"
+              )}
+              onClick={() => onGo(first.id)}
+              type="button"
+            >
+              Start over
+            </button>
+          ) : null}
+        </div>
       </div>
-
-      <div className="flex items-center gap-1 border-black/[0.06] border-t py-2.5 pr-2.5 pl-4 max-sm:gap-0 dark:border-white/[0.07]">
-        <p
-          aria-live="polite"
-          className="mr-1 line-clamp-2 min-h-9 min-w-0 flex-1 content-center text-pretty text-[12px] text-zinc-500 leading-[18px] sm:mr-2 sm:text-[13px] dark:text-zinc-400"
-          title={text}
-        >
-          {text}
-        </p>
-        <Tool disabled={history.length === 0} label="Undo" onClick={undo}>
-          <Undo2 className="size-4" strokeWidth={1.75} />
-        </Tool>
-        <Tool disabled={empty} label="Clear" onClick={clear}>
-          <Eraser className="size-4" strokeWidth={1.75} />
-        </Tool>
-        <button
-          className={cn(
-            "ml-1 flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-zinc-900 pr-3 pl-3.5 font-medium text-[13px] text-white outline-hidden",
-            "shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.16)] transition-[background-color,opacity] duration-150 hover:bg-zinc-800 active:bg-zinc-700 disabled:opacity-40",
-            "focus-visible:ring-2 focus-visible:ring-zinc-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-white dark:text-zinc-900 dark:active:bg-zinc-300 dark:focus-visible:ring-offset-zinc-900 dark:hover:bg-zinc-200"
-          )}
-          disabled={shapes.length === 0}
-          onClick={send}
-          type="button"
-        >
-          {sent ? "Sent" : sendLabel}
-          {sent ? (
-            <Check aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
-          ) : (
-            <ArrowUp
-              aria-hidden="true"
-              className="size-3.5"
-              strokeWidth={2.5}
-            />
-          )}
-        </button>
-      </div>
-    </div>
+    </>
   );
+}
+
+const TEXT =
+  "text-pretty text-[13px] text-zinc-600 leading-[18px] dark:text-zinc-300";
+
+function Body({ shape, label }: { shape: SketchShape; label: string }) {
+  if (shape.kind === "diamond") {
+    return <p className={TEXT}>Pick an answer to follow that side.</p>;
+  }
+  if (shape.kind === "circle") {
+    return (
+      <>
+        <svg
+          aria-hidden="true"
+          className={cn("size-9", KINDS.circle.color)}
+          fill="none"
+          viewBox="0 0 36 36"
+        >
+          <motion.path
+            animate={{ pathLength: 1 }}
+            d="M7 19.5 14.5 27 29 10.5"
+            initial={{ pathLength: 0 }}
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="3.5"
+            transition={{ duration: 0.45, delay: 0.22, ease: EASE_OUT }}
+          />
+        </svg>
+        <p className={TEXT}>You’re all set.</p>
+      </>
+    );
+  }
+  if (MESSAGE.test(label)) {
+    return (
+      <p className="self-start text-pretty rounded-2xl rounded-bl-md bg-zinc-100 px-3 py-2 text-[13px] text-zinc-800 leading-[18px] dark:bg-white/[0.08] dark:text-zinc-100">
+        Your place is still here. Want to pick it up again?
+      </p>
+    );
+  }
+  const parts = partsOf(label);
+  if (parts.length > 0) {
+    return parts.map(({ name, value }) => (
+      <p
+        className="flex h-9 shrink-0 items-center justify-between gap-2 rounded-xl bg-zinc-100 px-3 text-[12.5px] dark:bg-white/[0.07]"
+        key={name}
+      >
+        <span className="text-zinc-500 dark:text-zinc-400">{name}</span>
+        <span className="truncate text-zinc-900 dark:text-zinc-100">
+          {value}
+        </span>
+      </p>
+    ));
+  }
+  return ["w-full", "w-4/5", "w-3/5"].map((width) => (
+    <span
+      className={cn("h-2 rounded-full bg-zinc-100 dark:bg-white/[0.08]", width)}
+      key={width}
+    />
+  ));
 }
 
 /** Draws the demo once in view. Returns a function that stops it. */
@@ -994,6 +1418,7 @@ function useDemo({
   showLive,
   finish,
   name,
+  build,
   drawing,
 }: {
   enabled: boolean;
@@ -1001,6 +1426,7 @@ function useDemo({
   showLive: (points: Point[] | null) => void;
   finish: (points: Point[]) => void;
   name: (labels: Record<string, string>) => void;
+  build: () => void;
   drawing: RefObject<Drawing>;
 }) {
   const inView = useInView(canvas, { once: true, amount: 0.5 });
@@ -1034,11 +1460,13 @@ function useDemo({
           await wait(28, signal);
         }
       }
+      await wait(900, signal);
       running.current = null;
+      build();
     };
     play().catch(() => undefined);
     return () => controller.abort();
-  }, [enabled, inView, canvas, showLive, finish, name, drawing]);
+  }, [enabled, inView, canvas, showLive, finish, name, build, drawing]);
 
   return useCallback(() => {
     if (!running.current) {
@@ -1094,10 +1522,12 @@ function ShapeMark({
   shape,
   raw,
   uid,
+  dim,
 }: {
   shape: SketchShape;
   raw?: Point[];
   uid: string;
+  dim: boolean;
 }) {
   const { kind, x, y, w, h } = shape;
   const outline = useMemo(
@@ -1112,7 +1542,12 @@ function ShapeMark({
   const d = `${linePath(outline)}Z`;
 
   return (
-    <motion.g className={KINDS[kind].color} exit={GONE}>
+    <motion.g
+      animate={{ opacity: dim ? 0.35 : 1 }}
+      className={KINDS[kind].color}
+      exit={GONE}
+      initial={false}
+    >
       {FILL_STEPS.map((step) => (
         <motion.path
           animate={{ opacity: 0.45 }}
@@ -1137,7 +1572,15 @@ function ShapeMark({
   );
 }
 
-function LinkMark({ ends, raw }: { ends: [Point, Point]; raw?: Point[] }) {
+function LinkMark({
+  ends,
+  raw,
+  dim,
+}: {
+  ends: [Point, Point];
+  raw?: Point[];
+  dim: boolean;
+}) {
   const [from, to] = ends;
   const target = useMemo(() => resample([from, to]), [from, to]);
   const { ink, settled } = useMorph(raw, target);
@@ -1148,7 +1591,12 @@ function LinkMark({ ends, raw }: { ends: [Point, Point]; raw?: Point[] }) {
   ];
 
   return (
-    <motion.g className="text-zinc-500 dark:text-zinc-400" exit={GONE}>
+    <motion.g
+      animate={{ opacity: dim ? 0.5 : 1 }}
+      className="text-zinc-500 dark:text-zinc-400"
+      exit={GONE}
+      initial={false}
+    >
       {settled ? (
         <path
           className="fill-none stroke-current"
@@ -1200,11 +1648,14 @@ function InkMark({ ink }: { ink: Ink }) {
 /** The name in the middle of a shape, and the field that changes it. */
 function ShapeLabel({
   shape,
+  built,
   editing,
   onEdit,
   onName,
 }: {
   shape: SketchShape;
+  /** Small, on the map: it opens the shape's screen instead of naming it. */
+  built: boolean;
   editing: boolean;
   onEdit: () => void;
   onName: (label: string) => void;
@@ -1236,14 +1687,26 @@ function ShapeLabel({
   }
   return (
     <button
-      aria-label={`Name the ${KINDS[shape.kind].name}${shape.label ? `, ${shape.label}` : ""}`}
-      className="pointer-events-none absolute flex items-center justify-center rounded-xl text-center font-medium text-[12px] text-zinc-900 leading-4 outline-hidden focus-visible:ring-2 focus-visible:ring-zinc-400/60 sm:text-[13px] dark:text-zinc-100"
+      aria-label={
+        built
+          ? `Go to ${shape.label || `the ${KINDS[shape.kind].name}`}`
+          : `Name the ${KINDS[shape.kind].name}${shape.label ? `, ${shape.label}` : ""}`
+      }
+      className={cn(
+        built ? "cursor-pointer" : "pointer-events-none",
+        "absolute flex items-center justify-center rounded-xl text-center font-medium text-[12px] text-zinc-900 leading-4 outline-hidden focus-visible:ring-2 focus-visible:ring-zinc-400/60 sm:text-[13px] dark:text-zinc-100"
+      )}
       onClick={onEdit}
       style={place}
       type="button"
     >
       {shape.label ? (
-        <span className="rounded-md bg-white/85 px-1 py-0.5 sm:px-1.5 dark:bg-zinc-900/85">
+        <span
+          className={cn(
+            "rounded-md bg-white/85 px-1 py-0.5 transition-opacity duration-200 sm:px-1.5 dark:bg-zinc-900/85",
+            built && "opacity-0"
+          )}
+        >
           {shape.label}
         </span>
       ) : null}

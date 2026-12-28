@@ -1,13 +1,41 @@
 ---
 title: AI Autocomplete
-description: A text box that suggests how your sentence ends in grey after the caret. Tab takes it all, the right arrow takes one word, and typing the same letters keeps it.
+description: A text box that suggests how your sentence ends in grey after the caret. Tab takes it all, the right arrow takes one word, and the down arrow offers another version.
 when: "Use it to finish sentences inside a text box. For whole prompts people can tap, use `ai-suggestions` instead."
 keywords: ["autocomplete", "ghost text", "suggestion", "copilot", "inline completion", "compose", "email", "textarea"]
 aka: ["inline autocomplete", "ghost text suggestion"]
 ---
 
-import AIAutocomplete from "@/components/kokonutui/ai-autocomplete";
+import AIAutocompleteDemo from "@/components/mdx/demos/ai-autocomplete-demo";
 
-<Preview link="ai-autocomplete">
-    <AIAutocomplete />
+<Preview link="ai-autocomplete" room={[560, 484]}>
+    <AIAutocompleteDemo />
 </Preview>
+
+## Usage
+
+`suggest` gets the text once typing pauses and returns how it could go on. Return one string, or a list to let people go through the versions with the down arrow. `variant` picks the look: `inline`, the default, ends the suggestion with a Tab hint; `keys` has a row of larger keys, and the words you accept arrive in green before they turn to ink. `action` sits at the end of the row in both.
+
+```tsx
+"use client";
+
+import { AIAutocomplete } from "@/components/kokonutui/ai-autocomplete";
+
+export function Reply({ onSend }: { onSend: () => void }) {
+  return (
+    <AIAutocomplete
+      action={<button onClick={onSend}>Send</button>}
+      label="Your reply"
+      suggest={async (text) => {
+        const response = await fetch("/api/complete", {
+          method: "POST",
+          body: text,
+        });
+        // ["Thursday works for me.", "Could we do Friday instead?"]
+        return response.json();
+      }}
+      variant="keys"
+    />
+  );
+}
+```
