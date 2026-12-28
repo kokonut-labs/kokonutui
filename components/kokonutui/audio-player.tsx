@@ -472,7 +472,7 @@ export default function AudioPlayer({
   }, [playing, started]);
 
   useMotionValueEvent(time, "change", (t) =>
-    setLine(sentences.findLastIndex((s) => s.start <= t + 0.05))
+    setLine(sentences.filter((s) => s.start <= t + 0.05).length - 1)
   );
 
   const top = points[0]?.[1] ?? 0;

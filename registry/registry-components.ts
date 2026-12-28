@@ -40,8 +40,7 @@ export const component: Registry = [
   {
     name: "smooth-drawer",
     type: "registry:component",
-    dependencies: ["lucide-react", "motion", "vaul"],
-    registryDependencies: ["button"],
+    dependencies: ["@radix-ui/react-dialog", "lucide-react", "motion", "vaul"],
     files: [
       {
         path: "components/kokonutui/smooth-drawer.tsx",
@@ -330,7 +329,7 @@ export const component: Registry = [
   {
     name: "hold-button",
     type: "registry:component",
-    dependencies: ["class-variance-authority", "lucide-react", "motion"],
+    dependencies: ["lucide-react", "motion"],
     files: [
       {
         path: "components/kokonutui/hold-button.tsx",
@@ -352,7 +351,6 @@ export const component: Registry = [
   {
     name: "gradient-button",
     type: "registry:component",
-    registryDependencies: ["button"],
     files: [
       {
         path: "components/kokonutui/gradient-button.tsx",
@@ -810,17 +808,6 @@ export const component: Registry = [
     ],
   },
   {
-    name: "ai-token-alternatives",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/ai-token-alternatives.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "ai-vision",
     type: "registry:component",
     dependencies: ["motion"],
@@ -1174,28 +1161,6 @@ export const component: Registry = [
     ],
   },
   {
-    name: "ai-redact",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/ai-redact.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "ai-memory",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/ai-memory.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "marker-text",
     type: "registry:component",
     dependencies: ["lucide-react"],
@@ -1222,16 +1187,6 @@ export const component: Registry = [
     files: [
       {
         path: "components/kokonutui/caustics-background.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "rain-glass-background",
-    type: "registry:component",
-    files: [
-      {
-        path: "components/kokonutui/rain-glass-background.tsx",
         type: "registry:component",
       },
     ],

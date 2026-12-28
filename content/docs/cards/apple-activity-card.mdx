@@ -1,6 +1,6 @@
 ---
 title: Apple Activity Card
-description: Activity rings that draw with a count-up, lap past 100% with a shadowed end cap and dim to focus, built with React and Motion.
+description: "Activity rings with a week of small rings below. Pick a day and the rings and numbers move to it. Past 100% a ring laps itself, built with React and Motion."
 when: "Use it for two to four goals with a target each. For parts of a whole, use `spending-ring` instead."
 keywords: ["fitness rings", "progress circle", "radial chart", "health", "goals", "dashboard"]
 aka: ["activity rings", "fitness rings", "progress rings"]
@@ -12,3 +12,26 @@ import AppleActivityCard from "@/components/kokonutui/apple-activity-card";
 <PreviewClient link="apple-activity-card">
     <AppleActivityCard />
 </PreviewClient>
+
+## Your own goals
+
+Give each goal today's value in `current` and the days before it in `history`, oldest first. The week shows the days all goals have in common. Without `history`, the card shows today only.
+
+```tsx
+<AppleActivityCard
+  title="Writing"
+  days={["Mon", "Tue", "Wed"]}
+  activities={[
+    {
+      label: "DRAFT",
+      color: "#FF2D55",
+      current: 640,
+      target: 500,
+      unit: "WORDS",
+      history: [420, 510],
+    },
+  ]}
+/>
+```
+
+The arrow keys move between days.

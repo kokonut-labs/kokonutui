@@ -3,18 +3,16 @@
 /**
  * @author: @dorianbaffier
  * @description: Hold Button
- * @version: 2.0.0
- * @date: 2026-10-16
+ * @version: 3.0.0
+ * @date: 2026-12-28
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
  *
- * Press and hold to confirm. The fill tracks the hold, drains back at a speed
- * that matches how far it got when released early, and on completion the
- * button turns solid and the label rolls to a drawn check.
+ * Press and hold to confirm. A solid fill crosses the button and the label
+ * turns white where it passes. Let go early and it drains back.
  */
 
-import { cva, type VariantProps } from "class-variance-authority";
 import {
   ArchiveIcon,
   BanIcon,
@@ -28,13 +26,14 @@ import {
   type AnimationPlaybackControls,
   animate,
   MotionConfig,
+  type MotionValue,
   motion,
   useMotionValue,
   useReducedMotion,
   useTransform,
 } from "motion/react";
 import {
-  type ButtonHTMLAttributes,
+  type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -44,89 +43,76 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
-const holdButtonVariants = cva(
-  [
-    "group/hold relative inline-flex h-10 min-w-44 touch-none select-none items-center justify-center overflow-hidden rounded-lg px-4 font-medium text-sm",
-    "border [-webkit-touch-callout:none]",
-    "transition-[background-color,border-color,color] duration-150 ease-out",
-    "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-current/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-950",
-    "disabled:pointer-events-none disabled:opacity-50",
-  ],
+export type HoldButtonVariant = "red" | "green" | "blue" | "orange" | "grey";
+
+const VARIANTS: Record<
+  HoldButtonVariant,
   {
-    variants: {
-      variant: {
-        red: [
-          "border-red-200 bg-red-50 text-red-800 hover:bg-red-100/70",
-          "dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-300 dark:hover:bg-red-500/15",
-          "data-complete:border-red-600 data-complete:bg-red-600 data-complete:text-white",
-          "dark:data-complete:border-red-500 dark:data-complete:bg-red-500 dark:data-complete:text-white",
-        ],
-        green: [
-          "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100/70",
-          "dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/15",
-          "data-complete:border-emerald-600 data-complete:bg-emerald-600 data-complete:text-white",
-          "dark:data-complete:border-emerald-500 dark:data-complete:bg-emerald-500 dark:data-complete:text-white",
-        ],
-        blue: [
-          "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100/70",
-          "dark:border-blue-500/25 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/15",
-          "data-complete:border-blue-600 data-complete:bg-blue-600 data-complete:text-white",
-          "dark:data-complete:border-blue-500 dark:data-complete:bg-blue-500 dark:data-complete:text-white",
-        ],
-        orange: [
-          "border-orange-200 bg-orange-50 text-orange-800 hover:bg-orange-100/70",
-          "dark:border-orange-500/25 dark:bg-orange-500/10 dark:text-orange-300 dark:hover:bg-orange-500/15",
-          "data-complete:border-orange-600 data-complete:bg-orange-600 data-complete:text-white",
-          "dark:data-complete:border-orange-500 dark:data-complete:bg-orange-500 dark:data-complete:text-white",
-        ],
-        grey: [
-          "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100/70",
-          "dark:border-white/10 dark:bg-white/5 dark:text-zinc-300 dark:hover:bg-white/8",
-          "data-complete:border-zinc-900 data-complete:bg-zinc-900 data-complete:text-white",
-          "dark:data-complete:border-zinc-100 dark:data-complete:bg-zinc-100 dark:data-complete:text-zinc-900",
-        ],
-      },
-    },
-    defaultVariants: {
-      variant: "red",
-    },
+    icon: LucideIcon;
+    label: string;
+    completeLabel: string;
+    /** The resting button. */
+    rest: string;
+    /** What crosses it, with the text drawn on top. */
+    fill: string;
+    ring: string;
   }
-);
-
-type Variant = NonNullable<VariantProps<typeof holdButtonVariants>["variant"]>;
-
-const VARIANT_DEFAULTS: Record<
-  Variant,
-  { icon: LucideIcon; label: string; completeLabel: string }
 > = {
-  red: { icon: Trash2Icon, label: "Hold to delete", completeLabel: "Deleted" },
+  red: {
+    icon: Trash2Icon,
+    label: "Hold to delete",
+    completeLabel: "Deleted",
+    rest: "bg-red-100 text-red-800 hover:bg-red-200/70 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/20",
+    fill: "bg-red-600 text-white",
+    ring: "focus-visible:ring-red-500",
+  },
   green: {
     icon: ArchiveIcon,
     label: "Hold to archive",
     completeLabel: "Archived",
+    rest: "bg-emerald-100 text-emerald-800 hover:bg-emerald-200/70 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/20",
+    fill: "bg-emerald-700 text-white",
+    ring: "focus-visible:ring-emerald-500",
   },
-  blue: { icon: SendIcon, label: "Hold to send", completeLabel: "Sent" },
+  blue: {
+    icon: SendIcon,
+    label: "Hold to send",
+    completeLabel: "Sent",
+    rest: "bg-blue-100 text-blue-800 hover:bg-blue-200/70 dark:bg-blue-500/15 dark:text-blue-300 dark:hover:bg-blue-500/20",
+    fill: "bg-blue-600 text-white",
+    ring: "focus-visible:ring-blue-500",
+  },
   orange: {
     icon: LogOutIcon,
     label: "Hold to sign out",
     completeLabel: "Signed out",
+    rest: "bg-orange-100 text-orange-800 hover:bg-orange-200/70 dark:bg-orange-500/15 dark:text-orange-300 dark:hover:bg-orange-500/20",
+    fill: "bg-orange-700 text-white",
+    ring: "focus-visible:ring-orange-500",
   },
-  grey: { icon: BanIcon, label: "Hold to block", completeLabel: "Blocked" },
+  grey: {
+    icon: BanIcon,
+    label: "Hold to block",
+    completeLabel: "Blocked",
+    rest: "bg-zinc-100 text-zinc-800 hover:bg-zinc-200/70 dark:bg-white/10 dark:text-zinc-200 dark:hover:bg-white/15",
+    fill: "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900",
+    ring: "focus-visible:ring-zinc-400 dark:focus-visible:ring-zinc-500",
+  },
 };
 
-interface HoldButtonProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">,
-    VariantProps<typeof holdButtonVariants> {
+export interface HoldButtonProps
+  extends Omit<ComponentProps<"button">, "children"> {
+  variant?: HoldButtonVariant;
   /** Idle label. Defaults to a verb that matches the variant. */
   children?: ReactNode;
   /** How long (ms) the button has to be held. */
   holdDuration?: number;
-  /** Label while holding. */
-  holdingLabel?: ReactNode;
   /** Label once the hold completes. */
   completeLabel?: ReactNode;
   /** How long (ms) the complete state shows before resetting. 0 keeps it. */
   resetAfter?: number;
+  /** Written with the hold, from 0 to 1, so the thing being acted on can follow. */
+  progress?: MotionValue<number>;
   /**
    * Called once the button has been held for the full `holdDuration`.
    * A short click or an early release never calls it.
@@ -138,11 +124,8 @@ type Phase = "idle" | "holding" | "complete";
 
 const HOLD_KEYS = new Set([" ", "Enter"]);
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-const LABEL_TRANSITION = { duration: 0.2, ease: EASE_OUT };
 /** Time (ms) a full fill takes to drain after an early release. */
-const DRAIN_MS = 300;
-/** The holding label waits this long (ms), so a quick tap doesn't flicker it. */
-const LABEL_DELAY_MS = 150;
+const DRAIN_MS = 400;
 
 function DrawnCheck() {
   return (
@@ -155,22 +138,24 @@ function DrawnCheck() {
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth="2"
-        transition={{ duration: 0.3, delay: 0.1, ease: EASE_OUT }}
+        transition={{ duration: 0.3, delay: 0.08, ease: EASE_OUT }}
       />
     </svg>
   );
 }
 
+const FACE =
+  "flex items-center justify-center gap-2 whitespace-nowrap rounded-[inherit] px-4";
+
 export default function HoldButton({
   className,
   variant = "red",
   holdDuration = 1200,
-  holdingLabel = "Keep holding",
   completeLabel,
   resetAfter = 1800,
+  progress: progressProp,
   onHoldComplete,
   children,
-  type = "button",
   disabled,
   onPointerDown,
   onPointerUp,
@@ -182,32 +167,25 @@ export default function HoldButton({
   ...props
 }: HoldButtonProps) {
   const [phase, setPhase] = useState<Phase>("idle");
-  const [showHoldingLabel, setShowHoldingLabel] = useState(false);
-  const labelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const phaseRef = useRef<Phase>("idle");
-  const progress = useMotionValue(0);
+  const ownProgress = useMotionValue(0);
+  const progress = progressProp ?? ownProgress;
   const animationRef = useRef<AnimationPlaybackControls | null>(null);
   const resetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const onHoldCompleteRef = useRef(onHoldComplete);
-  const shouldReduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotion();
   const clipPath = useTransform(
     progress,
     (p) => `inset(0 ${(1 - p) * 100}% 0 0)`
   );
 
-  const defaults = VARIANT_DEFAULTS[variant ?? "red"];
-  const Icon = defaults.icon;
-
-  useEffect(() => {
-    onHoldCompleteRef.current = onHoldComplete;
-  }, [onHoldComplete]);
+  const look = VARIANTS[variant];
+  const Icon = look.icon;
+  const doneLabel = completeLabel ?? look.completeLabel;
+  const label = children ?? look.label;
 
   useEffect(
     () => () => {
       animationRef.current?.stop();
-      if (labelTimerRef.current) {
-        clearTimeout(labelTimerRef.current);
-      }
       if (resetRef.current) {
         clearTimeout(resetRef.current);
       }
@@ -215,45 +193,39 @@ export default function HoldButton({
     []
   );
 
-  const updatePhase = (next: Phase) => {
+  const goTo = (next: Phase) => {
     phaseRef.current = next;
     setPhase(next);
-    if (labelTimerRef.current) {
-      clearTimeout(labelTimerRef.current);
-      labelTimerRef.current = null;
-    }
-    if (next === "holding") {
-      labelTimerRef.current = setTimeout(
-        () => setShowHoldingLabel(true),
-        LABEL_DELAY_MS
-      );
-    } else {
-      setShowHoldingLabel(false);
-    }
+  };
+
+  const drain = () => {
+    animationRef.current?.stop();
+    animationRef.current = animate(progress, 0, {
+      duration: reduceMotion ? 0 : (progress.get() * DRAIN_MS) / 1000,
+      ease: EASE_OUT,
+    });
   };
 
   const complete = () => {
-    updatePhase("complete");
-    onHoldCompleteRef.current?.();
+    goTo("complete");
     if (resetAfter > 0) {
       resetRef.current = setTimeout(() => {
-        resetRef.current = null;
-        progress.set(0);
-        updatePhase("idle");
+        goTo("idle");
+        drain();
       }, resetAfter);
     }
+    onHoldComplete?.();
   };
 
   const startHold = () => {
     if (phaseRef.current !== "idle" || disabled) {
       return;
     }
-    updatePhase("holding");
+    goTo("holding");
     animationRef.current?.stop();
     // Picks up from wherever a previous drain left the fill.
-    const remaining = (1 - progress.get()) * holdDuration;
     animationRef.current = animate(progress, 1, {
-      duration: remaining / 1000,
+      duration: ((1 - progress.get()) * holdDuration) / 1000,
       ease: "linear",
       onComplete: () => {
         if (phaseRef.current === "holding") {
@@ -264,16 +236,10 @@ export default function HoldButton({
   };
 
   const endHold = () => {
-    if (phaseRef.current !== "holding") {
-      return;
+    if (phaseRef.current === "holding") {
+      goTo("idle");
+      drain();
     }
-    updatePhase("idle");
-    animationRef.current?.stop();
-    // A near miss visibly unwinds; a short tap barely moves.
-    animationRef.current = animate(progress, 0, {
-      duration: shouldReduceMotion ? 0 : (progress.get() * DRAIN_MS) / 1000,
-      ease: EASE_OUT,
-    });
   };
 
   const handlePointerDown = (e: PointerEvent<HTMLButtonElement>) => {
@@ -300,41 +266,37 @@ export default function HoldButton({
     }
   };
 
-  const handleKeyUp = (e: KeyboardEvent<HTMLButtonElement>) => {
-    onKeyUp?.(e);
-    if (HOLD_KEYS.has(e.key)) {
-      endHold();
-    }
-  };
-
-  let label: ReactNode = children ?? defaults.label;
-  if (phase === "holding" && showHoldingLabel) {
-    label = holdingLabel;
-  } else if (phase === "complete") {
-    label = completeLabel ?? defaults.completeLabel;
-  }
-
-  const labelKey = phase === "holding" && !showHoldingLabel ? "idle" : phase;
-
   return (
     <MotionConfig reducedMotion="user">
       {/* Outside the button, so it isn't read twice as part of its name. */}
       <span aria-live="polite" className="sr-only">
-        {phase === "complete" ? (completeLabel ?? defaults.completeLabel) : ""}
+        {phase === "complete" ? doneLabel : ""}
       </span>
       <button
+        type="button"
         {...props}
         aria-disabled={phase === "complete" || undefined}
-        className={cn(holdButtonVariants({ variant }), className)}
-        data-complete={phase === "complete" || undefined}
-        data-holding={phase === "holding" || undefined}
+        className={cn(
+          "relative inline-flex h-10 shrink-0 touch-none select-none rounded-xl font-medium text-sm outline-none transition-colors duration-150 ease-out [-webkit-touch-callout:none]",
+          "focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-900",
+          "disabled:pointer-events-none disabled:opacity-50",
+          look.rest,
+          look.ring,
+          className
+        )}
+        data-phase={phase}
         disabled={disabled}
         onBlur={(e) => {
           onBlur?.(e);
           endHold();
         }}
         onKeyDown={handleKeyDown}
-        onKeyUp={handleKeyUp}
+        onKeyUp={(e) => {
+          onKeyUp?.(e);
+          if (HOLD_KEYS.has(e.key)) {
+            endHold();
+          }
+        }}
         onPointerCancel={(e) => {
           onPointerCancel?.(e);
           endHold();
@@ -348,34 +310,35 @@ export default function HoldButton({
           onPointerUp?.(e);
           endHold();
         }}
-        type={type}
       >
-        {/* The fill is the button's ink at low strength, revealed left to
-            right. It hides once the whole button turns solid. */}
+        <span className={cn(FACE, "w-full")}>
+          <Icon aria-hidden="true" className="size-4" />
+          {label}
+        </span>
+        {/* The same face in solid colour, uncovered from the left. */}
         <motion.span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-current/15 transition-opacity duration-150 group-data-complete/hold:opacity-0 dark:bg-current/20"
+          className={cn(FACE, "absolute inset-0 overflow-hidden", look.fill)}
           style={{ clipPath }}
-        />
-        <span className="relative flex items-center justify-center overflow-hidden">
+        >
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              className="inline-flex items-center gap-2 whitespace-nowrap"
-              exit={{ opacity: 0, y: -10, filter: "blur(2px)" }}
-              initial={{ opacity: 0, y: 10, filter: "blur(2px)" }}
-              key={labelKey}
-              transition={LABEL_TRANSITION}
+              animate={{ opacity: 1, y: 0 }}
+              className="inline-flex items-center gap-2"
+              exit={{ opacity: 0, y: -12 }}
+              initial={{ opacity: 0, y: 12 }}
+              key={phase === "complete" ? "done" : "ask"}
+              transition={{ duration: 0.22, ease: EASE_OUT }}
             >
-              {labelKey === "complete" ? (
+              {phase === "complete" ? (
                 <DrawnCheck />
               ) : (
                 <Icon aria-hidden="true" className="size-4" />
               )}
-              {label}
+              {phase === "complete" ? doneLabel : label}
             </motion.span>
           </AnimatePresence>
-        </span>
+        </motion.span>
       </button>
     </MotionConfig>
   );

@@ -30,6 +30,28 @@ export const retired: Registry = [
     ],
   },
   {
+    name: "ai-memory",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-memory.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-redact",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-redact.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
     name: "ai-sources",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
@@ -47,6 +69,17 @@ export const retired: Registry = [
     files: [
       {
         path: "components/kokonutui/ai-stack-trace.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-token-alternatives",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-token-alternatives.tsx",
         type: "registry:component",
       },
     ],
@@ -80,6 +113,16 @@ export const retired: Registry = [
     files: [
       {
         path: "components/kokonutui/photo-straighten.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "rain-glass-background",
+    type: "registry:component",
+    files: [
+      {
+        path: "components/kokonutui/rain-glass-background.tsx",
         type: "registry:component",
       },
     ],

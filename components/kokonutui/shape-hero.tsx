@@ -3,7 +3,7 @@
 /**
  * @author: @dorianbaffier
  * @description: Shape Hero
- * @version: 2.0.0
+ * @version: 2.1.0
  * @date: 2026-10-14
  * @license: MIT
  * @website: https://kokonutui.com
@@ -725,37 +725,33 @@ const PILL = "h-14 px-7 font-medium text-lg tracking-tight";
 const OUTLINE =
   "border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100";
 const SOLID = "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900";
-const ACCENT = "bg-orange-500 text-zinc-950";
+const ORANGE = "bg-orange-500 text-zinc-950";
+const SKY = "bg-sky-400 text-zinc-950";
+const LIME = "bg-lime-400 text-zinc-950";
+const PINK = "bg-pink-400 text-zinc-950";
+const VIOLET = "bg-violet-400 text-zinc-950";
 
 const DEFAULT_SHAPES: HeroShape[] = [
+  { id: "ai-chatbot", content: "AI Chatbot", className: cn(PILL, SOLID) },
+  { id: "date-picker", content: "Date Picker", className: cn(PILL, SKY) },
+  { id: "dot-1", className: cn("size-16", ORANGE) },
+  { id: "kanban", content: "Kanban Board", className: cn(PILL, OUTLINE) },
+  { id: "globe", content: "3D Globe", className: cn(PILL, LIME) },
+  { id: "toolbar", content: "Toolbar", className: cn(PILL, OUTLINE) },
+  { id: "dot-2", className: cn("size-12", VIOLET) },
+  { id: "weather", content: "Weather Card", className: cn(PILL, ORANGE) },
+  { id: "video", content: "Video Player", className: cn(PILL, OUTLINE) },
+  { id: "dot-3", className: cn("size-20", PINK) },
+  { id: "data-table", content: "Data Table", className: cn(PILL, SOLID) },
+  { id: "color", content: "Color Picker", className: cn(PILL, VIOLET) },
+  { id: "otp", content: "OTP Input", className: cn(PILL, OUTLINE) },
+  { id: "dot-4", className: cn("size-14", LIME) },
+  { id: "reactions", content: "Emoji Reactions", className: cn(PILL, PINK) },
+  { id: "sidebar", content: "Sidebar", className: cn(PILL, OUTLINE) },
+  { id: "gallery", content: "Masonry Gallery", className: cn(PILL, SKY) },
+  { id: "dot-5", className: cn("size-12", SOLID) },
+  { id: "calendar", content: "Event Calendar", className: cn(PILL, OUTLINE) },
+  { id: "tooltip", content: "Tooltip", className: cn(PILL, ORANGE) },
+  { id: "dot-6", className: cn("size-16", SKY) },
   { id: "pull-cord", content: "Pull Cord", className: cn(PILL, SOLID) },
-  { id: "detent-dial", content: "Detent Dial", className: cn(PILL, OUTLINE) },
-  { id: "dot-1", className: cn("size-16", ACCENT) },
-  { id: "wheel-picker", content: "Wheel Picker", className: cn(PILL, OUTLINE) },
-  { id: "topo", content: "Topo", className: cn(PILL, ACCENT) },
-  { id: "split-flap", content: "Split Flap", className: cn(PILL, OUTLINE) },
-  { id: "dot-2", className: cn("size-12", SOLID) },
-  {
-    id: "notification-stack",
-    content: "Notification Stack",
-    className: cn(PILL, OUTLINE),
-  },
-  { id: "paper-fold", content: "Paper Fold", className: cn(PILL, SOLID) },
-  { id: "dot-3", className: cn("size-20", OUTLINE) },
-  { id: "toss-board", content: "Toss Board", className: cn(PILL, OUTLINE) },
-  { id: "react", content: "React", className: cn(PILL, OUTLINE) },
-  { id: "motion", content: "Motion", className: cn(PILL, SOLID) },
-  { id: "dot-4", className: cn("size-14", OUTLINE) },
-  { id: "tailwind", content: "Tailwind CSS", className: cn(PILL, OUTLINE) },
-  { id: "shadcn", content: "shadcn/ui", className: cn(PILL, OUTLINE) },
-  { id: "peel-sticker", content: "Peel Sticker", className: cn(PILL, SOLID) },
-  { id: "dot-5", className: cn("size-12", ACCENT) },
-  {
-    id: "background-paths",
-    content: "Background Paths",
-    className: cn(PILL, OUTLINE),
-  },
-  { id: "flow-field", content: "Flow Field", className: cn(PILL, OUTLINE) },
-  { id: "dot-6", className: cn("size-16", SOLID) },
-  { id: "typescript", content: "TypeScript", className: cn(PILL, OUTLINE) },
 ];

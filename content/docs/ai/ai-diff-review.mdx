@@ -1,7 +1,7 @@
 ---
 title: AI Diff Review
-description: A coding agent's edits streaming in file by file, then reviewed per file with accept, reject and undo.
-when: "Use it to accept or reject code edits file by file. For edits to prose, use `ai-inline-edit`; to only list what changed, use `ai-file-tree`."
+description: A coding agent's edits, one plain sentence per file. Open a file to see the lines, then keep it, discard it or undo.
+when: "Use it to keep or discard code edits file by file. For edits to prose, use `ai-inline-edit`; to only list what changed, use `ai-file-tree`."
 keywords: ["diff", "code review", "file changes", "coding agent", "accept", "reject", "patch"]
 aka: ["code diff viewer", "AI code review"]
 ---
@@ -11,3 +11,46 @@ import AIDiffReview from "@/components/kokonutui/ai-diff-review";
 <Preview link="ai-diff-review">
     <AIDiffReview />
 </Preview>
+
+## Usage
+
+Pass the agent's edits as `files`. `summary` is the line people read first, so ask the model for one plain sentence per file; without it the row shows the file name. `onDecision` runs on every choice, with `pending` when someone undoes it. Without `files`, the demo plays.
+
+```tsx
+"use client";
+
+import AIDiffReview, { type FileChange } from "@/components/kokonutui/ai-diff-review";
+
+const files: FileChange[] = [
+  {
+    path: "lib/session.ts",
+    summary: "People stay signed in for 30 days",
+    hunks: [
+      {
+        start: 12,
+        lines: [
+          { type: "context", text: "export const session = {" },
+          { type: "remove", text: "  maxAge: 60 * 60 * 24 * 7," },
+          { type: "add", text: "  maxAge: 60 * 60 * 24 * 30," },
+          { type: "context", text: "};" },
+        ],
+      },
+    ],
+  },
+];
+
+export function Review({ apply, revert }: {
+  apply: (path: string) => void;
+  revert: (path: string) => void;
+}) {
+  return (
+    <AIDiffReview
+      files={files}
+      onDecision={(path, decision) => {
+        if (decision === "accepted") apply(path);
+        if (decision === "rejected") revert(path);
+      }}
+    />
+  );
+}
+```

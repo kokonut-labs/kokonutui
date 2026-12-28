@@ -88,10 +88,7 @@ function clock(seconds: number) {
 }
 
 const chapterAt = (chapters: VideoChapter[], t: number) =>
-  Math.max(
-    0,
-    chapters.findLastIndex((c) => c.start <= t + 0.01)
-  );
+  Math.max(0, chapters.filter((c) => c.start <= t + 0.01).length - 1);
 
 /** Plays the video and reports its time every frame as a motion value. */
 function useVideo(ref: RefObject<HTMLVideoElement | null>, known: number) {

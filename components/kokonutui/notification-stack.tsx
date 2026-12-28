@@ -3,16 +3,25 @@
 /**
  * @author: @dorianbaffier
  * @description: Notification Stack
- * @version: 1.1.0
- * @date: 2026-10-14
+ * @version: 2.0.0
+ * @date: 2027-01-01
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { CalendarDays, CreditCard, Mail, MessageCircle, X } from "lucide-react";
+import {
+  ArrowUp,
+  CalendarDays,
+  Check,
+  CreditCard,
+  MessageCircle,
+  UserPlus,
+  X,
+} from "lucide-react";
 import {
   type ComponentProps,
+  type FormEvent,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -23,63 +32,90 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
+export interface NotificationAction {
+  label: string;
+  /** Takes the label's place once it's pressed, just before the card leaves. */
+  done: string;
+  /** Opens a field in the card first. */
+  reply?: boolean;
+}
+
 export interface StackNotification {
   id: string;
   app: string;
   title: string;
   body: string;
   time: string;
+  /** The person's picture. Without one, `icon` takes its place. */
+  avatar?: string;
+  /** The app's icon, small on the picture's corner or alone. */
   icon?: ReactNode;
+  action?: NotificationAction;
 }
+
+/** Notionists faces by Zoish (CC0), drawn by DiceBear from the name. */
+const face = (name: string) =>
+  `https://api.dicebear.com/9.x/notionists/png?seed=${name}&size=96&backgroundColor=e5e5e5`;
+
+const BADGE =
+  "flex size-full items-center justify-center rounded-full text-white [&_svg]:size-[55%]";
 
 const DEFAULT_NOTIFICATIONS: StackNotification[] = [
   {
     id: "n-1",
     app: "Messages",
     title: "Maya Chen",
-    body: "Pushed the fix. Can you take a look before standup?",
+    body: "Pushed the fix. Can you look before standup?",
     time: "now",
+    avatar: face("Maya"),
     icon: (
-      <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-500 text-white">
-        <MessageCircle className="size-4" />
+      <span className={cn(BADGE, "bg-emerald-500")}>
+        <MessageCircle />
       </span>
     ),
+    action: { label: "Reply", done: "Sent", reply: true },
   },
   {
     id: "n-2",
-    app: "Calendar",
-    title: "Design review in 10 min",
-    body: "Room 4B · Kokonut UI roadmap",
+    app: "Wallet",
+    title: "Noah Park",
+    body: "Asked you for $24, Friday's dinner",
     time: "9:50",
+    avatar: face("Noah"),
     icon: (
-      <span className="flex size-8 items-center justify-center rounded-lg bg-red-500 text-white">
-        <CalendarDays className="size-4" />
+      <span className={cn(BADGE, "bg-violet-500")}>
+        <CreditCard />
       </span>
     ),
+    action: { label: "Pay $24", done: "Paid" },
   },
   {
     id: "n-3",
-    app: "Mail",
-    title: "Invoice #2041 paid",
-    body: "Acme Inc. paid $1,280.00. The receipt is attached.",
-    time: "9:12",
+    app: "Calendar",
+    title: "Ines Costa",
+    body: "Design review starts in 10 minutes",
+    time: "9:41",
+    avatar: face("Ines"),
     icon: (
-      <span className="flex size-8 items-center justify-center rounded-lg bg-sky-500 text-white">
-        <Mail className="size-4" />
+      <span className={cn(BADGE, "bg-red-500")}>
+        <CalendarDays />
       </span>
     ),
+    action: { label: "Join", done: "Joining" },
   },
   {
     id: "n-4",
-    app: "Wallet",
-    title: "Card payment",
-    body: "$4.50 at Blue Bottle Coffee",
+    app: "Team",
+    title: "Theo Martin",
+    body: "Invited you to the brand workspace",
     time: "8:31",
+    avatar: face("Theo"),
     icon: (
-      <span className="flex size-8 items-center justify-center rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
-        <CreditCard className="size-4" />
+      <span className={cn(BADGE, "bg-sky-500")}>
+        <UserPlus />
       </span>
     ),
+    action: { label: "Accept", done: "Joined" },
   },
 ];
 
@@ -88,7 +124,7 @@ const PEEK = 10;
 const VISIBLE_BEHIND = 2;
 const GAP = 8;
 // Used until a card has been measured, so server and client agree.
-const FALLBACK_HEIGHT = 76;
+const FALLBACK_HEIGHT = 74;
 
 // A swipe dismisses when it travels this far, or when it is a quick flick
 // (px per ms), whichever comes first. A flick shouldn't need to go far.
@@ -108,6 +144,8 @@ const FLIGHT_ACCEL = 4200;
 // Velocity is read from the last stretch of the gesture, not the average.
 const VELOCITY_WINDOW_MS = 80;
 const EXIT_MS = 200;
+// How long a card says what it did before it leaves.
+const DONE_MS = 750;
 const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
 
 interface Drag {
@@ -170,12 +208,15 @@ export interface NotificationStackProps
   notifications?: StackNotification[];
   /** Called after a notification has been swiped or clicked away. */
   onDismiss?: (id: string) => void;
+  /** Called when a card's action is pressed, with the text of a reply. */
+  onAction?: (id: string, reply?: string) => void;
   className?: string;
 }
 
 export default function NotificationStack({
   notifications = DEFAULT_NOTIFICATIONS,
   onDismiss,
+  onAction,
   className,
   ...props
 }: NotificationStackProps) {
@@ -416,7 +457,7 @@ export default function NotificationStack({
     if (event.pointerType === "mouse" && event.button !== 0) {
       return;
     }
-    if ((event.target as HTMLElement).closest("button")) {
+    if ((event.target as HTMLElement).closest("button, input")) {
       return;
     }
     // Catch a card that is still springing back from the last swipe.
@@ -514,7 +555,17 @@ export default function NotificationStack({
     dismiss(id, direction, Math.sign(velocity) === direction ? velocity : 0);
   };
 
+  /** The card says it's done for a moment, then leaves by itself. */
+  const act = (id: string, reply?: string) => {
+    onAction?.(id, reply);
+    timers.current.push(window.setTimeout(() => dismiss(id, 1), DONE_MS));
+  };
+
   const handleCardKeyDown = (event: KeyboardEvent<HTMLElement>, id: string) => {
+    // Those keys edit the text while a reply is being written.
+    if (event.target !== event.currentTarget) {
+      return;
+    }
     if (event.key === "Delete" || event.key === "Backspace") {
       event.preventDefault();
       // A held key would clear the next card too, now that focus moves to it.
@@ -637,7 +688,7 @@ export default function NotificationStack({
                 <article
                   aria-label={`${item.app}: ${item.title}. ${item.body}`}
                   className={cn(
-                    "group/card relative flex select-none gap-3 rounded-2xl border border-zinc-200 bg-white p-3.5 shadow-sm outline-none dark:border-zinc-800 dark:bg-zinc-900",
+                    "group/card relative select-none rounded-[22px] border border-zinc-200 bg-white p-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_16px_-10px_rgb(0_0_0/0.16)] outline-none dark:border-zinc-800 dark:bg-zinc-900",
                     "focus-visible:ring-2 focus-visible:ring-zinc-400",
                     !expanded &&
                       depth === 0 &&
@@ -659,6 +710,7 @@ export default function NotificationStack({
                   <NotificationContent
                     item={item}
                     muted={!expanded && depth > 0}
+                    onAction={(reply) => act(item.id, reply)}
                     onDismiss={() => dismiss(item.id, 1)}
                     tabbable={!hiddenBehind}
                   />
@@ -678,11 +730,146 @@ export default function NotificationStack({
   );
 }
 
+/** A quiet button that turns into what it did. */
+function ActionButton({
+  action,
+  done,
+  open,
+  tabbable,
+  onPress,
+  title,
+}: {
+  action: NotificationAction;
+  done: boolean;
+  /** Its reply field is showing. */
+  open: boolean;
+  tabbable: boolean;
+  onPress: () => void;
+  title: string;
+}) {
+  const layer =
+    "col-start-1 row-start-1 inline-flex items-center justify-center gap-1 transition-[opacity,filter] duration-200 motion-reduce:transition-opacity";
+  return (
+    <button
+      aria-disabled={done}
+      aria-expanded={action.reply ? open : undefined}
+      aria-label={done ? action.done : `${action.label}, ${title}`}
+      className={cn(
+        "relative inline-grid h-8 shrink-0 items-center rounded-full px-3.5 font-medium text-[13px] outline-none transition-colors duration-150 after:absolute after:inset-x-0 after:-inset-y-1.5 focus-visible:ring-2 focus-visible:ring-zinc-400",
+        done
+          ? "bg-emerald-500/12 text-emerald-700 dark:bg-emerald-400/12 dark:text-emerald-300"
+          : "bg-zinc-100 text-zinc-900 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+      )}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (!done) {
+          onPress();
+        }
+      }}
+      tabIndex={tabbable ? 0 : -1}
+      type="button"
+    >
+      <span className={cn(layer, done && "opacity-0 blur-[2px]")}>
+        {action.label}
+      </span>
+      <span className={cn(layer, !done && "opacity-0 blur-[2px]")}>
+        <Check aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
+        {action.done}
+      </span>
+    </button>
+  );
+}
+
+/** Slides open under the message and takes the focus. */
+function ReplyField({
+  open,
+  name,
+  onSend,
+  onClose,
+}: {
+  open: boolean;
+  name: string;
+  onSend: (text: string) => void;
+  onClose: () => void;
+}) {
+  const [text, setText] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (open) {
+      input.current?.focus({ preventScroll: true });
+    }
+  }, [open]);
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (text.trim()) {
+      onSend(text.trim());
+    }
+  };
+  return (
+    <div
+      className={cn(
+        "grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+        open ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0"
+      )}
+      inert={!open}
+    >
+      <form className="overflow-hidden" onSubmit={submit}>
+        <div className="mt-3 flex h-10 items-center rounded-full bg-zinc-100 pr-1 pl-4 dark:bg-zinc-800">
+          <input
+            aria-label={`Reply to ${name}`}
+            className="min-w-0 flex-1 bg-transparent text-base text-zinc-900 outline-none placeholder:text-zinc-500 sm:text-sm dark:text-zinc-100 dark:placeholder:text-zinc-400"
+            onChange={(event) => setText(event.target.value)}
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                onClose();
+              }
+            }}
+            placeholder="Write a reply"
+            ref={input}
+            value={text}
+          />
+          <button
+            aria-label="Send"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white outline-none transition-opacity duration-150 focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:opacity-30 dark:bg-zinc-100 dark:text-zinc-900"
+            disabled={!text.trim()}
+            onClick={(event) => event.stopPropagation()}
+            type="submit"
+          >
+            <ArrowUp aria-hidden="true" className="size-4" strokeWidth={2.25} />
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function Portrait({ item }: { item: StackNotification }) {
+  if (!item.avatar) {
+    return <div className="size-11 shrink-0">{item.icon}</div>;
+  }
+  return (
+    <div className="relative size-11 shrink-0">
+      <span
+        className="block size-full rounded-full bg-center bg-cover bg-zinc-200"
+        style={{ backgroundImage: `url("${item.avatar}")` }}
+      />
+      {item.icon ? (
+        <span className="absolute -right-1 -bottom-1 size-[22px] rounded-full ring-2 ring-white dark:ring-zinc-900">
+          {item.icon}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 function NotificationContent({
   item,
   muted,
   tabbable,
   onDismiss,
+  onAction,
 }: {
   item: StackNotification;
   /** Cards behind the front one show only their edge, so their content
@@ -690,35 +877,75 @@ function NotificationContent({
   muted: boolean;
   tabbable: boolean;
   onDismiss: () => void;
+  onAction: (reply?: string) => void;
 }) {
+  const [replying, setReplying] = useState(false);
+  const [done, setDone] = useState(false);
+  const button = useRef<HTMLDivElement>(null);
+  const { action } = item;
+
+  const finish = (reply?: string) => {
+    // The field closes, so focus waits on the card.
+    if (reply !== undefined) {
+      button.current?.closest("article")?.focus({ preventScroll: true });
+    }
+    setReplying(false);
+    setDone(true);
+    onAction(reply);
+  };
+
   return (
     <>
       <div
-        className={cn(
-          "flex min-w-0 flex-1 gap-3 transition-opacity duration-200",
-          muted && "opacity-0"
-        )}
+        className={cn("transition-opacity duration-200", muted && "opacity-0")}
       >
-        <div className="shrink-0">{item.icon}</div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline justify-between gap-2">
-            <p
-              className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100"
-              title={item.title}
-            >
-              {item.title}
+        <div className="flex items-center gap-3">
+          <Portrait item={item} />
+          <div className="min-w-0 flex-1">
+            <p className="flex items-baseline gap-1.5">
+              <span
+                className="truncate font-medium text-sm text-zinc-900 dark:text-zinc-100"
+                title={item.title}
+              >
+                {item.title}
+              </span>
+              <span className="shrink-0 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
+                {item.time}
+              </span>
             </p>
-            <span className="shrink-0 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
-              {item.time}
-            </span>
+            <p
+              className="line-clamp-2 break-words text-[13px] text-zinc-500 leading-[18px] dark:text-zinc-400"
+              title={item.body}
+            >
+              {item.body}
+            </p>
           </div>
-          <p
-            className="line-clamp-2 break-words text-sm text-zinc-500 dark:text-zinc-400"
-            title={item.body}
-          >
-            {item.body}
-          </p>
+          {action ? (
+            <div ref={button}>
+              <ActionButton
+                action={action}
+                done={done}
+                onPress={() =>
+                  action.reply ? setReplying((on) => !on) : finish()
+                }
+                open={replying}
+                tabbable={tabbable && !muted}
+                title={item.title}
+              />
+            </div>
+          ) : null}
         </div>
+        {action?.reply ? (
+          <ReplyField
+            name={item.title}
+            onClose={() => {
+              setReplying(false);
+              button.current?.querySelector("button")?.focus();
+            }}
+            onSend={finish}
+            open={replying}
+          />
+        ) : null}
       </div>
       <button
         aria-label={`Dismiss ${item.title}`}

@@ -1,6 +1,6 @@
 ---
 title: AI Code Run
-description: The assistant runs a short Python script in the reply. A marker steps down the lines, the output prints, and the chart it draws grows in.
+description: The assistant runs a short script to answer a question. The lines light up as they run, then the answer comes first as a chart, with the code one tab away.
 when: "Use it for code the assistant runs in the reply, with its output and chart. For shell commands, use `ai-terminal` instead."
 keywords: ["code", "run", "python", "sandbox", "interpreter", "chart", "chat"]
 ---
@@ -8,13 +8,13 @@ keywords: ["code", "run", "python", "sandbox", "interpreter", "chart", "chat"]
 import AICodeRun from "@/components/kokonutui/ai-code-run";
 import AICodeRunStream from "@/components/mdx/demos/ai-code-run-stream";
 
-<Preview link="ai-code-run" room={[664, 692]}>
+<Preview link="ai-code-run" room={[586, 542]}>
     <AICodeRun />
 </Preview>
 
 ## Usage
 
-With no props it plays the demo. Pass `status` to drive it from your code tool: `writing` while the model streams the code in, `running` while it executes (with `activeLine` if your sandbox reports it), then `done` or `error`. `stdout` shows as soon as you pass it, and on `error` it reads as the error. The chart and `answer` show once it's done. The user's bubble and the line above the card only show when you pass `prompt` and `message`.
+With no props it plays the demo. Pass `status` to drive it from your code tool: `writing` while the model streams the code in, `running` while it executes (with `activeLine` if your sandbox reports it), then `done` or `error`. On `done` the card turns to its Result tab: the chart from `bars` under a short `headline`, which falls back to `stdout`. With no `bars`, `stdout` prints under the code, and on `error` it reads as the error. `answer` shows once it's done. The user's bubble and the line above the card only show when you pass `prompt` and `message`.
 
 ```tsx
 "use client";
@@ -37,7 +37,11 @@ const STATUS: Record<RunPythonPart["state"], CodeRunStatus> = {
 export function RunPython({ part, answer }: { part: RunPythonPart; answer?: string }) {
   const input = part.input as { code?: string } | undefined;
   const output = part.state === "output-available"
-    ? (part.output as { stdout: string; chart?: { label: string; value: number }[] })
+    ? (part.output as {
+        stdout: string;
+        headline?: string;
+        chart?: { label: string; value: number }[];
+      })
     : undefined;
 
   return (
@@ -45,6 +49,7 @@ export function RunPython({ part, answer }: { part: RunPythonPart; answer?: stri
       answer={answer}
       bars={output?.chart}
       code={input?.code ?? ""}
+      headline={output?.headline}
       status={STATUS[part.state]}
       stdout={part.state === "output-error" ? part.errorText : output?.stdout}
     />

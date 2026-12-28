@@ -5,7 +5,7 @@ description: Find and install a KokonutUI React component into a project using t
 
 # Installing a KokonutUI component
 
-KokonutUI is a collection of 100+ open-source React components for AI chat and
+KokonutUI is a collection of 200+ open-source React components for AI chat and
 agents (prompt inputs, tool calls, in-chat checkout and order tracking), plus
 the inputs, cards and buttons around them, built with React, Tailwind CSS v4
 and Motion. Components are not published as
