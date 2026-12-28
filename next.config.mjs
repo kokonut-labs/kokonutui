@@ -150,7 +150,6 @@ const nextConfig = {
         ["/docs/texts/sliced-text", "/docs/texts/glitch-text"],
         ["/docs/buttons/social-button", "/docs/buttons/morph-popover"],
         ["/docs/ai/ai-sources", "/docs/ai/ai-citations"],
-        ["/docs/ai/ai-upload", "/docs/ai/ai-photo-drop"],
       ].flatMap(([source, destination]) => [
         { source, destination, permanent: true },
         {

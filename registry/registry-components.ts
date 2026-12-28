@@ -1096,6 +1096,17 @@ export const component: Registry = [
     ],
   },
   {
+    name: "ai-upload",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-upload.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
     name: "stacked-empty-state",
     type: "registry:component",
     dependencies: ["lucide-react"],

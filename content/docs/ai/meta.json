@@ -44,6 +44,7 @@
     "ai-agent-lanes",
     "ai-memory",
     "ai-inline-edit",
+    "ai-upload",
     "ai-branches",
     "ai-terminal",
     "ai-file-tree",
