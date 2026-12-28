@@ -117,7 +117,7 @@ const DEMO: ProductPick[] = [
       delivery: { label: "In 3 days", rank: 3 },
     },
     details: [
-      ["Arrives", "In 3 days, $9"],
+      ["Arrives", "In 3 days, free"],
       ["Returns", "14 days"],
     ],
   },

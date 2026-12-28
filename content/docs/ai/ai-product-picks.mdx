@@ -1,0 +1,72 @@
+---
+title: AI Product Picks
+description: "Three products inside an AI reply. Sort them by what matters and they change places, then pick one and its order opens beside it, ready to check out."
+when: "Use it when the assistant recommends two or three products to choose from. To confirm and pay for one, follow it with `ai-checkout`. For a product on a shop page, use `product-card`."
+keywords: ["shopping", "product recommendations", "compare", "ecommerce", "generative ui", "agent", "checkout", "chat"]
+aka: ["AI shopping cards", "AI product recommendations", "ChatGPT shopping UI"]
+---
+
+import AIProductPicks from "@/components/kokonutui/ai-product-picks";
+
+<Preview link="ai-product-picks">
+    <AIProductPicks />
+</Preview>
+
+## Usage
+
+With no `products`, the demo shows three chairs. Pass two or three of your own, usually from a tool's output. Each one has a fact for every id in `sorts`: `label` is what the card says, and the lowest `rank` comes first.
+
+```tsx
+"use client";
+
+import AIProductPicks, {
+  type ProductPick,
+} from "@/components/kokonutui/ai-product-picks";
+
+const products: ProductPick[] = [
+  {
+    id: "runner",
+    name: "Runner",
+    price: "$120",
+    image: "/shoes/runner.webp",
+    alt: "White running shoe",
+    facts: {
+      match: { label: "Best for daily runs", rank: 1 },
+      price: { label: "$30 under", rank: 120 },
+    },
+    details: [["Arrives", "Tomorrow"], ["Returns", "30 days"]],
+  },
+  {
+    id: "trail",
+    name: "Trail",
+    price: "$95",
+    image: "/shoes/trail.webp",
+    alt: "Green trail shoe",
+    facts: {
+      match: { label: "Best grip", rank: 2 },
+      price: { label: "$55 under", rank: 95 },
+    },
+    details: [["Arrives", "In 3 days"], ["Returns", "30 days"]],
+  },
+];
+
+export function Picks({
+  openCheckout,
+}: {
+  openCheckout: (id: string) => Promise<void>;
+}) {
+  return (
+    <AIProductPicks
+      message="Two fit your budget. I'd take the Runner."
+      onCheckout={(product) => openCheckout(product.id)}
+      products={products}
+      sorts={[
+        { id: "match", label: "Best match" },
+        { id: "price", label: "Price" },
+      ]}
+    />
+  );
+}
+```
+
+The first sort is the order people see first, so make it the assistant's own. If `onCheckout` throws, the button comes back so they can try again.

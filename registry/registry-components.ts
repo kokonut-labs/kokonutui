@@ -942,17 +942,6 @@ export const component: Registry = [
     ],
   },
   {
-    name: "ai-sources",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/ai-sources.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "ai-suggestions",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
@@ -1102,17 +1091,6 @@ export const component: Registry = [
     files: [
       {
         path: "components/kokonutui/ai-order-status.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "ai-upload",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/ai-upload.tsx",
         type: "registry:component",
       },
     ],
@@ -1578,6 +1556,39 @@ export const component: Registry = [
     files: [
       {
         path: "components/kokonutui/ai-code-block.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-thinking-mark",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-thinking-mark.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-product-picks",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-product-picks.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "ai-photo-drop",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/ai-photo-drop.tsx",
         type: "registry:component",
       },
     ],

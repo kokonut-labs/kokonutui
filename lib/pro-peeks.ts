@@ -57,6 +57,15 @@ export const PRO_PEEKS: ProPeek[] = [
     still: { width: 808, height: 624, pill: 0.83 },
   },
   {
+    name: "ai-voice-mode",
+    features: [
+      "Each word lights up as the agent says it",
+      "Tap the words to cut in, and what was left is struck out",
+      "Works with any voice provider",
+    ],
+    still: { width: 768, height: 622, pill: 0.83 },
+  },
+  {
     name: "swatch-fan",
     features: [
       "Drag the deck open like a paint fan",

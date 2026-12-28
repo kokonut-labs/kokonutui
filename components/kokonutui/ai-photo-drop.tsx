@@ -31,20 +31,25 @@ export interface DroppedPhoto {
   alt: string;
   /** Missing for the demo's own photos. */
   file?: File;
+  /** What `onUpload` resolved with. */
+  url?: string;
 }
 
 export interface AIPhotoDropProps
   extends Omit<ComponentProps<"section">, "children"> {
   /**
-   * Uploads one photo. Call `onProgress` with 0 to 1 and it develops as it
-   * goes. Throw and the photo is taken out. Simulated when omitted.
+   * Uploads one photo and resolves with its address. Call `onProgress` with 0
+   * to 1 and it develops as it goes. Throw and the photo is taken out.
+   * Simulated when omitted.
    */
   onUpload?: (
     file: File,
     onProgress: (progress: number) => void
-  ) => Promise<void>;
+  ) => Promise<string>;
   /** The photos, in the order they were put in, and the message. */
   onSend?: (photos: DroppedPhoto[], text: string) => void;
+  /** The answer under the last message. Only the demo has one by default. */
+  reply?: string;
   /** Most photos in one message. */
   max?: number;
   placeholder?: string;
@@ -114,14 +119,14 @@ const DEMO_REPLY =
 
 /** The demo's upload: quick at first, then it waits on the last part. */
 const demoUpload = (_: unknown, onProgress: (progress: number) => void) =>
-  new Promise<void>((resolve) => {
+  new Promise<undefined>((resolve) => {
     let progress = 0;
     const id = setInterval(() => {
       progress += 0.06 + Math.random() * 0.1;
       onProgress(Math.min(1, progress));
       if (progress >= 1) {
         clearInterval(id);
-        resolve();
+        resolve(undefined);
       }
     }, 130);
   });
@@ -136,6 +141,7 @@ const move = <T,>(list: T[], from: number, to: number) => {
 export default function AIPhotoDrop({
   onUpload,
   onSend,
+  reply,
   max = 6,
   placeholder = "Add a message",
   className,
@@ -174,18 +180,19 @@ export default function AIPhotoDrop({
       ...room.map((one) => ({ ...one, progress: 0, from })),
     ]);
     for (const one of room) {
-      const report = (progress: number) =>
+      const change = (next: Partial<Print>) =>
         setPrints((all) =>
           all.map((print) =>
-            print.id === one.id ? { ...print, progress } : print
+            print.id === one.id ? { ...print, ...next } : print
           )
         );
-      const upload =
+      const report = (progress: number) => change({ progress });
+      const upload: Promise<string | undefined> =
         one.file && onUpload
           ? onUpload(one.file, report)
           : demoUpload(null, report);
       upload.then(
-        () => report(1),
+        (url) => change({ progress: 1, url }),
         () => remove(one.id)
       );
     }
@@ -256,11 +263,12 @@ export default function AIPhotoDrop({
         width: PRINT.width,
       });
     }
-    const photos = prints.map(({ id, src, alt, file }) => ({
+    const photos = prints.map(({ id, src, alt, file, url }) => ({
       id,
       src,
       alt,
       file,
+      url,
     }));
     count.current += 1;
     setSent({ id: count.current, photos, text: text.trim(), takeoffs });
@@ -297,8 +305,10 @@ export default function AIPhotoDrop({
           {sent ? (
             <Message
               key={sent.id}
-              reply={isDemo ? DEMO_REPLY : ""}
+              reply={reply ?? (isDemo ? DEMO_REPLY : "")}
+              // The demo thinks for a moment. A real reply has already waited.
               sent={sent}
+              wait={isDemo ? 1.2 : 0}
             />
           ) : (
             <p className="absolute inset-0 flex items-center justify-center text-[14px] text-zinc-500 dark:text-zinc-400">
@@ -704,7 +714,16 @@ function Paper({
   );
 }
 
-function Message({ sent, reply }: { sent: Sent; reply: string }) {
+function Message({
+  sent,
+  reply,
+  wait,
+}: {
+  sent: Sent;
+  reply: string;
+  /** Seconds before the first word. */
+  wait: number;
+}) {
   const { photos, text, takeoffs } = sent;
   const pile = useRef<HTMLDivElement>(null);
 
@@ -797,9 +816,9 @@ function Message({ sent, reply }: { sent: Sent; reply: string }) {
             <motion.span
               animate={{ opacity: 1, filter: "blur(0px)" }}
               initial={{ opacity: 0, filter: "blur(4px)" }}
-              // biome-ignore lint/suspicious/noArrayIndexKey: the reply doesn't change
+              // biome-ignore lint/suspicious/noArrayIndexKey: a reply only grows at its end
               key={i}
-              transition={{ duration: 0.3, delay: 1.2 + i * 0.045 }}
+              transition={{ duration: 0.3, delay: wait && wait + i * 0.045 }}
             >
               {word}{" "}
             </motion.span>
