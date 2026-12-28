@@ -3,7 +3,7 @@
 /**
  * @author: @dorianbaffier
  * @description: Halftone Background
- * @version: 1.0.0
+ * @version: 1.1.0
  * @date: 2026-10-15
  * @license: MIT
  * @website: https://kokonutui.com
@@ -16,6 +16,7 @@ import {
   useEffect,
   useImperativeHandle,
   useRef,
+  useState,
 } from "react";
 import { cn } from "@/lib/utils";
 
@@ -25,8 +26,8 @@ export interface HalftoneBackgroundProps
   /** Content shown over the dots. Pass `null` for a bare background. */
   children?: ReactNode;
   /**
-   * An image to print as dots. It must be same-origin or served with CORS
-   * headers. Without one, a lit sphere is drawn.
+   * The photo to print as dots, best with a plain backdrop, which turns into
+   * bare paper. It must be same-origin or served with CORS headers.
    */
   src?: string;
   /** Distance between dots, in px. */
@@ -42,65 +43,59 @@ const LOUPE = 110;
 const LOUPE_DETAIL = 2.2;
 // The loupe trails the cursor with this time constant, in seconds.
 const LOUPE_LAG = 0.08;
-// Paper texture: the faintest tone printed everywhere.
-const PAPER = 0.025;
+// From this width (px) the photo stands beside the copy, not above it.
+const WIDE = 672;
+// A backdrop whose brightness varies less than this is left unprinted.
+const PLAIN = 0.14;
 const INTRO_MS = 900;
+const DEFAULT_SRC =
+  "https://images.unsplash.com/photo-1517849845537-4d257902454a?w=1200&q=80&auto=format&fit=crop";
 
 /** How much ink (0 to 1) a point takes, in px. */
 type Field = (x: number, y: number) => number;
 
 /**
- * A sphere lit from the upper left, with a soft shadow on the ground. With
- * `light` ink (a dark page) the lit side is printed instead of the shade.
+ * Where the photo goes: the right side when wide, or down to the headline
+ * (`copyTop`) when narrow, so the ink never runs under the words.
  */
-function sphereField(width: number, height: number, light: boolean): Field {
-  // Matches the @3xl breakpoint: beside the copy when wide, above it when not.
-  const wide = width >= 768;
-  const r = wide
-    ? Math.min(width, height) * 0.34
-    : Math.min(width * 0.34, height * 0.2);
-  const cx = wide ? width * 0.7 : width * 0.54;
-  const cy = height * (wide ? 0.48 : 0.27);
-  const sun = { x: -0.55, y: -0.6, z: 0.58 };
-  const shadow = {
-    x: cx + r * 0.35,
-    y: cy + r * 1.02,
-    rx: r * 1.15,
-    ry: r * 0.24,
-  };
-  return (x, y) => {
-    const nx = (x - cx) / r;
-    const ny = (y - cy) / r;
-    const d2 = nx * nx + ny * ny;
-    if (d2 < 1) {
-      const nz = Math.sqrt(1 - d2);
-      const lambert = Math.max(nx * sun.x + ny * sun.y + nz * sun.z, 0);
-      const brightness = 0.12 + 0.88 * lambert;
-      return Math.max(light ? brightness : 1 - brightness, PAPER);
-    }
-    if (light) {
-      return PAPER;
-    }
-    const sx = (x - shadow.x) / shadow.rx;
-    const sy = (y - shadow.y) / shadow.ry;
-    const s = 1 - Math.sqrt(sx * sx + sy * sy);
-    return s > 0 ? Math.max(PAPER, 0.55 * s * s) : PAPER;
-  };
+function photoBox(width: number, height: number, copyTop: number) {
+  if (width >= WIDE) {
+    return { x: width * 0.42, y: 0, w: width * 0.58, h: height };
+  }
+  const h = Math.min(Math.max(copyTop, height * 0.35), height * 0.62);
+  return { x: 0, y: 0, w: width, h };
 }
 
 /**
- * An image drawn to cover the box, sampled for its darkness, or for its
- * brightness when printing light ink on a dark page.
+ * The darkest and the lightest tone to print between. The top row tells
+ * whether the backdrop is plain; if it is, it becomes the white of the paper.
  */
-function imageField(
+function levels(tones: Float32Array, w: number) {
+  const sorted = Float32Array.from(tones).sort();
+  const low = sorted[Math.floor(sorted.length * 0.02)];
+  const high = sorted[Math.floor(sorted.length * 0.98)];
+  const top = tones.slice(0, w * 4).sort();
+  const from = top[Math.floor(top.length * 0.03)];
+  const to = top[Math.floor(top.length * 0.97)];
+  const plain = to - from < PLAIN && from > low + 0.2;
+  return { low, high: Math.max(plain ? from * 0.96 : high, low + 0.1) };
+}
+
+/**
+ * The photo, drawn to cover its box and read for how dark it is, or for how
+ * bright when printing light ink on a dark page.
+ */
+function photoField(
   image: HTMLImageElement,
   width: number,
   height: number,
+  copyTop: number,
   light: boolean
 ): Field | null {
   const scale = 0.5;
-  const w = Math.max(1, Math.round(width * scale));
-  const h = Math.max(1, Math.round(height * scale));
+  const box = photoBox(width, height, copyTop);
+  const w = Math.max(1, Math.round(box.w * scale));
+  const h = Math.max(1, Math.round(box.h * scale));
   const ctx = document
     .createElement("canvas")
     .getContext("2d", { willReadFrequently: true });
@@ -112,6 +107,9 @@ function imageField(
   const fit = Math.max(w / image.naturalWidth, h / image.naturalHeight);
   const dw = image.naturalWidth * fit;
   const dh = image.naturalHeight * fit;
+  // See-through parts of a picture print as paper.
+  ctx.fillStyle = light ? "black" : "white";
+  ctx.fillRect(0, 0, w, h);
   ctx.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
   let data: Uint8ClampedArray;
   try {
@@ -120,15 +118,23 @@ function imageField(
     // A cross-origin image without CORS can't be read.
     return null;
   }
-  return (x, y) => {
-    const i = Math.min(Math.max(Math.round(x * scale), 0), w - 1);
-    const j = Math.min(Math.max(Math.round(y * scale), 0), h - 1);
-    const k = (j * w + i) * 4;
-    const lum =
+  const tones = new Float32Array(w * h);
+  for (let i = 0; i < tones.length; i++) {
+    const k = i * 4;
+    tones[i] =
       (0.2126 * data[k] + 0.7152 * data[k + 1] + 0.0722 * data[k + 2]) / 255;
-    // Where the image is see-through, the paper shows.
-    const alpha = data[k + 3] / 255;
-    return Math.max((light ? lum : 1 - lum) * alpha, PAPER);
+  }
+  const { low, high } = levels(tones, w);
+  return (x, y) => {
+    const i = Math.round((x - box.x) * scale);
+    const j = Math.round((y - box.y) * scale);
+    if (i < 0 || j < 0 || i >= w || j >= h) {
+      return 0;
+    }
+    const tone = (tones[j * w + i] - low) / (high - low);
+    const ink = Math.min(1, Math.max(0, light ? tone : 1 - tone));
+    // A little less ink in the darks, or a black coat prints as one blot.
+    return ink ** 1.6;
   };
 }
 
@@ -189,8 +195,8 @@ function watchPixelRatio(onChange: () => void) {
 export default function HalftoneBackground({
   className,
   children,
-  src,
-  cell = 9,
+  src = DEFAULT_SRC,
+  cell = 6,
   angle = 45,
   loupe = true,
   ref,
@@ -200,6 +206,8 @@ export default function HalftoneBackground({
   useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const inkRef = useRef<HTMLSpanElement>(null);
+  const [own, setOwn] = useState<string | null>(null);
+  const photo = own ?? src;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -229,7 +237,7 @@ export default function HalftoneBackground({
     let height = 0;
     let dpr = 1;
     let field: Field | null = null;
-    let image: HTMLImageElement | null = null;
+    const image = new Image();
     let ink = "";
     let invert = false;
     let raf = 0;
@@ -331,8 +339,8 @@ export default function HalftoneBackground({
       ctx.globalAlpha = 1;
     };
 
-    // With a picture on its way, nothing is printed until it lands or fails.
-    let waiting = Boolean(src);
+    // While the photo is on its way, nothing is printed until it lands or fails.
+    let waiting = true;
 
     const build = () => {
       const rect = canvas.getBoundingClientRect();
@@ -346,10 +354,14 @@ export default function HalftoneBackground({
       canvas.height = Math.round(height * dpr);
       base.width = canvas.width;
       base.height = canvas.height;
+      const headline = root.querySelector("h1, h2, h3");
+      const copyTop = headline
+        ? headline.getBoundingClientRect().top - rect.top - 12
+        : height;
       field =
-        (image?.complete && image.naturalWidth > 0
-          ? imageField(image, width, height, invert)
-          : null) ?? sphereField(width, height, invert);
+        image.naturalWidth > 0
+          ? photoField(image, width, height, copyTop, invert)
+          : null;
       renderBase();
       draw();
     };
@@ -402,23 +414,19 @@ export default function HalftoneBackground({
     readTheme();
     canvas.style.opacity = "1";
 
-    if (src) {
-      image = new Image();
-      image.crossOrigin = "anonymous";
-      image.decoding = "async";
-      const land = () => {
-        waiting = false;
-        if (introStart > 0) {
-          introStart = performance.now();
-        }
-        build();
-        start();
-      };
-      image.onload = land;
-      image.onerror = land;
-      image.src = src;
-    }
-    build();
+    image.crossOrigin = "anonymous";
+    image.decoding = "async";
+    const land = () => {
+      waiting = false;
+      if (introStart > 0) {
+        introStart = performance.now();
+      }
+      build();
+      start();
+    };
+    image.onload = land;
+    image.onerror = land;
+    image.src = photo;
 
     let size = "";
     const resizeObserver = new ResizeObserver(() => {
@@ -517,49 +525,84 @@ export default function HalftoneBackground({
       intersection.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       window.clearInterval(themeTimer);
-      if (image) {
-        image.onload = null;
-      }
+      image.onload = null;
+      image.onerror = null;
       root.removeEventListener("pointermove", onMove);
       root.removeEventListener("pointerdown", place);
       root.removeEventListener("pointerup", onUp);
       root.removeEventListener("pointercancel", onHide);
       root.removeEventListener("pointerleave", onHide);
     };
-  }, [src, cell, angle, loupe]);
+  }, [photo, cell, angle, loupe]);
+
+  // A picked photo lives in memory until the next one, or until we leave.
+  useEffect(
+    () => () => {
+      if (own) {
+        URL.revokeObjectURL(own);
+      }
+    },
+    [own]
+  );
 
   return (
     <div
       {...props}
       className={cn(
-        "@container relative flex min-h-[560px] w-full touch-pan-y items-center overflow-hidden bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100",
+        "@container relative flex min-h-[560px] w-full touch-pan-y items-center overflow-hidden bg-pink-400 text-zinc-950",
         className
       )}
       ref={rootRef}
     >
-      {/* Ink color for the canvas, so the dots follow the theme. */}
-      <span className="hidden text-zinc-900 dark:text-zinc-300" ref={inkRef} />
+      {/* The ink is the text color, so one class sets both. */}
+      <span className="hidden" ref={inkRef} />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <canvas
           className="h-full w-full opacity-0 transition-opacity duration-300 ease-out"
           ref={canvasRef}
         />
       </div>
-      {children === undefined ? <DefaultContent /> : children}
+      {children === undefined ? (
+        <DefaultContent
+          onPick={(file) => setOwn(URL.createObjectURL(file))}
+          picked={own !== null}
+        />
+      ) : (
+        children
+      )}
     </div>
   );
 }
 
-function DefaultContent() {
+function DefaultContent({
+  picked,
+  onPick,
+}: {
+  picked: boolean;
+  onPick: (file: File) => void;
+}) {
   return (
-    <div className="pointer-events-none relative @3xl:mx-0 mx-auto flex max-w-md flex-col @3xl:items-start items-center gap-4 self-end @3xl:self-center px-6 @3xl:pb-0 pb-16 @3xl:pl-16 @3xl:text-left text-center">
-      <h2 className="font-semibold @3xl:text-5xl text-4xl tracking-tight">
-        Printed in dots
+    <div className="pointer-events-none relative @2xl:mx-0 mx-auto flex @2xl:max-w-[46%] max-w-md flex-col @2xl:items-start items-center gap-4 self-end @2xl:self-center px-6 @2xl:pb-0 pb-10 @2xl:pl-12 @2xl:text-left text-center">
+      <h2 className="font-semibold @2xl:text-5xl @4xl:text-6xl @sm:text-4xl text-3xl tracking-[-0.04em]">
+        {picked ? "Yours, in dots." : "Good boy, printed."}
       </h2>
-      <p className="max-w-sm text-base text-zinc-600 dark:text-zinc-400">
-        Any picture as a halftone screen. Hover or drag across it to look closer
-        through the loupe.
+      <p className="max-w-xs text-balance text-base">
+        Any photo as print dots. Hover it to look closer through the loupe.
       </p>
+      <label className="pointer-events-auto mt-1 inline-flex h-11 cursor-pointer items-center rounded-full bg-zinc-950 px-5 font-medium text-sm text-white transition-colors duration-150 hover:bg-zinc-800 has-focus-visible:outline-2 has-focus-visible:outline-zinc-950 has-focus-visible:outline-offset-2">
+        Try your own photo
+        <input
+          accept="image/*"
+          className="sr-only"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) {
+              onPick(file);
+            }
+          }}
+          type="file"
+        />
+      </label>
     </div>
   );
 }

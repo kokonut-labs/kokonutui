@@ -159,6 +159,10 @@ const nextConfig = {
         ["/docs/ai/ai-sources", "/docs/ai/ai-citations"],
         ["/docs/ai/ai-branches", "/docs/ai/ai-rewind"],
         ["/docs/ai/ai-stack-trace", "/docs/ai/ai-recovery"],
+        [
+          "/docs/backgrounds/rain-glass-background",
+          "/docs/backgrounds/caustics-background",
+        ],
       ].flatMap(([source, destination]) => [
         { source, destination, permanent: true },
         {
