@@ -149,6 +149,8 @@ const nextConfig = {
         ["/docs/texts/shimmer-text", "/docs/texts/type-writer"],
         ["/docs/texts/sliced-text", "/docs/texts/glitch-text"],
         ["/docs/buttons/social-button", "/docs/buttons/morph-popover"],
+        ["/docs/ai/ai-branches", "/docs/ai/ai-rewind"],
+        ["/docs/ai/ai-stack-trace", "/docs/ai/ai-recovery"],
       ].flatMap(([source, destination]) => [
         { source, destination, permanent: true },
         {

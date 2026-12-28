@@ -22,6 +22,8 @@ import {
   type ComponentProps,
   type FormEvent,
   type ReactNode,
+  type Ref,
+  type RefObject,
   useEffect,
   useId,
   useLayoutEffect,
@@ -61,11 +63,19 @@ const FOCUS =
 const RAISED =
   "bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.05),0_10px_26px_-14px_rgb(0_0_0/0.28)] dark:bg-zinc-800 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.09),0_10px_26px_-14px_rgb(0_0_0/0.8)]";
 
-export default function AIBackgroundTask({
-  name: label = "your photo book",
-  progress: progressProp,
-  timeLeft: timeLeftProp = "",
-  images = DEMO_THUMBS,
+export default function AIBackgroundTask(props: AIBackgroundTaskProps) {
+  return props.progress === undefined ? (
+    <DemoTask {...props} />
+  ) : (
+    <Task {...props} progress={props.progress} />
+  );
+}
+
+function Task({
+  name: label = "your file",
+  progress,
+  timeLeft = "",
+  images = [],
   away: awayProp,
   onAwayChange,
   onSend,
@@ -73,22 +83,20 @@ export default function AIBackgroundTask({
   children,
   result,
   className,
+  messages: messagesProp,
   ...props
-}: AIBackgroundTaskProps) {
-  const isDemo = progressProp === undefined;
-  const root = useRef<HTMLDivElement>(null);
-  const messages = useRef<HTMLDivElement>(null);
+}: AIBackgroundTaskProps & {
+  progress: number;
+  messages?: RefObject<HTMLDivElement | null>;
+}) {
+  const ownMessages = useRef<HTMLDivElement>(null);
+  const messages = messagesProp ?? ownMessages;
   const pill = useRef<HTMLButtonElement>(null);
   const leave = useRef<HTMLButtonElement>(null);
-  const inView = useInView(root, { amount: 0.5 });
-  const demo = useDemoJob(isDemo && inView);
+  const atEnd = useRef(true);
   const [ownAway, setOwnAway] = useState(false);
-  const job = isDemo
-    ? demo
-    : { progress: progressProp, timeLeft: timeLeftProp, away: ownAway };
-  const { progress, timeLeft } = job;
   const done = progress >= 1;
-  const away = (awayProp ?? job.away) && !done;
+  const away = (awayProp ?? ownAway) && !done;
   // Once it has left the chat, it only comes back at the end of it.
   const [left, setLeft] = useState(away);
   if (away && !left) {
@@ -99,24 +107,20 @@ export default function AIBackgroundTask({
 
   const setAway = (next: boolean) => {
     setOwnAway(next);
-    demo.setAway(next);
     onAwayChange?.(next);
+    atEnd.current = true;
     requestAnimationFrame(() =>
       (next ? pill : leave).current?.focus({ preventScroll: true })
     );
   };
 
-  // The newest message stays in sight.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when a message lands
+  // The newest message stays in sight, unless the person scrolled up.
   useLayoutEffect(() => {
     const box = messages.current;
-    box?.scrollTo({ top: box.scrollHeight });
-  }, [away, done, demo.step, demo.extra.length, children]);
-
-  const again = () => {
-    setLeft(false);
-    demo.restart();
-  };
+    if (box && atEnd.current) {
+      box.scrollTop = box.scrollHeight;
+    }
+  });
 
   const card = (
     <JobCard
@@ -138,30 +142,29 @@ export default function AIBackgroundTask({
           className
         )}
         data-state={jobState(done, away)}
-        ref={root}
         {...props}
       >
         <div
           className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain rounded-[18px] px-2 pt-2 [scrollbar-width:none]"
+          onScroll={({ currentTarget: box }) => {
+            atEnd.current =
+              box.scrollHeight - box.scrollTop - box.clientHeight < 24;
+          }}
           ref={messages}
         >
           <div className="mt-auto flex flex-col gap-4 pb-4">
-            {before ?? <DemoAsk />}
+            {before}
 
             {left && (
               <Reply>I’ll keep working on {label} and bring it here.</Reply>
             )}
             {!(left || done) && card}
 
-            {isDemo ? (
-              <DemoTalk extra={demo.extra} step={demo.step} />
-            ) : (
-              children
-            )}
+            {children}
 
             {left && !(away || done) && card}
             {done && <Reply>{capital(label)} is ready.</Reply>}
-            {done && (result ?? <PhotoBook onAgain={again} still={still} />)}
+            {done && result}
           </div>
         </div>
 
@@ -179,7 +182,8 @@ export default function AIBackgroundTask({
                 <button
                   aria-label={`${sentence(label)}, ${timeLeft}. Show it in the chat.`}
                   className={cn(
-                    "flex h-12 max-w-full items-center gap-3 rounded-full pr-4 pl-2.5 text-left text-[14px] transition-[background-color] duration-150 hover:bg-zinc-50 dark:hover:bg-zinc-700",
+                    "flex h-12 max-w-full items-center gap-3 rounded-full pr-4 text-left text-[14px] transition-[background-color] duration-150 hover:bg-zinc-50 dark:hover:bg-zinc-700",
+                    images.length > 0 ? "pl-2.5" : "pl-5",
                     RAISED,
                     FOCUS
                   )}
@@ -207,7 +211,7 @@ export default function AIBackgroundTask({
 
           <Composer
             onSend={(message) => {
-              demo.say(message);
+              atEnd.current = true;
               onSend?.(message);
             }}
           />
@@ -279,7 +283,7 @@ function JobCard({
   images: string[];
   still: boolean | null;
   onLeave: () => void;
-  ref?: React.Ref<HTMLButtonElement>;
+  ref?: Ref<HTMLButtonElement>;
 }) {
   return (
     <motion.div
@@ -362,6 +366,9 @@ function Stack({
   still: boolean | null;
 }) {
   const card = size === "card";
+  if (images.length === 0) {
+    return null;
+  }
   return (
     <span
       aria-hidden="true"
@@ -520,6 +527,43 @@ function useDemoJob(playing: boolean) {
       setStopAt(TALK.length);
     },
   };
+}
+
+/** The whole demo: a job that runs by itself, with a chat around it. */
+function DemoTask(props: AIBackgroundTaskProps) {
+  const messages = useRef<HTMLDivElement>(null);
+  const inView = useInView(messages, { amount: 0.5 });
+  const [run, setRun] = useState(0);
+  const demo = useDemoJob(inView);
+  const still = useReducedMotion();
+  const again = () => {
+    demo.restart();
+    setRun(run + 1);
+  };
+  return (
+    <Task
+      away={demo.away}
+      before={<DemoAsk />}
+      images={DEMO_THUMBS}
+      key={run}
+      messages={messages}
+      name="your photo book"
+      result={<PhotoBook onAgain={again} still={still} />}
+      timeLeft={demo.timeLeft}
+      {...props}
+      onAwayChange={(away) => {
+        demo.setAway(away);
+        props.onAwayChange?.(away);
+      }}
+      onSend={(message) => {
+        demo.say(message);
+        props.onSend?.(message);
+      }}
+      progress={demo.progress}
+    >
+      <DemoTalk extra={demo.extra} step={demo.step} />
+    </Task>
+  );
 }
 
 /** The message that started it, with the photos it came with. */

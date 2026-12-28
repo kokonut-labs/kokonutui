@@ -27,6 +27,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  type Ref,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -308,10 +309,12 @@ export default function AIRewind({
         className
       )}
       data-state={later > 0 ? "rewound" : "latest"}
-      ref={root}
       {...props}
     >
-      <div className="grid @[500px]:grid-cols-[230px_minmax(0,1fr)] gap-5">
+      <div
+        className="grid @[500px]:grid-cols-[230px_minmax(0,1fr)] gap-5"
+        ref={root}
+      >
         <div
           aria-label={
             resultLabel ??
@@ -533,7 +536,7 @@ function Turn({
   at: MotionValue<number>;
   index: number;
   turn: RewindTurn;
-  ref?: React.Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement>;
 }) {
   const working = turn.result === undefined;
   const past = (position: number) =>

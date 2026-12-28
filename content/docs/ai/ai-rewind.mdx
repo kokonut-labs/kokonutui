@@ -1,0 +1,69 @@
+---
+title: AI Rewind
+description: "A chat with one knob beside it. Drag it back and the messages and the result roll back together, then continue from there. Undo brings the later versions back."
+when: "Use it when every reply changes one visible result, such as an image, a page or a document. To restore a plain conversation to an earlier point, use `ai-checkpoint` instead."
+keywords: ["rewind", "version history", "undo", "branches", "chat", "slider", "ai sdk"]
+aka: ["AI version history", "Chat rewind", "Conversation branching"]
+icon: Rewind
+full: false
+---
+
+import AIRewind from "@/components/kokonutui/ai-rewind";
+
+<Preview link="ai-rewind">
+    <AIRewind />
+</Preview>
+
+## Usage
+
+With no `turns`, the demo above runs. Pass `turns` and the component draws your conversation. Each turn holds what the person asked, the reply, and a `result`: any element that shows how the work looked after that turn.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import AIRewind, { type RewindTurn } from "@/components/kokonutui/ai-rewind";
+
+export function PosterChat({
+  first,
+  generate,
+}: {
+  first: RewindTurn[];
+  /** Asks your model for the next version, from the turns that are left. */
+  generate: (
+    message: string,
+    kept: RewindTurn[]
+  ) => Promise<{ reply: string; imageUrl: string }>;
+}) {
+  const [turns, setTurns] = useState(first);
+
+  return (
+    <AIRewind
+      onContinue={async (ask, kept) => {
+        const id = crypto.randomUUID();
+        // A turn with no result shows as working.
+        setTurns([...kept, { id, ask }]);
+        const { reply, imageUrl } = await generate(ask, kept);
+        setTurns([
+          ...kept,
+          {
+            id,
+            ask,
+            reply,
+            result: (
+              <img alt="" className="size-full object-cover" src={imageUrl} />
+            ),
+          },
+        ]);
+      }}
+      onUndo={setTurns}
+      resultLabel="Poster"
+      turns={turns}
+    />
+  );
+}
+```
+
+`onContinue` gives you the message and the turns to keep. Send only those to your model, so it doesn't know about the versions that were rolled back. `onUndo` gives you the list with the replaced turns back in it.
+
+The result fills a tall frame beside the chat, or above it in a narrow space. Use `value` and `onValueChange` to control which turn is showing.

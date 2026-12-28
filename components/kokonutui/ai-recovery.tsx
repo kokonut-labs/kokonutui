@@ -19,6 +19,7 @@ import {
 } from "motion/react";
 import {
   type ComponentProps,
+  type ReactNode,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -56,6 +57,7 @@ export interface AIRecoveryProps
   routeId?: string;
   /** How long the person has to pick another way, in ms. */
   waitMs?: number;
+  /** Called when the person picks a way, or when the wait is over. */
   onRouteChange?: (id: string) => void;
 }
 
@@ -154,10 +156,9 @@ export default function AIRecovery({
   ...props
 }: AIRecoveryProps) {
   const isDemo = stateProp === undefined;
-  const root = useRef<HTMLDivElement>(null);
   const map = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
-  const inView = useInView(root, { amount: 0.5 });
+  const inView = useInView(map, { amount: 0.5 });
   const demo = useDemoRun(isDemo && inView, routes[0].id, waitMs);
   const state = stateProp ?? demo.state;
   const routeId = routeIdProp ?? demo.routeId;
@@ -181,6 +182,20 @@ export default function AIRecovery({
 
   // The way it first meant to go, from the step down to the goal.
   const straight = `M${width / 2} 8V${FAN + ROW + JOIN - 6}`;
+  const goOn = useRef<() => void>(undefined);
+  useEffect(() => {
+    goOn.current = () => onRouteChange?.(route.id);
+  });
+
+  // Nobody picked another way, so it takes its own.
+  useEffect(() => {
+    if (state !== "choosing" || isDemo) {
+      return;
+    }
+    const id = setTimeout(() => goOn.current?.(), waitMs);
+    return () => clearTimeout(id);
+  }, [state, isDemo, waitMs]);
+
   const centreOf = (i: number) => ((i + 0.5) / routes.length) * width;
   const take = (id: string) => {
     demo.take(id);
@@ -206,7 +221,6 @@ export default function AIRecovery({
         className
       )}
       data-state={state}
-      ref={root}
       {...props}
     >
       <p className="text-balance text-center font-medium text-[15px] text-zinc-950 dark:text-white">
@@ -424,7 +438,7 @@ function Lines({
 }: {
   width: number;
   height: number;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <svg
