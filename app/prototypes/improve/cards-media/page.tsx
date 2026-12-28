@@ -75,7 +75,7 @@ const PAIRS: Pair[] = [
   {
     name: "Now Playing",
     changed:
-      "It plays real music now, with your own cover on the record. Hold the record to stop the sound, spin it to seek.",
+      "The same look, and it plays real music now. Hold the record to stop the sound, spin it to seek.",
     now: <NowNowPlaying />,
     improved: <NowPlaying />,
   },
@@ -103,7 +103,7 @@ const PAIRS: Pair[] = [
   {
     name: "Apple Activity Card",
     changed:
-      "A real card with goals for any app and normal-size numbers. The week is in small rings: press a day to see it.",
+      "The new card, with the current card's numbers and colors. The week is in small rings: press a day to see it.",
     now: <NowActivity />,
     improved: <Activity />,
   },

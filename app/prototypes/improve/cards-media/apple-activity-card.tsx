@@ -10,7 +10,6 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { Droplet, Footprints, Timer } from "lucide-react";
 import {
   animate,
   motion,
@@ -23,8 +22,8 @@ import {
   type ComponentProps,
   type CSSProperties,
   type KeyboardEvent,
-  type ReactNode,
   useEffect,
+  useId,
   useImperativeHandle,
   useRef,
   useState,
@@ -34,11 +33,12 @@ import { cn } from "@/lib/utils";
 export interface ActivityData {
   label: string;
   color: string;
+  /** Where the ring's gradient ends. The same color without it. */
+  colorEnd?: string;
   /** Today. Can go past `target`: the ring keeps going for another lap. */
   current: number;
   target: number;
   unit: string;
-  icon?: ReactNode;
   /** The days before today, oldest first. They fill the week of small rings. */
   history?: number[];
 }
@@ -57,33 +57,44 @@ const MAX_LAPS = 3;
 
 const SAMPLE_ACTIVITIES: ActivityData[] = [
   {
-    label: "Focus",
-    color: "#7c5cff",
-    current: 3.2,
-    target: 4,
-    unit: "h",
-    icon: <Timer />,
-    history: [4.5, 3.1, 2.4, 4.2, 5, 1.2],
+    label: "MOVE",
+    color: "#FF2D55",
+    colorEnd: "#FF6B8B",
+    current: 479,
+    target: 800,
+    unit: "CAL",
+    history: [820, 610, 540, 930, 760, 300],
   },
   {
-    label: "Steps",
-    color: "#ff4b6e",
-    current: 11_840,
-    target: 9000,
-    unit: "steps",
-    icon: <Footprints />,
-    history: [6200, 9400, 7100, 4300, 10_200, 12_600],
+    label: "EXERCISE",
+    color: "#A3F900",
+    colorEnd: "#C5FF4D",
+    current: 42,
+    target: 30,
+    unit: "MIN",
+    history: [30, 45, 20, 12, 38, 25],
   },
   {
-    label: "Water",
-    color: "#0ea5e9",
-    current: 1.4,
-    target: 2,
-    unit: "L",
-    icon: <Droplet />,
-    history: [2, 1.6, 2.2, 1.1, 1.8, 0.9],
+    label: "STAND",
+    color: "#04C7DD",
+    colorEnd: "#4DDFED",
+    current: 6,
+    target: 12,
+    unit: "HR",
+    history: [12, 10, 9, 12, 11, 7],
   },
 ];
+
+// Neon hues wash out on white, so light mode caps their lightness (hue and
+// chroma kept) and the gradient deepens instead of fading.
+const RING_COLORS =
+  "[--ring-from:oklch(from_var(--ring)_min(l,0.8)_c_h)] [--ring-to:oklch(from_var(--ring)_min(l,0.7)_c_h)] dark:[--ring-from:var(--ring)] dark:[--ring-to:var(--ring-end)]";
+
+const colorsOf = (activity: ActivityData) =>
+  ({
+    "--ring": activity.color,
+    "--ring-end": activity.colorEnd ?? activity.color,
+  }) as CSSProperties;
 
 const SAMPLE_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -150,6 +161,7 @@ function Ring({
   dimmed: boolean;
   onActive: (index: number | null) => void;
 }) {
+  const gradientId = useId();
   const r = radiusOf(index);
   const shown = useValue(value, index, inView);
   const laps = useTransform(shown, (v) => lapsOf(v, activity.target));
@@ -171,7 +183,6 @@ function Ring({
   const arc = {
     ...line,
     pathLength: 1,
-    stroke: activity.color,
     strokeDasharray: "1 1",
     strokeLinecap: "round",
   } as const;
@@ -180,27 +191,36 @@ function Ring({
     <g
       className={cn(
         "transition-opacity duration-200 ease-out",
+        RING_COLORS,
         dimmed && "opacity-25"
       )}
+      style={colorsOf(activity)}
     >
+      <linearGradient id={gradientId} x1="0%" x2="100%" y1="0%" y2="100%">
+        <stop offset="0%" style={{ stopColor: "var(--ring-from)" }} />
+        <stop offset="100%" style={{ stopColor: "var(--ring-to)" }} />
+      </linearGradient>
       <circle
         {...line}
+        className="stroke-zinc-200/60 dark:stroke-zinc-800"
         onPointerEnter={(event) => {
           if (event.pointerType === "mouse") {
             onActive(index);
           }
         }}
         onPointerLeave={() => onActive(null)}
-        opacity={0.16}
         pointerEvents="stroke"
-        stroke={activity.color}
       />
       <motion.circle
         {...arc}
+        stroke={`url(#${gradientId})`}
         style={{ opacity: started, strokeDashoffset: base }}
       />
       <motion.g style={{ opacity: over }}>
-        <motion.circle {...arc} style={{ strokeDashoffset: lap }} />
+        <motion.circle
+          {...arc}
+          style={{ stroke: "var(--ring-to)", strokeDashoffset: lap }}
+        />
         <motion.g
           style={{
             rotate: turn,
@@ -213,9 +233,9 @@ function Ring({
             className="[filter:drop-shadow(0_-1px_1px_rgb(0_0_0/0.45))]"
             cx={50 + r}
             cy={50}
-            fill={activity.color}
             pointerEvents="none"
             r={STROKE / 2}
+            style={{ fill: "var(--ring-to)" }}
           />
         </motion.g>
       </motion.g>
@@ -245,7 +265,7 @@ function Goal({
   return (
     <li
       className={cn(
-        "flex items-center gap-3 transition-opacity duration-200 ease-out",
+        "flex flex-col transition-opacity duration-200 ease-out",
         dimmed && "opacity-40"
       )}
       onPointerEnter={(event) => {
@@ -256,33 +276,22 @@ function Goal({
       onPointerLeave={() => onActive(null)}
       style={{ "--goal": activity.color } as CSSProperties}
     >
-      <span
-        aria-hidden="true"
-        className="flex @max-[17rem]:hidden size-9 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--goal)_14%,transparent)] text-[color-mix(in_oklab,var(--goal),black_12%)] dark:bg-[color-mix(in_oklab,var(--goal)_22%,transparent)] dark:text-[color-mix(in_oklab,var(--goal),white_30%)] [&_svg]:size-4.5"
-      >
-        {activity.icon ?? (
-          <span className="size-2.5 rounded-full bg-(--goal)" />
-        )}
+      <span className="font-medium text-xs text-zinc-600 dark:text-zinc-400">
+        {activity.label}
       </span>
-      <div className="min-w-0">
-        <p className="text-xs text-zinc-500 leading-4 dark:text-zinc-400">
-          {activity.label}
-        </p>
-        <p className="whitespace-nowrap text-xs text-zinc-500 tabular-nums leading-5 dark:text-zinc-400">
-          <span className="sr-only">
-            {format(value)} of {format(activity.target)} {activity.unit}
+      {/* The hues are too light for text on white, so light mode gives them
+          one deeper lightness (3:1 or better for this large text). */}
+      <span className="whitespace-nowrap font-semibold @max-[17rem]:text-xl text-2xl text-[oklch(from_var(--goal)_0.6_c_h)] tabular-nums leading-7 dark:text-(--goal)">
+        <span className="sr-only">
+          {format(value)} of {format(activity.target)} {activity.unit}
+        </span>
+        <span aria-hidden="true">
+          <motion.span>{text}</motion.span>/{format(activity.target)}
+          <span className="ml-1 text-sm text-zinc-600 dark:text-zinc-400">
+            {activity.unit}
           </span>
-          <span aria-hidden="true">
-            <motion.span className="font-semibold text-base text-zinc-900 dark:text-zinc-50">
-              {text}
-            </motion.span>{" "}
-            / {format(activity.target)}
-            {activity.unit === activity.label.toLowerCase()
-              ? null
-              : ` ${activity.unit}`}
-          </span>
-        </p>
-      </div>
+        </span>
+      </span>
     </li>
   );
 }
@@ -307,14 +316,22 @@ function SmallRings({
         const p = Math.min(lapsOf(values[index], activity.target), 1);
         const at = { cx: 50, cy: 50, r: radiusOf(index) - index * 1.5 };
         return (
-          <g key={activity.label} stroke={activity.color}>
-            <circle {...at} opacity={0.18} />
+          <g
+            className={RING_COLORS}
+            key={activity.label}
+            style={colorsOf(activity)}
+          >
+            <circle
+              {...at}
+              className="stroke-zinc-300/50 dark:stroke-zinc-600/50"
+            />
             {p > 0 ? (
               <circle
                 {...at}
                 pathLength={1}
                 strokeDasharray={`${p} 2`}
                 strokeLinecap="round"
+                style={{ stroke: "var(--ring-from)" }}
               />
             ) : null}
           </g>
@@ -421,7 +438,7 @@ export default function AppleActivityCard({
               />
             ))}
           </svg>
-          <ul className="flex shrink-0 flex-col gap-3">
+          <ul className="flex shrink-0 flex-col gap-3.5">
             {activities.map((activity, index) => (
               <Goal
                 activity={activity}

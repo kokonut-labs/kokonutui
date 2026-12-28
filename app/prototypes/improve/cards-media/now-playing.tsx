@@ -213,16 +213,11 @@ export interface NowPlayingTrack {
   src?: string;
   /** Length in seconds, shown until the file gives its own. */
   duration: number;
-  /** Cover photo URL, printed on the record. */
+  /** Cover photo URL, printed on the record's label. */
   cover?: string;
-  /** This track's color, in place of the card's `accent`. */
-  accent?: string;
   /** Label design used when there is no `cover` (0, 1 or 2). */
   artwork?: number;
 }
-
-const cover = (id: string) =>
-  `https://images.unsplash.com/photo-${id}?w=320&h=320&fit=crop&auto=format&q=75`;
 
 const DEFAULT_TRACKS: NowPlayingTrack[] = [
   {
@@ -230,24 +225,21 @@ const DEFAULT_TRACKS: NowPlayingTrack[] = [
     artist: "Pale Harbor",
     src: "/media/low-tide.mp3",
     duration: 31,
-    cover: cover("1518640467707-6811f4a6ab73"),
-    accent: "#0d9488",
+    artwork: 0,
   },
   {
     title: "Static Bloom",
     artist: "Juniper Wire",
     src: "/media/static-bloom.mp3",
     duration: 30,
-    cover: cover("1557672172-298e090bd0f1"),
-    accent: "#ec4899",
+    artwork: 1,
   },
   {
     title: "Night Signal",
     artist: "The Quiet Hours",
     src: "/media/night-signal.mp3",
     duration: 31,
-    cover: cover("1419242902214-272b3f66ee7a"),
-    accent: "#8b5cf6",
+    artwork: 2,
   },
 ];
 
@@ -708,78 +700,56 @@ function LabelArt({ variant }: { variant: number }) {
   );
 }
 
-const GROOVES = [37.5, 40, 42.5, 45, 47.5];
+const GROOVES = [28, 31, 34, 37, 40, 43, 46];
 
-/** The record: the cover fills most of it, with the grooves around. */
-function Disc({
-  tracks,
-  current,
-}: {
-  tracks: NowPlayingTrack[];
-  current: number;
-}) {
+function Disc({ artwork, cover }: { artwork: number; cover?: string }) {
   const clipId = React.useId();
-  // The neighbors are there too, so the next cover fades in already loaded.
-  const near = [current - 1, current, current + 1].map(
-    (i) => (i + tracks.length) % tracks.length
-  );
   return (
     <svg aria-hidden="true" className="size-full" viewBox="0 0 100 100">
-      <circle className="fill-zinc-900" cx="50" cy="50" r="50" />
+      <circle
+        className="fill-zinc-900 dark:fill-black"
+        cx="50"
+        cy="50"
+        r="50"
+      />
       {GROOVES.map((r) => (
         <circle
-          className="fill-none stroke-white/10"
+          className="fill-none stroke-white/[0.08]"
           cx="50"
           cy="50"
           key={r}
           r={r}
-          strokeWidth="0.5"
+          strokeWidth="0.6"
         />
       ))}
       <circle
-        className="fill-none stroke-white/20"
+        className="fill-none stroke-white/[0.16]"
         cx="50"
         cy="50"
-        r="49.5"
+        r="49"
         strokeWidth="0.8"
       />
       <clipPath id={clipId}>
-        <circle cx="50" cy="50" r="34" />
+        <circle cx="50" cy="50" r="24" />
       </clipPath>
-      <circle className="fill-zinc-100" cx="50" cy="50" r="34" />
-      <g clipPath={`url(#${clipId})`}>
-        {[...new Set(near)].map((i) => {
-          const track = tracks[i];
-          return (
-            <g
-              className="transition-opacity duration-300 ease-out"
-              key={i}
-              opacity={i === current ? 1 : 0}
-            >
-              {track.cover ? (
-                <image
-                  height="68"
-                  href={track.cover}
-                  preserveAspectRatio="xMidYMid slice"
-                  width="68"
-                  x="16"
-                  y="16"
-                />
-              ) : (
-                <g transform="translate(16 16) scale(0.68)">
-                  <LabelArt variant={track.artwork ?? i % 3} />
-                </g>
-              )}
-            </g>
-          );
-        })}
+      <circle className="fill-zinc-100" cx="50" cy="50" r="24" />
+      <g clipPath={`url(#${clipId})`} transform="translate(26 26) scale(0.48)">
+        {cover ? (
+          <image
+            height="100"
+            href={cover}
+            preserveAspectRatio="xMidYMid slice"
+            width="100"
+          />
+        ) : (
+          <LabelArt variant={artwork} />
+        )}
       </g>
       <circle
-        className="fill-white stroke-black/20 dark:fill-zinc-900"
+        className="fill-white dark:fill-zinc-900"
         cx="50"
         cy="50"
-        r="2.4"
-        strokeWidth="0.6"
+        r="1.8"
       />
     </svg>
   );
@@ -829,7 +799,7 @@ export interface NowPlayingProps
   defaultTrack?: number;
   /** Start playing on mount, where the browser allows sound before a press. */
   autoPlay?: boolean;
-  /** Color of the meter and progress for tracks without their own. */
+  /** The one accent colour: meter, progress and label art. */
   accent?: string;
   /** Wraps the card in the glass shadow and SVG refraction (Chromium only). */
   glassEffect?: boolean;
@@ -841,7 +811,7 @@ const ICON_BUTTON =
   "inline-flex size-10 items-center justify-center rounded-full text-zinc-600 transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 active:bg-zinc-200 dark:text-zinc-400 dark:active:bg-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
 
 const FRAME =
-  "@container/now-playing w-full max-w-sm rounded-[28px] border border-zinc-200 p-5 shadow-sm dark:border-zinc-800";
+  "@container/now-playing w-full max-w-sm rounded-3xl border border-zinc-200 p-5 shadow-sm dark:border-zinc-800";
 
 export function NowPlaying({
   tracks = DEFAULT_TRACKS,
@@ -1307,7 +1277,7 @@ export function NowPlaying({
       {/* biome-ignore lint/a11y/useMediaCaption: music, with no words to caption */}
       <audio preload="metadata" ref={audioRef} />
       <div className="flex items-center gap-5">
-        <div className="relative @[19rem]/now-playing:size-36 size-28 shrink-0">
+        <div className="relative @[22rem]/now-playing:size-32 size-28 shrink-0">
           <div
             className="size-full cursor-grab touch-none select-none rounded-full shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)] active:cursor-grabbing"
             data-now-playing-disc=""
@@ -1319,7 +1289,10 @@ export function NowPlaying({
             ref={discRef}
             title="Spin to scrub"
           >
-            <Disc current={list.indexOf(track)} tracks={list} />
+            <Disc
+              artwork={track.artwork ?? trackIndex % 3}
+              cover={track.cover}
+            />
           </div>
           <Tonearm down={playing} />
         </div>
@@ -1329,7 +1302,7 @@ export function NowPlaying({
             <span aria-hidden="true" className="flex h-3.5 items-end gap-0.5">
               {Array.from({ length: BAR_COUNT }, (_, i) => (
                 <span
-                  className="h-full w-[3px] origin-bottom rounded-[1px] bg-(--now-playing-accent) transition-colors duration-300"
+                  className="h-full w-[3px] origin-bottom rounded-[1px] bg-(--now-playing-accent)"
                   // biome-ignore lint/suspicious/noArrayIndexKey: fixed set of bars
                   key={i}
                   ref={(node) => {
@@ -1339,12 +1312,12 @@ export function NowPlaying({
                 />
               ))}
             </span>
-            <span className="text-xs text-zinc-500 dark:text-zinc-400">
-              {playing ? "Now playing" : "Paused"}
+            <span className="font-medium text-[11px] text-zinc-500 uppercase tracking-wider dark:text-zinc-400">
+              Now playing
             </span>
           </div>
           <h2
-            className="mt-2 truncate font-semibold text-lg text-zinc-900 leading-6 dark:text-zinc-50"
+            className="mt-2 truncate font-semibold text-base text-zinc-900 dark:text-zinc-50"
             title={track.title}
           >
             {track.title}
@@ -1387,7 +1360,7 @@ export function NowPlaying({
               ref={railRef}
             >
               <div
-                className="h-full w-full origin-left bg-(--now-playing-accent) transition-colors duration-300"
+                className="h-full w-full origin-left bg-(--now-playing-accent)"
                 ref={fillRef}
                 style={{ transform: "scaleX(0)" }}
               />
@@ -1434,7 +1407,7 @@ export function NowPlaying({
   );
 
   const style = {
-    "--now-playing-accent": track.accent ?? accent,
+    "--now-playing-accent": accent,
     ...styleProp,
   } as React.CSSProperties;
 
