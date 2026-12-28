@@ -13,7 +13,12 @@ import {
   getRegistryItem,
   searchCatalog,
 } from "@/lib/mcp/catalog";
-import { getSkillsExtension, SHADCN_CLI, SKILL_NAME } from "@/lib/mcp/skill";
+import {
+  getSkillsExtension,
+  SHADCN_CLI,
+  SKILL_NAME,
+  type SkillAudience,
+} from "@/lib/mcp/skill";
 import { REGISTRY_ALIASES } from "@/registry/aliases";
 // The listing in the MCP Registry. Its version and icons are the server's.
 import listing from "@/server.json";
@@ -125,7 +130,9 @@ async function describeComponent(requested: string, includeSource: boolean) {
 }
 
 /** A fresh server per request: the handler is stateless. */
-export async function createKokonutServer(): Promise<McpServer> {
+export async function createKokonutServer(
+  audience: SkillAudience
+): Promise<McpServer> {
   const server = new McpServer(
     {
       name: "kokonutui",
@@ -219,7 +226,7 @@ export async function createKokonutServer(): Promise<McpServer> {
       describeComponent(name.trim().toLowerCase(), include_source)
   );
 
-  (await getSkillsExtension()).attach(server);
+  (await getSkillsExtension(audience)).attach(server);
 
   return server;
 }
