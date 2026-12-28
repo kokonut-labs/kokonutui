@@ -32,18 +32,9 @@ export function InlineLink({
  * face sinks into on press (translate, never scale). Browse is the ink key,
  * Star on GitHub the light one.
  */
-export function PushActions({
-  align = "center",
-}: {
-  align?: "center" | "start";
-}) {
+export function PushActions() {
   return (
-    <div
-      className={cn(
-        "flex flex-wrap items-center gap-3 pb-1",
-        align === "center" && "justify-center"
-      )}
-    >
+    <div className="flex flex-wrap items-center justify-center gap-3 pb-1">
       <Link className={cn(PUSH, PUSH_INK)} href="/docs">
         Browse components
       </Link>

@@ -1,213 +1,108 @@
 "use client";
 
-import { MotionConfig } from "motion/react";
-import Link from "next/link";
 import {
-  type ReactNode,
-  type RefObject,
-  Suspense,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+  MotionConfig,
+  type MotionValue,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "motion/react";
+import Link from "next/link";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { KeptFreeBy } from "@/components/landing/products/kept-free-by";
 import { cn } from "@/lib/utils";
 import { InlineLink, PushActions } from "./actions";
 import {
   type CategoryLink,
-  EXHIBIT,
-  type GalleryPart as Part,
-  SHELF,
-  WALLS,
+  type GalleryPart,
+  WALL,
+  type WallColumn,
 } from "./gallery-parts";
-import { Fit, LIVE, LiveFallback, useNearViewport } from "./live";
-import { PluginNews } from "./plugin-news";
+import { LIVE, useNearViewport } from "./live";
 import { ProSection } from "./pro-section";
 import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
 
-/**
- * Parts drawn as a turn in a conversation (a user bubble, then the reply).
- * Each sits in a thin card, so it reads as a slice of a chat.
- */
-const IN_CHAT = new Set([
-  "ai-checkout",
-  "ai-connect",
-  "ai-handoff",
-  "ai-schedule",
-]);
-
-/** Space a caption and the gap under it take, for balancing columns. */
-const CAPTION_AND_GAP = 112;
-
-// The hero's parts start loading with the page instead of after it has
-// hydrated, so they're ready about when the headline lands.
+// The first screen's parts start loading with the page instead of after it
+// has hydrated, so they're ready about when the headline lands.
 if (typeof window !== "undefined") {
-  for (const item of SHELF) {
-    LIVE[item.name]?.preload();
+  for (const { parts } of WALL) {
+    LIVE[parts[0].name]?.preload();
   }
 }
 
+/**
+ * The homepage: a wall of live parts that comes up on both sides of the
+ * headline and closes under it, edge to edge, then every category and Pro.
+ */
 export function Gallery({
   parts,
   categories,
 }: {
-  parts: Part[];
+  parts: GalleryPart[];
   categories: CategoryLink[];
 }) {
-  const byName = new Map(parts.map((p) => [p.name, p]));
-  const pick = (name: string) => {
-    const part = byName.get(name);
-    return part && LIVE[name] ? part : undefined;
-  };
-  const walls = WALLS.map((wall) => ({
-    ...wall,
-    columns: wall.columns.map((column) =>
-      column.flatMap((item) => {
-        const part = pick(item.name);
-        return part ? [{ ...item, part }] : [];
-      })
-    ),
-  }));
-  const shelf = SHELF.flatMap((item) => {
-    const part = pick(item.name);
-    return part ? [{ ...item, part }] : [];
-  });
-
   return (
     <MotionConfig reducedMotion="user">
-      <div className="mx-auto w-full max-w-[1320px] px-5 pb-24 sm:px-8">
-        <Hero>
-          <Shelf items={shelf} />
-        </Hero>
-
-        {walls.map((wall) => (
-          <section
-            aria-labelledby={`${wall.id}-title`}
-            className="pt-28 md:pt-40"
-            key={wall.id}
-          >
-            <h2
-              className={cn(
-                "mb-14 text-balance text-center font-semibold text-[clamp(28px,4vw,40px)] leading-[1.05] tracking-[-0.045em] md:mb-20",
-                INK
-              )}
-              id={`${wall.id}-title`}
-            >
-              {wall.title}
-            </h2>
-            <WallGrid columns={wall.columns} />
-          </section>
-        ))}
-
-        <Closing categories={categories} />
-        <ProSection />
+      <div className="overflow-x-clip pb-24">
+        <Arch parts={parts} />
+        <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8">
+          <Closing categories={categories} />
+          <ProSection />
+        </div>
       </div>
     </MotionConfig>
   );
 }
 
 /**
- * A slice of a conversation: the part (a user bubble and the reply under it)
- * in a thin card, so it reads as something that lives inside a chat. The
- * card is the part's box itself, never scaled, so its 1px edge stays crisp;
- * only the turn inside scales down (Fit) when the column is narrower than
- * it. The turn is laid out at one width everywhere and fills the card from
- * the top, like a thread, so nothing moves while the reply plays out. Depth
- * comes from a ring and a soft shadow, not a border; dark mode keeps only
- * the ring.
+ * The headline and the wall. On desktop the headline stands in the arch's
+ * opening, and scrolling moves the outer columns faster than the middle;
+ * nothing moves by itself. Narrower, the wall follows the headline in two
+ * columns, or one.
  */
-function ChatCard({
-  children,
-  height,
-}: {
-  children: ReactNode;
-  /** The card's height (px), the same before and after the reply plays. */
-  height: number;
-}) {
-  return (
-    <div
-      className={cn(
-        "relative mx-auto w-full max-w-[380px] overflow-hidden rounded-3xl bg-white text-left",
-        "shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_3px_rgb(0_0_0/0.04),0_6px_16px_-8px_rgb(0_0_0/0.06)]",
-        "dark:bg-neutral-950 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)]"
-      )}
-      style={{ height }}
-    >
-      <Fit align="start" className="p-5">
-        <div className="flex w-[340px] shrink-0 flex-col items-center">
-          {children}
-        </div>
-      </Fit>
-    </div>
-  );
-}
+function Arch({ parts }: { parts: GalleryPart[] }) {
+  const wall = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: wall,
+    offset: ["start start", "end end"],
+  });
+  const wide = useWide();
+  const byName = new Map(parts.map((part) => [part.name, part]));
 
-/**
- * The shelf scrolls sideways (wheel, trackpad or swipe) and opens on the
- * composer. Its parts land from the middle out.
- */
-function Shelf({
-  items,
-}: {
-  items: { name: string; room: number; width: number; part: Part }[];
-}) {
-  const scroller = useRef<HTMLDivElement>(null);
-  const middle = useRef<HTMLDivElement>(null);
-  const center = items.findIndex((item) => item.name === EXHIBIT);
-  useLayoutEffect(() => {
-    const row = scroller.current;
-    const item = middle.current;
-    if (row && item) {
-      const a = row.getBoundingClientRect();
-      const b = item.getBoundingClientRect();
-      row.scrollLeft += b.left + b.width / 2 - (a.left + a.width / 2);
-    }
-  }, []);
   return (
-    <div className="w-screen shrink-0">
-      {/* Room above the row for the composer's @ menu and its note, which a
-          scrolling box would otherwise clip; the room lets clicks through. */}
-      <div
-        className="pointer-events-none -mt-[260px] flex snap-x snap-mandatory items-end gap-16 overflow-x-auto px-[12vw] pt-[260px] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        ref={scroller}
-      >
-        {items.map((item, i) => (
-          <div
-            className="pointer-events-auto shrink-0 snap-center"
-            key={item.name}
-            ref={i === center ? middle : undefined}
-            style={{ width: `min(${item.width}px, 88vw)` }}
-          >
-            <Exhibit
-              card={IN_CHAT.has(item.name)}
-              hints={i === center}
-              order={Math.abs(i - center)}
-              part={item.part}
-              room={item.room}
-            />
-          </div>
+    <div className="relative" ref={wall}>
+      <Hero />
+      <div className="mt-16 grid grid-cols-1 gap-x-7 gap-y-14 px-5 sm:grid-cols-2 sm:px-8 lg:mt-0 lg:flex lg:justify-center lg:px-0 lg:pt-6">
+        {WALL.map((column, i) => (
+          <Column
+            byName={byName}
+            column={column}
+            key={column.parts[0].name}
+            order={Math.abs(i - 2)}
+            progress={scrollYProgress}
+            still={!wide}
+          />
         ))}
       </div>
     </div>
   );
 }
 
-function Hero({ children }: { children: ReactNode }) {
+function Hero() {
   return (
     <section
       aria-label="Kokonut UI"
-      className="flex flex-col items-center pt-14 text-center md:pt-16"
+      className="mx-auto flex max-w-[760px] flex-col items-center px-5 pt-16 text-center lg:absolute lg:inset-x-0 lg:top-0 lg:max-w-[700px] lg:px-0 lg:pt-20"
     >
       <h1
         className={cn(
-          "home-enter text-balance font-semibold text-[clamp(40px,8vw,72px)] leading-[0.96] tracking-[-0.055em]",
+          "home-enter text-balance font-semibold text-[clamp(40px,8vw,68px)] leading-[0.96] tracking-[-0.055em]",
           INK
         )}
         style={enter(0)}
       >
-        UI and AI components <br className="hidden sm:block" />
-        for building apps.
+        UI and AI components for building apps.
       </h1>
       <p
         className="home-enter mt-6 max-w-[560px] text-pretty text-[17px] leading-[1.5] tracking-[-0.01em] sm:text-[19px]"
@@ -216,7 +111,6 @@ function Hero({ children }: { children: ReactNode }) {
         <span className={INK}>
           Open-source React components, from buttons to AI chat.
         </span>{" "}
-        <br className="hidden sm:block" />
         <span className={SOFT}>
           Add one with the <InlineLink href="/docs">CLI</InlineLink>,{" "}
           <InlineLink href="/docs/agents#kokonut-ui-mcp-server">MCP</InlineLink>{" "}
@@ -227,82 +121,110 @@ function Hero({ children }: { children: ReactNode }) {
           .
         </span>
       </p>
-      <PluginNews />
-      <div className="home-enter mt-7 flex justify-center" style={enter(2)}>
+      <div className="home-enter mt-8" style={enter(2)}>
         <PushActions />
       </div>
-      {/* Above the shelf, so it's seen without scrolling. */}
+      {/* In the opening of the arch, so it's seen without scrolling. */}
       <KeptFreeBy
         className="home-enter mt-9"
         placement="kept-free-by"
         style={enter(3)}
       />
-      <div className="mt-14 flex w-full justify-center md:mt-10">
-        {children}
-      </div>
     </section>
   );
 }
 
+function Column({
+  column: { top, drift, first, parts },
+  byName,
+  order,
+  progress,
+  still,
+}: {
+  column: WallColumn;
+  byName: Map<string, GalleryPart>;
+  /** Its step in the hero's entrance, from the middle column out. */
+  order: number;
+  progress: MotionValue<number>;
+  still: boolean;
+}) {
+  const reduced = useReducedMotion();
+  const y = useTransform(progress, [0, 1], [0, -drift]);
+  return (
+    <motion.div
+      className={cn(
+        "max-lg:!mt-0 flex min-w-0 flex-col gap-12 lg:w-[clamp(316px,21vw,380px)] lg:shrink-0",
+        "sm:max-lg:last:col-span-2 sm:max-lg:last:grid sm:max-lg:last:grid-cols-2 sm:max-lg:last:gap-x-7",
+        first && "max-lg:order-first"
+      )}
+      style={{ marginTop: top, y: still || reduced ? 0 : y }}
+    >
+      {parts.map(({ name, room, desktop }) => {
+        const part = byName.get(name);
+        return part ? (
+          <Exhibit
+            className={desktop ? "max-lg:hidden" : undefined}
+            key={name}
+            order={order}
+            part={part}
+            room={room}
+          />
+        ) : null;
+      })}
+    </motion.div>
+  );
+}
+
 /**
- * A part in the hero, at full size and outside a Fit box: the composer's @
- * menu opens above it, and a clipped box would cut the menu off. Like the
- * wall's parts it mounts after hydration (a lazy part rendered on the server
- * didn't match the client). It holds its room the whole time, so nothing
- * below moves, and the figure only enters once the part is there: the part
- * and its caption arrive together instead of a caption under a gap.
+ * A live part and its name. It mounts after hydration (a lazy part rendered
+ * on the server didn't match the client), once it's within a screen of the
+ * viewport. It holds its room until then, so nothing below moves, and the
+ * figure only enters once the part is there: the part and its name arrive
+ * together instead of a name under a gap.
  */
 function Exhibit({
   part,
   room,
   order,
-  hints = false,
-  card = false,
+  className,
 }: {
-  part: Part;
-  /** Sit it in a thin chat card as tall as its room. */
-  card?: boolean;
-  /** Height (px) the part takes, held before and while it loads. */
+  part: GalleryPart;
   room: number;
-  /** Its step in the hero's entrance, once loaded. */
   order: number;
-  /** Key caps that press as you type, and a drawn note saying it's live. */
-  hints?: boolean;
+  className?: string;
 }) {
   const { ref, near } = useNearViewport<HTMLDivElement>();
   const { Component: Demo } = LIVE[part.name];
-  const figure = useRef<HTMLElement>(null);
-  const pressed = usePressedKey(figure, hints);
   const [landed, setLanded] = useState(false);
   return (
     <figure
-      className={cn("relative text-left", landed ? "home-enter" : "opacity-0")}
-      ref={figure}
+      className={cn(landed ? "home-enter" : "opacity-0", INK, className)}
       style={enter(order)}
     >
-      {hints && landed ? <LiveNote /> : null}
       <div
-        className="relative z-10 flex items-center justify-center"
+        className="flex w-full items-center justify-center"
         ref={ref}
         style={{ minHeight: room }}
       >
         {near ? (
           <Suspense fallback={null}>
-            {card ? (
-              <ChatCard height={room}>
-                <Demo />
-              </ChatCard>
-            ) : (
-              <Demo />
-            )}
+            <Demo />
             <OnLanded onLanded={() => setLanded(true)} />
           </Suspense>
         ) : null}
       </div>
-      <Caption
-        aside={hints ? <KeyHints pressed={pressed} /> : undefined}
-        part={part}
-      />
+      <figcaption className="mt-4 text-[14px]">
+        <Link
+          className={cn(
+            "font-medium text-black/70 tracking-[-0.01em] hover:text-black dark:text-white/70 dark:hover:text-white",
+            EASE_COLORS,
+            FOCUS
+          )}
+          href={part.url}
+        >
+          {part.title}
+        </Link>
+      </figcaption>
     </figure>
   );
 }
@@ -316,209 +238,13 @@ function OnLanded({ onLanded }: { onLanded: () => void }) {
   return null;
 }
 
-/**
- * The composer's two keys, drawn as caps. Typing @ or Enter in the composer
- * presses the matching cap for a beat: down in 80ms, back up in 160ms, so
- * the page answers the keyboard the way the component does.
- */
-function KeyHints({ pressed }: { pressed: string | null }) {
-  return (
-    <span className="hidden items-center gap-4 text-[12.5px] text-black/45 sm:flex dark:text-white/45">
-      <span className="flex items-center gap-1.5">
-        <KeyCap down={pressed === "@"}>@</KeyCap>
-        add context
-      </span>
-      <span className="flex items-center gap-1.5">
-        <KeyCap down={pressed === "Enter"}>↵</KeyCap>
-        send
-      </span>
-    </span>
-  );
-}
-
-function KeyCap({ children, down }: { children: ReactNode; down: boolean }) {
-  return (
-    <kbd
-      className={cn(
-        "inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-[5px] px-1 font-sans text-[11px] text-black/65 ring-1 dark:text-white/70",
-        "transition-[translate,box-shadow,background-color] ease-out motion-reduce:transition-[background-color]",
-        down
-          ? "translate-y-px bg-black/[0.06] shadow-none ring-black/[0.12] duration-[80ms] dark:bg-white/[0.12] dark:ring-white/[0.16]"
-          : "bg-white shadow-[0_1px_0_0_rgb(0_0_0/0.12)] ring-black/[0.1] duration-[160ms] dark:bg-neutral-900 dark:shadow-[0_1px_0_0_rgb(255_255_255/0.1)] dark:ring-white/[0.12]"
-      )}
-    >
-      {children}
-    </kbd>
-  );
-}
-
-/**
- * The key last typed inside `scope` (@ or a plain Enter), cleared a beat
- * later, for the caps.
- */
-function usePressedKey(scope: RefObject<HTMLElement | null>, on: boolean) {
-  const [pressed, setPressed] = useState<string | null>(null);
-  useEffect(() => {
-    const el = scope.current;
-    if (!(el && on)) {
-      return;
-    }
-    let timer: number | undefined;
-    const onKeyDown = (e: KeyboardEvent) => {
-      const hit = e.key === "@" || (e.key === "Enter" && !e.shiftKey);
-      if (!hit) {
-        return;
-      }
-      setPressed(e.key);
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => setPressed(null), 140);
-    };
-    el.addEventListener("keydown", onKeyDown);
-    return () => {
-      el.removeEventListener("keydown", onKeyDown);
-      window.clearTimeout(timer);
-    };
-  }, [scope, on]);
-  return pressed;
-}
-
-/**
- * A hand-drawn arrow and three words above the composer's corner, the kind
- * of note you'd leave on a shared doc. It mounts with the composer and the
- * line draws itself once the composer has landed; with reduced motion it's
- * simply there.
- */
-function LiveNote() {
-  return (
-    <span
-      aria-hidden
-      className="pointer-events-none absolute -top-12 right-2 hidden items-start gap-1 text-[13px] text-black/50 lg:flex dark:text-white/50"
-    >
-      <svg
-        aria-hidden="true"
-        className="mt-2.5 h-9 w-10 text-black/35 dark:text-white/40"
-        fill="none"
-        viewBox="0 0 40 36"
-      >
-        <path
-          className="live-note-line"
-          d="M37 4C24 3 12 9 8 30M8 30l-4.5-6.5M8 30l6-5"
-          pathLength={1}
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="1.4"
-        />
-      </svg>
-      <span className="live-note-text">It&apos;s live, try it</span>
-    </span>
-  );
-}
-
-interface WallItem {
-  name: string;
-  part: Part;
-  room: number;
-}
-
-/**
- * Three columns as curated on wide screens. Narrower, the parts are read row
- * by row and poured shortest-column-first into two columns, or one.
- */
-function WallGrid({ columns: curated }: { columns: WallItem[][] }) {
-  const count = useColumnCount();
-  const columns =
-    count === curated.length ? curated : balance(byRows(curated), count);
-
-  return (
-    <div
-      className="grid gap-x-10 xl:gap-x-14"
-      style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
-    >
-      {columns.map((column, i) => (
-        // Columns only regroup when the count changes; their order is fixed.
-        // biome-ignore lint/suspicious/noArrayIndexKey: a column has no identity but its place
-        <div className="flex flex-col gap-y-16 md:gap-y-[72px]" key={i}>
-          {column.map((item) => (
-            <Tile
-              card={IN_CHAT.has(item.name)}
-              key={item.name}
-              part={item.part}
-              room={item.room}
-            />
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function Tile({
-  part,
-  room,
-  card,
-}: {
-  part: Part;
-  room: number;
-  card: boolean;
-}) {
-  const { ref, near } = useNearViewport<HTMLDivElement>();
-  const { Component: Demo } = LIVE[part.name];
-  const demo = (
-    <Suspense fallback={<LiveFallback />}>
-      <Demo />
-    </Suspense>
-  );
-  return (
-    <figure className="relative">
-      <div className="relative" ref={ref} style={{ height: room }}>
-        {near && card ? <ChatCard height={room}>{demo}</ChatCard> : null}
-        {near && !card ? (
-          // Past its room on every side, so the part's shadow isn't cut.
-          <Fit className="-inset-x-5 -top-5 -bottom-12 px-5 pt-5 pb-12">
-            {demo}
-          </Fit>
-        ) : null}
-      </div>
-      <Caption part={part} />
-    </figure>
-  );
-}
-
-function Caption({
-  part,
-  aside,
-}: {
-  part: Part;
-  /** Shown on the right in place of the category. */
-  aside?: ReactNode;
-}) {
-  return (
-    <figcaption className="relative mt-5 flex items-baseline justify-between gap-3 text-[14px]">
-      <Link
-        className={cn(
-          "font-medium text-black/70 tracking-[-0.01em] hover:text-black dark:text-white/70 dark:hover:text-white",
-          EASE_COLORS,
-          FOCUS
-        )}
-        href={part.url}
-      >
-        {part.title}
-      </Link>
-      {aside ?? (
-        <span className="text-[13px] text-black/45 dark:text-white/45">
-          {part.category}
-        </span>
-      )}
-    </figcaption>
-  );
-}
-
 function Closing({ categories }: { categories: CategoryLink[] }) {
   return (
     <section
       aria-labelledby="closing-title"
-      className="flex flex-col items-center pt-36 text-center md:pt-48"
+      // The outer columns drift up past the wall's end, which already leaves
+      // room on desktop. Without the drift it takes its own.
+      className="flex flex-col items-center pt-28 text-center lg:pt-4 motion-reduce:lg:pt-28"
     >
       <h2
         className={cn(
@@ -554,52 +280,15 @@ function Closing({ categories }: { categories: CategoryLink[] }) {
   );
 }
 
-/** Row by row: the first of each column, then the second, and so on. */
-function byRows(columns: WallItem[][]): WallItem[] {
-  const rows = Math.max(...columns.map((column) => column.length));
-  const items: WallItem[] = [];
-  for (let row = 0; row < rows; row++) {
-    for (const column of columns) {
-      const item = column[row];
-      if (item) {
-        items.push(item);
-      }
-    }
-  }
-  return items;
-}
-
-function balance(items: WallItem[], count: number): WallItem[][] {
-  const columns: WallItem[][] = Array.from({ length: count }, () => []);
-  const heights = new Array<number>(count).fill(0);
-  for (const item of items) {
-    let shortest = 0;
-    for (let i = 1; i < count; i++) {
-      if (heights[i] < heights[shortest] - 24) {
-        shortest = i;
-      }
-    }
-    columns[shortest].push(item);
-    heights[shortest] += item.room + CAPTION_AND_GAP;
-  }
-  return columns;
-}
-
-/** 1, 2 or 3 columns. Three on the server, so desktop never reflows. */
-function useColumnCount() {
-  const [count, setCount] = useState(3);
+/** Whether the columns stand side by side. False until the page has hydrated. */
+function useWide() {
+  const [wide, setWide] = useState(false);
   useEffect(() => {
-    const two = window.matchMedia("(min-width: 768px)");
-    const three = window.matchMedia("(min-width: 1080px)");
-    const update = () =>
-      setCount(Number(two.matches) + Number(three.matches) + 1);
-    update();
-    two.addEventListener("change", update);
-    three.addEventListener("change", update);
-    return () => {
-      two.removeEventListener("change", update);
-      three.removeEventListener("change", update);
-    };
+    const query = window.matchMedia("(min-width: 1024px)");
+    const read = () => setWide(query.matches);
+    read();
+    query.addEventListener("change", read);
+    return () => query.removeEventListener("change", read);
   }, []);
-  return count;
+  return wide;
 }
