@@ -1,0 +1,258 @@
+"use client";
+
+/**
+ * @author: @dorianbaffier
+ * @description: Open in AI Button
+ * @version: 1.0.0
+ * @date: 2026-12-28
+ * @license: MIT
+ * @website: https://kokonutui.com
+ * @github: https://github.com/kokonut-labs/kokonutui
+ */
+
+import { Menu } from "@base-ui/react/menu";
+import { Check, ChevronDown } from "lucide-react";
+import { type ComponentProps, useState, useSyncExternalStore } from "react";
+import { cn } from "@/lib/utils";
+
+export interface Assistant {
+  id: string;
+  name: string;
+  /** Turns the prompt into a link that opens a new chat with it. */
+  href: (prompt: string) => string;
+  mark: { path: string; viewBox: string; color?: string };
+}
+
+const link = (base: string, key: string) => (prompt: string) =>
+  `${base}?${new URLSearchParams({ [key]: prompt })}`;
+
+/* Marks from SVGL (svgl.app). */
+const ASSISTANTS: Assistant[] = [
+  {
+    id: "claude",
+    name: "Claude",
+    href: link("https://claude.ai/new", "q"),
+    mark: {
+      viewBox: "0 0 256 257",
+      color: "#D57156",
+      path: "m50.228 170.321 50.357-28.257.843-2.463-.843-1.361h-2.462l-8.426-.518-28.775-.778-24.952-1.037-24.175-1.296-6.092-1.297L0 125.796l.583-3.759 5.12-3.434 7.324.648 16.202 1.101 24.304 1.685 17.629 1.037 26.118 2.722h4.148l.583-1.685-1.426-1.037-1.101-1.037-25.147-17.045-27.22-18.017-14.258-10.37-7.713-5.25-3.888-4.925-1.685-10.758 7-7.713 9.397.649 2.398.648 9.527 7.323 20.35 15.75L94.817 91.9l3.889 3.24 1.555-1.102.195-.777-1.75-2.917-14.453-26.118-15.425-26.572-6.87-11.018-1.814-6.61c-.648-2.723-1.102-4.991-1.102-7.778l7.972-10.823L71.42 0 82.05 1.426l4.472 3.888 6.61 15.101 10.694 23.786 16.591 32.34 4.861 9.592 2.592 8.879.973 2.722h1.685v-1.556l1.36-18.211 2.528-22.36 2.463-28.776.843-8.1 4.018-9.722 7.971-5.25 6.222 2.981 5.12 7.324-.713 4.73-3.046 19.768-5.962 30.98-3.889 20.739h2.268l2.593-2.593 10.499-13.934 17.628-22.036 7.778-8.749 9.073-9.657 5.833-4.601h11.018l8.1 12.055-3.628 12.443-11.342 14.388-9.398 12.184-13.48 18.147-8.426 14.518.778 1.166 2.01-.194 30.46-6.481 16.462-2.982 19.637-3.37 8.88 4.148.971 4.213-3.5 8.62-20.998 5.184-24.628 4.926-36.682 8.685-.454.324.519.648 16.526 1.555 7.065.389h17.304l32.21 2.398 8.426 5.574 5.055 6.805-.843 5.184-12.962 6.611-17.498-4.148-40.83-9.721-14-3.5h-1.944v1.167l11.666 11.406 21.387 19.314 26.767 24.887 1.36 6.157-3.434 4.86-3.63-.518-23.526-17.693-9.073-7.972-20.545-17.304h-1.36v1.814l4.73 6.935 25.017 37.59 1.296 11.536-1.814 3.76-6.481 2.268-7.13-1.297-14.647-20.544-15.1-23.138-12.185-20.739-1.49.843-7.194 77.448-3.37 3.953-7.778 2.981-6.48-4.925-3.436-7.972 3.435-15.749 4.148-20.544 3.37-16.333 3.046-20.285 1.815-6.74-.13-.454-1.49.194-15.295 20.999-23.267 31.433-18.406 19.702-4.407 1.75-7.648-3.954.713-7.064 4.277-6.286 25.47-32.405 15.36-20.092 9.917-11.6-.065-1.686h-.583L44.07 198.125l-12.055 1.555-5.185-4.86.648-7.972 2.463-2.593 20.35-13.999-.064.065Z",
+    },
+  },
+  {
+    id: "chatgpt",
+    name: "ChatGPT",
+    href: link("https://chatgpt.com/", "prompt"),
+    mark: {
+      viewBox: "0 0 256 260",
+      path: "M239.184 106.203a64.716 64.716 0 0 0-5.576-53.103C219.452 28.459 191 15.784 163.213 21.74A65.586 65.586 0 0 0 52.096 45.22a64.716 64.716 0 0 0-43.23 31.36c-14.31 24.602-11.061 55.634 8.033 76.74a64.665 64.665 0 0 0 5.525 53.102c14.174 24.65 42.644 37.324 70.446 31.36a64.72 64.72 0 0 0 48.754 21.744c28.481.025 53.714-18.361 62.414-45.481a64.767 64.767 0 0 0 43.229-31.36c14.137-24.558 10.875-55.423-8.083-76.483Zm-97.56 136.338a48.397 48.397 0 0 1-31.105-11.255l1.535-.87 51.67-29.825a8.595 8.595 0 0 0 4.247-7.367v-72.85l21.845 12.636c.218.111.37.32.409.563v60.367c-.056 26.818-21.783 48.545-48.601 48.601Zm-104.466-44.61a48.345 48.345 0 0 1-5.781-32.589l1.534.921 51.722 29.826a8.339 8.339 0 0 0 8.441 0l63.181-36.425v25.221a.87.87 0 0 1-.358.665l-52.335 30.184c-23.257 13.398-52.97 5.431-66.404-17.803ZM23.549 85.38a48.499 48.499 0 0 1 25.58-21.333v61.39a8.288 8.288 0 0 0 4.195 7.316l62.874 36.272-21.845 12.636a.819.819 0 0 1-.767 0L41.353 151.53c-23.211-13.454-31.171-43.144-17.804-66.405v.256Zm179.466 41.695-63.08-36.63L161.73 77.86a.819.819 0 0 1 .768 0l52.233 30.184a48.6 48.6 0 0 1-7.316 87.635v-61.391a8.544 8.544 0 0 0-4.4-7.213Zm21.742-32.69-1.535-.922-51.619-30.081a8.39 8.39 0 0 0-8.492 0L99.98 99.808V74.587a.716.716 0 0 1 .307-.665l52.233-30.133a48.652 48.652 0 0 1 72.236 50.391v.205ZM88.061 139.097l-21.845-12.585a.87.87 0 0 1-.41-.614V65.685a48.652 48.652 0 0 1 79.757-37.346l-1.535.87-51.67 29.825a8.595 8.595 0 0 0-4.246 7.367l-.051 72.697Zm11.868-25.58 28.138-16.217 28.188 16.218v32.434l-28.086 16.218-28.188-16.218-.052-32.434Z",
+    },
+  },
+  {
+    id: "grok",
+    name: "Grok",
+    href: link("https://grok.com/", "q"),
+    mark: {
+      viewBox: "0 0 24 24",
+      path: "M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815",
+    },
+  },
+  {
+    id: "v0",
+    name: "v0",
+    href: link("https://v0.app/chat", "q"),
+    mark: {
+      viewBox: "0 0 16 16",
+      path: "M9.50321 5.5H13.2532C13.3123 5.5 13.3704 5.5041 13.4273 5.51203L9.51242 9.42692C9.50424 9.36912 9.5 9.31006 9.5 9.25L9.5 5.5L8 5.5L8 9.25C8 10.7688 9.23122 12 10.75 12H14.5V10.5L10.75 10.5C10.6899 10.5 10.6309 10.4958 10.5731 10.4876L14.4904 6.57028C14.4988 6.62897 14.5032 6.68897 14.5032 6.75V10.5H16.0032V6.75C16.0032 5.23122 14.772 4 13.2532 4H9.50321V5.5ZM0 5V5.00405L5.12525 11.5307C5.74119 12.3151 7.00106 11.8795 7.00106 10.8822V5H5.50106V9.58056L1.90404 5H0Z",
+    },
+  },
+];
+
+/* The choice is kept in the browser and shared by every button on the page. */
+const KEY = "open-in-ai";
+const CHANGED = "open-in-ai-change";
+
+function subscribe(notify: () => void) {
+  window.addEventListener(CHANGED, notify);
+  window.addEventListener("storage", notify);
+  return () => {
+    window.removeEventListener(CHANGED, notify);
+    window.removeEventListener("storage", notify);
+  };
+}
+
+function read() {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+function remember(id: string) {
+  try {
+    localStorage.setItem(KEY, id);
+  } catch {
+    // Storage can be blocked. The link still opens.
+  }
+  window.dispatchEvent(new Event(CHANGED));
+}
+
+function Mark({
+  mark,
+  className,
+}: {
+  mark: Assistant["mark"];
+  className?: string;
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={cn("size-[18px] shrink-0", className)}
+      fill="currentColor"
+      style={{ color: mark.color }}
+      viewBox={mark.viewBox}
+    >
+      <path clipRule="evenodd" d={mark.path} fillRule="evenodd" />
+    </svg>
+  );
+}
+
+const SLOT = 32;
+
+export interface OpenInAIButtonProps
+  extends Omit<ComponentProps<"div">, "defaultValue" | "prompt"> {
+  /** The page to talk about. The current page when left out. */
+  url?: string;
+  /** What the assistant is asked, given the page's address. */
+  prompt?: (url: string) => string;
+  assistants?: Assistant[];
+  /** The assistant offered before the visitor has picked one. */
+  defaultValue?: string;
+  onValueChange?: (id: string) => void;
+}
+
+export default function OpenInAIButton({
+  url,
+  prompt = (page) => `Read ${page} so I can ask you questions about it.`,
+  assistants = ASSISTANTS,
+  defaultValue = assistants[0].id,
+  onValueChange,
+  className,
+  ...props
+}: OpenInAIButtonProps) {
+  const saved = useSyncExternalStore(subscribe, read, () => null);
+  const [here, setHere] = useState("");
+  const [pointed, setPointed] = useState<string | null>(null);
+  const [moved, setMoved] = useState(false);
+
+  const find = (id: string | null) =>
+    assistants.findIndex((assistant) => assistant.id === id);
+  const chosen = Math.max(
+    0,
+    find(saved) >= 0 ? find(saved) : find(defaultValue)
+  );
+  const shown = find(pointed) >= 0 ? find(pointed) : chosen;
+  const current = assistants[chosen];
+
+  // The address can change without a reload, so it is read when needed.
+  const locate = () => setHere(window.location.href);
+  const hrefFor = (assistant: Assistant) => assistant.href(prompt(url ?? here));
+
+  return (
+    <div
+      className={cn(
+        "inline-flex h-10 select-none items-stretch rounded-xl bg-white font-medium text-sm text-zinc-900 shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_1px_2px_rgb(0_0_0/0.05)] dark:bg-zinc-900 dark:text-zinc-100 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.12)]",
+        className
+      )}
+      onFocusCapture={locate}
+      onPointerEnter={locate}
+      {...props}
+    >
+      <a
+        aria-label={`Open in ${current.name}`}
+        className="flex items-center gap-1 rounded-l-xl pr-2 pl-3.5 outline-none transition-colors duration-150 hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:focus-visible:ring-zinc-500 dark:hover:bg-zinc-800"
+        href={hrefFor(current)}
+        rel="noreferrer"
+        target="_blank"
+      >
+        Open in
+        {/* The marks are one strip behind a small window. Pointing at an
+            assistant in the menu rolls the strip to it. */}
+        <span aria-hidden="true" className="h-8 w-7 overflow-hidden">
+          <span
+            className={cn(
+              "flex flex-col",
+              moved &&
+                "transition-[translate] duration-[380ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+            )}
+            style={{ translate: `0 ${-shown * SLOT}px` }}
+          >
+            {assistants.map((assistant) => (
+              <span
+                className="flex h-8 w-7 shrink-0 items-center justify-center"
+                key={assistant.id}
+              >
+                <Mark mark={assistant.mark} />
+              </span>
+            ))}
+          </span>
+        </span>
+      </a>
+      <span
+        aria-hidden="true"
+        className="my-2.5 w-px bg-zinc-200 dark:bg-zinc-700"
+      />
+      <Menu.Root
+        onOpenChange={(open) => {
+          setMoved(true);
+          if (!open) {
+            setPointed(null);
+          }
+        }}
+      >
+        <Menu.Trigger
+          aria-label="Choose an assistant"
+          className="group flex w-9 items-center justify-center rounded-r-xl text-zinc-500 outline-none transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 data-popup-open:bg-zinc-100 data-popup-open:text-zinc-900 dark:text-zinc-400 dark:data-popup-open:bg-zinc-800 dark:data-popup-open:text-zinc-100 dark:focus-visible:ring-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+        >
+          <ChevronDown
+            aria-hidden="true"
+            className="size-4 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-popup-open:rotate-180 motion-reduce:transition-none"
+          />
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner align="end" className="z-50" sideOffset={8}>
+            <Menu.Popup
+              className="max-h-(--available-height) w-[196px] origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-2xl bg-white p-1.5 text-zinc-900 shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_16px_40px_-12px_rgb(0_0_0/0.25)] outline-none transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-ending-style:scale-[0.97] data-starting-style:scale-[0.97] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-opacity dark:bg-zinc-900 dark:text-zinc-100 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
+              onPointerLeave={() => setPointed(null)}
+            >
+              {assistants.map((assistant, i) => (
+                <Menu.LinkItem
+                  className="flex h-10 cursor-default items-center gap-2.5 rounded-[10px] px-2.5 font-medium text-sm outline-none data-highlighted:bg-zinc-100 dark:data-highlighted:bg-zinc-800"
+                  closeOnClick
+                  href={hrefFor(assistant)}
+                  key={assistant.id}
+                  onClick={() => {
+                    remember(assistant.id);
+                    onValueChange?.(assistant.id);
+                  }}
+                  onFocus={() => setPointed(assistant.id)}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  <Mark mark={assistant.mark} />
+                  {assistant.name}
+                  {i === chosen && (
+                    <Check
+                      aria-label="your usual"
+                      className="ml-auto size-4 text-zinc-500 dark:text-zinc-400"
+                    />
+                  )}
+                </Menu.LinkItem>
+              ))}
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    </div>
+  );
+}
