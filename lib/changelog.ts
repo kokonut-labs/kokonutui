@@ -157,6 +157,11 @@ export const RELEASES: Release[] = [
         note: "The down arrow offers another version, and a second look, Keys, turns the words you accept green before they settle.",
       },
       {
+        name: "ai-post",
+        pr: 232,
+        note: "Redrawn as one flat card with a small photo of what goes out, and Edit changes the text in place.",
+      },
+      {
         name: "ai-model-selector",
         pr: 232,
         note: "Each model carries its maker's mark, and says in one line what it is good for.",
