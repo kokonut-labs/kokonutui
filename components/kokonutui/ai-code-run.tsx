@@ -579,7 +579,8 @@ function Chart({ bars, max }: { bars: CodeRunBar[]; max: number }) {
             <motion.div
               animate={{ clipPath: "inset(0% 0 0 0)" }}
               className={cn(
-                "w-full",
+                // Never squeezed by the label above it: heights are the data.
+                "w-full shrink-0",
                 i === last
                   ? "bg-violet-600 dark:bg-violet-400"
                   : "bg-violet-300 dark:bg-violet-500/60"
