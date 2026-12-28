@@ -113,6 +113,10 @@ export const RELEASES: Release[] = [
       { name: "curved-text", pr: 232 },
       { name: "video-player", pr: 232 },
       { name: "audio-player", pr: 232 },
+      { name: "link-preview-card", pr: 232 },
+      { name: "masonry-gallery", pr: 232 },
+      { name: "weather-card", pr: 232 },
+      { name: "photo-filters", pr: 232 },
     ],
     improved: [],
     library: [
@@ -194,7 +198,6 @@ export const RELEASES: Release[] = [
       { name: "ai-post", pr: 164 },
       { name: "ai-upload", pr: 165 },
       { name: "stacked-empty-state", pr: 165 },
-      { name: "account-card", pr: 165 },
       { name: "platform-picker", pr: 165 },
     ],
     improved: [],
@@ -371,7 +374,6 @@ export const RELEASES: Release[] = [
       { name: "boarding-pass", pr: 120 },
       { name: "split-flap-text", pr: 120 },
       { name: "location-picker", pr: 120 },
-      { name: "contact-sheet", pr: 120 },
     ],
     improved: [],
   },
@@ -444,7 +446,6 @@ export const RELEASES: Release[] = [
       { name: "clip-trimmer", pr: 92 },
       { name: "synced-transcript", pr: 92 },
       { name: "focal-point-picker", pr: 92 },
-      { name: "photo-straighten", pr: 92 },
     ],
     improved: [
       {

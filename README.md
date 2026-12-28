@@ -61,7 +61,7 @@ npx shadcn@latest add kokonut-labs/kokonutui/ai-tool-approval
 | [Cards](https://kokonutui.com/docs/cards) | Apple Activity Card, Boarding Pass, Currency Transfer, Uptime Card, Receipt Printer |
 | [Inputs](https://kokonutui.com/docs/inputs) | Seat Map, Wheel Picker, Signature Pad, Time Zone Planner, Amount Pad |
 | [Navigation](https://kokonutui.com/docs/navigation) | Command Palette, Marking Menu, Smooth Drawer, Swipe Tabs, Status Island |
-| [Media](https://kokonutui.com/docs/media) | Clip Trimmer, Synced Transcript, Photo Straighten, Focal Point Picker |
+| [Media](https://kokonutui.com/docs/media) | Video Player, Clip Trimmer, Masonry Gallery, Photo Filters, Synced Transcript |
 | [Feedback](https://kokonutui.com/docs/feedback) | Promise Toast, Inline Alert, Save Status, Empty State, Helpful Rating |
 | [Text](https://kokonutui.com/docs/texts) | Split Flap Text, Spoiler Text, Typing Text, Marker Text |
 | [Backgrounds](https://kokonutui.com/docs/backgrounds) | Caustics, Halftone, Topo, Rain Glass, Drape |

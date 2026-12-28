@@ -455,7 +455,7 @@ export default function PhotoFilters({
 
       <div
         aria-label="Filter"
-        className="relative mt-1 flex gap-1 overflow-x-auto px-0.5 pt-1.5 pb-1 [scrollbar-width:none]"
+        className="relative mt-1 flex w-0 min-w-full gap-1 overflow-x-auto px-0.5 pt-1.5 pb-1 [scrollbar-width:none]"
         ref={strip}
         role="radiogroup"
       >

@@ -640,14 +640,16 @@ export default function WeatherCard({
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
-    const from = Math.round(target.get());
+    const from = target.get();
+    const next = Math.floor(from) + 1;
+    const last = Math.ceil(from) - 1;
     const moves: Record<string, number> = {
-      ArrowRight: from + 1,
-      ArrowUp: from + 1,
-      ArrowLeft: from - 1,
-      ArrowDown: from - 1,
-      PageUp: from + 3,
-      PageDown: from - 3,
+      ArrowRight: next,
+      ArrowUp: next,
+      ArrowLeft: last,
+      ArrowDown: last,
+      PageUp: next + 2,
+      PageDown: last - 2,
       Home: 0,
       End: LAST,
     };

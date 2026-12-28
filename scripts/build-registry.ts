@@ -6,7 +6,11 @@ import type { RegistryEntry } from "@/registry/schema";
 import { PRO_PEEKS } from "../lib/pro-peeks";
 import { REGISTRY_ALIASES } from "../registry/aliases";
 import { registry } from "../registry/index";
+import { retired } from "../registry/registry-retired";
 import { buildPlugin } from "./build-plugin";
+
+/** Everything `shadcn add` can reach, listed in the docs or not. */
+const installable = [...registry, ...retired];
 
 const REGISTRY_BASE_PATH = process.cwd();
 const PUBLIC_FOLDER_BASE_PATH = "public/r";
@@ -364,7 +368,7 @@ const getComponentFiles = (files: RegistryEntry["files"]) =>
 const removeStaleItems = async () => {
   const kept = new Set([
     "registry.json",
-    ...registry.map((entry) => `${entry.name}.json`),
+    ...installable.map((entry) => `${entry.name}.json`),
     ...Object.keys(REGISTRY_ALIASES).map((name) => `${name}.json`),
   ]);
   const existing = await glob("*.json", {
@@ -387,7 +391,7 @@ const removeStaleItems = async () => {
  */
 const writeAliases = async () => {
   for (const [oldName, newName] of Object.entries(REGISTRY_ALIASES)) {
-    if (registry.some((entry) => entry.name === oldName)) {
+    if (installable.some((entry) => entry.name === oldName)) {
       throw new Error(`Alias ${oldName} is also a registry item`);
     }
     const target = path.join(
@@ -424,10 +428,10 @@ const main = async () => {
   console.log(`\n${colors.cyan}Registry Build Process${colors.reset}`);
   printDivider();
 
-  const totalComponents = registry.length;
+  const totalComponents = installable.length;
 
-  for (let i = 0; i < registry.length; i++) {
-    const component = registry[i];
+  for (let i = 0; i < installable.length; i++) {
+    const component = installable[i];
     console.log(
       `${colors.yellow}${symbols.arrow} Component ${i + 1}/${totalComponents}: ${colors.reset}${component.name}`
     );
@@ -440,7 +444,7 @@ const main = async () => {
       JSON.stringify({ ...component, files: filesArray }, null, 2)
     );
 
-    if (i < registry.length - 1) {
+    if (i < installable.length - 1) {
       console.log(); // Add space between components
     }
   }

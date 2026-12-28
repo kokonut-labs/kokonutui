@@ -552,17 +552,6 @@ export const component: Registry = [
     ],
   },
   {
-    name: "photo-straighten",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/photo-straighten.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "clip-trimmer",
     type: "registry:component",
     dependencies: ["lucide-react"],
@@ -1129,17 +1118,6 @@ export const component: Registry = [
     ],
   },
   {
-    name: "account-card",
-    type: "registry:component",
-    dependencies: ["lucide-react"],
-    files: [
-      {
-        path: "components/kokonutui/account-card.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
     name: "platform-picker",
     type: "registry:component",
     dependencies: ["lucide-react", "motion"],
@@ -1427,17 +1405,6 @@ export const component: Registry = [
     files: [
       {
         path: "components/kokonutui/location-picker.tsx",
-        type: "registry:component",
-      },
-    ],
-  },
-  {
-    name: "contact-sheet",
-    type: "registry:component",
-    dependencies: ["lucide-react", "motion"],
-    files: [
-      {
-        path: "components/kokonutui/contact-sheet.tsx",
         type: "registry:component",
       },
     ],
@@ -2299,6 +2266,50 @@ export const component: Registry = [
     files: [
       {
         path: "components/kokonutui/notification-center.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "link-preview-card",
+    type: "registry:component",
+    dependencies: ["lucide-react", "motion"],
+    files: [
+      {
+        path: "components/kokonutui/link-preview-card.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "masonry-gallery",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/masonry-gallery.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "weather-card",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/weather-card.tsx",
+        type: "registry:component",
+      },
+    ],
+  },
+  {
+    name: "photo-filters",
+    type: "registry:component",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/kokonutui/photo-filters.tsx",
         type: "registry:component",
       },
     ],

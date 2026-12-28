@@ -12,11 +12,12 @@
  * - a file imports another `@/` file the entry doesn't ship,
  * - a file uses a relative import (the shadcn CLI only rewrites `@/`),
  * - a component has no docs page, its page has no `when` line, or the line names
- *   a component the registry doesn't have.
+ *   a component the registry doesn't have. Retired components need no page.
  */
 import { readFileSync } from "node:fs";
 import { glob } from "glob";
 import { registry } from "../registry/index";
+import { retired } from "../registry/registry-retired";
 
 const IMPORT_RE =
   /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g;
@@ -34,7 +35,7 @@ const packageName = (specifier: string) =>
 
 const problems: string[] = [];
 
-for (const entry of registry) {
+for (const entry of [...registry, ...retired]) {
   const paths = entry.files.map((file) => file.path);
   const shipped = new Set(
     paths.map((path) => `@/${path.replace(EXTENSION_RE, "")}`)

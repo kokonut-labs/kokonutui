@@ -2,12 +2,13 @@
   "title": "Media",
   "pages": [
     "video-player",
+    "masonry-gallery",
+    "photo-filters",
     "clip-trimmer",
     "audio-player",
     "synced-transcript",
     "focal-point-picker",
-    "photo-straighten",
-    "contact-sheet",
-    "audio-player-card"
+    "audio-player-card",
+    "meeting-recording"
   ]
 }
