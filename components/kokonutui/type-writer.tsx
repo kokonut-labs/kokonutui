@@ -3,7 +3,7 @@
 /**
  * @author: @dorianbaffier
  * @description: Typing Text
- * @version: 1.1.0
+ * @version: 1.2.0
  * @date: 2026-10-14
  * @license: MIT
  * @website: https://kokonutui.com
@@ -65,9 +65,9 @@ interface TypewriterTitleProps
 }
 
 const DEFAULT_SEQUENCES: TypewriterSequence[] = [
-  { text: "Typewriter", deleteAfter: true },
-  { text: "Multiple Words", deleteAfter: true },
-  { text: "Auto Loop", deleteAfter: false },
+  { text: "find the May invoice", deleteAfter: true },
+  { text: "say no to Theo, nicely", deleteAfter: true },
+  { text: "cancel the gym", deleteAfter: true },
 ];
 
 const NEXT_SEQUENCE_DELAY = 100;
@@ -411,7 +411,7 @@ export default function TypewriterTitle({
     <Component
       {...props}
       className={cn(
-        "@container flex w-full items-center justify-center font-mono text-black tracking-tight dark:text-white",
+        "@container flex w-full items-center justify-center font-semibold text-zinc-900 tracking-tight dark:text-zinc-100",
         className
       )}
     >

@@ -1,6 +1,6 @@
 ---
 title: Synced Transcript
-description: A transcript that follows the spoken word, lets you click any word to jump there, and waits when you scroll away.
+description: "A transcript that follows your audio file word by word, lets you click any word to jump there, and waits when you scroll away."
 when: "Use it for talks, podcasts and calls with word timings. For music, use `now-playing` instead."
 keywords: ["transcript", "captions", "podcast", "lyrics", "karaoke", "audio", "subtitles", "media"]
 aka: ["interactive transcript", "karaoke captions"]
@@ -9,5 +9,26 @@ aka: ["interactive transcript", "karaoke captions"]
 import SyncedTranscript from "@/components/kokonutui/synced-transcript";
 
 <Preview link="synced-transcript">
-    <SyncedTranscript />
+    <SyncedTranscript src="/media/frame-rate-48.mp3" />
 </Preview>
+
+## Your own recording
+
+Pass the audio file and its segments. `words` holds the second each word starts, which many speech to text services return. Without it, the words share the segment's time by length.
+
+```tsx
+<SyncedTranscript
+  src="/calls/kickoff.mp3"
+  title="Kickoff call"
+  segments={[
+    {
+      speaker: "Maya",
+      avatar: "/people/maya.png",
+      start: 0.4,
+      end: 1.9,
+      text: "Thanks for joining today.",
+      words: [0.4, 0.7, 0.9, 1.4],
+    },
+  ]}
+/>
+```

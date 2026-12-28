@@ -50,7 +50,7 @@ const DEMO_OPTIONS: Audience[] = [
   },
   {
     value: "company",
-    label: "Everyone at Northwind",
+    label: "Everyone at Larkfield",
     description: "64 people",
     reach: 0.55,
   },

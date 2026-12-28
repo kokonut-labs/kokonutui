@@ -37,7 +37,7 @@ export interface BreadcrumbProps
 
 const DEFAULT_ITEMS: Crumb[] = [
   { label: "Projects" },
-  { label: "Northwind" },
+  { label: "Juniper Row" },
   { label: "Brand refresh" },
   { label: "2026" },
   { label: "Photography" },

@@ -3,8 +3,8 @@
 /**
  * @author: @dorianbaffier
  * @description: Stay Picker
- * @version: 1.0.0
- * @date: 2026-10-22
+ * @version: 1.1.0
+ * @date: 2026-12-28
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
@@ -51,10 +51,17 @@ export interface Night {
   blocked?: boolean;
 }
 
+/** A night on the calendar. Gone ones can't be booked, whatever they cost. */
+interface CalendarNight extends Night {
+  gone: boolean;
+}
+
 export interface StayPickerProps
   extends Omit<ComponentProps<"div">, "children"> {
   /** First month shown, as YYYY-MM. Defaults to next month. */
   month?: string;
+  /** A stay to open with, as YYYY-MM-DD dates. The demo opens with a weekend. */
+  defaultStay?: { checkIn: string; checkOut: string };
   /** Price and availability for one night, by date (YYYY-MM-DD). */
   getNight?: (date: string) => Night;
   /** Fewest nights one booking can be. */
@@ -74,21 +81,27 @@ export interface StayPickerProps
 
 const CURRENCY_CODE = /^[a-z]{3}$/i;
 
-/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
-function moneyFormatter(
-  currency: string,
-  locale: string,
-  digits?: Intl.NumberFormatOptions
-) {
+/**
+ * Formats money for a currency code ("EUR"), or a symbol ("€") put in front.
+ * Whole amounts drop their cents.
+ */
+function moneyFormatter(currency: string, locale: string) {
   const isCode = CURRENCY_CODE.test(currency);
-  const number = new Intl.NumberFormat(
+  const style = isCode ? { style: "currency" as const, currency } : {};
+  const exact = new Intl.NumberFormat(
     locale,
-    isCode
-      ? { style: "currency", currency, ...digits }
-      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+    isCode ? style : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
   );
-  return (value: number) =>
-    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+  const whole = new Intl.NumberFormat(locale, {
+    ...style,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  });
+  return (value: number) => {
+    const isWhole = exact.format(value) === exact.format(Math.round(value));
+    const text = (isWhole ? whole : exact).format(value);
+    return isCode ? text : `${currency}${text}`;
+  };
 }
 
 /** Days since 1970, so ranges can cross months. */
@@ -123,6 +136,37 @@ const nextMonth = () => {
   return `${now.getFullYear() + Math.floor(month / 12)}-${String((month % 12) + 1).padStart(2, "0")}`;
 };
 
+/** The visitor's date, counted in days like every night here. */
+const today = () => {
+  const now = new Date();
+  return dayOf(now.getFullYear(), now.getMonth(), now.getDate());
+};
+
+const dayFrom = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return dayOf(y, m - 1, d);
+};
+
+interface Stay {
+  start: number | null;
+  end: number | null;
+}
+const NO_STAY: Stay = { start: null, end: null };
+
+/** The demo's first free Friday to Monday, so the stay wraps onto a new week. */
+function demoStay(month: string): Stay {
+  const [y, m] = month.split("-").map(Number);
+  const first = dayOf(y, m - 1, 1);
+  for (let day = first + 7; day < first + 25; day++) {
+    const friday = new Date(day * DAY_MS).getUTCDay() === 5;
+    const free = [0, 1, 2].every((n) => !demoNight(isoOf(day + n)).blocked);
+    if (friday && free) {
+      return { start: day, end: day + 3 };
+    }
+  }
+  return NO_STAY;
+}
+
 /** Holds the month's place on the server, which can't know the visitor's date. */
 const PLACEHOLDER = "2027-01";
 
@@ -144,7 +188,7 @@ function useMonth(initial: string | undefined) {
         month: ((next % 12) + 12) % 12,
       };
     });
-  return { view, turn, known: opening !== null };
+  return { view, turn, opening };
 }
 
 interface Segment {
@@ -288,12 +332,15 @@ function sweepFor(segments: Segment[]) {
   return { total, steps };
 }
 
-function dayTone(edge: boolean, blocked: boolean | undefined) {
+function dayTone(edge: boolean, night: CalendarNight) {
   if (edge) {
     return "";
   }
-  return blocked
-    ? "text-zinc-400 line-through decoration-zinc-300 dark:text-zinc-600 dark:decoration-zinc-700"
+  if (night.gone) {
+    return "text-zinc-300 dark:text-zinc-600";
+  }
+  return night.blocked
+    ? "text-zinc-400 line-through decoration-zinc-300 dark:text-zinc-500 dark:decoration-zinc-600"
     : "text-zinc-900 dark:text-zinc-100";
 }
 
@@ -307,6 +354,13 @@ function priceTone(edge: boolean, cheap: boolean, booked: boolean) {
   return cheap
     ? "text-emerald-700 dark:text-emerald-400"
     : "text-zinc-500 dark:text-zinc-400";
+}
+
+function nightLabel(night: CalendarNight, money: (n: number) => string) {
+  if (night.gone) {
+    return "already past";
+  }
+  return night.blocked ? "sold out" : `${money(night.price)} a night`;
 }
 
 function DayCell({
@@ -329,7 +383,7 @@ function DayCell({
   day: number;
   cell: number;
   label: number;
-  night: Night;
+  night: CalendarNight;
   cheap: number;
   edge: boolean;
   hoverEnd: boolean;
@@ -346,7 +400,7 @@ function DayCell({
 }) {
   return (
     <button
-      aria-label={`${shortDate(day)}, ${night.blocked ? "sold out" : `${money(night.price)} a night`}`}
+      aria-label={`${shortDate(day)}, ${nightLabel(night, money)}`}
       aria-pressed={edge}
       className={cn(
         "group absolute flex flex-col items-center justify-center outline-none transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
@@ -382,7 +436,7 @@ function DayCell({
             "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950",
           hoverEnd && "ring-1 ring-zinc-900 ring-inset dark:ring-zinc-100",
           !(edge || inStay || night.blocked) &&
-            "group-hover:bg-zinc-100 dark:group-hover:bg-zinc-900"
+            "group-hover:bg-zinc-100 dark:group-hover:bg-zinc-800"
         )}
         style={
           booked && edge
@@ -390,10 +444,10 @@ function DayCell({
             : undefined
         }
       >
-        {night.blocked && !edge && (
+        {night.blocked && !(edge || night.gone) && (
           <span
             aria-hidden="true"
-            className="absolute inset-1 rounded-full text-zinc-200 dark:text-zinc-800"
+            className="absolute inset-1 rounded-full text-zinc-200 dark:text-zinc-700"
             style={{
               backgroundImage:
                 "repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 5px)",
@@ -403,7 +457,7 @@ function DayCell({
         <span
           className={cn(
             "relative font-medium text-[13px] tabular-nums",
-            dayTone(edge, night.blocked)
+            dayTone(edge, night)
           )}
         >
           {label}
@@ -480,14 +534,14 @@ function BookedFill({
 /** Its check draws once the green fill reaches check-out. */
 function buttonTone(ready: boolean, reserved: boolean, confirmed: boolean) {
   if (confirmed) {
-    return "bg-zinc-100 text-zinc-900 hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800";
+    return "bg-zinc-100 text-zinc-900 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-800";
   }
   if (reserved) {
     return "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950";
   }
   return ready
     ? "bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
-    : "bg-zinc-100 text-zinc-400 dark:bg-zinc-900 dark:text-zinc-600";
+    : "bg-zinc-100 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-600";
 }
 
 /**
@@ -521,7 +575,7 @@ function ReserveButton({
     <button
       aria-disabled={!ready || (reserved && !confirmed)}
       className={cn(
-        "flex h-10 min-w-[7.75rem] shrink-0 items-center justify-center gap-1.5 rounded-full px-5 font-medium text-sm outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950",
+        "flex h-10 min-w-[7.75rem] shrink-0 items-center justify-center gap-1.5 rounded-full px-5 font-medium text-sm outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900",
         buttonTone(ready, reserved, confirmed)
       )}
       onClick={() => {
@@ -745,6 +799,7 @@ const MONTH_SLIDE = {
 
 export default function StayPicker({
   month: initialMonth,
+  defaultStay,
   getNight = demoNight,
   minNights = 2,
   currency = "USD",
@@ -754,10 +809,23 @@ export default function StayPicker({
   ref,
   ...props
 }: StayPickerProps) {
-  const { view, turn, known } = useMonth(initialMonth);
+  const { view, turn, opening } = useMonth(initialMonth);
+  const known = opening !== null;
+  // Unknown on the server, where nothing is past yet.
+  const now = useSyncExternalStore(never, today, () => 0);
+  // Until the visitor picks something, the stay is the one it opened with.
+  const [picked, setPicked] = useState<Stay | null>(null);
+  const opened = useMemo(() => {
+    if (defaultStay) {
+      return {
+        start: dayFrom(defaultStay.checkIn),
+        end: dayFrom(defaultStay.checkOut),
+      };
+    }
+    return opening && getNight === demoNight ? demoStay(opening) : NO_STAY;
+  }, [defaultStay, getNight, opening]);
+  const { start, end } = picked ?? opened;
   const [direction, setDirection] = useState(1);
-  const [start, setStart] = useState<number | null>(null);
-  const [end, setEnd] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [reserved, setReserved] = useState(false);
@@ -788,11 +856,13 @@ export default function StayPicker({
   const daysIn = new Date(Date.UTC(view.year, view.month + 1, 0)).getUTCDate();
   const lead = (new Date(first * DAY_MS).getUTCDay() + 6) % 7;
   const rows = Math.ceil((lead + daysIn) / 7);
-  const nights = new Map<number, Night>();
+  const nights = new Map<number, CalendarNight>();
   const nightOf = (day: number) => {
     let night = nights.get(day);
     if (!night) {
-      night = getNight(isoOf(day));
+      const given = getNight(isoOf(day));
+      const gone = day < now;
+      night = { ...given, gone, blocked: given.blocked || gone };
       nights.set(day, night);
     }
     return night;
@@ -827,11 +897,10 @@ export default function StayPicker({
 
   const begin = (day: number) => {
     if (nightOf(day).blocked) {
-      say("Sold out that night");
+      say(nightOf(day).gone ? "That night has passed" : "Sold out that night");
       return;
     }
-    setStart(day);
-    setEnd(null);
+    setPicked({ start: day, end: null });
     setReserved(false);
   };
 
@@ -844,7 +913,7 @@ export default function StayPicker({
     if (out === null) {
       return;
     }
-    setEnd(out);
+    setPicked({ start, end: out });
     setHover(null);
   };
 
@@ -930,6 +999,10 @@ export default function StayPicker({
   };
 
   const go = (delta: number) => {
+    // Every night before this month is gone, so there's nothing to turn to.
+    if (delta < 0 && first <= now) {
+      return;
+    }
     setDirection(delta);
     turn(delta);
   };
@@ -942,10 +1015,7 @@ export default function StayPicker({
       : [];
   const total = stayNights.reduce((sum, p) => sum + p, 0);
   const money = useMemo(
-    () =>
-      moneyFormatter(currency, locale, {
-        trailingZeroDisplay: "stripIfInteger",
-      }),
+    () => moneyFormatter(currency, locale),
     [currency, locale]
   );
 
@@ -966,7 +1036,7 @@ export default function StayPicker({
     <div
       {...props}
       className={cn(
-        "w-full max-w-sm select-none rounded-3xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950",
+        "w-full max-w-sm select-none rounded-[28px] bg-white p-4 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.14)] dark:bg-zinc-900 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.09)]",
         className
       )}
       ref={rootRef}
@@ -1035,7 +1105,8 @@ export default function StayPicker({
                     {[-1, 1].map((delta) => (
                       <button
                         aria-label={delta < 0 ? "Previous month" : "Next month"}
-                        className="flex size-8 items-center justify-center rounded-full text-zinc-500 outline-none transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+                        className="flex size-8 items-center justify-center rounded-full text-zinc-500 outline-none transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:pointer-events-none disabled:opacity-30 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                        disabled={delta < 0 && first <= now}
                         key={delta}
                         onClick={() => go(delta)}
                         type="button"
@@ -1171,7 +1242,7 @@ export default function StayPicker({
         </div>
       </motion.div>
 
-      <div className="mt-3 flex items-center justify-between gap-3 border-zinc-100 border-t px-1 pt-3 dark:border-zinc-900">
+      <div className="mt-3 flex items-center justify-between gap-3 border-zinc-100 border-t px-1 pt-3 dark:border-zinc-800">
         <div className="min-w-0 leading-tight">
           <p className="text-xs text-zinc-500 dark:text-zinc-400">Total</p>
           <div className="relative h-6 overflow-hidden">

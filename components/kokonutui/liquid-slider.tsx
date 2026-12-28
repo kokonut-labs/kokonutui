@@ -3,8 +3,8 @@
 /**
  * @author: @dorianbaffier
  * @description: Liquid Slider
- * @version: 1.0.0
- * @date: 2026-10-14
+ * @version: 2.0.0
+ * @date: 2026-12-28
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
@@ -24,18 +24,61 @@ import { cn } from "@/lib/utils";
 
 const WIDTH = 280;
 const HEIGHT = 360;
-// The glass is a cylinder seen from a little above: its rim and floor are
-// ellipses RY tall, its walls run from LEFT to RIGHT.
-const LEFT = 84;
-const RIGHT = 196;
-const CX = (LEFT + RIGHT) / 2;
-const RADIUS = (RIGHT - LEFT) / 2;
-const RY = 9;
-const RIM_Y = 104;
-const FLOOR_Y = 312;
-// Where the surface sits when the glass is empty and when it is full.
-const EMPTY_Y = FLOOR_Y;
-const FULL_Y = RIM_Y + 16;
+
+export type LiquidLook = "glass" | "battery" | "tank";
+
+/**
+ * Every look is a cylinder seen from a little above: its rim and floor are
+ * ellipses `ry` tall, its walls run from `left` to `right`.
+ */
+interface Shape {
+  left: number;
+  right: number;
+  ry: number;
+  rimY: number;
+  floorY: number;
+  /** Where the surface sits when it's full. */
+  fullY: number;
+  body: string;
+  surface: string;
+}
+
+const SHAPES: Record<LiquidLook, Shape> = {
+  glass: {
+    left: 84,
+    right: 196,
+    ry: 9,
+    rimY: 104,
+    floorY: 312,
+    fullY: 120,
+    body: "fill-sky-500",
+    surface: "fill-sky-300 dark:fill-sky-400",
+  },
+  battery: {
+    left: 92,
+    right: 188,
+    ry: 8,
+    rimY: 122,
+    floorY: 312,
+    fullY: 130,
+    body: "fill-emerald-500",
+    surface: "fill-emerald-300 dark:fill-emerald-400",
+  },
+  tank: {
+    left: 34,
+    right: 222,
+    ry: 14,
+    rimY: 146,
+    floorY: 308,
+    fullY: 162,
+    body: "fill-cyan-700 dark:fill-cyan-600",
+    surface: "fill-cyan-500 dark:fill-cyan-400",
+  },
+};
+const LOW_BODY = "fill-rose-500";
+const LOW_SURFACE = "fill-rose-300 dark:fill-rose-400";
+/** Share of a battery under which it turns red. */
+const LOW_CHARGE = 0.2;
 
 // The surface is a row of columns that each bob up and down and pull on
 // their neighbours: a 1D wave. Heights in px, time in seconds.
@@ -79,20 +122,21 @@ function haptic() {
   }
 }
 
-// How far in front of / behind the centre line the surface ellipse reaches at
-// each column, precomputed and rounded so server and browser markup match.
-const COLUMN_X: number[] = [];
-const DEPTH: number[] = [];
-for (let i = 0; i < COLUMNS; i++) {
-  const t = i / (COLUMNS - 1);
-  const x = LEFT + t * (RIGHT - LEFT);
-  COLUMN_X.push(Math.round(x * 100) / 100);
-  const u = (x - CX) / RADIUS;
-  DEPTH.push(Math.round(RY * Math.sqrt(Math.max(0, 1 - u * u)) * 100) / 100);
+const rounded = (n: number) => Math.round(n * 100) / 100;
+
+/** Where column i is across a shape. Rounded, so server and browser agree. */
+function columnX({ left, right }: Shape, i: number) {
+  return rounded(left + (i / (COLUMNS - 1)) * (right - left));
 }
 
-function levelToY(level: number) {
-  return EMPTY_Y - level * (EMPTY_Y - FULL_Y);
+/** How far the surface ellipse reaches in front of its centre line there. */
+function depthAt({ ry }: Shape, i: number) {
+  const u = (i / (COLUMNS - 1)) * 2 - 1;
+  return rounded(ry * Math.sqrt(Math.max(0, 1 - u * u)));
+}
+
+function levelToY({ floorY, fullY }: Shape, level: number) {
+  return floorY - level * (floorY - fullY);
 }
 
 function f(n: number) {
@@ -100,46 +144,101 @@ function f(n: number) {
 }
 
 /** The top of the liquid: from the back edge across, then the front back. */
-function surfacePath(levelY: number, heights: Float64Array) {
+function surfacePath(shape: Shape, levelY: number, heights: Float64Array) {
   let d = "";
   for (let i = 0; i < COLUMNS; i++) {
-    const y = Math.min(levelY + heights[i] - DEPTH[i], FLOOR_Y);
-    d += `${i === 0 ? "M" : "L"}${f(COLUMN_X[i])} ${f(y)}`;
+    const y = Math.min(levelY + heights[i] - depthAt(shape, i), shape.floorY);
+    d += `${i === 0 ? "M" : "L"}${f(columnX(shape, i))} ${f(y)}`;
   }
   for (let i = COLUMNS - 1; i >= 0; i--) {
-    const y = Math.min(levelY + heights[i] + DEPTH[i], FLOOR_Y + DEPTH[i]);
-    d += `L${f(COLUMN_X[i])} ${f(y)}`;
+    const y = Math.min(
+      levelY + heights[i] + depthAt(shape, i),
+      shape.floorY + depthAt(shape, i)
+    );
+    d += `L${f(columnX(shape, i))} ${f(y)}`;
   }
   return `${d}Z`;
 }
 
 /** The body: the front edge of the surface, down the wall, along the floor. */
-function bodyPath(levelY: number, heights: Float64Array) {
+function bodyPath(shape: Shape, levelY: number, heights: Float64Array) {
   let d = "";
   for (let i = 0; i < COLUMNS; i++) {
-    const y = Math.min(levelY + heights[i] + DEPTH[i], FLOOR_Y + DEPTH[i]);
-    d += `${i === 0 ? "M" : "L"}${f(COLUMN_X[i])} ${f(y)}`;
+    const y = Math.min(
+      levelY + heights[i] + depthAt(shape, i),
+      shape.floorY + depthAt(shape, i)
+    );
+    d += `${i === 0 ? "M" : "L"}${f(columnX(shape, i))} ${f(y)}`;
   }
-  d += `L${RIGHT} ${FLOOR_Y} A${RADIUS} ${RY} 0 0 1 ${LEFT} ${FLOOR_Y}Z`;
+  d += `L${shape.right} ${shape.floorY} A${(shape.right - shape.left) / 2} ${shape.ry} 0 0 1 ${shape.left} ${shape.floorY}Z`;
   return d;
 }
 
 /** A thin line along the front lip, where light catches the surface. */
-function lipPath(levelY: number, heights: Float64Array) {
+function lipPath(shape: Shape, levelY: number, heights: Float64Array) {
   let d = "";
   for (let i = 1; i < COLUMNS - 1; i++) {
-    const y = Math.min(levelY + heights[i] + DEPTH[i], FLOOR_Y + DEPTH[i]);
-    d += `${i === 1 ? "M" : "L"}${f(COLUMN_X[i])} ${f(y)}`;
+    const y = Math.min(
+      levelY + heights[i] + depthAt(shape, i),
+      shape.floorY + depthAt(shape, i)
+    );
+    d += `${i === 1 ? "M" : "L"}${f(columnX(shape, i))} ${f(y)}`;
   }
   return d;
 }
 
 /** Surface height (px from the level) at an x, between two columns. */
-function heightAt(heights: Float64Array, x: number) {
-  const t = clamp((x - LEFT) / (RIGHT - LEFT), 0, 1) * (COLUMNS - 1);
+function heightAt({ left, right }: Shape, heights: Float64Array, x: number) {
+  const t = clamp((x - left) / (right - left), 0, 1) * (COLUMNS - 1);
   const i = Math.floor(t);
   const j = Math.min(i + 1, COLUMNS - 1);
   return heights[i] + (heights[j] - heights[i]) * (t - i);
+}
+
+/** The lid and the terminal on top of a battery. */
+function BatteryCap({ shape }: { shape: Shape }) {
+  const { left, right, rimY, ry } = shape;
+  const cx = (left + right) / 2;
+  const line = "stroke-zinc-300 dark:stroke-zinc-600";
+  const fill = "fill-zinc-100 dark:fill-zinc-800";
+  return (
+    <g strokeWidth={1.5}>
+      <ellipse
+        className={cn(line, fill)}
+        cx={cx}
+        cy={rimY}
+        rx={(right - left) / 2}
+        ry={ry}
+      />
+      <path
+        className={cn(line, fill)}
+        d={`M${cx - 17} ${rimY - 11} v10 a17 3.5 0 0 0 34 0 v-10`}
+      />
+      <ellipse
+        className={cn(line, "fill-white dark:fill-zinc-700")}
+        cx={cx}
+        cy={rimY - 11}
+        rx={17}
+        ry={3.5}
+      />
+    </g>
+  );
+}
+
+/** Two hoops around the front of a tank. */
+function TankHoops({ shape }: { shape: Shape }) {
+  const { left, right, rimY, floorY, ry } = shape;
+  return [0.24, 0.8].map((at) => {
+    const y = Math.round(rimY + at * (floorY - rimY));
+    return (
+      <path
+        className="fill-none stroke-black/15 dark:stroke-white/20"
+        d={`M${left} ${y} A${(right - left) / 2} ${ry} 0 0 0 ${right} ${y}`}
+        key={at}
+        strokeWidth={5}
+      />
+    );
+  });
 }
 
 const FLAT = new Float64Array(COLUMNS);
@@ -147,8 +246,10 @@ const FLAT = new Float64Array(COLUMNS);
 export interface LiquidSliderProps
   extends Omit<
     ComponentProps<"div">,
-    "children" | "onKeyDown" | "defaultValue"
+    "children" | "onBlur" | "onKeyDown" | "defaultValue"
   > {
+  /** What holds the liquid. A battery turns red under 20%. */
+  look?: LiquidLook;
   value?: number;
   defaultValue?: number;
   onValueChange?: (value: number) => void;
@@ -166,6 +267,7 @@ export interface LiquidSliderProps
 const defaultFormat = (value: number) => value.toLocaleString("en-US");
 
 export default function LiquidSlider({
+  look = "glass",
   value: valueProp,
   defaultValue = 1250,
   onValueChange,
@@ -182,6 +284,11 @@ export default function LiquidSlider({
   const [internal, setInternal] = useState(defaultValue);
   const value = clamp(valueProp ?? internal, min, max);
   const [dragging, setDragging] = useState(false);
+  // Dragging focuses the slider too, but only the keyboard needs the ring.
+  const [byPointer, setByPointer] = useState(false);
+  const shape = SHAPES[look];
+  const centre = (shape.left + shape.right) / 2;
+  const radius = (shape.right - shape.left) / 2;
   const labelId = useId();
 
   const surfaceRef = useRef<SVGPathElement>(null);
@@ -191,7 +298,7 @@ export default function LiquidSlider({
   const svgRef = useRef<SVGSVGElement>(null);
 
   const fraction = (max - min > 0 ? (value - min) / (max - min) : 0) || 0;
-  const initialY = levelToY(fraction);
+  const initialY = levelToY(shape, fraction);
 
   const sim = useRef({
     heights: new Float64Array(COLUMNS),
@@ -218,8 +325,8 @@ export default function LiquidSlider({
   });
 
   // Handlers outlive the render they came from; read the props here.
-  const latest = useRef({ value, min, max, step, onValueChange });
-  latest.current = { value, min, max, step, onValueChange };
+  const latest = useRef({ value, min, max, step, onValueChange, shape });
+  latest.current = { value, min, max, step, onValueChange, shape };
 
   const commit = useCallback(
     (next: number) => {
@@ -258,10 +365,11 @@ export default function LiquidSlider({
 
   const draw = useCallback(() => {
     const s = sim.current;
-    const y = levelToY(s.level);
-    surfaceRef.current?.setAttribute("d", surfacePath(y, s.heights));
-    bodyRef.current?.setAttribute("d", bodyPath(y, s.heights));
-    lipRef.current?.setAttribute("d", lipPath(y, s.heights));
+    const { shape: at } = latest.current;
+    const y = levelToY(at, s.level);
+    surfaceRef.current?.setAttribute("d", surfacePath(at, y, s.heights));
+    bodyRef.current?.setAttribute("d", bodyPath(at, y, s.heights));
+    lipRef.current?.setAttribute("d", lipPath(at, y, s.heights));
     for (let i = 0; i < MAX_BUBBLES; i++) {
       const el = bubblesRef.current[i];
       const b = s.bubbles[i];
@@ -293,9 +401,10 @@ export default function LiquidSlider({
       s.bubbles.length < MAX_BUBBLES &&
       random() < s.levelSpeed * 0.05
     ) {
+      const { left, right, floorY } = latest.current.shape;
       s.bubbles.push({
-        x: LEFT + 10 + random() * (RIGHT - LEFT - 20),
-        y: FLOOR_Y + 2,
+        x: left + 10 + random() * (right - left - 20),
+        y: floorY + 2,
         r: 1.2 + random() * 2,
         speed: 40 + random() * 50,
         phase: random() * Math.PI * 2,
@@ -309,7 +418,9 @@ export default function LiquidSlider({
   const stepWaves = useCallback(() => {
     const s = sim.current;
     const { heights: h, speeds: v, accels: a } = s;
-    const levelY = levelToY(s.level);
+    const { shape: at } = latest.current;
+    const levelY = levelToY(at, s.level);
+    const gap = (at.right - at.left) / COLUMNS;
     let mean = 0;
     for (let i = 0; i < COLUMNS; i++) {
       const l = i === 0 ? 0 : i - 1;
@@ -320,7 +431,7 @@ export default function LiquidSlider({
         TENSION * h[i] -
         DAMPING * v[i];
       if (s.held) {
-        const reach = (COLUMN_X[i] - s.px) / ((RIGHT - LEFT) / COLUMNS);
+        const reach = (columnX(at, i) - s.px) / gap;
         const weight = Math.exp(-(reach * reach) / (GRAB_REACH * GRAB_REACH));
         const pull = clamp(s.py - (levelY + h[i]), -GRAB_MAX, GRAB_MAX);
         accel += GRAB * pull * weight * 0.05;
@@ -345,13 +456,16 @@ export default function LiquidSlider({
   // Bubbles rise with a wobble and pop at the surface, leaving a ripple.
   const stepBubbles = useCallback(() => {
     const s = sim.current;
-    const levelY = levelToY(s.level);
+    const { shape: at } = latest.current;
+    const levelY = levelToY(at, s.level);
     for (let i = s.bubbles.length - 1; i >= 0; i--) {
       const b = s.bubbles[i];
       b.y -= b.speed * STEP;
       b.phase += STEP * 9;
-      if (b.y <= levelY + heightAt(s.heights, b.x) + 1) {
-        const col = Math.round(((b.x - LEFT) / (RIGHT - LEFT)) * (COLUMNS - 1));
+      if (b.y <= levelY + heightAt(at, s.heights, b.x) + 1) {
+        const col = Math.round(
+          ((b.x - at.left) / (at.right - at.left)) * (COLUMNS - 1)
+        );
         s.speeds[clamp(col, 0, COLUMNS - 1)] -= 30 * b.r;
         s.bubbles.splice(i, 1);
       }
@@ -473,9 +587,10 @@ export default function LiquidSlider({
     }
     s.lastPx = point.x;
     s.lastT = now;
-    s.px = clamp(point.x, LEFT, RIGHT);
-    s.py = clamp(point.y, FULL_Y, EMPTY_Y);
-    const raw = clamp((EMPTY_Y - point.y) / (EMPTY_Y - FULL_Y), 0, 1);
+    const { left, right, floorY, fullY } = shape;
+    s.px = clamp(point.x, left, right);
+    s.py = clamp(point.y, fullY, floorY);
+    const raw = clamp((floorY - point.y) / (floorY - fullY), 0, 1);
     s.target = raw;
     const { min: lo, max: hi } = latest.current;
     commit(lo + raw * (hi - lo));
@@ -492,6 +607,7 @@ export default function LiquidSlider({
       return;
     }
     event.preventDefault();
+    setByPointer(true);
     // Focus without scrolling, so the keyboard picks up where the hand left.
     (event.currentTarget.parentElement as HTMLElement | null)?.focus({
       preventScroll: true,
@@ -526,6 +642,7 @@ export default function LiquidSlider({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    setByPointer(false);
     const { min: lo, max: hi, step: inc } = latest.current;
     const big = Math.max(inc, (hi - lo) / 10);
     const moves: Record<string, number> = {
@@ -552,10 +669,12 @@ export default function LiquidSlider({
     }
   };
 
+  const low = look === "battery" && fraction < LOW_CHARGE;
+  const { left, right, ry, rimY, floorY } = shape;
   const ticks = [0, 0.25, 0.5, 0.75, 1];
-  const initialSurface = surfacePath(initialY, FLAT);
-  const initialBody = bodyPath(initialY, FLAT);
-  const initialLip = lipPath(initialY, FLAT);
+  const initialSurface = surfacePath(shape, initialY, FLAT);
+  const initialBody = bodyPath(shape, initialY, FLAT);
+  const initialLip = lipPath(shape, initialY, FLAT);
 
   return (
     <div
@@ -569,9 +688,12 @@ export default function LiquidSlider({
       tabIndex={0}
       {...props}
       className={cn(
-        "relative select-none overflow-hidden rounded-3xl border border-zinc-200 bg-white text-zinc-900 focus-visible:outline-2 focus-visible:outline-zinc-400 focus-visible:outline-offset-2 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
+        "relative select-none overflow-hidden rounded-[28px] bg-white text-zinc-900 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.14)] outline-none dark:bg-zinc-900 dark:text-zinc-100 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.09)]",
+        !byPointer &&
+          "focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-zinc-500 focus-visible:outline-offset-2",
         className
       )}
+      onBlur={() => setByPointer(false)}
       onKeyDown={handleKeyDown}
       style={{ width: WIDTH, height: HEIGHT, ...style }}
     >
@@ -606,29 +728,36 @@ export default function LiquidSlider({
         <defs>
           <clipPath id={`${labelId}-glass`}>
             <path
-              d={`M${LEFT} ${RIM_Y} L${RIGHT} ${RIM_Y} L${RIGHT} ${FLOOR_Y} A${RADIUS} ${RY} 0 0 1 ${LEFT} ${FLOOR_Y} Z`}
+              d={`M${left} ${rimY} L${right} ${rimY} L${right} ${floorY} A${radius} ${ry} 0 0 1 ${left} ${floorY} Z`}
             />
           </clipPath>
         </defs>
 
         {/* The back of the glass. */}
         <path
-          className="fill-zinc-50 dark:fill-zinc-900/60"
-          d={`M${LEFT} ${RIM_Y} A${RADIUS} ${RY} 0 0 1 ${RIGHT} ${RIM_Y} L${RIGHT} ${FLOOR_Y} A${RADIUS} ${RY} 0 0 1 ${LEFT} ${FLOOR_Y} Z`}
+          className="fill-zinc-50 dark:fill-zinc-800/50"
+          d={`M${left} ${rimY} A${radius} ${ry} 0 0 1 ${right} ${rimY} L${right} ${floorY} A${radius} ${ry} 0 0 1 ${left} ${floorY} Z`}
         />
         <path
-          className="fill-none stroke-zinc-200 dark:stroke-zinc-800"
-          d={`M${LEFT} ${FLOOR_Y} A${RADIUS} ${RY} 0 0 1 ${RIGHT} ${FLOOR_Y}`}
+          className="fill-none stroke-zinc-200 dark:stroke-zinc-700"
+          d={`M${left} ${floorY} A${radius} ${ry} 0 0 1 ${right} ${floorY}`}
           strokeWidth={1}
         />
 
         <g clipPath={`url(#${labelId}-glass)`}>
-          <path className="fill-sky-500" d={initialBody} ref={bodyRef} />
+          <path
+            className={cn(
+              "transition-[fill] duration-300",
+              low ? LOW_BODY : shape.body
+            )}
+            d={initialBody}
+            ref={bodyRef}
+          />
           {Array.from({ length: MAX_BUBBLES }, (_, i) => (
             <circle
               className="fill-white/25 stroke-white/70"
-              cx={CX}
-              cy={FLOOR_Y}
+              cx={centre}
+              cy={floorY}
               // biome-ignore lint/suspicious/noArrayIndexKey: a fixed pool of circles reused by index
               key={i}
               r={1}
@@ -640,7 +769,10 @@ export default function LiquidSlider({
             />
           ))}
           <path
-            className="fill-sky-300 dark:fill-sky-400"
+            className={cn(
+              "transition-[fill] duration-300",
+              low ? LOW_SURFACE : shape.surface
+            )}
             d={initialSurface}
             ref={surfaceRef}
           />
@@ -655,22 +787,22 @@ export default function LiquidSlider({
 
         {/* Graduations, printed on the front of the glass. */}
         {ticks.map((t) => {
-          const y = Math.round(levelToY(t) + RY * 0.55);
+          const y = Math.round(levelToY(shape, t) + ry * 0.55);
           const tickValue = min + t * (max - min);
           return (
             <g key={t}>
               <line
                 className="stroke-zinc-900/25 dark:stroke-white/30"
                 strokeWidth={1}
-                x1={RIGHT - 14}
-                x2={RIGHT - 4}
+                x1={right - 14}
+                x2={right - 4}
                 y1={y}
                 y2={y}
               />
               <text
-                className="fill-zinc-400 text-[10px] tabular-nums dark:fill-zinc-500"
+                className="fill-zinc-500 text-[11px] tabular-nums dark:fill-zinc-400"
                 dominantBaseline="middle"
-                x={RIGHT + 8}
+                x={right + 8}
                 y={y}
               >
                 {formatValue(tickValue)}
@@ -682,26 +814,28 @@ export default function LiquidSlider({
         {/* The glass itself: rim, walls and the front of the floor. */}
         <ellipse
           className="fill-none stroke-zinc-300 dark:stroke-zinc-700"
-          cx={CX}
-          cy={RIM_Y}
-          rx={RADIUS}
-          ry={RY}
+          cx={centre}
+          cy={rimY}
+          rx={radius}
+          ry={ry}
           strokeWidth={1.5}
         />
         <path
           className="fill-none stroke-zinc-300 dark:stroke-zinc-700"
-          d={`M${LEFT} ${RIM_Y} L${LEFT} ${FLOOR_Y} A${RADIUS} ${RY} 0 0 0 ${RIGHT} ${FLOOR_Y} L${RIGHT} ${RIM_Y}`}
+          d={`M${left} ${rimY} L${left} ${floorY} A${radius} ${ry} 0 0 0 ${right} ${floorY} L${right} ${rimY}`}
           strokeWidth={1.5}
         />
+        {look === "battery" && <BatteryCap shape={shape} />}
+        {look === "tank" && <TankHoops shape={shape} />}
         {/* A strip of reflection down the left wall. */}
         <line
           className="stroke-white/50 dark:stroke-white/10"
           strokeLinecap="round"
           strokeWidth={3}
-          x1={LEFT + 9}
-          x2={LEFT + 9}
-          y1={RIM_Y + 22}
-          y2={FLOOR_Y - 14}
+          x1={left + 9}
+          x2={left + 9}
+          y1={rimY + 22}
+          y2={floorY - 14}
         />
       </svg>
     </div>

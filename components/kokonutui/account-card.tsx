@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 
 export interface AccountCardProps
   extends Omit<ComponentProps<"div">, "children"> {
-  /** The handle, e.g. "@northwind". Bluesky's ".bsky.social" is dropped. */
+  /** The handle, e.g. "@fernhollow". Bluesky's ".bsky.social" is dropped. */
   handle?: string;
   /** "x", "bluesky", "linkedin" and "threads" get their marks; others get an initial. */
   platform?: string;
@@ -49,7 +49,7 @@ const NAMES: Record<string, string> = {
 };
 
 const DEMO = {
-  handle: "northwind.bsky.social",
+  handle: "fernhollow.bsky.social",
   platform: "bluesky",
   followers: 2430,
   activity: [0, 1, 0, 2, 1, 0, 0, 3, 1, 0, 2, 0, 1, 1],

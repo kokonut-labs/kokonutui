@@ -3,8 +3,8 @@
 /**
  * @author: @dorianbaffier
  * @description: Widget Grid
- * @version: 3.0.0
- * @date: 2026-10-14
+ * @version: 3.1.0
+ * @date: 2027-01-01
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
@@ -12,10 +12,10 @@
 
 import {
   Activity,
+  CircleCheck,
   GripVertical,
   HardDrive,
   History,
-  NotebookPen,
   TrendingUp,
   Users,
 } from "lucide-react";
@@ -415,134 +415,162 @@ class GridEngine {
 /* -------------------------------------------------------------------------- */
 
 const VALUE =
-  "font-semibold text-zinc-900 tabular-nums tracking-tight dark:text-zinc-50";
+  "whitespace-nowrap font-semibold text-zinc-900 tabular-nums tracking-tight dark:text-zinc-50";
+const STRONG = "font-medium text-zinc-900 dark:text-zinc-100";
 const MUTED = "text-zinc-500 dark:text-zinc-400";
-const ACCENT_TEXT = "font-medium text-(--wg-accent)";
 
-const REVENUE_SERIES = [
-  31, 34, 33, 36, 35, 39, 38, 41, 40, 43, 42, 45, 44, 48,
-] as const;
-const SPARK_POINTS = REVENUE_SERIES.map((v, i) => {
-  const x = Math.round((i / (REVENUE_SERIES.length - 1)) * 1000) / 10;
-  const y = Math.round((1 - (v - 30) / 19) * 300) / 10 + 1;
-  return `${x},${y}`;
-}).join(" ");
+/** Notionists faces by Zoish (CC0), drawn by DiceBear from the name. */
+const face = (name: string) =>
+  `url("https://api.dicebear.com/9.x/notionists/png?seed=${name}&size=96&backgroundColor=e5e5e5")`;
 
-function Sparkline() {
+function Face({ name, className }: { name: string; className?: string }) {
   return (
-    <svg
+    <span
       aria-hidden="true"
-      className="h-10 w-full overflow-visible"
-      preserveAspectRatio="none"
-      viewBox="0 0 100 32"
-    >
-      <polyline
-        fill="none"
-        points={SPARK_POINTS}
-        stroke="var(--wg-accent)"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={1.75}
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
+      className={cn(
+        "block shrink-0 rounded-full bg-center bg-cover bg-zinc-200",
+        className
+      )}
+      style={{ backgroundImage: face(name) }}
+    />
   );
 }
+
+function Change({ value, note }: { value: string; note?: string }) {
+  return (
+    <p className="mt-0.5 whitespace-nowrap text-xs">
+      <span className="font-medium text-emerald-700 dark:text-emerald-400">
+        {value}
+      </span>
+      {note ? <span className={MUTED}> {note}</span> : null}
+    </p>
+  );
+}
+
+const REVENUE = [18, 22, 21, 27, 25, 31, 30, 36, 34, 41, 39, 44, 43, 48.2];
+const REVENUE_BEFORE = [16, 18, 20, 21, 24, 24, 27, 29, 30, 33, 35, 38, 40, 43];
+
+/** A smooth line through the values, on a 100 by 40 box. */
+function curve(values: readonly number[]) {
+  const at = values.map((v, i) => [
+    (i / (values.length - 1)) * 100,
+    40 - ((v - 12) / 38) * 37,
+  ]);
+  return at
+    .map(([x, y], i) => {
+      if (i === 0) {
+        return `M${x} ${y.toFixed(1)}`;
+      }
+      const [px, py] = at[i - 1];
+      const mid = ((px + x) / 2).toFixed(1);
+      return `C${mid} ${py.toFixed(1)} ${mid} ${y.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
+    })
+    .join("");
+}
+
+const REVENUE_LINE = curve(REVENUE);
+const REVENUE_BEFORE_LINE = curve(REVENUE_BEFORE);
 
 const REVENUE_ROWS = [
   ["New", "$6,140"],
-  ["Expansion", "$2,380"],
-  ["Churned", "−$1,190"],
+  ["Upgrades", "$2,380"],
+  ["Cancelled", "−$1,190"],
 ] as const;
 
 function RevenueWidget({ size }: { size: WidgetSize }) {
-  const head = (
-    <div>
+  return (
+    <>
       <p className={cn(VALUE, size === "s" ? "text-2xl" : "text-3xl")}>
         $48,210
       </p>
-      <p className="mt-1 text-xs">
-        <span className={ACCENT_TEXT}>+12.4%</span>
-        <span className={MUTED}> vs last month</span>
-      </p>
-    </div>
-  );
-  if (size === "s") {
-    return <div className="flex h-full flex-col justify-end">{head}</div>;
-  }
-  if (size === "m") {
-    return (
-      <div className="flex h-full flex-col justify-between gap-2">
-        {head}
-        <Sparkline />
-      </div>
-    );
-  }
-  return (
-    <div className="grid h-full grid-cols-[1.4fr_1fr] gap-6">
-      <div className="flex min-w-0 flex-col justify-between gap-2">
-        {head}
-        <Sparkline />
-      </div>
-      <dl className="flex flex-col justify-end gap-1.5 text-xs">
-        {REVENUE_ROWS.map(([label, value]) => (
-          <div
-            className="flex items-baseline justify-between border-zinc-100 border-b pb-1.5 last:border-0 last:pb-0 dark:border-zinc-800"
-            key={label}
-          >
-            <dt className={MUTED}>{label}</dt>
-            <dd className="font-medium text-zinc-800 tabular-nums dark:text-zinc-200">
-              {value}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+      <Change
+        note={size === "s" ? undefined : "vs last month"}
+        value="+12.4%"
+      />
+      {/* The chart runs to the widget's own edges. */}
+      <svg
+        aria-hidden="true"
+        className="absolute -inset-x-4 -bottom-4 h-[72px] w-[calc(100%+2rem)] rounded-b-3xl"
+        preserveAspectRatio="none"
+        viewBox="0 0 100 40"
+      >
+        <path
+          className="fill-blue-500/12 dark:fill-blue-400/15"
+          d={`${REVENUE_LINE}V40H0Z`}
+        />
+        {size === "s" ? null : (
+          <path
+            className="stroke-zinc-300 dark:stroke-zinc-600"
+            d={REVENUE_BEFORE_LINE}
+            fill="none"
+            strokeDasharray="3 4"
+            strokeWidth="1.5"
+            vectorEffect="non-scaling-stroke"
+          />
+        )}
+        <path
+          className="stroke-blue-500 dark:stroke-blue-400"
+          d={REVENUE_LINE}
+          fill="none"
+          strokeWidth="2"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      {size === "l" ? (
+        <dl className="absolute top-0 right-0 flex gap-8 text-xs">
+          {REVENUE_ROWS.map(([label, value]) => (
+            <div key={label}>
+              <dt className={MUTED}>{label}</dt>
+              <dd className={cn(STRONG, "mt-0.5 text-sm tabular-nums")}>
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+    </>
   );
 }
 
-const USERS_SERIES = [
+const VISITS = [
   1820, 1960, 2010, 1890, 2240, 1450, 1380, 2120, 2380, 2290, 2510, 2640, 1720,
   2841,
-] as const;
-const DAY_LABELS = ["M", "T", "W", "T", "F", "S", "S"] as const;
-const BAR_KEYS = USERS_SERIES.map((_, i) => `d${i}`);
+];
+const DAYS = ["F", "S", "S", "M", "T", "W", "T"];
+const ONLINE = ["Ines", "Noah", "Suki", "Amir"];
 
-function Bars({
-  values,
-  labels,
-}: {
-  values: readonly number[];
-  labels: readonly string[];
-}) {
+function Bars({ values, days }: { values: number[]; days?: boolean }) {
   const max = Math.max(...values);
-  const keys = BAR_KEYS.slice(-values.length);
   return (
-    <div className="flex h-full min-h-0 flex-col gap-1">
-      <div className="flex min-h-0 flex-1 items-end gap-1">
-        {values.map((v, i) => (
-          <div
-            className={cn(
-              "flex-1 rounded-[3px]",
-              i === values.length - 1
-                ? "bg-(--wg-accent)"
-                : "bg-zinc-200 dark:bg-zinc-800"
-            )}
-            key={keys[i]}
-            style={{ height: `${Math.round((v / max) * 100)}%` }}
-          />
-        ))}
-      </div>
-      <div className="flex gap-1">
-        {labels.map((label, i) => (
-          <span
-            className={cn(MUTED, "flex-1 text-center text-[10px] leading-3")}
-            key={keys[i]}
-          >
-            {label}
+    <div className="flex h-full items-end gap-1.5">
+      {values.map((v, i) => (
+        <div
+          className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1.5"
+          key={`${values.length - i}`}
+        >
+          <span className="flex min-h-0 flex-1 items-end">
+            <span
+              className={cn(
+                "min-h-1.5 w-full rounded-md",
+                i === values.length - 1
+                  ? "bg-orange-500"
+                  : "bg-orange-500/20 dark:bg-orange-400/25"
+              )}
+              style={{ height: `${Math.round((v / max) * 100)}%` }}
+            />
           </span>
-        ))}
-      </div>
+          {days ? (
+            <span
+              className={cn(
+                "truncate text-center text-[10px] leading-3",
+                i === values.length - 1 ? STRONG : MUTED
+              )}
+            >
+              {DAYS[i % 7]}
+            </span>
+          ) : null}
+        </div>
+      ))}
     </div>
   );
 }
@@ -550,166 +578,90 @@ function Bars({
 function UsersWidget({ size }: { size: WidgetSize }) {
   if (size === "s") {
     return (
-      <div className="flex h-full flex-col justify-end gap-1">
+      <div className="flex h-full flex-col">
         <p className={cn(VALUE, "text-2xl")}>2,841</p>
-        <p className="text-xs">
-          <span className={ACCENT_TEXT}>+6.2%</span>
-          <span className={MUTED}> today</span>
-        </p>
+        <Change value="+6.2%" />
+        <div className="min-h-0 flex-1 pt-2.5">
+          <Bars values={VISITS.slice(-7)} />
+        </div>
       </div>
     );
   }
   return (
-    <div className="flex h-full flex-col gap-3">
-      <div className="flex items-baseline gap-2">
-        <p className={cn(VALUE, "text-2xl")}>2,841</p>
-        <p className="text-xs">
-          <span className={ACCENT_TEXT}>+6.2%</span>
-          <span className={MUTED}> active today</span>
-        </p>
+    <div className="flex h-full gap-6">
+      <div className="flex shrink-0 flex-col">
+        <p className={cn(VALUE, "text-3xl")}>2,841</p>
+        <Change note="today" value="+6.2%" />
+        <div className="mt-auto flex items-center">
+          {ONLINE.map((name) => (
+            <Face
+              className="-ml-1.5 size-6 ring-2 ring-white first:ml-0 dark:ring-zinc-900"
+              key={name}
+              name={name}
+            />
+          ))}
+          <span className={cn(MUTED, "ml-2 whitespace-nowrap text-xs")}>
+            38 now
+          </span>
+        </div>
       </div>
-      <div className="min-h-0 flex-1">
-        {size === "m" ? (
-          <Bars labels={DAY_LABELS} values={USERS_SERIES.slice(-7)} />
-        ) : (
-          <Bars labels={[...DAY_LABELS, ...DAY_LABELS]} values={USERS_SERIES} />
-        )}
+      <div className="min-w-0 flex-1">
+        <Bars days values={size === "l" ? VISITS : VISITS.slice(-7)} />
       </div>
     </div>
   );
 }
 
 const EVENTS = [
-  { time: "09:41", text: "Release 4.2 promoted to production" },
-  { time: "09:12", text: "Invoice 2041 paid" },
-  { time: "08:55", text: "New teammate joined Design" },
-  { time: "Mon", text: "Nightly backup verified" },
-] as const;
+  { who: "Ines", text: "shipped version 4.2", time: "2m" },
+  { who: "Noah", text: "paid invoice 2041", time: "18m" },
+  { who: "Suki", text: "joined the design team", time: "1h" },
+  { who: "Amir", text: "closed 6 tickets", time: "3h" },
+  { who: "Lola", text: "invited 2 people", time: "5h" },
+  { who: "Ravi", text: "renamed the beta plan", time: "6h" },
+];
 
-const EVENT_COUNT: Record<WidgetSize, number> = { s: 1, m: 3, l: 4 };
-
-function TimelineWidget({ size }: { size: WidgetSize }) {
-  const count = EVENT_COUNT[size];
-  return (
-    <ol className="flex h-full flex-col justify-end">
-      {EVENTS.slice(0, count).map((event, i) => (
-        <li className="relative flex gap-3 pb-2 last:pb-0" key={event.text}>
-          <span className="relative flex w-2 shrink-0 justify-center pt-1.5">
-            <span
-              className={cn(
-                "size-2 rounded-full",
-                i === 0
-                  ? "bg-(--wg-accent)"
-                  : "border border-zinc-300 bg-white dark:border-zinc-600 dark:bg-zinc-900"
-              )}
-            />
-            {i < count - 1 ? (
-              <span className="absolute top-4 bottom-[-6px] w-px bg-zinc-200 dark:bg-zinc-800" />
-            ) : null}
-          </span>
-          <span className="min-w-0 flex-1 text-xs leading-5">
-            <span
-              className="block truncate text-zinc-800 dark:text-zinc-200"
-              title={event.text}
-            >
-              {event.text}
-            </span>
-            {size === "s" ? (
-              <span className={MUTED}>Today, {event.time}</span>
-            ) : null}
-          </span>
-          {size === "s" ? null : (
-            <span
-              className={cn(MUTED, "shrink-0 text-xs tabular-nums leading-5")}
-            >
-              {event.time}
-            </span>
-          )}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-const NOTES = [
-  { text: "Draft Q4 roadmap", done: true },
-  { text: "Review onboarding copy", done: true },
-  { text: "Pick pricing experiment", done: true },
-  { text: "Book design review", done: false },
-  { text: "Share hiring plan", done: false },
-] as const;
-const NOTES_DONE = NOTES.filter((note) => note.done).length;
-
-function Check({ done }: { done: boolean }) {
-  return (
-    <span
-      className={cn(
-        "flex size-3.5 shrink-0 items-center justify-center rounded-[4px] border",
-        done
-          ? "border-(--wg-accent) bg-(--wg-accent) text-white dark:text-zinc-950"
-          : "border-zinc-300 dark:border-zinc-600"
-      )}
-    >
-      {done ? (
-        <svg
-          aria-hidden="true"
-          className="size-2.5"
-          fill="none"
-          viewBox="0 0 10 10"
-        >
-          <path
-            d="M2 5.2 4.1 7.2 8 3"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.6}
-          />
-        </svg>
-      ) : null}
-    </span>
-  );
-}
-
-function NotesWidget({ size }: { size: WidgetSize }) {
+function ActivityWidget({ size }: { size: WidgetSize }) {
   if (size === "s") {
+    const [latest] = EVENTS;
     return (
-      <div className="flex h-full flex-col justify-end gap-2">
-        <p className="font-medium text-sm text-zinc-900 dark:text-zinc-100">
-          Q4 planning
-        </p>
-        <p className={cn(MUTED, "text-xs")}>
-          {NOTES_DONE} of {NOTES.length} done
-        </p>
-        <div className="h-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-          <div
-            className="h-full rounded-full bg-(--wg-accent)"
-            style={{ width: `${(NOTES_DONE / NOTES.length) * 100}%` }}
-          />
+      <div className="flex h-full flex-col justify-between">
+        <div className="flex">
+          {EVENTS.slice(0, 3).map((event, i) => (
+            <Face
+              className={cn(
+                "size-11 ring-2 ring-white dark:ring-zinc-900",
+                i > 0 && "-ml-3"
+              )}
+              key={event.who}
+              name={event.who}
+            />
+          ))}
         </div>
+        <p className={cn(MUTED, "text-xs leading-4")}>
+          <span className={STRONG}>{latest.who}</span> {latest.text}
+        </p>
       </div>
     );
   }
-  const list = size === "m" ? NOTES.slice(2) : NOTES;
   return (
     <ul
       className={cn(
-        "grid h-full content-end gap-x-6 gap-y-2 text-xs",
-        size === "l" && "grid-cols-2"
+        "grid h-full content-between",
+        size === "l" && "grid-cols-2 gap-x-8"
       )}
     >
-      {list.map((note) => (
-        <li className="flex min-w-0 items-center gap-2" key={note.text}>
-          <Check done={note.done} />
-          <span
-            className={cn(
-              "truncate",
-              note.done
-                ? "text-zinc-500 line-through dark:text-zinc-400"
-                : "text-zinc-800 dark:text-zinc-200"
-            )}
-            title={note.text}
+      {EVENTS.slice(0, size === "l" ? 6 : 3).map((event) => (
+        <li className="flex min-w-0 items-center gap-2.5" key={event.who}>
+          <Face className="size-8" name={event.who} />
+          <p
+            className={cn(MUTED, "min-w-0 flex-1 truncate text-[13px]")}
+            title={`${event.who} ${event.text}`}
           >
-            {note.text}
+            <span className={STRONG}>{event.who}</span> {event.text}
+          </p>
+          <span className={cn(MUTED, "text-xs tabular-nums")}>
+            {event.time}
           </span>
         </li>
       ))}
@@ -717,135 +669,283 @@ function NotesWidget({ size }: { size: WidgetSize }) {
   );
 }
 
-const UPTIME_INCIDENT_AGO = 18;
-const TICK_KEYS = Array.from({ length: 45 }, (_, i) => `t${i}`);
+const TASKS = [
+  { text: "Draft the roadmap", done: true },
+  { text: "Review onboarding", done: true },
+  { text: "Pick a pricing test", done: true },
+  { text: "Book design review", done: false },
+  { text: "Share hiring plan", done: false },
+  { text: "Reply to Lola", done: false },
+];
+const TASKS_DONE = TASKS.filter((task) => task.done).length;
+
+function Check({ done }: { done: boolean }) {
+  return (
+    <span
+      className={cn(
+        "flex size-[18px] shrink-0 items-center justify-center rounded-full",
+        done
+          ? "bg-violet-500 text-white"
+          : "border-[1.5px] border-zinc-300 dark:border-zinc-600"
+      )}
+    >
+      {done ? (
+        <svg
+          aria-hidden="true"
+          className="size-3"
+          fill="none"
+          viewBox="0 0 10 10"
+        >
+          <path
+            d="M2.2 5.2 4.2 7.1 7.8 3.2"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+          />
+        </svg>
+      ) : null}
+    </span>
+  );
+}
+
+function TasksWidget({ size }: { size: WidgetSize }) {
+  if (size === "s") {
+    return (
+      <div className="flex h-full flex-col justify-between">
+        <p className={cn(VALUE, "text-2xl")}>
+          {TASKS_DONE}
+          <span className={cn(MUTED, "font-medium text-base")}>
+            {" "}
+            of {TASKS.length}
+          </span>
+        </p>
+        <div>
+          <p className={cn(MUTED, "truncate text-xs")}>
+            Next: {TASKS[TASKS_DONE].text}
+          </p>
+          <div className="mt-2.5 flex gap-1">
+            {TASKS.map((task) => (
+              <span
+                className={cn(
+                  "h-2 flex-1 rounded-full",
+                  task.done
+                    ? "bg-violet-500"
+                    : "bg-violet-500/20 dark:bg-violet-400/25"
+                )}
+                key={task.text}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <ul
+      className={cn(
+        "grid h-full content-between text-[13px]",
+        size === "l" && "grid-flow-col grid-cols-2 grid-rows-3 gap-x-8"
+      )}
+    >
+      {(size === "l" ? TASKS : TASKS.slice(1, 5)).map((task) => (
+        <li className="flex min-w-0 items-center gap-2.5" key={task.text}>
+          <Check done={task.done} />
+          <span
+            className={cn(
+              "truncate",
+              task.done
+                ? cn(MUTED, "line-through")
+                : "text-zinc-900 dark:text-zinc-100"
+            )}
+            title={task.text}
+          >
+            {task.text}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Days ago that had trouble, and how bad it was. */
+const TROUBLE: Record<number, string> = {
+  18: "bg-orange-500",
+  19: "bg-orange-500/50",
+};
+const UPTIME_DAYS: Record<WidgetSize, number> = { s: 14, m: 30, l: 60 };
 
 function UptimeWidget({ size }: { size: WidgetSize }) {
-  const ticks = size === "l" ? 45 : 30;
+  const days = UPTIME_DAYS[size];
   return (
-    <div className="flex h-full flex-col justify-end gap-3">
-      <div className="flex items-baseline gap-2">
-        <p className={cn(VALUE, "text-2xl")}>99.98%</p>
+    <div className="flex h-full flex-col justify-between">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className={cn(VALUE, size === "s" ? "text-2xl" : "text-3xl")}>
+          99.98%
+        </p>
         {size === "s" ? null : (
-          <p className={cn(MUTED, "text-xs")}>last {ticks} days</p>
+          <p className="flex items-center gap-1.5 whitespace-nowrap font-medium text-emerald-700 text-xs dark:text-emerald-400">
+            <span className="size-2 rounded-full bg-emerald-500" />
+            All working
+          </p>
         )}
       </div>
-      {size === "s" ? (
-        <p className={cn(MUTED, "text-xs")}>All systems normal</p>
-      ) : (
-        <div className="flex h-7 gap-[3px]">
-          {TICK_KEYS.slice(0, ticks).map((key, i) => (
+      <div>
+        <div className={cn("flex h-9", size === "s" ? "gap-1" : "gap-[3px]")}>
+          {Array.from({ length: days }, (_, i) => days - 1 - i).map((ago) => (
             <span
               className={cn(
-                "flex-1 rounded-[2px]",
-                i === ticks - UPTIME_INCIDENT_AGO
-                  ? "bg-(--wg-accent)"
-                  : "bg-zinc-200 dark:bg-zinc-800"
+                "flex-1 rounded-full",
+                TROUBLE[ago] ?? "bg-emerald-500 dark:bg-emerald-400"
               )}
-              key={key}
+              key={ago}
             />
           ))}
         </div>
-      )}
-      {size === "l" ? (
-        <p className={cn(MUTED, "text-xs")}>
-          One incident {UPTIME_INCIDENT_AGO} days ago: slower API responses for
-          4 minutes.
+        <p
+          className={cn(
+            MUTED,
+            "mt-2 flex justify-between text-xs leading-none"
+          )}
+        >
+          <span>{days} days ago</span>
+          <span>Today</span>
         </p>
-      ) : null}
+      </div>
     </div>
   );
 }
 
 const STORAGE = [
-  { label: "Media", gb: 182, tone: "bg-(--wg-accent)" },
-  { label: "Documents", gb: 96, tone: "bg-zinc-500 dark:bg-zinc-400" },
-  { label: "Backups", gb: 64, tone: "bg-zinc-300 dark:bg-zinc-600" },
-] as const;
+  { label: "Media", gb: 182, dot: "bg-blue-500", arc: "stroke-blue-500" },
+  { label: "Backups", gb: 96, dot: "bg-pink-500", arc: "stroke-pink-500" },
+  { label: "Documents", gb: 64, dot: "bg-teal-500", arc: "stroke-teal-500" },
+];
 const STORAGE_TOTAL = 500;
-const STORAGE_USED = STORAGE.reduce((sum, s) => sum + s.gb, 0);
+const STORAGE_USED = STORAGE.reduce((sum, part) => sum + part.gb, 0);
+
+/** Slices of one circle, a small gap apart. */
+function StorageRing({ className }: { className: string }) {
+  let from = 0;
+  return (
+    <svg
+      aria-hidden="true"
+      className={cn("shrink-0 -rotate-90", className)}
+      fill="none"
+      viewBox="0 0 64 64"
+    >
+      <circle
+        className="stroke-zinc-100 dark:stroke-zinc-800"
+        cx="32"
+        cy="32"
+        r="26"
+        strokeWidth="9"
+      />
+      {STORAGE.map((part) => {
+        const share = (part.gb / STORAGE_TOTAL) * 100;
+        const start = from;
+        from += share;
+        return (
+          <circle
+            className={part.arc}
+            cx="32"
+            cy="32"
+            key={part.label}
+            pathLength={100}
+            r="26"
+            strokeDasharray={`${share - 1.6} 100`}
+            strokeDashoffset={-start}
+            strokeWidth="9"
+          />
+        );
+      })}
+    </svg>
+  );
+}
 
 function StorageWidget({ size }: { size: WidgetSize }) {
-  const segments =
-    size === "s"
-      ? [{ label: "Used", gb: STORAGE_USED, tone: "bg-(--wg-accent)" }]
-      : STORAGE;
-  return (
-    <div className="flex h-full flex-col justify-end gap-2.5">
-      <p className="flex items-baseline gap-1.5">
-        <span className={cn(VALUE, "text-2xl")}>{STORAGE_USED} GB</span>
-        <span className={cn(MUTED, "text-xs")}>of {STORAGE_TOTAL}</span>
-      </p>
-      <div className="flex h-1.5 gap-px overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-        {segments.map((s) => (
-          <span
-            className={cn("h-full", s.tone)}
-            key={s.label}
-            style={{ width: `${(s.gb / STORAGE_TOTAL) * 100}%` }}
-          />
-        ))}
+  if (size === "s") {
+    return (
+      <div className="flex h-full flex-col justify-between">
+        <StorageRing className="size-[68px]" />
+        <p className={cn(MUTED, "whitespace-nowrap text-xs")}>
+          <span className={cn(VALUE, "text-lg")}>{STORAGE_USED} GB</span> of{" "}
+          {STORAGE_TOTAL}
+        </p>
       </div>
-      {size === "s" ? null : (
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-          {STORAGE.map((s) => (
-            <li className="flex items-center gap-1.5" key={s.label}>
-              <span className={cn("size-2 rounded-full", s.tone)} />
-              <span className={MUTED}>{s.label}</span>
-              {size === "l" ? (
-                <span className="text-zinc-800 tabular-nums dark:text-zinc-200">
-                  {s.gb} GB
-                </span>
-              ) : null}
+    );
+  }
+  return (
+    <div className="flex h-full items-center gap-6">
+      <StorageRing className="size-28" />
+      <div className="min-w-0 flex-1">
+        <p className={cn(MUTED, "whitespace-nowrap text-xs")}>
+          <span className={cn(VALUE, "text-2xl")}>{STORAGE_USED} GB</span> of{" "}
+          {STORAGE_TOTAL}
+        </p>
+        <ul
+          className={cn(
+            "mt-2 grid gap-1.5 text-xs",
+            size === "l" && "grid-cols-3"
+          )}
+        >
+          {STORAGE.map((part) => (
+            <li className="flex items-center gap-2" key={part.label}>
+              <span className={cn("size-2 rounded-full", part.dot)} />
+              <span className={cn(MUTED, "truncate")}>{part.label}</span>
+              <span className={cn(STRONG, "ml-auto pr-2 tabular-nums")}>
+                {part.gb} GB
+              </span>
             </li>
           ))}
         </ul>
-      )}
+      </div>
     </div>
   );
 }
 
-const ICON = "size-3.5";
+const ICON = "size-4";
 
 export const DEMO_WIDGETS: WidgetGridItem[] = [
   {
     id: "revenue",
     title: "Revenue",
-    icon: <TrendingUp className={ICON} />,
+    icon: <TrendingUp className={cn(ICON, "text-blue-500")} />,
     defaultSpan: 2,
     render: (size) => <RevenueWidget size={size} />,
   },
   {
     id: "users",
     title: "Active users",
-    icon: <Users className={ICON} />,
+    icon: <Users className={cn(ICON, "text-orange-500")} />,
     defaultSpan: 4,
     render: (size) => <UsersWidget size={size} />,
   },
   {
     id: "activity",
     title: "Activity",
-    icon: <History className={ICON} />,
+    icon: <History className={cn(ICON, "text-pink-500")} />,
     defaultSpan: 3,
-    render: (size) => <TimelineWidget size={size} />,
+    render: (size) => <ActivityWidget size={size} />,
   },
   {
     id: "notes",
-    title: "Notes",
-    icon: <NotebookPen className={ICON} />,
+    title: "Tasks",
+    icon: <CircleCheck className={cn(ICON, "text-violet-500")} />,
     defaultSpan: 3,
-    render: (size) => <NotesWidget size={size} />,
+    render: (size) => <TasksWidget size={size} />,
   },
   {
     id: "uptime",
     title: "Uptime",
-    icon: <Activity className={ICON} />,
+    icon: <Activity className={cn(ICON, "text-emerald-500")} />,
     defaultSpan: 4,
     render: (size) => <UptimeWidget size={size} />,
   },
   {
     id: "storage",
     title: "Storage",
-    icon: <HardDrive className={ICON} />,
+    icon: <HardDrive className={cn(ICON, "text-teal-500")} />,
     defaultSpan: 2,
     render: (size) => <StorageWidget size={size} />,
   },
@@ -935,9 +1035,9 @@ function WidgetCell({
       style={{ "--span": span, "--span-n": narrowSpan(span) } as CSSProperties}
     >
       {/* Surface: scaled by the engine while a resize settles. */}
-      <div className="pointer-events-none absolute inset-0 origin-top-left rounded-2xl border border-zinc-200 bg-white transition-colors duration-200 group-data-lifted/cell:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:group-data-lifted/cell:border-zinc-700">
+      <div className="pointer-events-none absolute inset-0 origin-top-left rounded-3xl border border-zinc-200 bg-white transition-colors duration-200 group-data-lifted/cell:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:group-data-lifted/cell:border-zinc-700">
         {/* Lift shadow, faded in by the engine. */}
-        <div className="absolute inset-0 rounded-2xl opacity-0 shadow-[0_24px_48px_-16px_rgb(0_0_0/0.22),0_8px_16px_-8px_rgb(0_0_0/0.12)] dark:shadow-[0_24px_48px_-12px_rgb(0_0_0/0.7),0_8px_16px_-8px_rgb(0_0_0/0.5)]" />
+        <div className="absolute inset-0 rounded-3xl opacity-0 shadow-[0_24px_48px_-16px_rgb(0_0_0/0.22),0_8px_16px_-8px_rgb(0_0_0/0.12)] dark:shadow-[0_24px_48px_-12px_rgb(0_0_0/0.7),0_8px_16px_-8px_rgb(0_0_0/0.5)]" />
       </div>
 
       <div className="relative flex h-full flex-col p-4 pt-3">
@@ -946,7 +1046,7 @@ function WidgetCell({
             {item.icon}
           </span>
           <span
-            className="truncate font-medium text-[13px] text-zinc-600 dark:text-zinc-400"
+            className="truncate font-medium text-[13px] text-zinc-700 dark:text-zinc-300"
             title={item.title}
           >
             {item.title}
@@ -992,7 +1092,7 @@ function WidgetCell({
       <button
         aria-label={`Resize ${item.title}, ${shownSpan} of ${columns} columns`}
         className={cn(
-          "absolute right-0 bottom-0 flex size-7 cursor-ew-resize touch-none items-end justify-end rounded-br-2xl p-1.5 text-zinc-500 outline-none dark:text-zinc-400",
+          "absolute right-0 bottom-0 flex size-7 cursor-ew-resize touch-none items-end justify-end rounded-br-3xl p-1.5 text-zinc-500 outline-none dark:text-zinc-400",
           "opacity-0 transition-opacity duration-150 focus-visible:opacity-100 group-hover/cell:opacity-100 [@media(hover:none)]:opacity-70",
           "hover:text-zinc-700 focus-visible:text-(--wg-accent) dark:hover:text-zinc-200"
         )}

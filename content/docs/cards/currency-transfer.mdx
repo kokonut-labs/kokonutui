@@ -1,6 +1,6 @@
 ---
 title: Currency Transfer
-description: Transfer tracker that converts the amount in place, walks through each step on a filling rail and ends with a copyable reference.
+description: "Transfer tracker where a coin flips from one flag to the other as the money converts, then crosses to the recipient while each step fills in."
 when: "Use it to follow a money transfer step by step. To type the amount, use `amount-pad` instead."
 keywords: ["payment", "fintech", "transfer tracker", "transaction", "money", "timeline", "success state"]
 aka: ["money transfer card", "payment status tracker"]
@@ -29,4 +29,6 @@ With no props the card runs a demo: the payment is taken, converted, sent and ar
 />
 ```
 
-Status changes are announced to screen readers, and with reduced motion the digits, rail and ticks jump to their state.
+The coin has a flag for USD, EUR, GBP, JPY, KRW, THB, CHF, SEK and CAD, and shows the symbol for any other currency. Pass `coin` on an account to draw your own, and `logo` for the bank.
+
+Status changes are announced to screen readers, and with reduced motion the coin, digits, rail and ticks jump to their state.

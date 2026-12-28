@@ -1,6 +1,6 @@
 ---
 title: Slot Picker
-description: "A time slot picker for booking meetings on a day rail. Drag a meeting into a free gap; it hops over existing bookings, resizes in place and shows the host's local time."
+description: "A time slot picker for booking meetings on a day rail. Drag a meeting into a free gap; it hops over existing bookings, resizes in place and keeps its time when you change day."
 when: "Use it to book a time on one day. For a range of nights, use `stay-picker`; for people in several time zones, use `timezone-planner`."
 keywords: ["booking", "scheduling", "calendly", "appointment", "time slots", "meeting", "calendar", "availability", "drag"]
 aka: ["time slot picker", "booking scheduler"]
@@ -11,3 +11,27 @@ import SlotPicker from "@/components/kokonutui/slot-picker";
 <Preview link="slot-picker">
     <SlotPicker />
 </Preview>
+
+## Usage
+
+Times are minutes from midnight, in the guest's time zone. `host.offset` is the host's clock minus the guest's, in minutes. `defaultSlot` opens with a meeting already placed. Without it, your own days open empty.
+
+```tsx
+"use client";
+
+import SlotPicker from "@/components/kokonutui/slot-picker";
+
+export function BookCall() {
+  return (
+    <SlotPicker
+      days={[
+        { date: "2027-03-15", open: [540, 1020], busy: [[720, 780]] },
+        { date: "2027-03-16", open: [540, 1020], busy: [] },
+      ]}
+      defaultSlot={{ date: "2027-03-15", start: 600 }}
+      host={{ name: "Lena Ortiz", title: "Intro call", city: "Lisbon", offset: 300 }}
+      onBook={({ date, start, minutes }) => createMeeting(date, start, minutes)}
+    />
+  );
+}
+```

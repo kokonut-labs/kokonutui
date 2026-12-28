@@ -56,8 +56,8 @@ export interface BoardingPassProps
 }
 
 const BASE: Flight = {
-  airline: "Northwind",
-  number: "NW 214",
+  airline: "Petrel Air",
+  number: "PT 214",
   from: { code: "LIS", city: "Lisbon", time: "10:40" },
   to: { code: "CPH", city: "Copenhagen", time: "15:05" },
   date: "Thu, 12 Nov",

@@ -4,7 +4,7 @@
 /**
  * @author: @dorianbaffier
  * @description: Wind. Streamlines that part around the cursor, swirl in its wake and scatter on click.
- * @version: 2.0.0
+ * @version: 2.1.0
  * @date: 2026-10-14
  * @license: MIT
  * @website: https://kokonutui.com
@@ -33,6 +33,21 @@ export interface FlowFieldProps
   interactive?: boolean;
 }
 
+interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** The oval of still air around the words. */
+interface Shelter {
+  x: number;
+  y: number;
+  rx: number;
+  ry: number;
+}
+
 // Particles at density 1. Narrow screens get fewer.
 const BASE_COUNT = 700;
 // Wind speed in px/s at speed 1, and the size of its bends (px).
@@ -49,6 +64,10 @@ const TRAIL_TAU = 0.22;
 const DISC_RADIUS = 64;
 const DISC_FOLLOW = 18;
 const DISC_RISE = 7;
+// Room between the words and the air going round them, in px, and how much
+// faster it runs along the sides.
+const SHELTER_PAD = 16;
+const SHELTER_RUSH = 0.45;
 // Moving faster than this (px/s) sheds vortices behind the disc.
 const SHED_SPEED = 150;
 const SHED_MS = 42;
@@ -80,6 +99,31 @@ const CLEANUP_ALPHA = 0.24;
 const STILL_LINES = 340;
 const STILL_STEPS = 18;
 const STILL_DT = 0.05;
+
+/** The boxes of the words, buttons and pictures over the canvas, in its px. */
+function contentBoxes(root: HTMLElement, canvas: HTMLElement): Box[] {
+  const origin = canvas.getBoundingClientRect();
+  const found: DOMRect[] = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node.textContent?.trim()) {
+      range.selectNodeContents(node);
+      found.push(...range.getClientRects());
+    }
+  }
+  for (const el of root.querySelectorAll("a, button, img, input")) {
+    found.push(el.getBoundingClientRect());
+  }
+  return found
+    .filter((box) => box.width > 2 && box.height > 2)
+    .map((box) => ({
+      left: box.left - origin.left,
+      top: box.top - origin.top,
+      right: box.right - origin.left,
+      bottom: box.bottom - origin.top,
+    }));
+}
 
 /** Seeded 3D gradient noise (Ken Perlin's improved noise), about -1 to 1. */
 function createNoise(seed: number) {
@@ -194,6 +238,8 @@ interface Air {
   vortices: Vortex[];
   gusts: Gust[];
   now: number;
+  /** Where the words are, kept free of wind. */
+  shelter: Shelter | null;
 }
 
 // Scratch vector the field functions write into, so a frame allocates
@@ -261,6 +307,58 @@ function addGusts(gusts: Gust[], now: number, x: number, y: number) {
   }
 }
 
+/** The smallest oval, as wide and tall as the words are, that holds them. */
+function shelterFor(boxes: Box[]): Shelter | null {
+  if (boxes.length === 0) {
+    return null;
+  }
+  const left = Math.min(...boxes.map((b) => b.left)) - SHELTER_PAD;
+  const right = Math.max(...boxes.map((b) => b.right)) + SHELTER_PAD;
+  const top = Math.min(...boxes.map((b) => b.top)) - SHELTER_PAD;
+  const bottom = Math.max(...boxes.map((b) => b.bottom)) + SHELTER_PAD;
+  const x = (left + right) / 2;
+  const y = (top + bottom) / 2;
+  const rx = (right - left) / 2;
+  const ry = (bottom - top) / 2;
+  let grow = 0.8;
+  for (const box of boxes) {
+    for (const bx of [
+      box.left - SHELTER_PAD / 2,
+      box.right + SHELTER_PAD / 2,
+    ]) {
+      for (const by of [box.top, box.bottom]) {
+        grow = Math.max(grow, Math.hypot((bx - x) / rx, (by - y) / ry));
+      }
+    }
+  }
+  return { x, y, rx: rx * grow, ry: ry * grow };
+}
+
+/** 1 on the oval's edge, less inside it, more outside. */
+const reachOf = (s: Shelter, x: number, y: number) =>
+  Math.hypot((x - s.x) / s.rx, (y - s.y) / s.ry);
+
+/**
+ * Turns the air in `out` along the oval: none of it blows in, and what it
+ * loses comes back as speed along the sides, like water round a stone.
+ */
+function goRound(shelter: Shelter | null, x: number, y: number) {
+  if (!shelter) {
+    return;
+  }
+  const near = 1 / Math.max(reachOf(shelter, x, y), 1) ** 2;
+  let nx = (x - shelter.x) / shelter.rx ** 2;
+  let ny = (y - shelter.y) / shelter.ry ** 2;
+  const length = Math.hypot(nx, ny) || 1;
+  nx /= length;
+  ny /= length;
+  const inward = out.x * nx + out.y * ny;
+  const tx = out.x - inward * nx;
+  const ty = out.y - inward * ny;
+  out.x = inward * (1 - near) * nx + tx * (1 + SHELTER_RUSH * near);
+  out.y = inward * (1 - near) * ny + ty * (1 + SHELTER_RUSH * near);
+}
+
 /** The air's velocity at one point, written into `out`. */
 function velocityAt(air: Air, x: number, y: number) {
   baseWind(air, x, y);
@@ -273,6 +371,7 @@ function velocityAt(air: Air, x: number, y: number) {
   if (air.gusts.length > 0) {
     addGusts(air.gusts, air.now, x, y);
   }
+  goRound(air.shelter, x, y);
 }
 
 /** Glide the disc after the cursor and shed vortices off its sides. */
@@ -434,11 +533,28 @@ function keepOutOfDisc(p: Particles, i: number, disc: Disc) {
   p.y[i] = disc.y + (dy / r) * radius;
 }
 
+/** Push a particle out of the oval around the words. */
+function keepOutOfShelter(p: Particles, i: number, shelter: Shelter | null) {
+  if (!shelter) {
+    return;
+  }
+  const reach = reachOf(shelter, p.x[i], p.y[i]);
+  if (reach >= 1 || reach < 0.001) {
+    return;
+  }
+  p.x[i] = shelter.x + (p.x[i] - shelter.x) / reach;
+  p.y[i] = shelter.y + (p.y[i] - shelter.y) / reach;
+}
+
 function stepParticle(c: StepContext, i: number) {
   const { air, particles: p, dt } = c;
   p.life[i] += dt;
   if (p.life[i] > p.maxLife[i]) {
     p.spawn(i, c.width, c.height);
+    if (air.shelter && reachOf(air.shelter, p.x[i], p.y[i]) < 1) {
+      // Born among the words: over before it starts, and tried again.
+      p.life[i] = p.maxLife[i];
+    }
     return;
   }
   const x0 = p.x[i];
@@ -450,6 +566,7 @@ function stepParticle(c: StepContext, i: number) {
   p.x[i] = wrap(x0 + p.vx[i] * dt, c.width);
   p.y[i] = wrap(y0 + p.vy[i] * dt, c.height);
   keepOutOfDisc(p, i, air.disc);
+  keepOutOfShelter(p, i, air.shelter);
 
   const sx = p.x[i] - x0;
   const sy = p.y[i] - y0;
@@ -484,8 +601,12 @@ function drawStill(
   for (let n = 0; n < lines; n++) {
     let x = Math.random() * size.width;
     let y = Math.random() * size.height;
+    if (air.shelter && reachOf(air.shelter, x, y) < 1) {
+      continue;
+    }
     for (let s = 0; s < STILL_STEPS; s++) {
       baseWind(air, x, y);
+      goRound(air.shelter, x, y);
       const nx = x + out.x * STILL_DT;
       const ny = y + out.y * STILL_DT;
       // Each line darkens towards its head, like a trail.
@@ -519,6 +640,7 @@ function createAir(speed: number): Air {
     },
     vortices: [],
     gusts: [],
+    shelter: null,
     now: 0,
   };
 }
@@ -677,6 +799,7 @@ export default function FlowField({
       ctx.lineCap = "butt";
       ctx.lineWidth = 1.2;
       color = getComputedStyle(canvas).color;
+      air.shelter = shelterFor(contentBoxes(root, canvas));
       particles.resize(countFor(size.width), size.width, size.height);
       if (still) {
         paintStill();
@@ -751,6 +874,10 @@ export default function FlowField({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
+    // The words can change size on their own: a late font, a longer title.
+    for (const el of root.querySelectorAll("h1, h2, h3, p")) {
+      resizeObserver.observe(el);
+    }
 
     // Moving the window to a screen with another pixel ratio doesn't resize
     // the canvas, so watch the ratio too or the trails go soft.

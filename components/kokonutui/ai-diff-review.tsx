@@ -3,23 +3,18 @@
 /**
  * @author: @kokonutui
  * @description: AI Diff Review
- * @version: 1.1.0
- * @date: 2026-10-21
+ * @version: 2.0.0
+ * @date: 2026-12-28
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { Check, ChevronRight, Undo2, X } from "lucide-react";
-import {
-  AnimatePresence,
-  MotionConfig,
-  motion,
-  useReducedMotion,
-} from "motion/react";
+import { Check, ChevronDown, Undo2, X } from "lucide-react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
   type ComponentProps,
-  type ReactNode,
+  type RefObject,
   useEffect,
   useId,
   useImperativeHandle,
@@ -43,6 +38,11 @@ export type FileDecision = "pending" | "accepted" | "rejected";
 
 export interface FileChange {
   path: string;
+  /**
+   * What changed, in plain words. Ask the agent for it with the edit. The
+   * file's name stands in when it's left out.
+   */
+  summary?: string;
   hunks: DiffHunk[];
   /** True for a file the agent created. */
   created?: boolean;
@@ -50,8 +50,8 @@ export interface FileChange {
 
 interface AIDiffReviewProps extends Omit<ComponentProps<"div">, "children"> {
   /**
-   * The agent's edits. When omitted, a demo edit streams in, file by file,
-   * then waits for review.
+   * The agent's edits. When omitted, a demo edit is written in, line by
+   * line, then waits for review.
    */
   files?: FileChange[];
   /** Called when a file is accepted, rejected or put back to pending. */
@@ -60,18 +60,42 @@ interface AIDiffReviewProps extends Omit<ComponentProps<"div">, "children"> {
 }
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-const DEMO_LINE_MS = 90;
-/** Pause before the demo starts writing, so a replay clears first. */
-const DEMO_START_MS = 320;
-/** Heights retarget on every streamed line, so they follow a spring. */
-const HEIGHT_SPRING = { type: "spring", duration: 0.32, bounce: 0 } as const;
-const ROW_HEIGHT = 40;
-const SWAP_IN = { duration: 0.18, ease: EASE_OUT } as const;
-const SWAP_OUT = { duration: 0.12, ease: EASE_OUT } as const;
+const DEMO_LINE_MS = 110;
+const DEMO_START_MS = 500;
+const SWAP = {
+  initial: { opacity: 0, filter: "blur(2px)" },
+  animate: { opacity: 1, filter: "blur(0px)" },
+  exit: { opacity: 0, filter: "blur(2px)", transition: { duration: 0.1 } },
+  transition: { duration: 0.2, ease: EASE_OUT },
+} as const;
+
+const FOCUS =
+  "outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/70 dark:focus-visible:ring-white/70";
 
 const DEMO_FILES: FileChange[] = [
   {
+    path: "app/checkout/form.tsx",
+    summary: "Says what's wrong with a postcode",
+    hunks: [
+      {
+        start: 18,
+        lines: [
+          { type: "context", text: "const onSubmit = (data: Address) => {" },
+          { type: "remove", text: "  if (!data.postcode) {" },
+          { type: "remove", text: '    return setError("Required");' },
+          { type: "add", text: "  if (!isPostcode(data.postcode)) {" },
+          {
+            type: "add",
+            text: '    return setError("Enter a full postcode");',
+          },
+          { type: "context", text: "  }" },
+        ],
+      },
+    ],
+  },
+  {
     path: "lib/validate.ts",
+    summary: "Adds a check for real postcodes",
     created: true,
     hunks: [
       {
@@ -90,48 +114,20 @@ const DEMO_FILES: FileChange[] = [
     ],
   },
   {
-    path: "app/checkout/form.tsx",
-    hunks: [
-      {
-        start: 18,
-        lines: [
-          { type: "context", text: "  const onSubmit = (data: Address) => {" },
-          { type: "remove", text: "    if (!data.postcode) {" },
-          { type: "remove", text: '      return setError("Required");' },
-          { type: "add", text: "    if (!isPostcode(data.postcode)) {" },
-          {
-            type: "add",
-            text: '      return setError("Enter a valid postcode");',
-          },
-          { type: "context", text: "    }" },
-          { type: "context", text: "    submit(data);" },
-        ],
-      },
-    ],
-  },
-  {
     path: "app/checkout/form.test.ts",
+    summary: "Tests one that's empty and one with a space",
     hunks: [
       {
         start: 31,
         lines: [
-          {
-            type: "context",
-            text: '  it("rejects an empty postcode", () => {',
-          },
-          {
-            type: "remove",
-            text: '    expect(errorFor("")).toBe("Required");',
-          },
-          {
-            type: "add",
-            text: '    expect(errorFor("")).toBe("Enter a valid postcode");',
-          },
-          { type: "add", text: "  });" },
+          { type: "context", text: 'it("rejects an empty one", () => {' },
+          { type: "remove", text: '  expect(errorFor("")).toBe("Required");' },
+          { type: "add", text: '  expect(errorFor("")).toBe(FULL);' },
+          { type: "add", text: "});" },
           { type: "add", text: "" },
-          { type: "add", text: '  it("accepts a spaced postcode", () => {' },
-          { type: "add", text: '    expect(errorFor("SW1A 1AA")).toBeNull();' },
-          { type: "context", text: "  });" },
+          { type: "add", text: 'it("accepts a space", () => {' },
+          { type: "add", text: '  expect(errorFor("SW1A 1AA")).toBeNull();' },
+          { type: "context", text: "});" },
         ],
       },
     ],
@@ -153,41 +149,28 @@ const countLines = (hunks: DiffHunk[]) => {
   return { added, removed };
 };
 
-/** Cuts the files down to their first `shown` lines, in order. */
-const takeLines = (files: FileChange[], shown: number) => {
-  let left = shown;
-  const out: FileChange[] = [];
-  for (const file of files) {
-    if (left <= 0) {
-      break;
-    }
-    const hunks: DiffHunk[] = [];
-    for (const hunk of file.hunks) {
-      if (left <= 0) {
-        break;
-      }
-      hunks.push({ ...hunk, lines: hunk.lines.slice(0, left) });
-      left -= hunk.lines.length;
-    }
-    out.push({ ...file, hunks });
-  }
-  return out;
+const linesIn = (file: FileChange) =>
+  file.hunks.reduce((sum, hunk) => sum + hunk.lines.length, 0);
+
+const DEMO_TOTAL = DEMO_FILES.reduce((sum, file) => sum + linesIn(file), 0);
+
+/** The file cut to its first `count` lines, for counts that tick up. */
+const written = (file: FileChange, count: number): DiffHunk[] => {
+  let left = count;
+  return file.hunks.map((hunk) => {
+    const lines = hunk.lines.slice(0, Math.max(0, left));
+    left -= hunk.lines.length;
+    return { ...hunk, lines };
+  });
 };
 
-const TOTAL_DEMO_LINES = DEMO_FILES.reduce(
-  (sum, file) =>
-    sum + file.hunks.reduce((lines, hunk) => lines + hunk.lines.length, 0),
-  0
-);
-
-/** Streams the demo edit in a line at a time, pausing offscreen. */
-function useDemoStream(
+/** How many of the demo's lines are written. Waits while it's offscreen. */
+function useDemoLines(
   enabled: boolean,
-  rootRef: React.RefObject<HTMLElement | null>
+  rootRef: RefObject<HTMLElement | null>
 ) {
   const [shown, setShown] = useState(0);
   const [visible, setVisible] = useState(false);
-  const [run, setRun] = useState(0);
 
   useEffect(() => {
     const element = rootRef.current;
@@ -201,60 +184,24 @@ function useDemoStream(
     return () => observer.disconnect();
   }, [enabled, rootRef]);
 
-  const writing = enabled && shown < TOTAL_DEMO_LINES;
-
+  const writing = enabled && shown < DEMO_TOTAL;
   useEffect(() => {
     if (!(writing && visible)) {
       return;
     }
     const id = setTimeout(
-      () => setShown((value) => Math.min(TOTAL_DEMO_LINES, value + 1)),
+      () => setShown((n) => n + 1),
       shown === 0 ? DEMO_START_MS : DEMO_LINE_MS
     );
     return () => clearTimeout(id);
   }, [writing, visible, shown]);
 
-  return {
-    files: takeLines(DEMO_FILES, shown),
-    writing,
-    run,
-    replay: () => {
-      setShown(0);
-      setRun((value) => value + 1);
-    },
-  };
-}
-
-const blockColor = (index: number, green: number, total: number) => {
-  if (total === 0) {
-    return "bg-zinc-200 dark:bg-zinc-700";
-  }
-  return index < green ? "bg-emerald-500" : "bg-red-500";
-};
-
-/** GitHub-style five-block bar: how much of the change adds vs. removes. */
-function ChangeBar({ added, removed }: { added: number; removed: number }) {
-  const total = added + removed;
-  const green = total === 0 ? 0 : Math.round((added / total) * 5);
-  return (
-    <span aria-hidden="true" className="hidden gap-px sm:flex">
-      {Array.from({ length: 5 }, (_, i) => (
-        <span
-          className={cn(
-            "size-1.5 rounded-[1px] transition-colors duration-200",
-            blockColor(i, green, total)
-          )}
-          // biome-ignore lint/suspicious/noArrayIndexKey: five fixed blocks
-          key={i}
-        />
-      ))}
-    </span>
-  );
+  return { shown, writing, replay: () => setShown(0) };
 }
 
 const LINE_STYLES: Record<DiffLine["type"], string> = {
-  add: "bg-emerald-500/10 text-emerald-900 dark:text-emerald-200",
-  remove: "bg-red-500/10 text-red-900 dark:text-red-200",
+  add: "bg-emerald-500/[0.12] text-emerald-900 dark:text-emerald-200",
+  remove: "bg-red-500/[0.1] text-red-900 dark:text-red-200",
   context: "text-zinc-600 dark:text-zinc-400",
 };
 const LINE_SIGNS: Record<DiffLine["type"], string> = {
@@ -263,279 +210,266 @@ const LINE_SIGNS: Record<DiffLine["type"], string> = {
   context: " ",
 };
 
-function Hunk({ hunk }: { hunk: DiffHunk }) {
-  let number = hunk.start;
-  return (
-    <div className="py-1">
-      {hunk.lines.map((line, index) => {
-        const lineNumber = line.type === "remove" ? null : number;
-        if (line.type !== "remove") {
-          number += 1;
-        }
-        return (
-          <motion.div
-            animate={{ opacity: 1, y: 0 }}
-            className={cn(
-              "flex font-mono text-xs leading-5",
-              LINE_STYLES[line.type]
-            )}
-            initial={{ opacity: 0, y: 3 }}
-            // biome-ignore lint/suspicious/noArrayIndexKey: lines of a hunk only ever append
-            key={index}
-            transition={{ duration: 0.2, ease: EASE_OUT }}
-          >
-            <span className="w-9 shrink-0 select-none pr-2 text-right text-zinc-500 tabular-nums dark:text-zinc-400">
-              {lineNumber}
-            </span>
-            <span className="w-4 shrink-0 select-none text-center opacity-60">
-              {LINE_SIGNS[line.type]}
-            </span>
-            <span className="whitespace-pre pr-3">{line.text || " "}</span>
-          </motion.div>
-        );
-      })}
-    </div>
-  );
-}
-
 /**
- * Animates to the measured height of its content, so a diff that grows a
- * line at a time glides open instead of stepping, and an expand that starts
- * mid-stream never snaps at the end. Content stays mounted while closed.
+ * Every line has its place from the start and only fades in once `shown`
+ * reaches it, so a diff being written never pushes the page.
  */
-function Collapse({
-  open,
-  id,
-  reduce,
-  children,
-}: {
-  open: boolean;
-  id: string;
-  reduce: boolean;
-  children: ReactNode;
-}) {
-  const innerRef = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState(0);
+function Diff({ hunks, shown }: { hunks: DiffHunk[]; shown: number }) {
+  let index = 0;
+  return hunks.map((hunk) => {
+    let number = hunk.start;
+    return (
+      <div className="min-w-max py-1.5" key={hunk.start}>
+        {hunk.lines.map((line) => {
+          const at = index;
+          index += 1;
+          const label = line.type === "remove" ? null : number;
+          if (line.type !== "remove") {
+            number += 1;
+          }
+          return (
+            <div
+              className={cn(
+                "flex font-mono text-[13px] leading-[22px] transition-opacity duration-200",
+                LINE_STYLES[line.type],
+                at >= shown && "opacity-0"
+              )}
+              key={at}
+            >
+              <span className="w-10 shrink-0 select-none pr-2 text-right text-zinc-500 tabular-nums dark:text-zinc-400">
+                {label}
+              </span>
+              <span className="w-6 shrink-0 select-none text-center opacity-70">
+                {LINE_SIGNS[line.type]}
+              </span>
+              <span className="whitespace-pre pr-4">{line.text || " "}</span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  });
+}
 
-  useEffect(() => {
-    const element = innerRef.current;
-    if (!element) {
-      return;
-    }
-    const observer = new ResizeObserver(() => setHeight(element.offsetHeight));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
+function Counts({ hunks }: { hunks: DiffHunk[] }) {
+  const { added, removed } = countLines(hunks);
   return (
-    <motion.div
-      animate={{ height: open ? height : 0, opacity: open ? 1 : 0 }}
-      className="overflow-hidden"
-      id={id}
-      inert={!open}
-      initial={false}
-      transition={
-        reduce
-          ? { duration: 0 }
-          : {
-              height: HEIGHT_SPRING,
-              opacity: open ? SWAP_IN : SWAP_OUT,
-            }
-      }
-    >
-      <div ref={innerRef}>{children}</div>
-    </motion.div>
+    <span className="shrink-0 tabular-nums">
+      <span className="text-emerald-700 dark:text-emerald-400">+{added}</span>{" "}
+      <span className="text-red-700 dark:text-red-400">−{removed}</span>
+    </span>
   );
 }
+
+const ROUND = cn(
+  "relative flex size-9 shrink-0 items-center justify-center rounded-full transition-colors duration-150 after:absolute after:-inset-0.5",
+  FOCUS
+);
+
+/** Undo and Keep for a file, or what was decided and a way back. */
+function Decide({
+  name,
+  decision,
+  hidden,
+  onDecide,
+}: {
+  name: string;
+  decision: FileDecision;
+  hidden: boolean;
+  onDecide: (decision: FileDecision) => void;
+}) {
+  // The pressed button leaves with its pair, so focus goes to the one that
+  // takes its place.
+  const next = useRef(false);
+  const focus = (node: HTMLButtonElement | null) => {
+    if (node && next.current) {
+      next.current = false;
+      node.focus();
+    }
+  };
+  const decide = (to: FileDecision) => {
+    next.current = true;
+    onDecide(to);
+  };
+
+  return (
+    <span
+      className={cn(
+        "relative flex h-9 w-[76px] shrink-0 items-center justify-end transition-opacity duration-200",
+        hidden && "opacity-0"
+      )}
+      inert={hidden}
+    >
+      <AnimatePresence initial={false} mode="popLayout">
+        {decision === "pending" ? (
+          <motion.span className="flex gap-1" key="pending" {...SWAP}>
+            <button
+              aria-label={`Discard: ${name}`}
+              className={cn(
+                ROUND,
+                "bg-zinc-100 text-zinc-600 hover:bg-red-100 hover:text-red-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-red-500/20 dark:hover:text-red-300"
+              )}
+              onClick={() => decide("rejected")}
+              title="Discard"
+              type="button"
+            >
+              <X aria-hidden="true" className="size-4" />
+            </button>
+            <button
+              aria-label={`Keep: ${name}`}
+              className={cn(
+                ROUND,
+                "bg-zinc-100 text-zinc-600 hover:bg-emerald-100 hover:text-emerald-800 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-emerald-500/20 dark:hover:text-emerald-300"
+              )}
+              onClick={() => decide("accepted")}
+              ref={focus}
+              title="Keep"
+              type="button"
+            >
+              <Check aria-hidden="true" className="size-4" />
+            </button>
+          </motion.span>
+        ) : (
+          <motion.span className="flex items-center" key="decided" {...SWAP}>
+            <button
+              aria-label={`Undo for ${name}`}
+              className={cn(
+                ROUND,
+                "text-zinc-500 hover:bg-zinc-950/[0.05] hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/[0.07] dark:hover:text-white"
+              )}
+              data-undo=""
+              onClick={() => decide("pending")}
+              ref={focus}
+              title="Undo"
+              type="button"
+            >
+              <Undo2 aria-hidden="true" className="size-4" />
+            </button>
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </span>
+  );
+}
+
+type Stage = "waiting" | "writing" | "ready";
 
 function FileRow({
   file,
   decision,
   open,
-  writing,
+  stage,
+  shown,
   onToggle,
   onDecide,
 }: {
   file: FileChange;
   decision: FileDecision;
   open: boolean;
-  writing: boolean;
+  stage: Stage;
+  /** Lines of this file written so far. */
+  shown: number;
   onToggle: () => void;
   onDecide: (decision: FileDecision) => void;
 }) {
-  const reduce = useReducedMotion() ?? false;
   const diffId = useId();
-  const { added, removed } = countLines(file.hunks);
-  const slash = file.path.lastIndexOf("/");
-  const dir = file.path.slice(0, slash + 1);
-  const name = file.path.slice(slash + 1);
-  const isOpen = open && decision === "pending";
-  // The pressed button unmounts with its group, so focus moves to the button
-  // that replaces it instead of dropping to the page.
-  const focusNext = useRef<"undo" | "accept" | null>(null);
-  const takeFocus =
-    (target: "undo" | "accept") => (node: HTMLButtonElement | null) => {
-      if (node && focusNext.current === target) {
-        focusNext.current = null;
-        node.focus();
-      }
-    };
-  const decideFrom = (next: FileDecision) => {
-    focusNext.current = next === "pending" ? "accept" : "undo";
-    onDecide(next);
-  };
+  const name = file.path.slice(file.path.lastIndexOf("/") + 1);
+  const title = file.summary ?? name;
+  const rejected = decision === "rejected";
 
   return (
-    <motion.li
-      className="overflow-hidden border-zinc-100 border-t first:border-t-0 dark:border-white/5"
-      exit={{ height: 0, opacity: 0 }}
-      transition={reduce ? { duration: 0 } : SWAP_IN}
-    >
-      <motion.div
-        animate={{ height: ROW_HEIGHT, opacity: 1 }}
-        className="group/row relative flex items-center gap-2 pr-1.5 pl-1"
-        initial={{ height: 0, opacity: 0 }}
-        style={{ height: ROW_HEIGHT }}
-        transition={reduce ? { duration: 0 } : SWAP_IN}
-      >
+    <li className="border-zinc-950/[0.06] border-t dark:border-white/[0.07]">
+      <div className="flex items-center gap-2 py-3 pr-1 pl-3">
         <button
           aria-controls={diffId}
-          aria-expanded={isOpen}
-          className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-zinc-400/40 disabled:cursor-default"
-          disabled={decision !== "pending" || writing}
+          aria-expanded={open}
+          className={cn(
+            "group/file -ml-2 flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-[14px] px-2 text-left transition-opacity duration-300",
+            stage === "waiting" && "opacity-45",
+            FOCUS
+          )}
           onClick={onToggle}
           type="button"
         >
-          <ChevronRight
+          <ChevronDown
             aria-hidden="true"
             className={cn(
-              "size-3.5 shrink-0 text-zinc-400 transition-[rotate,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
-              isOpen && "rotate-90",
-              decision !== "pending" && "opacity-0"
+              "size-4 shrink-0 text-zinc-400 transition-[rotate,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/file:text-zinc-950 dark:text-zinc-500 dark:group-hover/file:text-white",
+              !open && "-rotate-90"
             )}
           />
-          <span
-            className={cn(
-              // The folder gives way first, so the file name stays readable.
-              "flex min-w-0 font-mono text-[13px] transition-colors duration-200",
-              decision === "rejected" &&
-                "text-zinc-400 line-through decoration-zinc-300 dark:text-zinc-500 dark:decoration-zinc-600"
-            )}
-          >
-            <span className="min-w-0 shrink-[9999] truncate text-zinc-500 dark:text-zinc-400">
-              {dir}
-            </span>
+          <span className="min-w-0 flex-1">
             <span
               className={cn(
-                "min-w-0 truncate",
-                decision !== "rejected" && "text-zinc-900 dark:text-zinc-100"
+                "block text-pretty font-medium text-[15px] leading-5 transition-colors duration-200",
+                rejected
+                  ? "text-zinc-500 line-through decoration-zinc-400 dark:text-zinc-400"
+                  : "text-zinc-950 dark:text-white"
               )}
             >
-              {name}
+              {title}
+            </span>
+            <span className="mt-0.5 flex min-w-0 gap-2 text-[13px] text-zinc-500 leading-5 dark:text-zinc-400">
+              <span className="truncate" title={file.path}>
+                {file.created ? `New file, ${name}` : name}
+              </span>
+              <DecisionNote decision={decision} hunks={written(file, shown)} />
             </span>
           </span>
-          {file.created && (
-            <span
-              className={cn(
-                "shrink-0 rounded-full bg-emerald-500/10 px-1.5 text-[10px] text-emerald-700 leading-4 transition-opacity duration-200 dark:text-emerald-300",
-                decision === "rejected" && "opacity-0"
-              )}
-            >
-              new
-            </span>
-          )}
         </button>
-
-        <AnimatePresence initial={false} mode="popLayout">
-          {decision === "pending" ? (
-            <motion.div
-              animate={{ opacity: 1, filter: "blur(0px)", transition: SWAP_IN }}
-              className="flex items-center gap-2"
-              exit={{ opacity: 0, filter: "blur(2px)", transition: SWAP_OUT }}
-              initial={{ opacity: 0, filter: "blur(2px)" }}
-              key="counts"
-            >
-              <span className="font-mono text-[11px] tabular-nums">
-                <span className="text-emerald-700 dark:text-emerald-400">
-                  +{added}
-                </span>{" "}
-                <span className="text-red-700 dark:text-red-400">
-                  −{removed}
-                </span>
-              </span>
-              <ChangeBar added={added} removed={removed} />
-              {/* Kept in the layout while writing so the counts never jump. */}
-              <span
-                className={cn(
-                  "flex items-center gap-0.5 transition-opacity duration-200",
-                  writing && "opacity-0"
-                )}
-                inert={writing}
-              >
-                <button
-                  aria-label={`Reject ${file.path}`}
-                  className="flex size-7 items-center justify-center rounded-full text-zinc-500 outline-hidden transition-colors duration-150 hover:bg-red-50 hover:text-red-600 focus-visible:ring-2 focus-visible:ring-zinc-400/50 active:bg-red-100 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
-                  onClick={() => decideFrom("rejected")}
-                  type="button"
-                >
-                  <X aria-hidden="true" className="size-3.5" />
-                </button>
-                <button
-                  aria-label={`Accept ${file.path}`}
-                  className="flex size-7 items-center justify-center rounded-full text-zinc-500 outline-hidden transition-colors duration-150 hover:bg-emerald-50 hover:text-emerald-600 focus-visible:ring-2 focus-visible:ring-zinc-400/50 active:bg-emerald-100 dark:text-zinc-400 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
-                  onClick={() => decideFrom("accepted")}
-                  ref={takeFocus("accept")}
-                  type="button"
-                >
-                  <Check aria-hidden="true" className="size-3.5" />
-                </button>
-              </span>
-            </motion.div>
-          ) : (
-            <motion.div
-              animate={{ opacity: 1, filter: "blur(0px)", transition: SWAP_IN }}
-              className="flex items-center gap-1.5"
-              exit={{ opacity: 0, filter: "blur(2px)", transition: SWAP_OUT }}
-              initial={{ opacity: 0, filter: "blur(2px)" }}
-              key="decided"
-            >
-              <span
-                className={cn(
-                  "text-xs",
-                  decision === "accepted"
-                    ? "text-emerald-700 dark:text-emerald-400"
-                    : "text-zinc-500 dark:text-zinc-400"
-                )}
-              >
-                {decision === "accepted" ? "Accepted" : "Reverted"}
-              </span>
-              <button
-                aria-label={`Undo for ${file.path}`}
-                className="flex size-7 items-center justify-center rounded-full text-zinc-500 outline-hidden transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-200"
-                data-undo=""
-                onClick={() => decideFrom("pending")}
-                ref={takeFocus("undo")}
-                type="button"
-              >
-                <Undo2 aria-hidden="true" className="size-3.5" />
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
-
-      <Collapse id={diffId} open={isOpen} reduce={reduce}>
-        <div className="px-2 pb-2">
-          <div className="overflow-x-auto rounded-lg bg-zinc-50 ring-1 ring-black/5 ring-inset dark:bg-white/[0.03] dark:ring-white/10">
-            {file.hunks.map((hunk) => (
-              <Hunk hunk={hunk} key={hunk.start} />
-            ))}
+        <Decide
+          decision={decision}
+          hidden={stage !== "ready"}
+          name={title}
+          onDecide={onDecide}
+        />
+      </div>
+      <div
+        className={cn(
+          "grid transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+          open ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0"
+        )}
+        id={diffId}
+        inert={!open}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="mb-3 overflow-x-auto rounded-[16px] bg-zinc-50 [scrollbar-width:thin] dark:bg-white/[0.04]">
+            <Diff hunks={file.hunks} shown={shown} />
           </div>
         </div>
-      </Collapse>
-    </motion.li>
+      </div>
+    </li>
   );
 }
+
+function DecisionNote({
+  decision,
+  hunks,
+}: {
+  decision: FileDecision;
+  hunks: DiffHunk[];
+}) {
+  if (decision === "pending") {
+    return <Counts hunks={hunks} />;
+  }
+  return decision === "accepted" ? (
+    <span className="shrink-0 text-emerald-700 dark:text-emerald-400">
+      Kept
+    </span>
+  ) : (
+    <span className="shrink-0">Discarded</span>
+  );
+}
+
+const titleOf = (total: number, kept: number, state: Stage | "decided") => {
+  if (state === "writing") {
+    return "Making changes";
+  }
+  if (state === "decided") {
+    return `${kept} of ${total} kept`;
+  }
+  return `${total} ${total === 1 ? "change" : "changes"}`;
+};
 
 export default function AIDiffReview({
   files: filesProp,
@@ -546,215 +480,143 @@ export default function AIDiffReview({
 }: AIDiffReviewProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
-  const demo = useDemoStream(filesProp === undefined, rootRef);
-  const files = filesProp ?? demo.files;
-  const writing = filesProp === undefined && demo.writing;
+  const isDemo = filesProp === undefined;
+  const demo = useDemoLines(isDemo, rootRef);
+  const files = filesProp ?? DEMO_FILES;
   const [decisions, setDecisions] = useState<Record<string, FileDecision>>({});
-  const [opened, setOpened] = useState<Record<string, boolean>>({});
-  // Accept all and Reject all leave with the review buttons; focus moves to
-  // Replay (demo) or the first file's Undo instead of dropping to the page.
-  const bulkFocus = useRef(false);
-  const replayRef = useRef<HTMLButtonElement>(null);
+  // The demo starts with its first file open, to show what's inside.
+  const [opened, setOpened] = useState<string | null>(
+    isDemo ? DEMO_FILES[0].path : null
+  );
+  const actionRef = useRef<HTMLButtonElement>(null);
+  const refocus = useRef(false);
+
+  const decisionOf = (path: string) => decisions[path] ?? "pending";
+  const pending = files.filter((file) => decisionOf(file.path) === "pending");
+  const kept = files.filter((f) => decisionOf(f.path) === "accepted").length;
+  const decided = files.length > 0 && pending.length === 0;
 
   const decide = (path: string, decision: FileDecision) => {
     setDecisions((current) => ({ ...current, [path]: decision }));
     onDecision?.(path, decision);
   };
-  const decisionOf = (path: string) => decisions[path] ?? "pending";
-
-  const totals = files.reduce(
-    (sum, file) => {
-      const { added, removed } = countLines(file.hunks);
-      return { added: sum.added + added, removed: sum.removed + removed };
-    },
-    { added: 0, removed: 0 }
-  );
-  const pending = files.filter((file) => decisionOf(file.path) === "pending");
-  const accepted = files.filter(
-    (file) => decisionOf(file.path) === "accepted"
-  ).length;
-  const allDecided = !writing && files.length > 0 && pending.length === 0;
-  // While streaming, only the file being written is open. When the demo
-  // finishes, the last file stays open rather than folding the card shut.
-  const writingPath = writing ? files.at(-1)?.path : undefined;
-  const restingPath = filesProp === undefined ? files.at(-1)?.path : undefined;
-  const isOpen = (path: string) =>
-    writingPath === undefined
-      ? (opened[path] ?? path === restingPath)
-      : path === writingPath;
   const decideAll = (decision: FileDecision) => {
-    bulkFocus.current = Boolean(
-      rootRef.current?.contains(document.activeElement)
-    );
+    refocus.current = true;
     for (const file of pending) {
       decide(file.path, decision);
     }
   };
-  useEffect(() => {
-    if (!(allDecided && bulkFocus.current)) {
-      return;
-    }
-    bulkFocus.current = false;
-    (
-      replayRef.current ??
-      rootRef.current?.querySelector<HTMLButtonElement>("[data-undo]")
-    )?.focus();
-  }, [allDecided]);
-  let actions: "review" | "replay" | null = null;
-  if (allDecided && filesProp === undefined) {
-    actions = "replay";
-  } else if (files.length > 0 && !(writing || allDecided)) {
-    actions = "review";
-  }
 
-  let title = `${files.length} ${files.length === 1 ? "file" : "files"} changed`;
-  if (writing) {
-    title = "Editing files";
-  } else if (allDecided) {
-    title = `${accepted} of ${files.length} kept`;
+  // Keep all leaves once pressed; focus goes to what is left to press.
+  useEffect(() => {
+    if (decided && refocus.current) {
+      refocus.current = false;
+      (
+        actionRef.current ??
+        rootRef.current?.querySelector<HTMLButtonElement>("[data-undo]")
+      )?.focus();
+    }
+  }, [decided]);
+
+  // Lines written before each file, so the demo fills them in order.
+  let before = 0;
+  const rows = files.map((file) => {
+    const total = linesIn(file);
+    const shown = isDemo
+      ? Math.min(total, Math.max(0, demo.shown - before))
+      : total;
+    before += total;
+    let stage: Stage = "ready";
+    if (demo.writing) {
+      stage = shown === 0 && file !== files[0] ? "waiting" : "writing";
+    }
+    return { file, shown, stage };
+  });
+
+  let state: Stage | "decided" = decided ? "decided" : "ready";
+  if (demo.writing) {
+    state = "writing";
   }
 
   return (
     <MotionConfig reducedMotion="user">
       <div
         {...props}
-        className={cn("w-full max-w-lg", className)}
+        className={cn(
+          "mx-auto w-full max-w-[540px] rounded-[28px] bg-white px-3 pt-2 pb-1 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.05),0_18px_44px_-24px_rgb(0_0_0/0.22)] dark:bg-zinc-900 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.04),0_18px_44px_-24px_rgb(0_0_0/0.9)]",
+          className
+        )}
         ref={rootRef}
       >
-        <div className="rounded-2xl bg-black/5 p-1.5 dark:bg-white/5">
-          <div className="flex h-9 items-center gap-2 px-2.5">
-            <output className="relative font-medium text-sm text-zinc-900 dark:text-zinc-100">
-              <AnimatePresence initial={false} mode="popLayout">
-                <motion.span
-                  animate={{
-                    opacity: 1,
-                    filter: "blur(0px)",
-                    transition: SWAP_IN,
-                  }}
-                  className="inline-block whitespace-nowrap"
-                  exit={{
-                    opacity: 0,
-                    filter: "blur(2px)",
-                    transition: SWAP_OUT,
-                  }}
-                  initial={{ opacity: 0, filter: "blur(2px)" }}
-                  key={title}
+        <div className="flex h-14 items-center gap-2 pr-1 pl-3">
+          <output className="min-w-0 truncate text-[15px] text-zinc-500 tabular-nums dark:text-zinc-400">
+            {titleOf(files.length, kept, state)}
+          </output>
+          <span className="ml-auto flex shrink-0 items-center gap-1">
+            {state === "ready" && files.length > 0 ? (
+              <>
+                <button
+                  className={cn(
+                    "relative h-9 whitespace-nowrap rounded-full px-3 text-[14px] text-zinc-600 transition-colors duration-150 after:absolute after:inset-x-0 after:-inset-y-0.5 hover:bg-zinc-950/[0.05] hover:text-zinc-950 max-[359px]:hidden dark:text-zinc-300 dark:hover:bg-white/[0.07] dark:hover:text-white",
+                    FOCUS
+                  )}
+                  onClick={() => decideAll("rejected")}
+                  type="button"
                 >
-                  {title}
-                </motion.span>
-              </AnimatePresence>
-            </output>
-            <motion.span
-              // Phones keep the room for the buttons; each file has its own count.
-              className="whitespace-nowrap font-mono text-[11px] tabular-nums max-sm:hidden"
-              layout="position"
-              transition={SWAP_IN}
-            >
-              <span className="text-emerald-700 dark:text-emerald-400">
-                +{totals.added}
-              </span>{" "}
-              <span className="text-red-700 dark:text-red-400">
-                −{totals.removed}
-              </span>
-            </motion.span>
-            <div className="relative ml-auto flex items-center">
-              <AnimatePresence initial={false} mode="popLayout">
-                {actions === "review" && (
-                  <motion.div
-                    animate={{
-                      opacity: 1,
-                      filter: "blur(0px)",
-                      transition: SWAP_IN,
-                    }}
-                    className="flex items-center gap-1"
-                    exit={{
-                      opacity: 0,
-                      filter: "blur(2px)",
-                      transition: SWAP_OUT,
-                    }}
-                    initial={{ opacity: 0, filter: "blur(2px)" }}
-                    key="review"
-                  >
-                    <button
-                      className="h-7 whitespace-nowrap rounded-full px-3 text-xs text-zinc-600 outline-hidden transition-colors duration-150 hover:bg-black/5 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white"
-                      onClick={() => decideAll("rejected")}
-                      type="button"
-                    >
-                      Reject<span className="max-[359px]:sr-only"> all</span>
-                    </button>
-                    <button
-                      className="h-7 whitespace-nowrap rounded-full bg-zinc-900 px-3 font-medium text-white text-xs shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.16)] outline-hidden transition-colors duration-150 hover:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-zinc-400/60 active:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:active:bg-zinc-300 dark:hover:bg-zinc-200"
-                      onClick={() => decideAll("accepted")}
-                      type="button"
-                    >
-                      Accept<span className="max-[359px]:sr-only"> all</span>
-                    </button>
-                  </motion.div>
-                )}
-                {actions === "replay" && (
-                  <motion.button
-                    animate={{
-                      opacity: 1,
-                      filter: "blur(0px)",
-                      transition: SWAP_IN,
-                    }}
-                    className="h-7 rounded-full px-3 text-xs text-zinc-500 outline-hidden transition-colors duration-150 hover:bg-black/5 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white"
-                    exit={{
-                      opacity: 0,
-                      filter: "blur(2px)",
-                      transition: SWAP_OUT,
-                    }}
-                    initial={{ opacity: 0, filter: "blur(2px)" }}
-                    key="replay"
-                    onClick={() => {
-                      // A replayed demo starts with a clean slate.
-                      setDecisions({});
-                      setOpened({});
-                      demo.replay();
-                    }}
-                    ref={replayRef}
-                    type="button"
-                  >
-                    Replay
-                  </motion.button>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-          <ul className="rounded-xl bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/5 dark:bg-zinc-900 dark:ring-white/10">
-            <AnimatePresence initial={false}>
-              {files.map((file) => (
-                <FileRow
-                  decision={decisionOf(file.path)}
-                  file={file}
-                  key={`${demo.run}:${file.path}`}
-                  onDecide={(decision) => decide(file.path, decision)}
-                  onToggle={() =>
-                    setOpened((current) => ({
-                      ...current,
-                      [file.path]: !isOpen(file.path),
-                    }))
-                  }
-                  open={isOpen(file.path)}
-                  writing={file.path === writingPath}
-                />
-              ))}
-              {files.length === 0 && (
-                <motion.li
-                  animate={{ height: 44, opacity: 1 }}
-                  className="flex items-center overflow-hidden px-3 text-sm text-zinc-500 dark:text-zinc-400"
-                  exit={{ height: 0, opacity: 0 }}
-                  initial={{ height: 0, opacity: 0 }}
-                  key="waiting"
-                  style={{ height: 44 }}
-                  transition={SWAP_IN}
+                  Discard all
+                </button>
+                <button
+                  className={cn(
+                    "relative h-9 whitespace-nowrap rounded-full bg-zinc-900 px-4 font-medium text-[14px] text-white transition-colors duration-150 after:absolute after:inset-x-0 after:-inset-y-0.5 hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200",
+                    FOCUS
+                  )}
+                  onClick={() => decideAll("accepted")}
+                  type="button"
                 >
-                  Waiting for edits…
-                </motion.li>
-              )}
-            </AnimatePresence>
-          </ul>
+                  Keep all
+                </button>
+              </>
+            ) : null}
+            {state === "decided" && isDemo ? (
+              <button
+                className={cn(
+                  "relative h-9 rounded-full px-3 text-[14px] text-zinc-600 transition-colors duration-150 after:absolute after:inset-x-0 after:-inset-y-0.5 hover:bg-zinc-950/[0.05] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-white/[0.07] dark:hover:text-white",
+                  FOCUS
+                )}
+                onClick={() => {
+                  setDecisions({});
+                  setOpened(DEMO_FILES[0].path);
+                  demo.replay();
+                }}
+                ref={actionRef}
+                type="button"
+              >
+                Replay
+              </button>
+            ) : null}
+          </span>
         </div>
+        <ul>
+          {rows.map(({ file, shown, stage }) => (
+            <FileRow
+              decision={decisionOf(file.path)}
+              file={file}
+              key={file.path}
+              onDecide={(decision) => decide(file.path, decision)}
+              onToggle={() =>
+                setOpened((path) => (path === file.path ? null : file.path))
+              }
+              open={opened === file.path}
+              shown={shown}
+              stage={stage}
+            />
+          ))}
+          {files.length === 0 ? (
+            <li className="px-3 py-4 text-[15px] text-zinc-500 dark:text-zinc-400">
+              Waiting for edits…
+            </li>
+          ) : null}
+        </ul>
       </div>
     </MotionConfig>
   );

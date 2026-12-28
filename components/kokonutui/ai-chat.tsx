@@ -3,8 +3,8 @@
 /**
  * @author: @kokonutui
  * @description: AI Chat
- * @version: 1.0.0
- * @date: 2026-12-07
+ * @version: 2.0.0
+ * @date: 2026-12-28
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
@@ -18,6 +18,7 @@ import {
   RotateCcw,
   ThumbsDown,
   ThumbsUp,
+  X,
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
@@ -25,6 +26,7 @@ import {
   Fragment,
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -32,6 +34,32 @@ import {
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
+
+export interface ChatPhoto {
+  src: string;
+  alt: string;
+  /** A short name, drawn under the photo. */
+  title?: string;
+  /** One quiet line under the name. */
+  note?: string;
+}
+
+/**
+ * A piece of a reply. The AI SDK's text parts fit as they are; turn its tool
+ * and data parts into photos, or into any component of yours.
+ */
+export type ChatPart =
+  | { type: "text"; text: string }
+  | { type: "photos"; photos: ChatPhoto[] }
+  | {
+      type: "component";
+      id: string;
+      /**
+       * Anything: an order, a form, a chart. Call `answer` to reply for the
+       * person: their words fly out of the component and into the chat.
+       */
+      render: (answer: (text: string) => void) => ReactNode;
+    };
 
 export interface ChatMessage {
   /** Stable across renders, e.g. the AI SDK message id. */
@@ -42,6 +70,8 @@ export interface ChatMessage {
    * drawn from Markdown: paragraphs, headings, lists, quotes, code and links.
    */
   text: string;
+  /** The reply in pieces, in order. Drawn instead of `text` when given. */
+  parts?: ChatPart[];
 }
 
 /** The AI SDK's `useChat` status, so it can be passed straight in. */
@@ -75,38 +105,68 @@ const DEMO_HISTORY: ChatMessage[] = [
   {
     id: "u1",
     role: "user",
-    text: "I have one free Saturday in Seoul. I want it slow, no big sights.",
+    text: "I have one free Saturday in Lisbon. I want it slow, no big sights.",
   },
   {
     id: "a1",
     role: "assistant",
-    text: "Then stay on the west side of Gyeongbokgung, in Seochon. Start late with coffee at a hanok café on Nuha-ro, walk up to Suseong-dong Valley before lunch while it is still quiet, and spend the afternoon in the small bookshops along Jahamun-ro. It is a neighbourhood you can cross on foot in twenty minutes, so nothing needs a plan.",
-  },
-  {
-    id: "u2",
-    role: "user",
-    text: "And if it rains?",
-  },
-  {
-    id: "a2",
-    role: "assistant",
-    text: "Swap the valley for the Park No-soo house, a 1930s villa turned gallery, and the Daelim Museum a few streets south. Both are ten minutes apart and the walk between them is mostly under eaves.",
+    text: "Then stay in **Alfama** and leave the map at the hotel. Start late, with coffee near the cathedral, and let the lanes take you uphill. It’s small enough to cross in twenty minutes, so nothing needs a plan.",
   },
 ];
 
-const DEMO_DRAFT = "Where should I eat at the end of the day?";
+const DEMO_DRAFT = "Show me, and where do I eat after?";
 
-const DEMO_REPLIES = [
-  `Keep it on foot, all within ten minutes of Gyeongbokgung:
+const photo = (id: string) =>
+  `https://images.unsplash.com/photo-${id}?w=600&q=80&auto=format&fit=crop`;
 
-1. **Tongin Market**, before it closes at six. Buy a tray of small dishes with the old brass coins they sell at the door.
-2. **Korean barbecue near Sajik-ro.** Most places grill pork neck over charcoal, and the side dishes keep coming without asking.
-3. **Hotteok on Jahamun-ro**, if you still have room. The stand at the corner stays open late, and it is the only queue worth joining all day.
+const DEMO_REPLY: ChatPart[] = [
+  {
+    type: "text",
+    text: "Three stops, all downhill from the last one:",
+  },
+  {
+    type: "photos",
+    photos: [
+      {
+        src: photo("1501927023255-9063be98970c"),
+        alt: "Rooftops of Alfama above the river",
+        title: "The rooftops",
+      },
+      {
+        src: photo("1585208798174-6cedd86e019a"),
+        alt: "A yellow tram climbing a narrow street",
+        title: "Tram 28",
+      },
+      {
+        src: photo("1548707309-dcebeab9ea9b"),
+        alt: "A stone arch over a square in Lisbon",
+        title: "The arch",
+      },
+    ],
+  },
+  {
+    type: "text",
+    text: "For dinner, **Tasca do Beco**. It has *eight tables* and still room for two:",
+  },
+  {
+    type: "component",
+    id: "table",
+    render: (answer) => <TablePicker onPick={answer} />,
+  },
+];
 
-Book nothing. On a Saturday the wait is short *before seven*, and the street gets quieter once the market shuts.
+const DEMO_BOOKED: ChatPart[] = [
+  {
+    type: "text",
+    text: "Done, a table for two under your name. Leave the arch about fifteen minutes before, it’s a slow walk up.\n\n- They hold it for **15 minutes**\n- Cash only, and the cod is worth it",
+  },
+];
 
-End on the bench by the Sajik Park gate: the lanterns come on around half past seven, and it is the slowest part of the neighbourhood.`,
-  "Take the 7022 bus up to Buam-dong and ride it to the last stop for the view back over the city. The cafés up there stay open late and are almost empty after dark.",
+const DEMO_OTHER: ChatPart[] = [
+  {
+    type: "text",
+    text: "If the weather turns, swap the rooftops for the tile museum. It’s ten minutes by bus and almost empty after three.",
+  },
 ];
 
 /** A message's turns: each starts with a person's message. */
@@ -123,9 +183,36 @@ function toTurns(messages: ChatMessage[]) {
   return turns;
 }
 
+/** How much a part adds to the stream: a word each, or one beat whole. */
+const sizeOf = (part: ChatPart) =>
+  part.type === "text" ? part.text.split(WORDS).length : 1;
+
+/** The first `shown` beats of a reply. */
+function cutParts(parts: ChatPart[], shown: number) {
+  const out: ChatPart[] = [];
+  let left = shown;
+  for (const part of parts) {
+    if (left <= 0) {
+      break;
+    }
+    out.push(
+      part.type === "text"
+        ? { type: "text", text: part.text.split(WORDS).slice(0, left).join("") }
+        : part
+    );
+    left -= sizeOf(part);
+  }
+  return out;
+}
+
+const textOf = (message: ChatMessage) =>
+  message.parts
+    ?.flatMap((part) => (part.type === "text" ? [part.text] : []))
+    .join("\n\n") ?? message.text;
+
 /**
  * The demo's own chat: replies stream word by word, Stop and Retry work, and
- * every send gets the next canned reply.
+ * picking a table gets its own reply.
  */
 function useDemoChat(active: boolean) {
   const [messages, setMessages] = useState(DEMO_HISTORY);
@@ -133,7 +220,7 @@ function useDemoChat(active: boolean) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sent = useRef(0);
   /** Each reply in full, so Retry after Stop has all of it. */
-  const replies = useRef(new Map<string, string>());
+  const replies = useRef(new Map<string, ChatPart[]>());
 
   const clear = useCallback(() => {
     if (timer.current) {
@@ -144,35 +231,38 @@ function useDemoChat(active: boolean) {
 
   useEffect(() => clear, [clear]);
 
-  const stream = useCallback((id: string, full: string) => {
+  const stream = useCallback((id: string, full: ChatPart[]) => {
     replies.current.set(id, full);
-    const words = full.split(WORDS);
+    const total = full.reduce((sum, part) => sum + sizeOf(part), 0);
     let shown = 0;
     setStatus("submitted");
     const tick = () => {
-      shown = Math.min(words.length, shown + 2 + Math.floor(Math.random() * 4));
-      const text = words.slice(0, shown).join("");
-      setStatus(shown >= words.length ? "ready" : "streaming");
+      const before = cutParts(full, shown).length;
+      shown = Math.min(total, shown + 2 + Math.floor(Math.random() * 4));
+      const parts = cutParts(full, shown);
+      setStatus(shown >= total ? "ready" : "streaming");
       setMessages((list) => {
         const rest = list.filter((m) => m.id !== id);
-        return [...rest, { id, role: "assistant", text }];
+        return [...rest, { id, role: "assistant", text: "", parts }];
       });
-      if (shown < words.length) {
-        timer.current = setTimeout(tick, 45 + Math.random() * 50);
+      if (shown < total) {
+        // A photo or a component gets a moment before the words go on.
+        const rest = parts.length > before && before > 0 ? 420 : 45;
+        timer.current = setTimeout(tick, rest + Math.random() * 50);
       }
     };
     timer.current = setTimeout(tick, 700);
   }, []);
 
-  const send = (text: string) => {
+  const send = (text: string, picked = false) => {
     if (!active) {
       return;
     }
     clear();
     const n = sent.current++;
-    const reply = DEMO_REPLIES[n % DEMO_REPLIES.length];
+    const other = n === 0 ? DEMO_REPLY : DEMO_OTHER;
     setMessages((list) => [...list, { id: `u-${n}`, role: "user", text }]);
-    stream(`a-${n}`, reply);
+    stream(`a-${n}`, picked ? DEMO_BOOKED : other);
   };
 
   const stop = () => {
@@ -188,7 +278,10 @@ function useDemoChat(active: boolean) {
     clear();
     // A new id, as a regenerated message gets one, so it streams in afresh.
     setMessages((list) => list.filter((m) => m.id !== id));
-    stream(`${id}~`, replies.current.get(id) ?? old.text);
+    stream(
+      `${id}~`,
+      replies.current.get(id) ?? [{ type: "text", text: old.text }]
+    );
   };
 
   return { messages, status, send, stop, retry };
@@ -199,8 +292,8 @@ function useDemoChat(active: boolean) {
  * person scrolls and as the reply grows under them.
  */
 function useAtBottom(
-  viewport: React.RefObject<HTMLDivElement | null>,
-  content: React.RefObject<HTMLDivElement | null>
+  viewport: RefObject<HTMLDivElement | null>,
+  content: RefObject<HTMLDivElement | null>
 ) {
   const [atBottom, setAtBottom] = useState(true);
   const check = useCallback(() => {
@@ -226,7 +319,7 @@ function useAtBottom(
 }
 
 /** The viewport's inner height, so the newest turn can fill it. */
-function useViewportHeight(viewport: React.RefObject<HTMLDivElement | null>) {
+function useViewportHeight(viewport: RefObject<HTMLDivElement | null>) {
   const [height, setHeight] = useState(0);
   useEffect(() => {
     const el = viewport.current;
@@ -240,10 +333,9 @@ function useViewportHeight(viewport: React.RefObject<HTMLDivElement | null>) {
   return height;
 }
 
-const smooth = (): ScrollBehavior =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ? "auto"
-    : "smooth";
+const still = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const smooth = (): ScrollBehavior => (still() ? "auto" : "smooth");
 
 export default function AIChat({
   messages: messagesProp,
@@ -307,15 +399,20 @@ export default function AIChat({
     el?.scrollTo({ top: el.scrollHeight, behavior: smooth() });
   };
 
-  const send = (text: string) => {
+  /** Where an answer given inside a reply was pressed, for its flight. */
+  const pressed = useRef<DOMRect | null>(null);
+  const send = (text: string, from?: DOMRect) => {
+    pressed.current = from ?? null;
     if (isDemo) {
-      demo.send(text);
+      demo.send(text, from !== undefined);
     } else {
       onSend?.(text);
     }
   };
   const stop = () => (isDemo ? demo.stop() : onStop?.());
   const retry = isDemo ? demo.retry : onRetry;
+
+  const [viewing, setViewing] = useState<Viewing | null>(null);
 
   const lastReply = messages.at(-1);
   const streamingId =
@@ -330,7 +427,7 @@ export default function AIChat({
         data-state={status}
         {...props}
         className={cn(
-          "relative flex h-[560px] w-full max-w-xl flex-col overflow-hidden",
+          "relative flex h-[640px] w-full max-w-xl flex-col overflow-hidden",
           className
         )}
       >
@@ -360,6 +457,7 @@ export default function AIChat({
                       message.role === "user" ? (
                         <UserBubble
                           fresh={pinned === message.id}
+                          from={pressed}
                           key={message.id}
                           text={message.text}
                         />
@@ -368,12 +466,14 @@ export default function AIChat({
                           isLatest={message.id === lastReply?.id}
                           key={message.id}
                           message={message}
+                          onAnswer={send}
                           onFeedback={onFeedback}
                           onRetry={
                             responding || message.id !== lastReply?.id
                               ? undefined
                               : retry
                           }
+                          onView={setViewing}
                           streaming={message.id === streamingId}
                         />
                       )
@@ -416,18 +516,57 @@ export default function AIChat({
         <p aria-live="polite" className="sr-only">
           {status === "streaming" ? "Replying" : ""}
         </p>
+        <Viewer onClose={() => setViewing(null)} viewing={viewing} />
       </div>
     </MotionConfig>
   );
 }
 
-function UserBubble({ text, fresh }: { text: string; fresh: boolean }) {
+/**
+ * What the person said. An answer picked inside a reply starts where it was
+ * pressed and flies into its place.
+ */
+function UserBubble({
+  text,
+  fresh,
+  from,
+}: {
+  text: string;
+  fresh: boolean;
+  from: RefObject<DOMRect | null>;
+}) {
+  const ref = useRef<HTMLParagraphElement>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const start = from.current;
+    if (!(el && start) || still()) {
+      return;
+    }
+    const end = el.getBoundingClientRect();
+    const run = el.animate(
+      [
+        {
+          transform: `translate(${start.left + start.width / 2 - (end.left + end.width / 2)}px, ${start.top + start.height / 2 - (end.top + end.height / 2)}px)`,
+        },
+        { transform: "translate(0px, 0px)" },
+      ],
+      { duration: 480, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
+    );
+    // Only this message leaves from there.
+    run.onfinish = () => {
+      from.current = null;
+    };
+    return () => run.cancel();
+  }, [from]);
+
   return (
     <motion.p
-      animate={{ opacity: 1, transform: "translateY(0px)" }}
-      className="max-w-[85%] self-end whitespace-pre-wrap text-pretty break-words rounded-[20px] rounded-br-md bg-gradient-to-b from-zinc-50 to-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug shadow-[inset_0_1px_0_rgb(255_255_255),0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.05] dark:from-zinc-800 dark:to-zinc-800/80 dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] dark:ring-white/[0.06]"
-      initial={fresh ? { opacity: 0, transform: "translateY(8px)" } : false}
-      transition={{ duration: 0.25, ease: EASE_OUT }}
+      animate={{ opacity: 1 }}
+      className="relative z-10 max-w-[85%] self-end whitespace-pre-wrap text-pretty break-words rounded-[20px] rounded-br-md bg-zinc-100 px-4 py-2.5 text-[15px] text-zinc-900 leading-6 dark:bg-zinc-800 dark:text-zinc-100"
+      initial={fresh ? { opacity: 0 } : false}
+      ref={ref}
+      transition={{ duration: 0.18, ease: EASE_OUT }}
     >
       {text}
     </motion.p>
@@ -700,7 +839,7 @@ function ReplyLink({ href, children }: { href: string; children: ReactNode }) {
   const away = safe && !(href.startsWith("/") || href.startsWith("#"));
   return (
     <a
-      className="rounded-sm underline decoration-zinc-300 underline-offset-[3px] outline-hidden transition-colors duration-150 hover:decoration-zinc-500 focus-visible:ring-2 focus-visible:ring-indigo-500/40 dark:decoration-zinc-600 dark:hover:decoration-zinc-400"
+      className="rounded-sm underline decoration-zinc-300 underline-offset-[3px] outline-hidden transition-colors duration-150 hover:decoration-zinc-500 focus-visible:ring-2 focus-visible:ring-zinc-900/60 dark:decoration-zinc-600 dark:focus-visible:ring-white/60 dark:hover:decoration-zinc-400"
       href={safe ? href : undefined}
       rel={away ? "noopener noreferrer" : undefined}
       target={away ? "_blank" : undefined}
@@ -769,7 +908,7 @@ function Cursor() {
     <motion.span
       animate={{ opacity: [1, 0.45, 1] }}
       aria-hidden="true"
-      className="ml-1 inline-block size-2 translate-y-[-1px] rounded-full bg-gradient-to-br from-indigo-400 to-fuchsia-500 align-middle shadow-[0_0_8px_rgb(139_92_246/0.6)]"
+      className="ml-1 inline-block size-2 translate-y-[-1px] rounded-full bg-zinc-900 align-middle dark:bg-zinc-100"
       transition={{
         duration: 1,
         ease: "easeInOut",
@@ -866,7 +1005,7 @@ function ReplyText({ text, streaming }: { text: string; streaming: boolean }) {
   if (streaming && HALF_MARKER.test(lines.at(-1)?.text ?? "")) {
     lines.pop();
   }
-  const last = lines.findLast((line) => line.text.trim());
+  const last = lines.filter((line) => line.text.trim()).at(-1);
   const ink = {
     streaming,
     settled,
@@ -875,23 +1014,328 @@ function ReplyText({ text, streaming }: { text: string; streaming: boolean }) {
   return <ReplyBlocks blocks={toBlocks(lines)} ink={ink} />;
 }
 
+/** A reply's pieces, in order. Only the last text piece is being written. */
+function Parts({
+  parts,
+  streaming,
+  onAnswer,
+  onView,
+}: {
+  parts: ChatPart[];
+  streaming: boolean;
+  onAnswer: (text: string, from?: DOMRect) => void;
+  onView: (viewing: Viewing) => void;
+}) {
+  return parts.map((part, i) => {
+    const key = `${part.type}-${i}`;
+    if (part.type === "text") {
+      return (
+        <ReplyText
+          key={key}
+          streaming={streaming && i === parts.length - 1}
+          text={part.text}
+        />
+      );
+    }
+    if (part.type === "photos") {
+      return <Photos key={key} onView={onView} photos={part.photos} />;
+    }
+    return <Slot key={part.id} onAnswer={onAnswer} render={part.render} />;
+  });
+}
+
+/** Your component, inside the reply. */
+function Slot({
+  render,
+  onAnswer,
+}: {
+  render: (answer: (text: string) => void) => ReactNode;
+  onAnswer: (text: string, from?: DOMRect) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const answer = (text: string) => {
+    // The control just pressed has focus, so the answer leaves from there.
+    const pressed = document.activeElement;
+    const inside = pressed && ref.current?.contains(pressed);
+    onAnswer(text, (inside ? pressed : ref.current)?.getBoundingClientRect());
+  };
+  return (
+    <motion.div
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      className="my-1"
+      initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+      ref={ref}
+      transition={{ duration: 0.4, ease: EASE_OUT }}
+    >
+      {render(answer)}
+    </motion.div>
+  );
+}
+
+interface Viewing {
+  photo: ChatPhoto;
+  /** The photo in the reply: the big one opens out of it and back into it. */
+  from: HTMLElement;
+}
+
+/** Photos in a row that scrolls sideways when they don't fit. */
+function Photos({
+  photos,
+  onView,
+}: {
+  photos: ChatPhoto[];
+  onView: (viewing: Viewing) => void;
+}) {
+  return (
+    <ul className="-mx-4 my-1 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      {photos.map((item, i) => (
+        <motion.li
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          className="w-[42%] min-w-[132px] max-w-[190px] flex-1 snap-start"
+          initial={{ opacity: 0, y: 10, filter: "blur(6px)" }}
+          key={item.src}
+          transition={{ duration: 0.45, delay: i * 0.09, ease: EASE_OUT }}
+        >
+          <button
+            aria-label={`Open the photo: ${item.alt}`}
+            className="block aspect-square w-full cursor-zoom-in overflow-hidden rounded-[20px] bg-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/70 focus-visible:ring-inset dark:bg-zinc-800 dark:focus-visible:ring-white/70"
+            onClick={(event) =>
+              onView({ photo: item, from: event.currentTarget })
+            }
+            type="button"
+          >
+            {/* biome-ignore lint/performance/noImgElement: works in any React project */}
+            <img
+              alt={item.alt}
+              className="size-full object-cover"
+              height={750}
+              src={item.src}
+              width={600}
+            />
+          </button>
+          {item.title ? (
+            <p className="mt-2 truncate font-medium text-[14px] text-zinc-900 leading-5 dark:text-zinc-100">
+              {item.title}
+            </p>
+          ) : null}
+          {item.note ? (
+            <p className="truncate text-[13px] text-zinc-500 leading-[18px] dark:text-zinc-400">
+              {item.note}
+            </p>
+          ) : null}
+        </motion.li>
+      ))}
+    </ul>
+  );
+}
+
+/** One photo over the chat. It grows out of the reply and goes back to it. */
+function Viewer({
+  viewing,
+  onClose,
+}: {
+  viewing: Viewing | null;
+  onClose: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const picture = useRef<HTMLDivElement>(null);
+
+  /** The big photo's place, cut and shrunk to cover the small one's. */
+  const small = useCallback(() => {
+    const big = picture.current?.getBoundingClientRect();
+    const box = viewing?.from.getBoundingClientRect();
+    if (!(big && box)) {
+      return {};
+    }
+    const scale = Math.max(box.width / big.width, box.height / big.height);
+    const x = box.left + box.width / 2 - (big.left + big.width / 2);
+    const y = box.top + box.height / 2 - (big.top + big.height / 2);
+    const cutX = (big.width - box.width / scale) / 2;
+    const cutY = (big.height - box.height / scale) / 2;
+    return {
+      transform: `translate(${x}px, ${y}px) scale(${scale})`,
+      clipPath: `inset(${cutY}px ${cutX}px round ${20 / scale}px)`,
+    };
+  }, [viewing]);
+
+  useLayoutEffect(() => {
+    const el = dialog.current;
+    const { from } = viewing ?? {};
+    if (!(el && from)) {
+      return;
+    }
+    el.showModal();
+    from.style.visibility = "hidden";
+    if (!still()) {
+      picture.current?.animate(
+        [small(), { transform: "none", clipPath: "inset(0px 0px round 28px)" }],
+        { duration: 420, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
+      );
+    }
+    return () => {
+      from.style.visibility = "";
+      // It was hidden when the dialog closed, so focus couldn't go back.
+      from.focus({ preventScroll: true });
+    };
+  }, [viewing, small]);
+
+  const close = () => {
+    const el = dialog.current;
+    const back = picture.current;
+    if (!(el && back) || still()) {
+      el?.close();
+      return;
+    }
+    el.dataset.closing = "";
+    back
+      .animate(
+        [{ transform: "none", clipPath: "inset(0px 0px round 28px)" }, small()],
+        {
+          duration: 300,
+          easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+          fill: "forwards",
+        }
+      )
+      .finished.then(
+        () => el.close(),
+        () => el.close()
+      );
+  };
+
+  if (!viewing) {
+    return null;
+  }
+  const { photo: shown } = viewing;
+  return (
+    // biome-ignore lint/a11y/noNoninteractiveElementInteractions lint/a11y/useKeyWithClickEvents: a press beside the photo closes it; Escape and the button do too
+    <dialog
+      aria-label={shown.title ?? shown.alt}
+      className="group/viewer fixed inset-0 m-0 flex h-dvh max-h-none w-screen max-w-none items-center justify-center bg-transparent p-5 outline-none backdrop:bg-white/85 backdrop:transition-opacity backdrop:duration-300 data-closing:backdrop:opacity-0 dark:backdrop:bg-zinc-950/85"
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+      onClick={close}
+      onClose={onClose}
+      ref={dialog}
+    >
+      <div
+        className="relative aspect-[4/5] max-h-full w-full max-w-[440px] overflow-hidden rounded-[28px] bg-zinc-100 dark:bg-zinc-800"
+        ref={picture}
+      >
+        {/* biome-ignore lint/performance/noImgElement: works in any React project */}
+        <img
+          alt={shown.alt}
+          className="size-full object-cover"
+          height={750}
+          src={shown.src}
+          width={600}
+        />
+      </div>
+      <button
+        aria-label="Close the photo"
+        className="fixed top-4 right-4 flex size-11 items-center justify-center rounded-full text-zinc-600 outline-none transition-colors duration-150 hover:bg-zinc-900/[0.06] hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-900/70 dark:text-zinc-300 dark:focus-visible:ring-white/70 dark:hover:bg-white/10 dark:hover:text-white"
+        onClick={close}
+        type="button"
+      >
+        <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
+      </button>
+    </dialog>
+  );
+}
+
+const DEMO_TIMES = [
+  { time: "18:30", left: "2 left" },
+  { time: "19:30", left: "1 left" },
+  { time: "20:15", left: "3 left" },
+  { time: "21:00", left: "Full" },
+];
+
+/** The demo's own component inside a reply: press a time to answer. */
+function TablePicker({ onPick }: { onPick: (text: string) => void }) {
+  const [picked, setPicked] = useState<string | null>(null);
+  return (
+    <div className="rounded-[24px] bg-white p-4 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.04)] dark:bg-zinc-900 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.09)]">
+      <p className="flex items-baseline justify-between gap-3 leading-5">
+        <span className="truncate font-medium text-[15px] text-zinc-900 dark:text-zinc-100">
+          Tasca do Beco
+        </span>
+        <span className="shrink-0 text-[13px] text-zinc-500 dark:text-zinc-400">
+          Saturday, two people
+        </span>
+      </p>
+      <div className="mt-3.5 grid grid-cols-4 gap-1.5">
+        {DEMO_TIMES.map(({ time, left }) => {
+          const on = picked === time;
+          const full = left === "Full";
+          return (
+            <button
+              aria-pressed={on}
+              className={cn(
+                "flex h-14 flex-col items-center justify-center rounded-2xl tabular-nums outline-none transition-colors duration-150",
+                "focus-visible:ring-2 focus-visible:ring-zinc-900/70 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-white/70 dark:focus-visible:ring-offset-zinc-900",
+                on
+                  ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
+                  : "bg-zinc-100 text-zinc-900 dark:bg-white/[0.07] dark:text-zinc-100",
+                !(picked || full) &&
+                  "hover:bg-zinc-200 active:bg-zinc-300 dark:active:bg-white/[0.18] dark:hover:bg-white/[0.12]",
+                (full || (picked && !on)) && "opacity-45"
+              )}
+              disabled={full || (picked !== null && !on)}
+              key={time}
+              onClick={(event) => {
+                if (picked) {
+                  return;
+                }
+                // Safari doesn't focus a pressed button by itself.
+                event.currentTarget.focus();
+                setPicked(time);
+                onPick(`Book ${time}, please.`);
+              }}
+              type="button"
+            >
+              <span className="font-medium text-[14px] leading-5">{time}</span>
+              <span className="text-[12px] leading-4 opacity-70">
+                {on ? "Yours" : left}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function Reply({
   message,
   streaming,
   isLatest,
+  onAnswer,
+  onView,
   onRetry,
   onFeedback,
 }: {
   message: ChatMessage;
   streaming: boolean;
   isLatest: boolean;
+  onAnswer: (text: string, from?: DOMRect) => void;
+  onView: (viewing: Viewing) => void;
   onRetry?: (id: string) => void;
   onFeedback?: (id: string, value: Feedback) => void;
 }) {
   return (
     <div className="group/reply flex flex-col gap-1.5">
       <div className="flex flex-col gap-3 text-pretty break-words text-[15px] text-zinc-800 leading-7 dark:text-zinc-200">
-        <ReplyText streaming={streaming} text={message.text} />
+        {message.parts ? (
+          <Parts
+            onAnswer={onAnswer}
+            onView={onView}
+            parts={message.parts}
+            streaming={streaming}
+          />
+        ) : (
+          <ReplyText streaming={streaming} text={message.text} />
+        )}
       </div>
       <AnimatePresence initial={false}>
         {streaming ? null : (
@@ -905,7 +1349,7 @@ function Reply({
               id={message.id}
               onFeedback={onFeedback}
               onRetry={onRetry}
-              text={message.text}
+              text={textOf(message)}
             />
           </motion.div>
         )}
@@ -917,7 +1361,7 @@ function Reply({
 const iconButton = cn(
   "group/tip relative flex size-7 items-center justify-center rounded-full text-zinc-500 outline-hidden",
   "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
-  "hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-indigo-500/40",
+  "hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-zinc-900/60 dark:focus-visible:ring-white/60",
   "disabled:pointer-events-none disabled:opacity-40",
   "dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
 );
@@ -1020,7 +1464,7 @@ function Actions({
           off={<Copy className="size-3.5" />}
           on={
             <Check
-              className="size-3.5 text-indigo-600 dark:text-indigo-400"
+              className="size-3.5 text-zinc-900 dark:text-zinc-100"
               strokeWidth={2.5}
             />
           }
@@ -1032,7 +1476,7 @@ function Actions({
         aria-pressed={rating === "up"}
         className={cn(
           iconButton,
-          rating === "up" && "text-indigo-600 dark:text-indigo-400"
+          rating === "up" && "text-zinc-900 dark:text-zinc-100"
         )}
         onClick={() => rate("up")}
         type="button"
@@ -1113,29 +1557,18 @@ function ThumbDown({ filled }: { filled: boolean }) {
   );
 }
 
-/** Before the first word: a small orb that turns, and the word Thinking. */
+/** Before the first word: the word Thinking, with light moving through it. */
 function Thinking() {
   return (
     <motion.div
       animate={{ opacity: 1 }}
-      aria-label="Thinking"
-      className="flex h-7 items-center gap-2"
+      className="flex h-7 items-center"
       initial={{ opacity: 0 }}
-      role="status"
       transition={{ duration: 0.2, delay: 0.15 }}
     >
-      <span className="relative size-3.5">
-        <motion.span
-          animate={{ rotate: 360 }}
-          className="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,#818cf8,#e879f9,#38bdf8,#818cf8)] blur-[0.5px] [mask:radial-gradient(circle,transparent_52%,#000_56%)]"
-          transition={{
-            duration: 1.6,
-            ease: "linear",
-            repeat: Number.POSITIVE_INFINITY,
-          }}
-        />
-      </span>
-      <Shimmer>Thinking</Shimmer>
+      <output>
+        <Shimmer>Thinking</Shimmer>
+      </output>
     </motion.div>
   );
 }
@@ -1156,7 +1589,7 @@ function Shimmer({ children }: { children: string }) {
   }, []);
   return (
     <span
-      className="bg-[length:250%_100%] bg-[position:100%_0] bg-clip-text text-[14px] text-transparent [--base:#a1a1aa] [background-image:linear-gradient(90deg,var(--base)_38%,#6366f1_50%,var(--base)_62%)] dark:[--base:#71717a] dark:[background-image:linear-gradient(90deg,var(--base)_38%,#c7d2fe_50%,var(--base)_62%)]"
+      className="bg-[length:250%_100%] bg-[position:100%_0] bg-clip-text text-[15px] text-transparent [--base:#a1a1aa] [background-image:linear-gradient(90deg,var(--base)_38%,#18181b_50%,var(--base)_62%)] dark:[--base:#71717a] dark:[background-image:linear-gradient(90deg,var(--base)_38%,#fafafa_50%,var(--base)_62%)]"
       ref={ref}
     >
       {children}
@@ -1187,7 +1620,7 @@ function JumpPill({
             className={cn(
               "pointer-events-auto flex h-8 items-center gap-1.5 overflow-hidden rounded-full bg-white px-2 text-[12.5px] text-zinc-700 outline-hidden",
               "shadow-[0_1px_2px_rgb(0_0_0/0.06),0_6px_16px_-6px_rgb(0_0_0/0.18)] ring-1 ring-black/[0.08]",
-              "transition-colors duration-150 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-indigo-500/50",
+              "transition-colors duration-150 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-zinc-900/60 dark:focus-visible:ring-white/60",
               "dark:bg-zinc-800 dark:text-zinc-200 dark:ring-white/10 dark:hover:text-white"
             )}
             exit={{ opacity: 0, transform: "translateY(6px) scale(0.96)" }}
@@ -1209,7 +1642,7 @@ function JumpPill({
                 >
                   <motion.span
                     animate={{ opacity: [1, 0.3, 1] }}
-                    className="size-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400"
+                    className="size-1.5 rounded-full bg-zinc-900 dark:bg-white"
                     transition={{
                       duration: 1,
                       repeat: Number.POSITIVE_INFINITY,
@@ -1278,54 +1711,43 @@ function Composer({
 
   return (
     <div className="shrink-0 px-3 pt-2 pb-3">
-      <div className="rounded-[22px] bg-zinc-950/[0.035] p-1 ring-1 ring-black/[0.03] transition-[background-color,box-shadow] duration-200 has-[textarea:focus-visible]:bg-indigo-500/[0.07] has-[textarea:focus-visible]:ring-indigo-500/20 dark:bg-white/[0.035] dark:ring-white/[0.04] dark:has-[textarea:focus-visible]:bg-indigo-400/[0.08] dark:has-[textarea:focus-visible]:ring-indigo-400/25">
-        <div
+      <div
+        className={cn(
+          "flex items-end gap-2 rounded-[26px] bg-white py-2 pr-2 pl-5 dark:bg-zinc-900",
+          "shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-20px_rgb(0_0_0/0.2)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1),inset_0_1px_0_rgb(255_255_255/0.04)]",
+          "transition-shadow duration-150 has-[textarea:focus-visible]:shadow-[0_0_0_1.5px_rgb(0_0_0/0.35),0_12px_32px_-20px_rgb(0_0_0/0.2)] dark:has-[textarea:focus-visible]:shadow-[0_0_0_1.5px_rgb(255_255_255/0.35)]"
+        )}
+      >
+        <textarea
+          aria-label="Message"
+          className="min-h-9 min-w-0 flex-1 resize-none bg-transparent py-[7px] text-[15px] text-zinc-900 leading-[22px] outline-hidden placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:text-base"
+          onChange={(e) => setValue(e.target.value)}
+          onKeyDown={onKeyDown}
+          placeholder={placeholder}
+          ref={ref}
+          rows={1}
+          value={value}
+        />
+        <button
+          aria-label={responding ? "Stop response" : "Send message"}
           className={cn(
-            "flex items-end gap-2 rounded-[18px] bg-white py-1.5 pr-1.5 pl-4 ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:ring-white/[0.08]",
-            "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)]",
-            "transition-shadow duration-150 has-[textarea:focus-visible]:ring-indigo-500/30 dark:has-[textarea:focus-visible]:ring-indigo-400/30"
+            "relative size-9 shrink-0 rounded-full",
+            "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-zinc-900/60 dark:focus-visible:ring-white/60",
+            "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
+            responding || canSend
+              ? "bg-zinc-900 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.16)] hover:bg-zinc-800 active:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+              : "bg-black/5 text-black/30 dark:bg-white/10 dark:text-white/30"
           )}
+          disabled={!(responding || canSend)}
+          onClick={responding ? onStop : submit}
+          type="button"
         >
-          <textarea
-            aria-label="Message"
-            className="min-h-8 flex-1 resize-none bg-transparent py-[5px] text-[14px] text-zinc-900 leading-[22px] caret-indigo-500 outline-hidden placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:text-base"
-            onChange={(e) => setValue(e.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder={placeholder}
-            ref={ref}
-            rows={1}
-            value={value}
+          <Swap
+            active={responding}
+            off={<ArrowUp className="size-4" strokeWidth={2.25} />}
+            on={<span className="size-2.5 rounded-[2px] bg-current" />}
           />
-          <span
-            aria-hidden="true"
-            className={cn(
-              "mb-[7px] hidden h-[18px] items-center rounded-[5px] bg-zinc-50 px-1.5 font-sans text-[10.5px] text-zinc-500 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_0_rgb(0_0_0/0.06)] transition-opacity duration-150 sm:flex dark:bg-white/[0.05] dark:text-zinc-400 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)] [@media(pointer:coarse)]:hidden",
-              canSend ? "opacity-100" : "opacity-0"
-            )}
-          >
-            ↵ send
-          </span>
-          <button
-            aria-label={responding ? "Stop response" : "Send message"}
-            className={cn(
-              "relative size-8 shrink-0 rounded-full",
-              "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500/60",
-              "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
-              responding || canSend
-                ? "bg-zinc-900 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.16)] hover:bg-zinc-800 active:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
-                : "bg-black/5 text-black/30 dark:bg-white/10 dark:text-white/30"
-            )}
-            disabled={!(responding || canSend)}
-            onClick={responding ? onStop : submit}
-            type="button"
-          >
-            <Swap
-              active={responding}
-              off={<ArrowUp className="size-4" strokeWidth={2.25} />}
-              on={<span className="size-2.5 rounded-[2px] bg-current" />}
-            />
-          </button>
-        </div>
+        </button>
       </div>
     </div>
   );

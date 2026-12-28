@@ -2,9 +2,9 @@
 
 /**
  * @author: @dorianbaffier
- * @description: Now Playing - music card with a spinning, scrubbable disc
- * @version: 2.0.0
- * @date: 2026-10-14
+ * @description: Now Playing - music player with a spinning, scrubbable record
+ * @version: 2.1.0
+ * @date: 2027-01-01
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
@@ -209,19 +209,36 @@ function LiquidGlassCard({
 export interface NowPlayingTrack {
   title: string;
   artist: string;
-  /** Length in seconds. */
+  /** The audio file. Without one, the record turns in silence. */
+  src?: string;
+  /** Length in seconds, shown until the file gives its own. */
   duration: number;
-  /** Which built-in label design is printed on the disc (0, 1 or 2). */
+  /** Cover photo URL, printed on the record's label. */
+  cover?: string;
+  /** Label design used when there is no `cover` (0, 1 or 2). */
   artwork?: number;
 }
 
 const DEFAULT_TRACKS: NowPlayingTrack[] = [
-  { title: "Low Tide", artist: "Pale Harbor", duration: 192, artwork: 0 },
-  { title: "Static Bloom", artist: "Juniper Wire", duration: 167, artwork: 1 },
+  {
+    title: "Low Tide",
+    artist: "Pale Harbor",
+    src: "https://kokonutui.com/media/low-tide.mp3",
+    duration: 31,
+    artwork: 0,
+  },
+  {
+    title: "Static Bloom",
+    artist: "Juniper Wire",
+    src: "https://kokonutui.com/media/static-bloom.mp3",
+    duration: 30,
+    artwork: 1,
+  },
   {
     title: "Night Signal",
     artist: "The Quiet Hours",
-    duration: 245,
+    src: "https://kokonutui.com/media/night-signal.mp3",
+    duration: 31,
     artwork: 2,
   },
 ];
@@ -254,6 +271,10 @@ const RUBBER_MAX = 18;
 const SEEK_STEP = 5;
 const RESTART_THRESHOLD = 3;
 const MAX_DT = 0.05;
+// The music follows the record between these speeds (1 is normal), so it
+// winds down on pause and up on play. Outside them it's silent.
+const MIN_RATE = 0.3;
+const MAX_RATE = 2;
 const ROLL_MS = 220;
 const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
 const RUBBER_RETURN = "transform 450ms cubic-bezier(0.34, 1.4, 0.64, 1)";
@@ -337,6 +358,10 @@ interface Engine {
   samples: { t: number; a: number }[];
   cruise: Animation | null;
   cruiseAngle: number;
+  /** The last position read from the file. */
+  heard: number;
+  /** This card started the sound, so a pause from elsewhere is a real one. */
+  sounding: boolean;
 }
 
 function createEngine(duration: number, playing: boolean): Engine {
@@ -359,6 +384,8 @@ function createEngine(duration: number, playing: boolean): Engine {
     samples: [],
     cruise: null,
     cruiseAngle: 0,
+    heard: -1,
+    sounding: false,
   };
 }
 
@@ -429,6 +456,58 @@ function integrateDisc(e: Engine, dt: number, disc: HTMLElement | null) {
   if (e.playing && e.omega === CRUISE) {
     startCruise(e, disc);
   }
+}
+
+/** Points the player at a track's file, from its start. */
+function loadSound(e: Engine, el: HTMLAudioElement | null, src?: string) {
+  if (!el || (el.getAttribute("src") ?? undefined) === src) {
+    e.heard = -1;
+    return;
+  }
+  e.sounding = false;
+  if (src) {
+    el.src = src;
+  } else {
+    el.removeAttribute("src");
+    el.load();
+  }
+  e.heard = 0;
+}
+
+/**
+ * Keeps the file in step with the record: silent while a finger holds it,
+ * from the new position once it's let go. True while the file leads.
+ */
+function syncSound(e: Engine, el: HTMLAudioElement, onBlocked: () => void) {
+  const speed = e.reduced ? Number(e.playing) : e.omega / CRUISE;
+  const audible =
+    el.hasAttribute("src") &&
+    !(e.held || e.barDrag) &&
+    speed >= MIN_RATE &&
+    speed <= MAX_RATE;
+  if (!audible) {
+    if (e.sounding) {
+      e.sounding = false;
+      el.pause();
+    }
+    return false;
+  }
+  if (e.time !== e.heard) {
+    el.currentTime = e.time;
+    e.heard = e.time;
+  }
+  el.preservesPitch = false;
+  el.playbackRate = speed;
+  el.volume = clamp((speed - MIN_RATE) / 0.4, 0, 1);
+  if (!e.sounding && e.playing) {
+    e.sounding = true;
+    el.play().catch((error: DOMException) => {
+      if (error.name !== "AbortError") {
+        onBlocked();
+      }
+    });
+  }
+  return e.sounding;
 }
 
 function meterTarget(e: Engine) {
@@ -623,7 +702,7 @@ function LabelArt({ variant }: { variant: number }) {
 
 const GROOVES = [28, 31, 34, 37, 40, 43, 46];
 
-function Disc({ artwork }: { artwork: number }) {
+function Disc({ artwork, cover }: { artwork: number; cover?: string }) {
   const clipId = React.useId();
   return (
     <svg aria-hidden="true" className="size-full" viewBox="0 0 100 100">
@@ -655,7 +734,16 @@ function Disc({ artwork }: { artwork: number }) {
       </clipPath>
       <circle className="fill-zinc-100" cx="50" cy="50" r="24" />
       <g clipPath={`url(#${clipId})`} transform="translate(26 26) scale(0.48)">
-        <LabelArt variant={artwork} />
+        {cover ? (
+          <image
+            height="100"
+            href={cover}
+            preserveAspectRatio="xMidYMid slice"
+            width="100"
+          />
+        ) : (
+          <LabelArt variant={artwork} />
+        )}
       </g>
       <circle
         className="fill-white dark:fill-zinc-900"
@@ -709,7 +797,7 @@ export interface NowPlayingProps
   tracks?: NowPlayingTrack[];
   /** Index of the track loaded first. */
   defaultTrack?: number;
-  /** Start playing on mount. */
+  /** Start playing on mount, where the browser allows sound before a press. */
   autoPlay?: boolean;
   /** The one accent colour: meter, progress and label art. */
   accent?: string;
@@ -728,7 +816,7 @@ const FRAME =
 export function NowPlaying({
   tracks = DEFAULT_TRACKS,
   defaultTrack = 0,
-  autoPlay = true,
+  autoPlay = false,
   accent = "#f97316",
   glassEffect = false,
   onTrackChange,
@@ -743,6 +831,9 @@ export function NowPlaying({
   );
   const track = list[trackIndex] ?? list[0];
   const [playing, setPlaying] = React.useState(autoPlay);
+  // How long each file turned out to be.
+  const [lengths, setLengths] = React.useState<Record<string, number>>({});
+  const duration = lengths[track.src ?? ""] ?? track.duration;
   const [clock, setClock] = React.useState<{ s: number; dir: 1 | -1 }>({
     s: 0,
     dir: 1,
@@ -750,10 +841,11 @@ export function NowPlaying({
 
   const engineRef = React.useRef<Engine | null>(null);
   if (engineRef.current === null) {
-    engineRef.current = createEngine(track.duration, autoPlay);
+    engineRef.current = createEngine(duration, autoPlay);
   }
   const rootRef = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
+  const audioRef = React.useRef<HTMLAudioElement>(null);
   const discRef = React.useRef<HTMLDivElement>(null);
   const fillRef = React.useRef<HTMLDivElement>(null);
   const railRef = React.useRef<HTMLDivElement>(null);
@@ -777,6 +869,7 @@ export function NowPlaying({
     if (e) {
       e.time = 0;
       e.duration = all[nextIndex]?.duration ?? 1;
+      loadSound(e, audioRef.current, all[nextIndex]?.src);
     }
     trackIndexRef.current = nextIndex;
     setTrackIndex(nextIndex);
@@ -786,7 +879,7 @@ export function NowPlaying({
 
   // `tracks` can change while it plays: follow the new length, and start over
   // when the list no longer has this track.
-  const { duration } = track;
+  const { src } = track;
   const gone = trackIndex >= list.length;
   React.useEffect(() => {
     if (gone) {
@@ -794,12 +887,15 @@ export function NowPlaying({
       return;
     }
     const e = engineRef.current;
+    if (e && (audioRef.current?.getAttribute("src") ?? undefined) !== src) {
+      loadSound(e, audioRef.current, src);
+    }
     if (e && e.duration !== duration) {
       e.duration = duration;
       e.time = Math.min(e.time, duration);
       wakeRef.current();
     }
-  }, [duration, gone, loadTrack]);
+  }, [duration, gone, loadTrack, src]);
 
   // One rAF loop drives the clock, the meter and the disc whenever it is
   // off cruise. It sleeps once everything rests, and while off screen.
@@ -808,8 +904,54 @@ export function NowPlaying({
     if (!e) {
       return;
     }
+    const el = audioRef.current;
     let raf = 0;
     let last = 0;
+
+    const setPlay = (on: boolean) => {
+      e.playing = on;
+      if (!on) {
+        stopCruise(e, discRef.current);
+      }
+      setPlaying(on);
+      wakeRef.current();
+    };
+
+    const onLength = () => {
+      const src = el?.getAttribute("src");
+      if (el && src && Number.isFinite(el.duration) && el.duration > 0) {
+        const { duration } = el;
+        setLengths((all) => ({ ...all, [src]: duration }));
+      }
+    };
+    // Media keys and headphones pause and play the file directly.
+    const onPause = () => {
+      if (e.sounding && !el?.ended) {
+        e.sounding = false;
+        setPlay(false);
+      }
+    };
+    const onPlay = () => {
+      if (!e.sounding) {
+        e.sounding = true;
+        setPlay(true);
+      }
+    };
+    // Off screen the loop sleeps, so the file itself moves to the next track.
+    const onEnded = () => {
+      if (el?.ended && e.playing) {
+        loadTrack(trackIndexRef.current + 1);
+        if (!e.visible) {
+          e.sounding = true;
+          el.play().catch(() => setPlay(false));
+        }
+      }
+    };
+    onLength();
+    el?.addEventListener("durationchange", onLength);
+    el?.addEventListener("pause", onPause);
+    el?.addEventListener("play", onPlay);
+    el?.addEventListener("ended", onEnded);
 
     const render = () => {
       paint(e, discRef.current, fillRef.current, rpmRef.current);
@@ -837,14 +979,23 @@ export function NowPlaying({
     const isAwake = () =>
       e.playing || e.held || e.barDrag || e.omega !== 0 || e.env > 0;
 
-    const tick = (now: number) => {
-      const dt = last ? Math.min((now - last) / 1000, MAX_DT) : 0;
-      last = now;
+    const advance = (dt: number) => {
+      const fromFile = el && syncSound(e, el, () => setPlay(false));
       if (e.held) {
         e.scrubOmega *= Math.exp(-dt / HOLD_SETTLE_S);
       } else if (!e.barDrag) {
         integrateDisc(e, dt, discRef.current);
       }
+      if (fromFile) {
+        e.time = el.currentTime;
+        e.heard = e.time;
+      }
+    };
+
+    const tick = (now: number) => {
+      const dt = last ? Math.min((now - last) / 1000, MAX_DT) : 0;
+      last = now;
+      advance(dt);
       handleEnds();
       updateMeter(e, dt, barRefs.current);
       render();
@@ -899,6 +1050,10 @@ export function NowPlaying({
 
     return () => {
       cancelAnimationFrame(raf);
+      el?.removeEventListener("durationchange", onLength);
+      el?.removeEventListener("pause", onPause);
+      el?.removeEventListener("play", onPlay);
+      el?.removeEventListener("ended", onEnded);
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
       media.removeEventListener("change", syncMotion);
@@ -1119,6 +1274,8 @@ export function NowPlaying({
   const body = (
     <>
       <style>{ROLL_KEYFRAMES}</style>
+      {/* biome-ignore lint/a11y/useMediaCaption: music, with no words to caption */}
+      <audio preload="metadata" ref={audioRef} />
       <div className="flex items-center gap-5">
         <div className="relative @[22rem]/now-playing:size-32 size-28 shrink-0">
           <div
@@ -1132,7 +1289,10 @@ export function NowPlaying({
             ref={discRef}
             title="Spin to scrub"
           >
-            <Disc artwork={track.artwork ?? trackIndex % 3} />
+            <Disc
+              artwork={track.artwork ?? trackIndex % 3}
+              cover={track.cover}
+            />
           </div>
           <Tonearm down={playing} />
         </div>
@@ -1180,10 +1340,10 @@ export function NowPlaying({
       <div className="mt-5">
         <div
           aria-label="Seek"
-          aria-valuemax={track.duration}
+          aria-valuemax={Math.round(duration)}
           aria-valuemin={0}
           aria-valuenow={clock.s}
-          aria-valuetext={`${formatTime(clock.s)} of ${formatTime(track.duration)}`}
+          aria-valuetext={`${formatTime(clock.s)} of ${formatTime(duration)}`}
           className="group/seek -my-2 cursor-pointer touch-none py-2 outline-none"
           onKeyDown={onBarKey}
           onLostPointerCapture={onBarUp}
@@ -1209,7 +1369,7 @@ export function NowPlaying({
         </div>
         <div className="mt-2 flex justify-between font-medium text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
           <RollingTime direction={clock.dir} seconds={clock.s} />
-          <span>{formatTime(track.duration)}</span>
+          <span>{formatTime(duration)}</span>
         </div>
       </div>
 

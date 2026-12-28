@@ -1,6 +1,6 @@
 ---
 title: Platform Picker
-description: The add-an-account panel. Pick a platform from the grid, read what connecting it takes, and come back to the grid with the new account counted.
+description: The add-an-account panel. Search ten platforms, see what the connection allows, and watch the new account land in the list with its picture.
 when: "Use it to add an account from a set of platforms. To pick any option from a list, use `select` instead."
 keywords: ["picker", "integrations", "connect account", "oauth", "social", "platforms", "onboarding", "plan limit"]
 ---
@@ -13,27 +13,37 @@ import PlatformPicker from "@/components/kokonutui/platform-picker";
 
 ## Usage
 
-Each platform has an `id`, a `name`, how many accounts are `connected`, and an optional `hint` for the connect step. `x`, `bluesky`, `linkedin`, `threads`, `discord` and `pinterest` get their marks. Pass `icon` for any other platform. `limit` is how many accounts the plan allows, and it drives the meter at the bottom. `onConnect` runs when the user continues. Resolve it once the account is in, and the picker goes back to the grid with the count up by one. Throw from it and the step stays open, so they can try again.
+Each platform has an `id`, a `name`, the `accounts` already connected on it, and optional `permissions` for the connect step. `instagram`, `tiktok`, `youtube`, `x`, `linkedin`, `facebook`, `threads`, `pinterest`, `bluesky` and `discord` get their logos. Pass `icon` for any other platform, and `appIcon` for your own app. `limit` is how many accounts the plan allows, and it drives the meter at the bottom.
+
+`onConnect` runs when the user continues. Resolve it with the account it returned, and the account lands in the list. Reject it and the step stays open, so they can try again.
 
 ```tsx
 "use client";
 
 import PlatformPicker from "@/components/kokonutui/platform-picker";
 
-export function AddAccount({ counts }: { counts: Record<string, number> }) {
+export function AddAccount({ accounts }: { accounts: SocialAccount[] }) {
+  const on = (platform: string) =>
+    accounts
+      .filter((account) => account.platform === platform)
+      .map(({ handle, avatarUrl }) => ({ name: handle, avatarUrl }));
+
   return (
     <PlatformPicker
       limit={10}
-      onConnect={(platform) => signInWith(platform.id)}
+      onConnect={async (platform) => {
+        const account = await signInWith(platform.id);
+        return { name: account.handle, avatarUrl: account.avatarUrl };
+      }}
       platforms={[
-        { id: "x", name: "X", connected: counts.x },
+        { id: "x", name: "X", accounts: on("x") },
+        { id: "linkedin", name: "LinkedIn", accounts: on("linkedin") },
         {
           id: "bluesky",
           name: "Bluesky",
-          connected: counts.bluesky,
-          hint: "Connect with your handle and an app password.",
+          accounts: on("bluesky"),
+          permissions: ["Publish posts for you"],
         },
-        { id: "linkedin", name: "LinkedIn", connected: counts.linkedin },
       ]}
     />
   );

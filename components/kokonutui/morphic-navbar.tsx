@@ -3,11 +3,15 @@
 /**
  * @author: @dorianbaffier
  * @description: Split Nav
- * @version: 2.0.0
- * @date: 2026-10-14
+ * @version: 3.0.0
+ * @date: 2026-12-28
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
+ *
+ * A site header: a logo, a bar of links that splits open around the current
+ * page, and one button. Where the three don't fit, the bar folds down to the
+ * current page and opens over the whole width.
  */
 
 import {
@@ -27,8 +31,10 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
+  type ReactNode,
   type Ref,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -53,6 +59,10 @@ export interface MorphicNavbarProps
    * chevron that opens it again.
    */
   compact?: boolean;
+  /** Left of the links. Pass `null` for none. */
+  logo?: ReactNode;
+  /** Right of the links, usually one button. Pass `null` for none. */
+  action?: ReactNode;
   className?: string;
 }
 
@@ -67,7 +77,7 @@ const DEFAULT_NAV_ITEMS: Record<string, NavItem> = {
 };
 
 /** Gap opened on each side of the active link, in px. */
-const SPLIT = 8;
+const SPLIT = 10;
 /** Gap a hovered link opens around itself, in px. */
 const HOVER_SPLIT = 2;
 /** Movement before a press turns into a scrub, in px. */
@@ -78,7 +88,7 @@ const PROJECTION = 0.16;
 const VELOCITY_WINDOW = 90;
 /** Page scroll past which `compact` folds the bar, in px. */
 const COMPACT_AFTER = 80;
-const CHEVRON_SIZE = 36;
+const CHEVRON_SIZE = 40;
 const CHEVRON_GAP = 4;
 
 const SPRING = { type: "spring", bounce: 0.15, visualDuration: 0.32 } as const;
@@ -200,9 +210,47 @@ const KEY_MOVES: Record<string, (i: number, n: number) => number> = {
   End: (_, n) => n - 1,
 };
 
-const SURFACE = "bg-zinc-900 dark:bg-zinc-100";
+/** Below this header width (px) the logo, links and button don't fit in a row. */
+const ROOMY = 600;
+
+const SURFACE = "bg-zinc-100 dark:bg-zinc-800";
+const RAISED = "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950";
 const FOCUS_RING =
   "outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-inset";
+
+/** A placeholder mark and name. Pass your own as `logo`. */
+function DemoLogo() {
+  return (
+    <a
+      className={cn(
+        "flex h-10 items-center gap-2 rounded-xl px-2 font-semibold text-[15px] text-zinc-950 tracking-tight dark:text-zinc-50",
+        FOCUS_RING
+      )}
+      href="#home"
+    >
+      <svg aria-hidden="true" className="size-6" viewBox="0 0 24 24">
+        <g className="fill-orange-600 dark:fill-orange-500">
+          <circle cx="7" cy="7" r="5.5" />
+          <circle cx="17" cy="7" r="5.5" />
+          <circle cx="7" cy="17" r="5.5" />
+          <circle cx="17" cy="17" r="5.5" />
+        </g>
+      </svg>
+      Clover
+    </a>
+  );
+}
+
+function DemoAction() {
+  return (
+    <a
+      className="flex h-10 items-center whitespace-nowrap rounded-xl bg-orange-700 px-4 font-medium text-sm text-white outline-none transition-colors duration-150 hover:bg-orange-800 focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-900"
+      href="#start"
+    >
+      Start free
+    </a>
+  );
+}
 
 /**
  * In-page anchors scroll to their target and record the hash with
@@ -313,12 +361,14 @@ function Segment({
         aria-current={current ? "page" : undefined}
         className={cn(
           // Tighter on phones, so five links and the split fit the screen.
-          "relative flex h-9 items-center rounded-xl px-2 font-medium text-sm transition-colors duration-150 sm:px-4 min-[360px]:px-3",
-          SURFACE,
+          "relative flex h-10 items-center rounded-xl px-2 font-medium text-sm transition-colors duration-200 sm:px-4 min-[360px]:px-2.5",
           FOCUS_RING,
           highlighted
-            ? "text-white dark:text-zinc-950"
-            : "text-zinc-400 hover:text-zinc-100 dark:text-zinc-600 dark:hover:text-zinc-800"
+            ? RAISED
+            : cn(
+                SURFACE,
+                "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
+              )
         )}
         draggable={false}
         href={href}
@@ -340,31 +390,18 @@ function Segment({
         {prevX ? (
           <motion.span
             aria-hidden="true"
-            className={cn(
-              "absolute inset-y-0 -left-px w-3 origin-left",
-              SURFACE
-            )}
+            className="absolute inset-y-0 -left-px w-3 origin-left bg-inherit"
             style={{ transform: leftCap }}
           />
         ) : null}
         {nextX ? (
           <motion.span
             aria-hidden="true"
-            className={cn(
-              "absolute inset-y-0 -right-px w-3 origin-right",
-              SURFACE
-            )}
+            className="absolute inset-y-0 -right-px w-3 origin-right bg-inherit"
             style={{ transform: rightCap }}
           />
         ) : null}
         <span className="relative">{name}</span>
-        <span
-          aria-hidden="true"
-          className={cn(
-            "absolute bottom-1.5 left-1/2 h-0.5 w-3 -translate-x-1/2 rounded-full bg-orange-500 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
-            highlighted ? "scale-x-100" : "scale-x-0"
-          )}
-        />
       </NavLink>
     </motion.div>
   );
@@ -398,8 +435,29 @@ function useScrolledPast(enabled: boolean) {
   return past;
 }
 
+/** Whether the header is too narrow for everything; null until measured. */
+function useNarrow(
+  ref: { current: HTMLElement | null },
+  enabled: boolean
+): boolean | null {
+  const [narrow, setNarrow] = useState<boolean | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!(el && enabled)) {
+      setNarrow(false);
+      return;
+    }
+    const measure = () => setNarrow(el.offsetWidth < ROOMY);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref, enabled]);
+  return narrow;
+}
+
 /** Opened by the chevron; folds again after another `COMPACT_AFTER` of scroll. */
-function useUserOpen(scrolledPast: boolean) {
+function useUserOpen(canFold: boolean) {
   const [openedAt, setOpenedAt] = useState<number | null>(null);
   useEffect(() => {
     if (openedAt === null) {
@@ -413,16 +471,75 @@ function useUserOpen(scrolledPast: boolean) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [openedAt]);
-  if (!scrolledPast && openedAt !== null) {
+  if (!canFold && openedAt !== null) {
     setOpenedAt(null);
   }
-  return [openedAt !== null, () => setOpenedAt(window.scrollY)] as const;
+  return [
+    openedAt !== null,
+    (open: boolean) => setOpenedAt(open ? window.scrollY : null),
+  ] as const;
+}
+
+function FoldChevron({
+  folded,
+  transform,
+  opacity,
+  onOpen,
+}: {
+  folded: boolean;
+  transform: MotionValue<string>;
+  opacity: MotionValue<number>;
+  onOpen: () => void;
+}) {
+  return (
+    <motion.button
+      aria-expanded={!folded}
+      aria-hidden={!folded}
+      aria-label="Show all links"
+      className={cn(
+        "absolute top-0 left-0 flex size-10 items-center justify-center rounded-xl text-zinc-600 transition-colors duration-150 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50",
+        SURFACE,
+        FOCUS_RING,
+        folded ? "z-30" : "pointer-events-none z-0"
+      )}
+      data-chevron=""
+      onClick={onOpen}
+      style={{ transform, opacity }}
+      tabIndex={folded ? 0 : -1}
+      type="button"
+    >
+      <ChevronIcon />
+    </motion.button>
+  );
+}
+
+function usePressOutside(
+  ref: { current: HTMLElement | null },
+  enabled: boolean,
+  onPress: () => void
+) {
+  const latest = useRef(onPress);
+  latest.current = onPress;
+  useEffect(() => {
+    if (!enabled) {
+      return;
+    }
+    const onDown = (event: globalThis.PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) {
+        latest.current();
+      }
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [ref, enabled]);
 }
 
 export function MorphicNavbar({
   items = DEFAULT_NAV_ITEMS,
   defaultPath,
   compact = false,
+  logo = <DemoLogo />,
+  action = <DemoAction />,
   className,
   ...props
 }: MorphicNavbarProps) {
@@ -454,14 +571,12 @@ export function MorphicNavbar({
   const [scrubbing, setScrubbing] = useState(false);
 
   const scrolledPast = useScrolledPast(compact);
-  const [userOpen, openBar] = useUserOpen(scrolledPast);
+  const navRef = useRef<HTMLElement>(null);
+  const narrow = useNarrow(navRef, Boolean(logo || action));
+  const canFold = narrow === true || (compact && scrolledPast);
+  const [userOpen, setUserOpen] = useUserOpen(canFold);
   const folded =
-    compact &&
-    scrolledPast &&
-    !userOpen &&
-    !keyboardInside &&
-    !scrubbing &&
-    activeIndex >= 0;
+    canFold && !userOpen && !keyboardInside && !scrubbing && activeIndex >= 0;
 
   const highlightIndex = previewIndex ?? activeIndex;
 
@@ -559,12 +674,31 @@ export function MorphicNavbar({
     instantRef.current = false;
   }, [activeIndex, highlightIndex, hoverIndex, folded, count]);
 
+  // The first measure decides whether a narrow header starts folded: at once,
+  // not as an animation on page load.
+  const placedRef = useRef(false);
+  useEffect(() => {
+    if (narrow !== null && !placedRef.current) {
+      placedRef.current = true;
+      retargetRef.current(true);
+    }
+  }, [narrow]);
+
+  // Opened over a narrow header, a press anywhere else folds it again.
+  usePressOutside(rowRef, narrow === true && userOpen, () =>
+    setUserOpen(false)
+  );
+
   const selectIndex = (index: number) => {
     const path = paths[index];
     if (path !== undefined) {
       setActivePath(path);
       // The choice wins over where the keyboard was.
       setPreviewIndex(null);
+      if (narrow) {
+        setUserOpen(false);
+        setKeyboardInside(false);
+      }
     }
   };
 
@@ -705,20 +839,48 @@ export function MorphicNavbar({
   };
 
   const openFolded = () => {
-    openBar();
+    setHoverIndex(null);
+    setUserOpen(true);
     linkRefs.current[activeIndex]?.focus({ preventScroll: true });
   };
+
+  /** The open bar needs the whole width of a narrow header. */
+  const covered = narrow === true && !folded;
+  const side = cn(
+    "flex min-w-0 flex-1 transition-[opacity,filter] duration-200 ease-out",
+    covered && "pointer-events-none opacity-0 blur-[2px]"
+  );
 
   return (
     <nav
       aria-label="Main"
       {...props}
-      className={cn("flex justify-center px-1 py-2 sm:px-4", className)}
+      className={cn(
+        "@container relative flex h-14 w-full items-center rounded-[20px] px-2",
+        logo || action
+          ? "bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_8px_24px_-12px_rgb(0_0_0/0.15)] dark:bg-zinc-900 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]"
+          : "",
+        className
+      )}
+      ref={navRef}
     >
+      <div className={side} inert={covered}>
+        {logo}
+      </div>
+      {/* On a narrow header the row is wider than its place, so it sits on
+          top and only the parts you can see take the pointer. */}
       {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: the row only adds scrubbing and arrow keys on top of real links */}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: same as above */}
       <div
-        className="relative flex touch-pan-y select-none items-center"
+        className={cn(
+          "flex shrink-0 touch-pan-y select-none items-center",
+          narrow ? "absolute left-1/2 -translate-x-1/2" : "relative",
+          // Before the width is known (server HTML), don't show the overlap.
+          narrow === null &&
+            "@max-[599px]:invisible @max-[599px]:absolute @max-[599px]:left-1/2 @max-[599px]:-translate-x-1/2",
+          folded &&
+            "pointer-events-none [&_a]:pointer-events-auto [&_button]:pointer-events-auto"
+        )}
         onBlur={onRowBlur}
         onClickCapture={onClickCapture}
         onKeyDown={onKeyDown}
@@ -749,26 +911,17 @@ export function MorphicNavbar({
             x={xs[index] ?? fold}
           />
         ))}
-        {compact ? (
-          <motion.button
-            aria-expanded={!folded}
-            aria-hidden={!folded}
-            aria-label="Show all links"
-            className={cn(
-              "absolute top-0 left-0 flex size-9 items-center justify-center rounded-xl text-zinc-400 transition-colors duration-150 hover:text-zinc-100 dark:text-zinc-600 dark:hover:text-zinc-800",
-              SURFACE,
-              FOCUS_RING,
-              folded ? "z-30" : "pointer-events-none z-0"
-            )}
-            data-chevron=""
-            onClick={openFolded}
-            style={{ transform: chevronTransform, opacity: fold }}
-            tabIndex={folded ? 0 : -1}
-            type="button"
-          >
-            <ChevronIcon />
-          </motion.button>
+        {canFold || compact ? (
+          <FoldChevron
+            folded={folded}
+            onOpen={openFolded}
+            opacity={fold}
+            transform={chevronTransform}
+          />
         ) : null}
+      </div>
+      <div className={cn(side, "justify-end")} inert={covered}>
+        {action}
       </div>
     </nav>
   );

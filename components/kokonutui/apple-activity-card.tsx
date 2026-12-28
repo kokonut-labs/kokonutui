@@ -3,8 +3,8 @@
 /**
  * @author: @kokonutui
  * @description: Apple Activity Card
- * @version: 1.1.0
- * @date: 2026-10-14
+ * @version: 2.0.0
+ * @date: 2027-01-01
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
@@ -12,14 +12,16 @@
 
 import {
   animate,
-  MotionConfig,
   motion,
   useInView,
+  useMotionValue,
   useReducedMotion,
+  useTransform,
 } from "motion/react";
 import {
   type ComponentProps,
   type CSSProperties,
+  type KeyboardEvent,
   useEffect,
   useId,
   useImperativeHandle,
@@ -31,21 +33,25 @@ import { cn } from "@/lib/utils";
 export interface ActivityData {
   label: string;
   color: string;
-  colorEnd: string;
-  size: number;
-  /** Can go past `target`: the ring keeps going for another lap. */
+  /** Where the ring's gradient ends. The same color without it. */
+  colorEnd?: string;
+  /** Today. Can go past `target`: the ring keeps going for another lap. */
   current: number;
   target: number;
   unit: string;
+  /** The days before today, oldest first. They fill the week of small rings. */
+  history?: number[];
 }
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-const STROKE = 16;
+// The rings on a 100 x 100 grid, outermost first.
+const STROKE = 9.5;
+const GAP = 1.75;
+const FIRST_R = (100 - STROKE) / 2;
 // Rings draw one after another, this far apart (s).
-const STAGGER = 0.18;
-// Time for the first lap; anything past the goal adds up to OVER_S more.
-const DRAW_S = 1.2;
-const OVER_S = 0.6;
+const STAGGER = 0.12;
+const DRAW_S = 1.1;
+const DAY_S = 0.6;
 // More than three laps would just be a solid ring.
 const MAX_LAPS = 3;
 
@@ -54,382 +60,284 @@ const SAMPLE_ACTIVITIES: ActivityData[] = [
     label: "MOVE",
     color: "#FF2D55",
     colorEnd: "#FF6B8B",
-    size: 200,
     current: 479,
     target: 800,
     unit: "CAL",
+    history: [820, 610, 540, 930, 760, 300],
   },
   {
     label: "EXERCISE",
     color: "#A3F900",
     colorEnd: "#C5FF4D",
-    size: 160,
     current: 42,
     target: 30,
     unit: "MIN",
+    history: [30, 45, 20, 12, 38, 25],
   },
   {
     label: "STAND",
     color: "#04C7DD",
     colorEnd: "#4DDFED",
-    size: 120,
     current: 6,
     target: 12,
     unit: "HR",
+    history: [12, 10, 9, 12, 11, 7],
   },
 ];
 
-/** Progress in laps (1 = goal), capped so a huge value stays legible. */
-const ratioOf = (data: ActivityData) =>
-  data.target > 0
-    ? Math.min(Math.max(data.current / data.target, 0), MAX_LAPS)
-    : 0;
+// Neon hues wash out on white, so light mode caps their lightness (hue and
+// chroma kept) and the gradient deepens instead of fading.
+const RING_COLORS =
+  "[--ring-from:oklch(from_var(--ring)_min(l,0.8)_c_h)] [--ring-to:oklch(from_var(--ring)_min(l,0.7)_c_h)] dark:[--ring-from:var(--ring)] dark:[--ring-to:var(--ring-end)]";
 
-/** Duration of one ring's draw; its count-up runs on the same clock. */
-const drawSeconds = (ratio: number) =>
-  DRAW_S + OVER_S * Math.min(Math.max(ratio - 1, 0), 1);
+const colorsOf = (activity: ActivityData) =>
+  ({
+    "--ring": activity.color,
+    "--ring-end": activity.colorEnd ?? activity.color,
+  }) as CSSProperties;
 
-interface RingNodes {
-  base: SVGCircleElement | null;
-  lap: SVGCircleElement | null;
-  cap: SVGGElement | null;
-  pulse: SVGCircleElement | null;
-  count: HTMLSpanElement | null;
-}
+const SAMPLE_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-/**
- * Write one frame of a ring's draw straight to the DOM: `p` is progress in
- * laps. Past the goal the first lap stays full and a second circle draws
- * the overflow on top of it, led by a shadowed end cap, as on the Watch.
- */
-function paintRing(
-  nodes: RingNodes,
-  data: Pick<ActivityData, "size" | "current">,
-  p: number,
-  ratio: number
-) {
-  const radius = (data.size - STROKE) / 2;
-  const circumference = radius * 2 * Math.PI;
-  nodes.base?.setAttribute(
-    "stroke-dashoffset",
-    `${(1 - Math.min(p, 1)) * circumference}`
-  );
-  const over = p > 1;
-  // How far into the latest lap; a whole number of laps is a full lap.
-  const rest = over ? p - Math.floor(p) || 1 : 0;
-  if (nodes.lap) {
-    nodes.lap.setAttribute(
-      "stroke-dashoffset",
-      `${(1 - rest) * circumference}`
-    );
-    nodes.lap.style.opacity = over ? "1" : "0";
-  }
-  if (nodes.cap) {
-    nodes.cap.style.transform = `rotate(${rest * 360}deg)`;
-    nodes.cap.style.opacity = over ? "1" : "0";
-  }
-  if (nodes.count) {
-    // Count in step with the ring, landing exactly on the real value.
-    nodes.count.textContent =
-      p >= ratio
-        ? `${data.current}`
-        : `${Math.round((p / ratio) * data.current)}`;
-  }
-}
+const radiusOf = (index: number) => FIRST_R - index * (STROKE + GAP);
 
-function CircleProgress({
-  data,
-  index,
-  inView,
-  reduceMotion,
-  dimmed,
-  onActive,
-  countRef,
-}: {
-  data: ActivityData;
-  index: number;
-  inView: boolean;
-  reduceMotion: boolean;
-  dimmed: boolean;
-  onActive: (active: boolean) => void;
-  countRef: { current: HTMLSpanElement | null };
-}) {
-  const radius = (data.size - STROKE) / 2;
-  const circumference = radius * 2 * Math.PI;
-  const center = data.size / 2;
-  const ratio = ratioOf(data);
-  // The drawn ring stops at a few laps; the number read out does not.
-  const percent =
-    data.target > 0
-      ? Math.round((Math.max(data.current, 0) / data.target) * 100)
-      : 0;
-  const progressLabel = `${data.label}: ${data.current} of ${data.target} ${data.unit}, ${percent}%`;
+const lapsOf = (value: number, target: number) =>
+  target > 0 ? Math.min(Math.max(value / target, 0), MAX_LAPS) : 0;
 
-  const gradientId = useId();
-  const shadowId = useId();
-  const nodes = useRef<RingNodes>({
-    base: null,
-    lap: null,
-    cap: null,
-    pulse: null,
-    count: null,
+/** As many decimals as the goal or the value is written with, up to one. */
+const formatter = (...values: number[]) => {
+  const digits = values.every(Number.isInteger) ? 0 : 1;
+  const format = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: digits,
   });
+  return (value: number) => format.format(value);
+};
 
-  // Where the ring last stood, so new values carry on from there instead of
-  // redrawing from empty. Null until the first draw.
-  const shown = useRef<number | null>(null);
-  // Keyed on the values, not the object: a parent re-rendering with the same
-  // numbers in a fresh array must not restart the draw.
-  const { size, current } = data;
+/** A goal's value on its way to the picked day's. A ring and its number each run one. */
+function useValue(value: number, index: number, inView: boolean) {
+  const shown = useMotionValue(0);
+  const drawn = useRef(false);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     if (!inView) {
       return;
     }
-    const ringNodes = { ...nodes.current, count: countRef.current };
-    const ring = { size, current };
-    if (reduceMotion || ratio === 0) {
-      paintRing(ringNodes, ring, ratio, ratio);
-      shown.current = ratio;
+    if (reduce) {
+      shown.set(value);
       return;
     }
-    const from = shown.current;
-    // First draw: start from zero right away, so the number doesn't show its
-    // final value while the ring waits for its turn.
-    if (from === null) {
-      paintRing(ringNodes, ring, 0, ratio);
-    }
-    let pulsed = (from ?? 0) >= 1;
-    const controls = animate(from ?? 0, ratio, {
-      duration: drawSeconds(ratio),
-      delay: from === null ? index * STAGGER : 0,
+    const first = !drawn.current;
+    const controls = animate(shown, value, {
+      duration: first ? DRAW_S : DAY_S,
+      delay: first ? index * STAGGER : 0,
       ease: EASE_OUT,
-      onUpdate: (p) => {
-        shown.current = p;
-        paintRing(ringNodes, ring, p, ratio);
-        // The goal is hit: the cap pulses once at the top of the ring.
-        if (!pulsed && p >= 1) {
-          pulsed = true;
-          ringNodes.pulse?.animate(
-            [
-              { transform: "scale(1)", opacity: 0.6 },
-              { transform: "scale(2.4)", opacity: 0 },
-            ],
-            { duration: 560, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
-          );
-        }
+      onUpdate: () => {
+        drawn.current = true;
       },
     });
     return () => controls.stop();
-  }, [inView, reduceMotion, size, current, ratio, index, countRef]);
+  }, [value, index, inView, reduce, shown]);
+
+  return shown;
+}
+
+/**
+ * One ring. Past the goal, the first lap stays full and a second one draws on
+ * top of it, led by an end cap whose shadow falls on the lap below.
+ */
+function Ring({
+  activity,
+  value,
+  index,
+  inView,
+  dimmed,
+  onActive,
+}: {
+  activity: ActivityData;
+  value: number;
+  index: number;
+  inView: boolean;
+  dimmed: boolean;
+  onActive: (index: number | null) => void;
+}) {
+  const gradientId = useId();
+  const r = radiusOf(index);
+  const shown = useValue(value, index, inView);
+  const laps = useTransform(shown, (v) => lapsOf(v, activity.target));
+  const base = useTransform(laps, (p) => 1 - Math.min(p, 1));
+  const started = useTransform(laps, (p) => (p > 0.002 ? 1 : 0));
+  const over = useTransform(laps, (p) => (p > 1 ? 1 : 0));
+  // How far into the latest lap; a whole number of laps is a full lap.
+  const rest = useTransform(laps, (p) => (p > 1 ? p - Math.floor(p) || 1 : 0));
+  const lap = useTransform(rest, (p) => 1 - p);
+  const turn = useTransform(rest, (p) => p * 360);
+  const line = {
+    cx: 50,
+    cy: 50,
+    r,
+    fill: "none",
+    strokeWidth: STROKE,
+    pointerEvents: "none",
+  } as const;
+  const arc = {
+    ...line,
+    pathLength: 1,
+    strokeDasharray: "1 1",
+    strokeLinecap: "round",
+  } as const;
 
   return (
-    <motion.div
-      animate={inView ? { opacity: 1, scale: 1 } : undefined}
-      className="pointer-events-none absolute inset-0 flex items-center justify-center"
-      initial={{ opacity: 0, scale: 0.96 }}
-      transition={{ duration: 0.3, delay: index * STAGGER, ease: EASE_OUT }}
+    <g
+      className={cn(
+        "transition-opacity duration-200 ease-out",
+        RING_COLORS,
+        dimmed && "opacity-25"
+      )}
+      style={colorsOf(activity)}
     >
-      {/* biome-ignore lint/a11y: the ring is focusable so keyboard users get the same focus dimming as hover; it has no action of its own. */}
-      <svg
-        aria-label={progressLabel}
-        className={cn(
-          "-rotate-90 overflow-visible rounded-full outline-none transition-opacity duration-200 ease-out focus-visible:ring-2 focus-visible:ring-zinc-400",
-          // Neon hues wash out on white, so light mode caps their lightness
-          // (hue and chroma kept) and the gradient deepens instead of fading.
-          "[--ring-from:oklch(from_var(--ring)_min(l,0.8)_c_h)] [--ring-to:oklch(from_var(--ring)_min(l,0.7)_c_h)]",
-          "dark:[--ring-from:var(--ring)] dark:[--ring-to:var(--ring-end)]",
-          dimmed && "opacity-25"
-        )}
-        height={data.size}
-        onBlur={() => onActive(false)}
-        onFocus={() => onActive(true)}
-        role="img"
-        style={
-          { "--ring": data.color, "--ring-end": data.colorEnd } as CSSProperties
-        }
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: see above; focus only dims the other rings.
-        tabIndex={0}
-        viewBox={`0 0 ${data.size} ${data.size}`}
-        width={data.size}
-      >
-        <title>{progressLabel}</title>
-        <defs>
-          <linearGradient id={gradientId} x1="0%" x2="100%" y1="0%" y2="100%">
-            <stop offset="0%" style={{ stopColor: "var(--ring-from)" }} />
-            <stop offset="100%" style={{ stopColor: "var(--ring-to)" }} />
-          </linearGradient>
-          {/* Lets the second lap read as lying on top of the first. */}
-          <filter height="300%" id={shadowId} width="300%" x="-100%" y="-100%">
-            <feDropShadow
-              dx="0"
-              dy="-2.5"
-              floodColor="#000"
-              floodOpacity="0.5"
-              stdDeviation="2"
-            />
-          </filter>
-        </defs>
-
-        {/* The track is the ring's hover target, so each ring only reacts
-            over its own band. */}
-        <circle
-          className="text-zinc-200/60 dark:text-zinc-800/60"
-          cx={center}
-          cy={center}
-          fill="none"
-          onPointerEnter={(event) => {
-            if (event.pointerType === "mouse") {
-              onActive(true);
-            }
-          }}
-          onPointerLeave={() => onActive(false)}
-          pointerEvents="stroke"
-          r={radius}
-          stroke="currentColor"
-          strokeWidth={STROKE}
+      <linearGradient id={gradientId} x1="0%" x2="100%" y1="0%" y2="100%">
+        <stop offset="0%" style={{ stopColor: "var(--ring-from)" }} />
+        <stop offset="100%" style={{ stopColor: "var(--ring-to)" }} />
+      </linearGradient>
+      <circle
+        {...line}
+        className="stroke-zinc-200/60 dark:stroke-zinc-800"
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse") {
+            onActive(index);
+          }
+        }}
+        onPointerLeave={() => onActive(null)}
+        pointerEvents="stroke"
+      />
+      <motion.circle
+        {...arc}
+        stroke={`url(#${gradientId})`}
+        style={{ opacity: started, strokeDashoffset: base }}
+      />
+      <motion.g style={{ opacity: over }}>
+        <motion.circle
+          {...arc}
+          style={{ stroke: "var(--ring-to)", strokeDashoffset: lap }}
         />
-        <circle
-          cx={center}
-          cy={center}
-          fill="none"
-          pointerEvents="none"
-          r={radius}
-          ref={(node) => {
-            nodes.current.base = node;
-          }}
-          stroke={`url(#${gradientId})`}
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference}
-          strokeLinecap="round"
-          strokeWidth={STROKE}
-        />
-        <circle
-          cx={center}
-          cy={center}
-          fill="none"
-          pointerEvents="none"
-          r={radius}
-          ref={(node) => {
-            nodes.current.lap = node;
-          }}
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference}
-          strokeLinecap="round"
-          strokeWidth={STROKE}
-          style={{ opacity: 0, stroke: "var(--ring-to)" }}
-        />
-        {/* End cap of the overflow lap; its shadow shows it passing over
-            the start of the ring. */}
-        <g
-          pointerEvents="none"
-          ref={(node) => {
-            nodes.current.cap = node;
-          }}
+        <motion.g
           style={{
-            opacity: 0,
+            rotate: turn,
             transformBox: "view-box",
-            transformOrigin: "center",
+            originX: 0.5,
+            originY: 0.5,
           }}
         >
           <circle
-            cx={center + radius}
-            cy={center}
-            filter={`url(#${shadowId})`}
+            className="[filter:drop-shadow(0_-1px_1px_rgb(0_0_0/0.45))]"
+            cx={50 + r}
+            cy={50}
+            pointerEvents="none"
             r={STROKE / 2}
             style={{ fill: "var(--ring-to)" }}
           />
-        </g>
-        {/* Goal pulse, at the top of the ring where the first lap closes. */}
-        <circle
-          cx={center + radius}
-          cy={center}
-          fill="none"
-          pointerEvents="none"
-          r={STROKE / 2}
-          ref={(node) => {
-            nodes.current.pulse = node;
-          }}
-          strokeWidth={2}
-          style={{
-            opacity: 0,
-            stroke: "var(--ring-to)",
-            transformBox: "fill-box",
-            transformOrigin: "center",
-          }}
-        />
-      </svg>
-    </motion.div>
+        </motion.g>
+      </motion.g>
+    </g>
   );
 }
 
-function DetailedActivityInfo({
-  activities,
+/** One line of the list: the goal, and a number that moves with its ring. */
+function Goal({
+  activity,
+  value,
+  index,
   inView,
-  active,
+  dimmed,
   onActive,
-  countRefs,
+}: {
+  activity: ActivityData;
+  value: number;
+  index: number;
+  inView: boolean;
+  dimmed: boolean;
+  onActive: (index: number | null) => void;
+}) {
+  const format = formatter(value, activity.target);
+  const shown = useValue(value, index, inView);
+  const text = useTransform(shown, (v) => format(v));
+  return (
+    <li
+      className={cn(
+        "flex flex-col transition-opacity duration-200 ease-out",
+        dimmed && "opacity-40"
+      )}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") {
+          onActive(index);
+        }
+      }}
+      onPointerLeave={() => onActive(null)}
+      style={{ "--goal": activity.color } as CSSProperties}
+    >
+      <span className="font-medium text-xs text-zinc-600 dark:text-zinc-400">
+        {activity.label}
+      </span>
+      {/* The hues are too light for text on white, so light mode gives them
+          one deeper lightness (3:1 or better for this large text). */}
+      <span className="whitespace-nowrap font-semibold @max-[17rem]:text-xl text-2xl text-[oklch(from_var(--goal)_0.6_c_h)] tabular-nums leading-7 dark:text-(--goal)">
+        <span className="sr-only">
+          {format(value)} of {format(activity.target)} {activity.unit}
+        </span>
+        <span aria-hidden="true">
+          <motion.span>{text}</motion.span>/{format(activity.target)}
+          <span className="ml-1 text-sm text-zinc-600 dark:text-zinc-400">
+            {activity.unit}
+          </span>
+        </span>
+      </span>
+    </li>
+  );
+}
+
+/** A whole day in a few pixels. */
+function SmallRings({
+  activities,
+  values,
 }: {
   activities: ActivityData[];
-  inView: boolean;
-  active: number | null;
-  onActive: (index: number | null) => void;
-  countRefs: { current: HTMLSpanElement | null }[];
+  values: number[];
 }) {
   return (
-    <motion.ul
-      animate={inView ? { opacity: 1, x: 0 } : undefined}
-      className="flex flex-col gap-6"
-      initial={{ opacity: 0, x: 16 }}
-      transition={{ duration: 0.5, delay: 0.3, ease: EASE_OUT }}
+    <svg
+      aria-hidden="true"
+      className="size-full -rotate-90"
+      fill="none"
+      strokeWidth={STROKE + 1.5}
+      viewBox="-2 -2 104 104"
     >
-      {activities.map((activity, index) => (
-        <li
-          className={cn(
-            "flex flex-col transition-opacity duration-200 ease-out",
-            active !== null && active !== index && "opacity-40"
-          )}
-          key={activity.label}
-          onPointerEnter={(event) => {
-            if (event.pointerType === "mouse") {
-              onActive(index);
-            }
-          }}
-          onPointerLeave={() => onActive(null)}
-        >
-          <span className="font-medium text-sm text-zinc-600 dark:text-zinc-400">
-            {activity.label}
-          </span>
-          {/* The ring hues are too light for text on white, so light mode
-              sets them to a fixed, deeper lightness with the same hue and
-              chroma (3:1 or better for this large text). */}
-          <span
-            className="font-semibold text-2xl text-[oklch(from_var(--activity-color)_0.6_c_h)] tabular-nums dark:text-(--activity-color)"
-            style={{ "--activity-color": activity.color } as CSSProperties}
+      {activities.map((activity, index) => {
+        const p = Math.min(lapsOf(values[index], activity.target), 1);
+        const at = { cx: 50, cy: 50, r: radiusOf(index) - index * 1.5 };
+        return (
+          <g
+            className={RING_COLORS}
+            key={activity.label}
+            style={colorsOf(activity)}
           >
-            <span className="sr-only">
-              {activity.current} of {activity.target} {activity.unit}
-            </span>
-            <span aria-hidden="true">
-              <span
-                ref={(node) => {
-                  const slot = countRefs[index];
-                  if (slot) {
-                    slot.current = node;
-                  }
-                }}
-              >
-                {activity.current}
-              </span>
-              /{activity.target}
-              <span className="ml-1 text-base text-zinc-600 dark:text-zinc-400">
-                {activity.unit}
-              </span>
-            </span>
-          </span>
-        </li>
-      ))}
-    </motion.ul>
+            <circle
+              {...at}
+              className="stroke-zinc-300/50 dark:stroke-zinc-600/50"
+            />
+            {p > 0 ? (
+              <circle
+                {...at}
+                pathLength={1}
+                strokeDasharray={`${p} 2`}
+                strokeLinecap="round"
+                style={{ stroke: "var(--ring-from)" }}
+              />
+            ) : null}
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 
@@ -438,91 +346,155 @@ export interface AppleActivityCardProps
   title?: string;
   /** Heading level for the title, to fit the page outline. */
   titleAs?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
-  /** Rings, outermost first. Defaults to sample data. */
+  /** Up to four goals, outermost ring first. */
   activities?: ActivityData[];
+  /** Short day names, ending with today. */
+  days?: string[];
   className?: string;
 }
 
 export default function AppleActivityCard({
-  title = "Activity Rings",
-  titleAs = "h2",
+  title = "Activity",
+  titleAs: Heading = "h2",
   activities = SAMPLE_ACTIVITIES,
+  days = SAMPLE_DAYS,
   className,
   ref,
   ...props
 }: AppleActivityCardProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
-  const Heading = motion[titleAs];
-  const boxSize = activities.length
-    ? Math.max(...activities.map((activity) => activity.size))
-    : 0;
   const inView = useInView(rootRef, { once: true, margin: "-40px" });
-  const reduceMotion = useReducedMotion() ?? false;
   const [active, setActive] = useState<number | null>(null);
-  // The legend's numbers, counted up by the ring that owns them.
-  const countRefs = useRef<{ current: HTMLSpanElement | null }[]>([]);
-  countRefs.current = activities.map(
-    (_, index) => countRefs.current[index] ?? { current: null }
+
+  // Every day the goals have in common, ending with today.
+  const past = Math.min(
+    days.length - 1,
+    ...activities.map((activity) => activity.history?.length ?? 0)
   );
+  const week = Array.from({ length: past + 1 }, (_, i) => ({
+    name: days.at(i - past - 1) ?? "",
+    values: activities.map((activity) =>
+      i === past ? activity.current : (activity.history?.at(i - past) ?? 0)
+    ),
+  }));
+  const [picked, setPicked] = useState<number | null>(null);
+  const day = Math.min(picked ?? past, past);
+  const { name, values } = week[day];
+
+  const moveDay = (event: KeyboardEvent<HTMLDivElement>) => {
+    const to: Record<string, number> = {
+      ArrowLeft: Math.max(0, day - 1),
+      ArrowRight: Math.min(past, day + 1),
+      Home: 0,
+      End: past,
+    };
+    const next = to[event.key];
+    if (next === undefined) {
+      return;
+    }
+    event.preventDefault();
+    setPicked(next);
+    event.currentTarget.querySelectorAll("button")[next]?.focus();
+  };
 
   return (
     <div
       {...props}
       className={cn(
-        "@container relative mx-auto w-full max-w-3xl rounded-3xl p-8",
-        "text-zinc-900 dark:text-white",
+        "mx-auto w-full max-w-sm rounded-[28px] border border-zinc-200 bg-white p-5 text-zinc-900 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-14px_rgb(0_0_0/0.14)] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100",
         className
       )}
       ref={rootRef}
     >
-      {/* Reduced motion keeps the fades and drops the scale/slide. */}
-      <MotionConfig reducedMotion="user">
-        <div className="flex flex-col items-center gap-8">
-          <Heading
-            animate={inView ? { opacity: 1, y: 0 } : undefined}
-            className="font-medium text-2xl text-zinc-900 dark:text-white"
-            initial={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.5, ease: EASE_OUT }}
-          >
-            {title}
-          </Heading>
+      <div className="flex items-baseline justify-between gap-3">
+        <Heading className="truncate font-semibold text-[15px]">
+          {title}
+        </Heading>
+        <p
+          aria-live="polite"
+          className="shrink-0 text-sm text-zinc-500 dark:text-zinc-400"
+        >
+          {day === past ? "Today" : name}
+        </p>
+      </div>
 
-          <div className="flex @md:flex-row flex-col items-center gap-8">
-            <div
-              className="relative shrink-0"
-              style={{ width: boxSize, height: boxSize }}
-            >
-              {activities.map((activity, index) => (
-                <CircleProgress
-                  countRef={countRefs.current[index]}
-                  data={activity}
-                  dimmed={active !== null && active !== index}
-                  index={index}
-                  inView={inView}
-                  key={activity.label}
-                  onActive={(on) =>
-                    setActive((prev) => {
-                      if (on) {
-                        return index;
-                      }
-                      return prev === index ? null : prev;
-                    })
-                  }
-                  reduceMotion={reduceMotion}
-                />
-              ))}
-            </div>
-            <DetailedActivityInfo
-              active={active}
-              activities={activities}
-              countRefs={countRefs.current}
-              inView={inView}
-              onActive={setActive}
-            />
-          </div>
+      <div className="@container mt-4">
+        <div className="flex items-center gap-5">
+          <svg
+            aria-hidden="true"
+            className="size-36 min-w-0 shrink -rotate-90 overflow-visible"
+            viewBox="0 0 100 100"
+          >
+            {activities.map((activity, index) => (
+              <Ring
+                activity={activity}
+                dimmed={active !== null && active !== index}
+                index={index}
+                inView={inView}
+                key={activity.label}
+                onActive={setActive}
+                value={values[index]}
+              />
+            ))}
+          </svg>
+          <ul className="flex shrink-0 flex-col gap-3.5">
+            {activities.map((activity, index) => (
+              <Goal
+                activity={activity}
+                dimmed={active !== null && active !== index}
+                index={index}
+                inView={inView}
+                key={activity.label}
+                onActive={setActive}
+                value={values[index]}
+              />
+            ))}
+          </ul>
         </div>
-      </MotionConfig>
+      </div>
+
+      {past > 0 ? (
+        <div
+          aria-label="Day"
+          className="mt-5 flex justify-between border-zinc-100 border-t pt-3 dark:border-zinc-800"
+          onKeyDown={moveDay}
+          role="radiogroup"
+        >
+          {week.map((item, i) => (
+            // biome-ignore lint/a11y/useSemanticElements: a radio input can't hold the drawing
+            <button
+              aria-checked={i === day}
+              aria-label={i === past ? "Today" : item.name}
+              className={cn(
+                "relative flex min-w-0 flex-1 flex-col items-center gap-1.5 rounded-2xl pt-2 pb-1.5 outline-none transition-colors duration-150 ease-out focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-zinc-400",
+                i === day
+                  ? "bg-zinc-100 dark:bg-zinc-800"
+                  : "hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
+              )}
+              key={item.name}
+              onClick={() => setPicked(i)}
+              role="radio"
+              tabIndex={i === day ? 0 : -1}
+              type="button"
+            >
+              <span className="block size-8">
+                <SmallRings activities={activities} values={item.values} />
+              </span>
+              <span
+                className={cn(
+                  "text-[11px]",
+                  i === day
+                    ? "font-medium text-zinc-900 dark:text-zinc-100"
+                    : "text-zinc-500 dark:text-zinc-400"
+                )}
+              >
+                {item.name}
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -61,9 +61,9 @@ const EASE_DRAWER = [0.32, 0.72, 0, 1] as const;
 const RING = 2 * Math.PI * 8;
 
 const DEMO_DRAFT: DraftEmail = {
-  from: "mara@northwind.co",
+  from: "mara@brightmoor.co",
   toName: "Sam Rivera",
-  toEmail: "sam@northwind.co",
+  toEmail: "sam@brightmoor.co",
   subject: "Launch review moved to Thursday",
   body: "Hi Sam,\n\nQuick heads up: the launch review is now Thursday at 2pm, same room. Design needs the extra day to finish the flows.\n\nThanks,\nMara",
 };

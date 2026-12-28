@@ -3,7 +3,7 @@
 /**
  * @author: @dorianbaffier
  * @description: Drape Background
- * @version: 1.0.0
+ * @version: 1.1.0
  * @date: 2026-10-14
  * @license: MIT
  * @website: https://kokonutui.com
@@ -24,6 +24,8 @@ export interface DrapeBackgroundProps
   className?: string;
   /** Content shown over the curtain. Pass `null` for a bare background. */
   children?: ReactNode;
+  /** Color of the cloth, any CSS color. The folds darken it on their own. */
+  color?: string;
   /** Strength of the breeze. 0 lets the curtain hang still. */
   wind?: number;
   /** Depth of the pleats along the top, in px. */
@@ -311,8 +313,8 @@ void main() {
   vNormal = aNormal;
 }`;
 
-// Soft wrapped light from the top left and a satin sheen, blended between
-// two theme colors so the curtain sits in the page in light and dark mode.
+// Soft wrapped light from the top left, from the cloth's color down to its
+// deepest fold, with a satin sheen on top.
 const FRAGMENT = `
 precision mediump float;
 uniform vec3 uLit;
@@ -325,8 +327,8 @@ void main() {
   float diffuse = max(dot(n, light), 0.0);
   float wrap = diffuse * 0.8 + 0.2;
   float sheen = pow(max(dot(reflect(-light, n), vec3(0.0, 0.0, -1.0)), 0.0), 18.0);
-  float t = clamp(wrap * wrap + sheen * 0.15, 0.0, 1.0);
-  gl_FragColor = vec4(mix(uShade, uLit, t), 1.0);
+  float t = clamp(wrap * wrap, 0.0, 1.0);
+  gl_FragColor = vec4(mix(uShade, uLit, t) + sheen * 0.1, 1.0);
 }`;
 
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
@@ -421,6 +423,7 @@ function watchPixelRatio(onChange: () => void) {
 export default function DrapeBackground({
   className,
   children,
+  color = "oklch(0.56 0.21 24)",
   wind = 1,
   pleat = 34,
   interactive = true,
@@ -694,14 +697,18 @@ export default function DrapeBackground({
     <div
       {...props}
       className={cn(
-        "relative flex min-h-[560px] w-full touch-pan-y items-center justify-center overflow-hidden bg-zinc-100 text-zinc-900 data-[grabbing]:cursor-grabbing dark:bg-zinc-950 dark:text-zinc-100",
+        "relative flex min-h-[560px] w-full touch-pan-y items-center justify-center overflow-hidden bg-zinc-900 text-white data-[grabbing]:cursor-grabbing",
         className
       )}
       ref={rootRef}
     >
-      {/* Theme colors for the shader: the lit face and the deepest fold. */}
-      <span className="hidden text-white dark:text-zinc-800" ref={litRef} />
-      <span className="hidden text-zinc-300 dark:text-black" ref={shadeRef} />
+      {/* Colors for the shader: the lit face and the deepest fold. */}
+      <span className="hidden" ref={litRef} style={{ color }} />
+      <span
+        className="hidden"
+        ref={shadeRef}
+        style={{ color: `color-mix(in oklab, ${color} 34%, black)` }}
+      />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <canvas
           className="h-full w-full opacity-0 transition-opacity duration-700 ease-out"
@@ -719,7 +726,7 @@ function DefaultContent() {
       <h2 className="font-semibold text-4xl tracking-tight sm:text-5xl">
         Behind the curtain
       </h2>
-      <p className="max-w-sm text-base text-zinc-600 dark:text-zinc-400">
+      <p className="max-w-sm text-base text-white/85">
         A pleated curtain in a light breeze. Sweep the cursor through it, or
         grab a fold and pull.
       </p>

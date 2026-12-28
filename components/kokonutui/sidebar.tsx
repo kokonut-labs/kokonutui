@@ -116,7 +116,7 @@ const MAIL = [
   ["Tomas Lind", "Moved the review to Thursday, same room", "9:12"],
   ["Ines Moreau", "Three photos left to pick from Lisbon", "8:55"],
   ["Jun Park", "Budget approved, you can book the studio", "Mon"],
-  ["Rosa Vega", "Notes from the call with Northwind", "Mon"],
+  ["Rosa Vega", "Notes from the call with Bluebarn", "Mon"],
 ];
 
 /**

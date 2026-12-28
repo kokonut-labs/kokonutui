@@ -136,6 +136,191 @@ export const RELEASES: Release[] = [
         pr: 232,
         note: "New design: a grid of square pixels with six patterns, which draws a check or a cross when the wait is over.",
       },
+      {
+        name: "ai-chat",
+        pr: 232,
+        note: "Replies can hold photos and any component of yours, and an answer picked inside one flies up as your next message.",
+      },
+      {
+        name: "ai-loading",
+        pr: 232,
+        note: "A second look, Dots: a band of dots that fills with every line of work, and steps that open to show what they did.",
+      },
+      {
+        name: "ai-sketch",
+        pr: 232,
+        note: "Build it now builds: each shape opens as a screen you can press through, and Edit brings the drawing back.",
+      },
+      {
+        name: "ai-autocomplete",
+        pr: 232,
+        note: "The down arrow offers another version, and a second look, Keys, turns the words you accept green before they settle.",
+      },
+      {
+        name: "ai-model-selector",
+        pr: 232,
+        note: "Each model carries its maker's mark, and says in one line what it is good for.",
+      },
+      {
+        name: "ai-message-queue",
+        pr: 232,
+        note: "Everything you ask sits in one list: done, working or waiting. Drag a request to move it, or tap it to edit.",
+      },
+      {
+        name: "ai-diff-review",
+        pr: 232,
+        note: "Each file opens with one plain sentence about what changed. The new summary prop sets it.",
+      },
+      {
+        name: "ai-code-run",
+        pr: 232,
+        note: "The answer and its chart come first, with the code one tab away. The new headline prop sets the line over the chart.",
+      },
+      {
+        name: "bento-grid",
+        pr: 232,
+        note: "The six widgets are redrawn, each with its own color, faces and a fuller chart at every size.",
+      },
+      {
+        name: "notification-stack",
+        pr: 232,
+        note: "Faces, and one action on each card. Reply opens a field in the card, the others confirm and leave.",
+      },
+      {
+        name: "now-playing",
+        pr: 232,
+        note: "Plays real music: each track takes an audio file, and a cover for the record's label if you have one. It waits for a press to start.",
+      },
+      {
+        name: "clip-trimmer",
+        pr: 232,
+        note: "Trims a real video, with frames read from the file, sound and a mute button. `src` now takes a video, not a picture.",
+      },
+      {
+        name: "synced-transcript",
+        pr: 232,
+        note: "Follows a real audio file, with your own word timings and a picture for each speaker.",
+      },
+      {
+        name: "currency-transfer",
+        pr: 232,
+        note: "The money is a coin that flips from one flag to the other when it converts, then crosses to the recipient.",
+      },
+      {
+        name: "apple-activity-card",
+        pr: 232,
+        note: "A week of small rings sits below the big ones. Pick a day, and the rings and numbers move to it.",
+      },
+      {
+        name: "morphic-navbar",
+        pr: 232,
+        note: "A full site header: logo, softer links and one action. On phones it folds to the current page.",
+      },
+      {
+        name: "smooth-drawer",
+        pr: 232,
+        note: "Always open at the total and the pay button, with product photos. It no longer needs a trigger button.",
+      },
+      {
+        name: "action-search-bar",
+        pr: 232,
+        note: "Finds settings and people too, and offers to ask AI with the same words.",
+      },
+      {
+        name: "toolbar",
+        pr: 232,
+        note: "Comes with a canvas where every tool works: shapes, lines, pen, text, comments, move and undo.",
+      },
+      {
+        name: "hold-button",
+        pr: 232,
+        note: "Solid fill with the label turning white, and a progress value the rest of the row can follow.",
+      },
+      {
+        name: "particle-button",
+        pr: 232,
+        note: "Dots gather in the button while it works, then burst out in colour on success.",
+      },
+      {
+        name: "gradient-button",
+        pr: 232,
+        note: "Deep colour, bolder text and a light that leans towards the pointer.",
+      },
+      {
+        name: "file-upload",
+        pr: 232,
+        note: "Each thumbnail is the progress bar, the drop zone folds to one row once files are in, and defaultFiles lists what is already uploaded.",
+      },
+      {
+        name: "stay-picker",
+        pr: 232,
+        note: "Past nights are greyed out and can't be booked, and defaultStay opens it with a stay picked.",
+      },
+      {
+        name: "slot-picker",
+        pr: 232,
+        note: "Changing day keeps your time, or the closest free one, and defaultSlot opens it with a meeting placed.",
+      },
+      {
+        name: "inline-alert",
+        pr: 232,
+        note: "New design for any batch that partly failed: a reason and a retry on each row. checks is now items.",
+      },
+      {
+        name: "liquid-slider",
+        pr: 232,
+        note: "Three looks: a glass, a battery that turns red when low, and a tank.",
+      },
+      {
+        name: "platform-picker",
+        pr: 232,
+        note: "Ten platforms with their logos and a search, and new accounts land in the list. connected is now accounts, and onConnect resolves with the account.",
+      },
+      {
+        name: "dot-field",
+        pr: 232,
+        note: "The dots shrink away around your words, so small text stays easy to read.",
+      },
+      {
+        name: "shape-hero",
+        pr: 232,
+        note: "Five colors, and pills named after the new components.",
+      },
+      {
+        name: "halftone-background",
+        pr: 232,
+        note: "Prints a photo by default, drops its plain backdrop, and takes its ink from the text color. The demo prints your own photo.",
+      },
+      {
+        name: "flow-field",
+        pr: 232,
+        note: "The wind goes around your words instead of through them.",
+      },
+      {
+        name: "drape-background",
+        pr: 232,
+        note: "A red curtain in light and dark, and a color prop for any other.",
+      },
+      {
+        name: "dynamic-text",
+        pr: 232,
+        note: "The demo shows it at the end of a full headline.",
+      },
+      {
+        name: "type-writer",
+        pr: 232,
+        note: "Your site's font instead of a code font, and better default phrases.",
+      },
+      {
+        name: "shadow-text",
+        pr: 232,
+        note: "Long evening shadows by default. Set clock to follow the time of day, as before.",
+      },
+      {
+        name: "glitch-text",
+        pr: 232,
+        note: "Each glitch is faster, and they come more often.",
+      },
     ],
     library: [
       {
@@ -293,11 +478,6 @@ export const RELEASES: Release[] = [
         note: "Colored hover pills on accept and reject.",
       },
       {
-        name: "ai-memory",
-        pr: 157,
-        note: "Green switch and a rounded composer.",
-      },
-      {
         name: "ai-loading",
         pr: 157,
         note: "Green spinner, check and rail.",
@@ -311,11 +491,6 @@ export const RELEASES: Release[] = [
         name: "ai-send",
         pr: 157,
         note: "Send icon leans forward on hover.",
-      },
-      {
-        name: "ai-redact",
-        pr: 157,
-        note: "Pill view switch and an accent caret.",
       },
       {
         name: "ai-inline-edit",
@@ -336,11 +511,6 @@ export const RELEASES: Release[] = [
         name: "ai-handoff",
         pr: 157,
         note: "Orange avatar in place of amber.",
-      },
-      {
-        name: "ai-token-alternatives",
-        pr: 157,
-        note: "Orange hover tint on swappable words.",
       },
       {
         name: "ai-autocomplete",
@@ -392,12 +562,9 @@ export const RELEASES: Release[] = [
     added: [
       { name: "timezone-planner", pr: 115 },
       { name: "page-flip", pr: 115 },
-      { name: "ai-token-alternatives", pr: 115 },
       { name: "ai-agent-lanes", pr: 115 },
       { name: "ai-inline-edit", pr: 118 },
       { name: "ai-message-queue", pr: 118 },
-      { name: "ai-redact", pr: 118 },
-      { name: "ai-memory", pr: 118 },
       { name: "seat-map", pr: 117 },
       { name: "amount-pad", pr: 117 },
       { name: "slide-to-confirm", pr: 117 },
@@ -406,7 +573,6 @@ export const RELEASES: Release[] = [
       { name: "marker-text", pr: 119 },
       { name: "ink-background", pr: 119 },
       { name: "caustics-background", pr: 119 },
-      { name: "rain-glass-background", pr: 119 },
       { name: "shadow-text", pr: 119 },
     ],
     improved: [
@@ -547,7 +713,6 @@ export const RELEASES: Release[] = [
       { name: "activity-terrain", pr: 51 },
       { name: "receipt-printer", pr: 52 },
       { name: "liquid-slider", pr: 53 },
-      { name: "signature-pad", pr: 54 },
       { name: "tear-button", pr: 55 },
       { name: "bell-button", pr: 56 },
       { name: "plucked-text", pr: 57 },
