@@ -11,7 +11,7 @@ export default function GlitchTextDemo() {
   useEffect(() => {
     const id = setInterval(
       () => setIndex((i) => (i + 1) % STATUSES.length),
-      2400
+      1400
     );
     return () => clearInterval(id);
   }, []);
