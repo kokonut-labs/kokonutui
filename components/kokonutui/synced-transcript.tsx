@@ -3,8 +3,8 @@
 /**
  * @author: @dorianbaffier
  * @description: Synced Transcript
- * @version: 1.0.0
- * @date: 2026-10-16
+ * @version: 2.0.0
+ * @date: 2027-01-01
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
@@ -35,13 +35,19 @@ export interface TranscriptSegment {
   start: number;
   end: number;
   text: string;
+  /** When each word starts, in seconds. Without it, the words share the segment's time by length. */
+  words?: number[];
+  /** The speaker's picture. Their initial shows without one. */
+  avatar?: string;
 }
 
 export interface SyncedTranscriptProps
   extends Omit<ComponentProps<"div">, "children" | "title"> {
   title?: string;
   segments?: TranscriptSegment[];
-  /** Seconds. Defaults to the end of the last segment. Playback is simulated; drive it from your own audio with `onTimeChange`. */
+  /** The audio file it follows. */
+  src?: string;
+  /** Seconds, until the file gives its own. Defaults to the end of the last segment. */
   duration?: number;
   onTimeChange?: (seconds: number) => void;
   className?: string;
@@ -54,39 +60,74 @@ interface Word {
   index: number;
 }
 
-// Times each segment from its word count, with a breath between speakers.
-function timed(lines: [string, string][]): TranscriptSegment[] {
-  const out: TranscriptSegment[] = [];
-  let t = 0.6;
-  for (const [speaker, text] of lines) {
-    const words = text.split(WHITESPACE).length;
-    const end = t + words / 2.7;
-    out.push({ speaker, start: t, end, text });
-    t = end + 0.7;
-  }
-  return out;
-}
+/** Notionists faces by Zoish (CC0), drawn by DiceBear from the name. */
+const face = (name: string) =>
+  `https://api.dicebear.com/9.x/notionists/png?seed=${name}&size=96&backgroundColor=e5e5e5`;
 
-const DEFAULT_SEGMENTS = timed([
-  [
-    "Maya",
-    "Welcome back. Today we're talking about the small details in interfaces, the ones nobody notices until they're missing.",
-  ],
-  [
-    "Theo",
-    "Right. Like a menu that opens in a hundred and fifty milliseconds instead of four hundred. You never think about it, but the slow one feels broken.",
-  ],
-  ["Maya", "So where do you start when something feels off?"],
-  [
-    "Theo",
-    "I slow it down. I record the screen and step through it frame by frame. Most of the time the easing is wrong, or two things move that should move as one.",
-  ],
-  ["Maya", "And when it finally feels right?"],
-  [
-    "Theo",
-    "Then I stop touching it. The best motion is the kind you only miss when it's gone.",
-  ],
-]);
+const DEFAULT_SEGMENTS: TranscriptSegment[] = [
+  {
+    speaker: "Maya",
+    avatar: face("Maya"),
+    start: 0.37,
+    end: 7.32,
+    text: "Welcome back. Today we're talking about the small details in interfaces, the ones nobody notices until they're missing.",
+    words: [
+      0.37, 0.84, 1.48, 1.79, 2.06, 2.46, 2.78, 2.99, 3.31, 3.71, 3.88, 4.89,
+      5.11, 5.38, 5.75, 6.17, 6.49, 6.85,
+    ],
+  },
+  {
+    speaker: "Theo",
+    avatar: face("Theo"),
+    start: 7.9,
+    end: 17.03,
+    text: "Right. Like a menu that opens in a hundred and fifty milliseconds instead of four hundred. You never think about it, but the slow one feels broken.",
+    words: [
+      7.9, 8.73, 9.03, 9.17, 9.47, 9.77, 10.13, 10.32, 10.46, 10.92, 11.17,
+      11.52, 12.25, 12.71, 12.91, 13.21, 14.0, 14.16, 14.38, 14.61, 14.83,
+      15.27, 15.5, 15.74, 16.02, 16.26, 16.59,
+    ],
+  },
+  {
+    speaker: "Maya",
+    avatar: face("Maya"),
+    start: 17.61,
+    end: 19.63,
+    text: "So where do you start when something feels off?",
+    words: [17.61, 17.75, 18.0, 18.13, 18.3, 18.55, 18.76, 19.16, 19.41],
+  },
+  {
+    speaker: "Theo",
+    avatar: face("Theo"),
+    start: 20.21,
+    end: 29.63,
+    text: "I slow it down. I record the screen and step through it frame by frame. Most of the time the easing is wrong, or two things move that should move as one.",
+    words: [
+      20.21, 20.36, 20.67, 20.88, 21.52, 21.65, 22.03, 22.26, 22.65, 22.88,
+      23.16, 23.59, 23.77, 24.1, 24.28, 24.94, 25.2, 25.36, 25.57, 25.83, 26.04,
+      26.39, 26.56, 27.38, 27.54, 27.75, 28.1, 28.35, 28.6, 28.95, 29.2, 29.37,
+    ],
+  },
+  {
+    speaker: "Maya",
+    avatar: face("Maya"),
+    start: 30.21,
+    end: 31.65,
+    text: "And when it finally feels right?",
+    words: [30.21, 30.39, 30.61, 30.75, 31.08, 31.34],
+  },
+  {
+    speaker: "Theo",
+    avatar: face("Theo"),
+    start: 32.23,
+    end: 37.02,
+    text: "Then I stop touching it. The best motion is the kind you only miss when it's gone.",
+    words: [
+      32.23, 32.49, 32.6, 32.86, 33.29, 33.78, 34.02, 34.3, 34.68, 34.86, 35.09,
+      35.38, 35.61, 35.89, 36.17, 36.46, 36.69,
+    ],
+  },
+];
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
@@ -96,15 +137,15 @@ function formatTime(seconds: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-// Spreads a segment's time over its words by length, so long words last longer.
+// Words without a start of their own share the segment's time by length.
 function splitWords(segments: TranscriptSegment[]) {
   let index = 0;
   return segments.map((segment) => {
     const parts = segment.text.split(WHITESPACE).filter(Boolean);
     const total = parts.reduce((sum, w) => sum + w.length + 1, 0);
     let t = segment.start;
-    return parts.map((text) => {
-      const word = { text, start: t, index };
+    return parts.map((text, i) => {
+      const word = { text, start: segment.words?.[i] ?? t, index };
       t += ((text.length + 1) / total) * (segment.end - segment.start);
       index += 1;
       return word;
@@ -161,13 +202,17 @@ const SCROLL_KEYS = new Set([
 
 export default function SyncedTranscript({
   title = "Frame Rate · Episode 48",
+  src = "https://kokonutui.com/media/frame-rate-48.mp3",
   segments = DEFAULT_SEGMENTS,
   duration: durationProp,
   onTimeChange,
   className,
   ...props
 }: SyncedTranscriptProps) {
-  const duration = durationProp ?? Math.ceil((segments.at(-1)?.end ?? 0) + 0.6);
+  // What the file says wins; until it loads, the last word gives the length.
+  const [fileDuration, setFileDuration] = useState<number>();
+  const duration = fileDuration ?? durationProp ?? segments.at(-1)?.end ?? 0;
+  const audioRef = useRef<HTMLAudioElement>(null);
   const words = useMemo(() => splitWords(segments), [segments]);
   const flat = useMemo(() => words.flat(), [words]);
 
@@ -199,28 +244,54 @@ export default function SyncedTranscript({
   }, []);
 
   useEffect(() => {
-    if (!playing) {
+    const audio = audioRef.current;
+    if (!audio) {
       return;
     }
     let frame = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const next = Math.min(
-        duration,
-        timeRef.current + ((now - last) / 1000) * rate
-      );
-      last = now;
-      timeRef.current = next;
-      setTime(next);
-      if (next >= duration) {
-        setPlaying(false);
-        return;
+    const read = () => {
+      timeRef.current = audio.currentTime;
+      setTime(audio.currentTime);
+    };
+    const tick = () => {
+      if (!audio.seeking) {
+        read();
       }
       frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [playing, duration, rate]);
+    const onLength = () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        setFileDuration(audio.duration);
+      }
+    };
+    const onPlay = () => {
+      setPlaying(true);
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(tick);
+    };
+    const onPause = () => {
+      setPlaying(false);
+      cancelAnimationFrame(frame);
+      read();
+    };
+    // The file can be ready before React is.
+    onLength();
+    audio.addEventListener("durationchange", onLength);
+    audio.addEventListener("play", onPlay);
+    audio.addEventListener("pause", onPause);
+    return () => {
+      cancelAnimationFrame(frame);
+      audio.removeEventListener("durationchange", onLength);
+      audio.removeEventListener("play", onPlay);
+      audio.removeEventListener("pause", onPause);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.playbackRate = rate;
+    }
+  }, [rate]);
 
   useEffect(() => {
     onTimeChange?.(time);
@@ -231,6 +302,9 @@ export default function SyncedTranscript({
       const next = clamp(seconds, 0, duration);
       timeRef.current = next;
       setTime(next);
+      if (audioRef.current) {
+        audioRef.current.currentTime = next;
+      }
     },
     [duration]
   );
@@ -371,10 +445,18 @@ export default function SyncedTranscript({
   };
 
   const togglePlay = () => {
-    if (!playing && timeRef.current >= duration) {
+    const audio = audioRef.current;
+    if (!audio) {
+      return;
+    }
+    if (playing) {
+      audio.pause();
+      return;
+    }
+    if (timeRef.current >= duration - 0.05) {
       seek(0);
     }
-    setPlaying((p) => !p);
+    audio.play().catch(() => undefined);
   };
 
   const handleProgressKey = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -403,10 +485,12 @@ export default function SyncedTranscript({
     <div
       {...props}
       className={cn(
-        "w-full max-w-md select-none rounded-3xl border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
+        "w-full max-w-md select-none overflow-hidden rounded-[28px] border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100",
         className
       )}
     >
+      {/* biome-ignore lint/a11y/useMediaCaption: the transcript below is the caption */}
+      <audio preload="metadata" ref={audioRef} src={src} />
       <div className="flex items-center justify-between gap-3 px-5 pt-5">
         <div className="min-w-0">
           <p className="text-xs text-zinc-500 dark:text-zinc-400">Transcript</p>
@@ -416,7 +500,7 @@ export default function SyncedTranscript({
         </div>
         <button
           aria-label={`Playback speed ${rate}x`}
-          className="h-7 shrink-0 rounded-full border border-zinc-200 px-2.5 font-medium text-xs tabular-nums outline-none transition-colors duration-150 ease-out hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:border-zinc-800 dark:hover:bg-zinc-900"
+          className="h-7 shrink-0 rounded-full border border-zinc-200 px-2.5 font-medium text-xs tabular-nums outline-none transition-colors duration-150 ease-out hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:border-zinc-800 dark:hover:bg-zinc-800"
           onClick={() => setSpeedIndex((i) => (i + 1) % SPEEDS.length)}
           type="button"
         >
@@ -439,20 +523,25 @@ export default function SyncedTranscript({
           <div className="relative isolate" ref={contentRef}>
             <div
               aria-hidden
-              className="pointer-events-none absolute top-0 left-0 -z-10 rounded-md bg-zinc-100 opacity-0 dark:bg-zinc-800/80"
+              className="pointer-events-none absolute top-0 left-0 -z-10 rounded-md bg-zinc-100 opacity-0 dark:bg-zinc-800"
               ref={markRef}
             />
             {segments.map((segment, i) => (
               <div
-                className={cn(i > 0 && "mt-5")}
+                className={cn(i > 0 && "mt-6")}
                 key={`${segment.start}-${segment.speaker}`}
               >
-                <div className="mb-1 flex items-center gap-2 text-xs">
+                <div className="mb-1.5 flex items-center gap-2 text-xs">
                   <span
                     aria-hidden
-                    className="flex size-5 shrink-0 items-center justify-center rounded-full bg-zinc-100 font-medium text-[10px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+                    className="flex size-7 shrink-0 items-center justify-center rounded-full bg-center bg-cover bg-zinc-200 font-medium text-[11px] text-zinc-700"
+                    style={
+                      segment.avatar
+                        ? { backgroundImage: `url("${segment.avatar}")` }
+                        : undefined
+                    }
                   >
-                    {[...segment.speaker][0]}
+                    {segment.avatar ? null : [...segment.speaker][0]}
                   </span>
                   <span
                     className="min-w-0 truncate font-medium"
@@ -512,7 +601,7 @@ export default function SyncedTranscript({
       <div className="flex items-center gap-3 border-zinc-200 border-t px-5 py-3 dark:border-zinc-800">
         <button
           aria-label={playing ? "Pause" : "Play"}
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white outline-none transition-colors duration-150 ease-out hover:bg-zinc-700 focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 dark:bg-zinc-100 dark:text-zinc-900 dark:focus-visible:ring-offset-zinc-950 dark:hover:bg-zinc-300"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white outline-none transition-colors duration-150 ease-out hover:bg-zinc-700 focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 dark:bg-zinc-100 dark:text-zinc-900 dark:focus-visible:ring-offset-zinc-900 dark:hover:bg-zinc-300"
           onClick={togglePlay}
           type="button"
         >
