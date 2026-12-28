@@ -429,7 +429,8 @@ export default function AIMessageQueue({
     if (to < 0 || to >= queue.length) {
       return;
     }
-    const next = queue.toSpliced(index, 1).toSpliced(to, 0, queue[index]);
+    const next = [...queue];
+    next.splice(to, 0, ...next.splice(index, 1));
     setQueue(next);
     setAnnouncement(`Moved "${queue[index].text}" to position ${to + 1}`);
   };

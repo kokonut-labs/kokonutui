@@ -801,7 +801,7 @@ function ReplyText({ text, streaming }: { text: string; streaming: boolean }) {
   if (streaming && HALF_MARKER.test(lines.at(-1)?.text ?? "")) {
     lines.pop();
   }
-  const last = lines.findLast((line) => line.text.trim());
+  const last = lines.filter((line) => line.text.trim()).at(-1);
   const tip = streaming && last ? last.at + last.text.length : null;
   return <ReplyBlocks blocks={toBlocks(lines)} tip={tip} />;
 }

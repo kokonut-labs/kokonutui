@@ -803,9 +803,9 @@ export default function AISketch({
       return;
     }
     // A tap on a shape names it.
-    const tapped = latest.current.shapes.findLast((s) =>
-      contains(s, points[0])
-    );
+    const tapped = latest.current.shapes
+      .filter((s) => contains(s, points[0]))
+      .at(-1);
     if (tapped) {
       setEditing(tapped.id);
     }
