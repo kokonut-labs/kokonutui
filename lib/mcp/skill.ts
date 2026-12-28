@@ -77,8 +77,13 @@ ${scope.reach}
 - Tell the user which component you installed and link its docs page, so they can see the live demo.
 `;
 
-export const SKILL_MD = skillMd(ANY_UI_WORK);
-export const HERMES_SKILL_MD = skillMd(WHEN_CHOSEN);
+/** Hermes gets the narrow skill, from its plugin and from `/mcp?client=hermes`. */
+export type SkillAudience = "default" | "hermes";
+
+export const SKILL_MD: Record<SkillAudience, string> = {
+  default: skillMd(ANY_UI_WORK),
+  hermes: skillMd(WHEN_CHOSEN),
+};
 
 export const SETUP_MD = `# Setting up Kokonut UI in a project
 
@@ -99,20 +104,22 @@ Skip any step that is already done. Run commands with the project's package mana
 Full guide: ${siteConfig.url}/docs/agents
 `;
 
-let extension: Promise<SkillCatalog> | undefined;
+const extensions: Partial<Record<SkillAudience, Promise<SkillCatalog>>> = {};
 
 /**
- * The skills extension, built once per server instance. Every file's digest
+ * The skills extension, built once per audience and server instance. Every file's digest
  * is computed here, so a host that approved the skill sees any later change.
  */
-export function getSkillsExtension(): Promise<SkillCatalog> {
-  extension ??= SkillsExtension.load(
+export function getSkillsExtension(
+  audience: SkillAudience
+): Promise<SkillCatalog> {
+  extensions[audience] ??= SkillsExtension.load(
     memorySkillFiles({
-      [`${SKILL_NAME}/SKILL.md`]: SKILL_MD,
+      [`${SKILL_NAME}/SKILL.md`]: SKILL_MD[audience],
       [`${SKILL_NAME}/references/setup.md`]: SETUP_MD,
     }),
     // The files only change with a deploy.
     { cacheHint: { ttlMs: 3_600_000, cacheScope: "public" }, strict: true }
   );
-  return extension;
+  return extensions[audience];
 }

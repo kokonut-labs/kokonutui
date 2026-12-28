@@ -1,5 +1,6 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { createKokonutServer } from "@/lib/mcp/server";
+import type { SkillAudience } from "@/lib/mcp/skill";
 
 /**
  * The Kokonut UI MCP server at /mcp, over Streamable HTTP. Stateless: each
@@ -7,9 +8,15 @@ import { createKokonutServer } from "@/lib/mcp/server";
  * Clients on the 2026-07-28 revision also get the `kokonutui` skill; older
  * clients get the tools through the SDK's stateless fallback.
  */
-const handler = createMcpHandler(createKokonutServer, {
-  onerror: (error) => console.error("[mcp]", error),
-});
+const createHandler = (audience: SkillAudience) =>
+  createMcpHandler(() => createKokonutServer(audience), {
+    onerror: (error) => console.error("[mcp]", error),
+  });
+
+const handler = createHandler("default");
+
+/** `/mcp?client=hermes`, the URL in the Hermes plugin. Only the skill differs. */
+const hermesHandler = createHandler("hermes");
 
 /**
  * Browser clients (inspectors, directory playgrounds) can call it too. Safe
@@ -36,8 +43,10 @@ function withCors(response: Response): Response {
   });
 }
 
-const serve = async (request: Request) =>
-  withCors(await handler.fetch(request));
+const serve = async (request: Request) => {
+  const isHermes = new URL(request.url).searchParams.get("client") === "hermes";
+  return withCors(await (isHermes ? hermesHandler : handler).fetch(request));
+};
 
 /** A person opening /mcp in a browser lands on the setup docs. */
 const get = (request: Request) =>

@@ -3,7 +3,7 @@
   "mcpServers": {
     "kokonutui": {
       "type": "streamable-http",
-      "url": "https://kokonutui.com/mcp"
+      "url": "https://kokonutui.com/mcp?client=hermes"
     }
   }
 }
