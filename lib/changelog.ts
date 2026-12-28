@@ -339,6 +339,10 @@ export const RELEASES: Release[] = [
     ],
     library: [
       {
+        note: "A new homepage, with live components on both sides of the headline.",
+        prs: [232],
+      },
+      {
         note: "Four new categories: Data, Overlays, Charts and Landing.",
         prs: [232],
       },

@@ -39,7 +39,7 @@ export function PluginNews() {
   return (
     <p
       className={cn(
-        "home-enter mt-7 text-balance text-[14px] leading-[1.6] tracking-[-0.005em]",
+        "home-enter mt-5 text-balance text-[14px] leading-[1.6] tracking-[-0.005em]",
         SOFT
       )}
       style={enter(2)}
