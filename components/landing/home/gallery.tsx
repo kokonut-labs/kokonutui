@@ -20,6 +20,7 @@ import {
   type WallColumn,
 } from "./gallery-parts";
 import { LIVE, useNearViewport } from "./live";
+import { PluginNews } from "./plugin-news";
 import { ProSection } from "./pro-section";
 import { EASE_COLORS, enter, FOCUS, INK, SOFT } from "./styles";
 
@@ -93,7 +94,7 @@ function Hero() {
   return (
     <section
       aria-label="Kokonut UI"
-      className="mx-auto flex max-w-[760px] flex-col items-center px-5 pt-16 text-center lg:absolute lg:inset-x-0 lg:top-0 lg:max-w-[700px] lg:px-0 lg:pt-20"
+      className="mx-auto flex max-w-[760px] flex-col items-center px-5 pt-16 text-center lg:absolute lg:inset-x-0 lg:top-0 lg:max-w-[700px] lg:px-0 lg:pt-[92px]"
     >
       <h1
         className={cn(
@@ -121,7 +122,8 @@ function Hero() {
           .
         </span>
       </p>
-      <div className="home-enter mt-8" style={enter(2)}>
+      <PluginNews />
+      <div className="home-enter mt-7" style={enter(2)}>
         <PushActions />
       </div>
       {/* In the opening of the arch, so it's seen without scrolling. */}
@@ -244,7 +246,7 @@ function Closing({ categories }: { categories: CategoryLink[] }) {
       aria-labelledby="closing-title"
       // The outer columns drift up past the wall's end, which already leaves
       // room on desktop. Without the drift it takes its own.
-      className="flex flex-col items-center pt-28 text-center lg:pt-4 motion-reduce:lg:pt-28"
+      className="flex flex-col items-center pt-28 text-center lg:pt-14 motion-reduce:lg:pt-28"
     >
       <h2
         className={cn(

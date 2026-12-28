@@ -36,7 +36,7 @@ export const WALL: WallColumn[] = [
     ],
   },
   {
-    top: 536,
+    top: 588,
     drift: 120,
     parts: [
       { name: "ai-image-generator", room: 297 },
@@ -45,7 +45,7 @@ export const WALL: WallColumn[] = [
     ],
   },
   {
-    top: 588,
+    top: 640,
     drift: 0,
     first: true,
     parts: [
@@ -55,7 +55,7 @@ export const WALL: WallColumn[] = [
     ],
   },
   {
-    top: 536,
+    top: 588,
     drift: 120,
     parts: [
       { name: "ai-voice-agent", room: 395 },
