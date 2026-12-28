@@ -9,6 +9,7 @@ import {
   MONO,
   SOFT,
 } from "@/components/landing/home/styles";
+import { ProFilm } from "@/components/mdx/pro-film";
 import {
   getProPeek,
   PRO_LANDING_URL,
@@ -29,8 +30,8 @@ const ACTION = cn(
 /**
  * A Pro component on a free docs page: the same plate as a free one, but the
  * install row names the Pro registry, the stage is a still that fades out
- * (the fade is baked into the image, as on kokonutui.pro), and every way
- * forward leads to Pro. Nothing here runs the component.
+ * (the fade is baked into the image, as on kokonutui.pro) or a film to press
+ * through, and every way forward leads to Pro. Nothing here runs the component.
  */
 export function ProPeek({ name }: { name: string }) {
   const peek = getProPeek(name);
@@ -77,70 +78,76 @@ export function ProPeek({ name }: { name: string }) {
           </span>
         </a>
 
-        <div className="p-2 md:p-4">
-          <a
-            aria-label="See it in Kokonut UI Pro"
-            className={cn(
-              "group relative block overflow-clip rounded-xl",
-              FOCUS_INSET
-            )}
-            href={href}
-            rel="noopener"
-            target="_blank"
-          >
-            <Image
-              alt=""
-              className="block h-auto w-full dark:hidden"
-              height={still.height}
-              sizes="(min-width: 1024px) 808px, 100vw"
-              src={peekStill(peek.name, "light")}
-              width={still.width}
-            />
-            <Image
-              alt=""
-              className="hidden h-auto w-full dark:block"
-              height={still.height}
-              sizes="(min-width: 1024px) 808px, 100vw"
-              src={peekStill(peek.name, "dark")}
-              width={still.width}
-            />
-            <span
-              // Over the fade on wide screens; under the still on phones,
-              // where it would cover a small component.
-              className="mt-2 flex justify-center md:absolute md:inset-x-0 md:mt-0 md:-translate-y-1/2"
-              style={{ top: `${still.pill * 100}%` }}
-            >
-              <span
+        {peek.film ? (
+          <ProFilm film={peek.film} href={href} name={peek.name} />
+        ) : (
+          <>
+            <div className="p-2 md:p-4">
+              <a
+                aria-label="See it in Kokonut UI Pro"
                 className={cn(
-                  MONO,
-                  "inline-flex h-7 items-center gap-1.5 rounded-full bg-white px-3 text-[11.5px] text-black/65 ring-1 ring-black/[0.08] group-hover:bg-black group-hover:text-white dark:bg-[#1a1a1a] dark:text-white/65 dark:ring-white/[0.12] dark:group-hover:bg-white dark:group-hover:text-black",
-                  EASE_COLORS
+                  "group relative block overflow-clip rounded-xl",
+                  FOCUS_INSET
                 )}
+                href={href}
+                rel="noopener"
+                target="_blank"
               >
-                <LockIcon aria-hidden className="size-3" />
-                Unlock with Pro
-              </span>
-            </span>
-          </a>
-        </div>
+                <Image
+                  alt=""
+                  className="block h-auto w-full dark:hidden"
+                  height={still.height}
+                  sizes="(min-width: 1024px) 808px, 100vw"
+                  src={peekStill(peek.name, "light")}
+                  width={still.width}
+                />
+                <Image
+                  alt=""
+                  className="hidden h-auto w-full dark:block"
+                  height={still.height}
+                  sizes="(min-width: 1024px) 808px, 100vw"
+                  src={peekStill(peek.name, "dark")}
+                  width={still.width}
+                />
+                <span
+                  // Over the fade on wide screens; under the still on phones,
+                  // where it would cover a small component.
+                  className="mt-2 flex justify-center md:absolute md:inset-x-0 md:mt-0 md:-translate-y-1/2"
+                  style={{ top: `${still.pill * 100}%` }}
+                >
+                  <span
+                    className={cn(
+                      MONO,
+                      "inline-flex h-7 items-center gap-1.5 rounded-full bg-white px-3 text-[11.5px] text-black/65 ring-1 ring-black/[0.08] group-hover:bg-black group-hover:text-white dark:bg-[#1a1a1a] dark:text-white/65 dark:ring-white/[0.12] dark:group-hover:bg-white dark:group-hover:text-black",
+                      EASE_COLORS
+                    )}
+                  >
+                    <LockIcon aria-hidden className="size-3" />
+                    Unlock with Pro
+                  </span>
+                </span>
+              </a>
+            </div>
 
-        <div className={cn("border-t", LINE)}>
-          <p className={cn(META, "px-3.5 pt-3")}>In Pro</p>
-          <ul className="m-0 flex list-none flex-col p-0 px-3.5 pt-1.5 pb-3.5">
-            {peek.features.map((line) => (
-              <li
-                className={cn(
-                  "border-b py-2 text-[13.5px] leading-snug last:border-b-0",
-                  LINE,
-                  SOFT
-                )}
-                key={line}
-              >
-                {line}
-              </li>
-            ))}
-          </ul>
-        </div>
+            <div className={cn("border-t", LINE)}>
+              <p className={cn(META, "px-3.5 pt-3")}>In Pro</p>
+              <ul className="m-0 flex list-none flex-col p-0 px-3.5 pt-1.5 pb-3.5">
+                {peek.features.map((line) => (
+                  <li
+                    className={cn(
+                      "border-b py-2 text-[13.5px] leading-snug last:border-b-0",
+                      LINE,
+                      SOFT
+                    )}
+                    key={line}
+                  >
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </>
+        )}
 
         <div className={cn("flex border-t", LINE)}>
           <a
