@@ -45,7 +45,8 @@ function StarOnGithub() {
     <a
       className={cn(
         KEYED,
-        "group/star bg-white text-neutral-900 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)] hover:bg-neutral-100 hover:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.16)] active:bg-neutral-200 dark:bg-neutral-950 dark:text-neutral-100 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)] dark:active:bg-neutral-700 dark:hover:bg-neutral-800 dark:hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.22)]"
+        // Under 58rem the links and three buttons don't fit on one row.
+        "group/star bg-white text-neutral-900 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)] hover:bg-neutral-100 hover:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.16)] active:bg-neutral-200 max-[58rem]:hidden dark:bg-neutral-950 dark:text-neutral-100 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)] dark:active:bg-neutral-700 dark:hover:bg-neutral-800 dark:hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.22)]"
       )}
       href={siteConfig.links.github}
       rel="noopener noreferrer"
@@ -134,7 +135,7 @@ export function Header() {
           >
             {NAV_LINKS.map(({ href, label }) => (
               <Link
-                className="flex items-center gap-1 rounded-lg px-3 py-1 font-medium text-[15px] text-black/80 tracking-tighter transition-colors duration-200 hover:bg-black/5 dark:text-white/80 dark:hover:bg-white/5"
+                className="flex items-center gap-1 rounded-lg px-3 py-1 font-medium text-[15px] text-black/80 tracking-tighter transition-colors duration-200 hover:bg-black/5 max-[58rem]:px-2 dark:text-white/80 dark:hover:bg-white/5"
                 href={href}
                 key={href}
               >
