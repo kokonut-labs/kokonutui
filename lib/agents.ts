@@ -315,6 +315,21 @@ export const KOKONUT_MCP_CLIENTS = [
     },
     note: "Run it in your project, then /mcp to check it is connected.",
   },
+  // Not `vibe mcp add`: it saves every server as OAuth and tries to sign in,
+  // which fails on a server that needs no account.
+  {
+    id: "mistral",
+    label: "Mistral Vibe",
+    install: {
+      kind: "file",
+      file: "~/.vibe/config.toml",
+      content: `[[mcp_servers]]
+name = "kokonutui"
+transport = "streamable-http"
+url = "${KOKONUT_MCP_URL}"`,
+    },
+    note: "Add it at the end of the file, then restart Vibe. On the web, add the server URL as a custom MCP connector instead.",
+  },
 ] as const satisfies readonly {
   id: string;
   label: string;
