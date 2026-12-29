@@ -80,9 +80,12 @@ Kokonut UI has its own MCP server. Your agent searches the components and instal
 | Codex | `codex mcp add kokonutui --url https://kokonutui.com/mcp` |
 | Gemini CLI | `gemini mcp add --transport http kokonutui https://kokonutui.com/mcp` |
 | Cursor, VS Code | [One-click install on the Agents page](https://kokonutui.com/docs/agents#kokonut-ui-mcp-server) |
+| Kiro | [Add to Kiro](https://kiro.dev/launch/mcp/add?name=kokonutui&config=%7B%22url%22%3A%22https%3A%2F%2Fkokonutui.com%2Fmcp%22%7D) |
 | Any other app | `https://kokonutui.com/mcp` |
 
 Then ask in plain language, for example: "Add a tool approval card to my chat."
+
+Questions or problems: [hi@kokonutui.pro](mailto:hi@kokonutui.pro) or [open an issue](https://github.com/kokonut-labs/kokonutui/issues). What the MCP server receives is in the [privacy policy](https://kokonutui.com/privacy).
 
 **Also for agents**
 
