@@ -42,7 +42,7 @@ export const NEW_FOR_DAYS = 14;
 
 export const RELEASES: Release[] = [
   {
-    date: "2027-01-01",
+    date: "2027-01-04",
     added: [
       { name: "ai-image-generator", pr: 232 },
       { name: "ai-chatbot", pr: 232 },

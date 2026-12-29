@@ -4,7 +4,7 @@
  * @author: @dorianbaffier
  * @description: Synced Transcript
  * @version: 2.0.0
- * @date: 2027-01-01
+ * @date: 2027-01-04
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
