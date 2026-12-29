@@ -9,6 +9,7 @@ import {
   CodexMark,
   CursorMark,
   GeminiMark,
+  MistralMark,
   OpenAIMark,
   VSCodeMark,
   WindsurfMark,
@@ -45,6 +46,7 @@ export const MARKS: Record<
   windsurf: { Mark: WindsurfMark, color: "text-[#0B100F] dark:text-white" },
   antigravity: { Mark: AntigravityMark, color: "text-black dark:text-white" },
   gemini: { Mark: GeminiMark, color: "text-[#3186FF]" },
+  mistral: { Mark: MistralMark, color: "text-[#FA500F]" },
 };
 
 function Mark({ id, className }: { id: KokonutMcpClient; className?: string }) {

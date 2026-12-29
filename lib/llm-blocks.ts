@@ -80,7 +80,19 @@ const installLine = ({
   if (install.kind === "command") {
     return `\`${install.command}\``;
   }
-  return `add to \`${install.file}\`: \`${install.content.replace(/\s+/g, " ")}\``;
+  return `add the config below to \`${install.file}\``;
+};
+
+/** The config a `file` client needs, inside its list item. TOML breaks on one line. */
+const installConfig = ({
+  install,
+}: (typeof KOKONUT_MCP_CLIENTS)[number]): string => {
+  if (install.kind !== "file") {
+    return "";
+  }
+  const language = install.file.split(".").pop() ?? "";
+  const block = fence(language, install.content).trim();
+  return `\n\n${block.replace(/^(?=.)/gm, "  ")}\n`;
 };
 
 const kokonutMcp: Renderer = () =>
@@ -89,7 +101,7 @@ const kokonutMcp: Renderer = () =>
     "",
     ...KOKONUT_MCP_CLIENTS.map(
       (client) =>
-        `- **${client.label}**: ${installLine(client)}. ${client.note}`
+        `- **${client.label}**: ${installLine(client)}. ${client.note}${installConfig(client)}`
     ),
     "",
   ].join("\n");
