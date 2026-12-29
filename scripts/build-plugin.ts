@@ -1,6 +1,6 @@
 // The Kokonut UI plugin in plugins/kokonutui/: the MCP server plus the
 // `kokonutui` skill, packaged for Claude Code and Claude's plugin directory
-// (.claude-plugin), Cursor (.mcp.json + skills/), Google Antigravity
+// (.claude-plugin), Grok Build (.mcp.json + skills/), Google Antigravity
 // (.antigravity-plugin + mcp_config.json), Gemini CLI (gemini-extension.json)
 // and Cline (llms-install.md). Hermes Agent has its own copy in
 // plugins/kokonutui-hermes/, whose skill only applies once the user has chosen

@@ -193,9 +193,9 @@ export function SetupChoice() {
           <span className="wrap-anywhere min-w-0 flex-1">{SETUP_PROMPT}</span>
         </span>
         <span className={cn("text-[14px] leading-relaxed", SOFT)}>
-          Paste it into Claude Code, Cursor, VS Code or Codex. Your agent adds
-          the registry, connects the MCP server and writes a rules file, then
-          tells you what changed.
+          Paste it into Claude Code, Grok Build, VS Code or Codex. Your agent
+          adds the registry, connects the MCP server and writes a rules file,
+          then tells you what changed.
         </span>
       </button>
       <a
