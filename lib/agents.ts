@@ -32,9 +32,10 @@ const MCP_JSON = `{
   }
 }`;
 
-// Cursor and VS Code install an MCP server from a link; the config is the
-// same `npx shadcn@latest mcp` the files below hold.
-const CURSOR_INSTALL_URL =
+// Grok Build and VS Code install an MCP server from a link; the config is the
+// same `npx shadcn@latest mcp` the files below hold. Grok Build is Cursor
+// renamed: it kept the cursor:// links and the .cursor/ folder.
+const GROK_BUILD_INSTALL_URL =
   "cursor://anysphere.cursor-deeplink/mcp/install?name=shadcn&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyJzaGFkY25AbGF0ZXN0IiwibWNwIl19";
 const VSCODE_INSTALL_URL =
   "vscode:mcp/install?%7B%22name%22%3A%22shadcn%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22shadcn%40latest%22%2C%22mcp%22%5D%7D";
@@ -59,8 +60,8 @@ export const MCP_SETUP: Record<
     file: ".cursor/mcp.json",
     language: "json",
     config: MCP_JSON,
-    note: "Turn the server on in Cursor Settings, under MCP.",
-    install: { label: "Add to Cursor", href: CURSOR_INSTALL_URL },
+    note: "Restart Grok Build, then check that shadcn is on under Customize, MCPs.",
+    install: { label: "Add to Grok Build", href: GROK_BUILD_INSTALL_URL },
   },
   vscode: {
     file: ".vscode/mcp.json",
@@ -150,6 +151,7 @@ Kokonut UI (${siteConfig.url}) is a shadcn/ui component registry. You are an AI 
    claude mcp add --transport http kokonutui ${siteConfig.url}/mcp
    The command or config for every other client is at ${siteConfig.url}/docs/agents.md. If the client can't take a remote server, connect the shadcn MCP server instead:
    npx shadcn@latest mcp init --client <claude|cursor|vscode|codex>
+   Grok Build, formerly Cursor, is still "cursor" here.
 5. Add the rules below to the project's agent instructions file: CLAUDE.md, AGENTS.md, .cursor/rules/kokonutui.mdc or .github/copilot-instructions.md, whichever the project already uses. Create AGENTS.md if there is none.
 
 ${indent(RULES_BODY)}
@@ -245,13 +247,13 @@ export const KOKONUT_MCP_CLIENTS = [
   },
   {
     id: "cursor",
-    label: "Cursor",
+    label: "Grok Build",
     install: {
       kind: "link",
-      label: "Add to Cursor",
+      label: "Add to Grok Build",
       href: `cursor://anysphere.cursor-deeplink/mcp/install?name=kokonutui&config=${btoa(JSON.stringify({ url: KOKONUT_MCP_URL }))}`,
     },
-    note: "Cursor opens and asks you to confirm.",
+    note: "Formerly Cursor. It opens and asks you to confirm.",
   },
   {
     id: "vscode",
@@ -314,6 +316,21 @@ export const KOKONUT_MCP_CLIENTS = [
       command: `gemini mcp add --transport http kokonutui ${KOKONUT_MCP_URL}`,
     },
     note: "Run it in your project, then /mcp to check it is connected.",
+  },
+  // Not `vibe mcp add`: it saves every server as OAuth and tries to sign in,
+  // which fails on a server that needs no account.
+  {
+    id: "mistral",
+    label: "Mistral Vibe",
+    install: {
+      kind: "file",
+      file: "~/.vibe/config.toml",
+      content: `[[mcp_servers]]
+name = "kokonutui"
+transport = "streamable-http"
+url = "${KOKONUT_MCP_URL}"`,
+    },
+    note: "Add it at the end of the file, then restart Vibe. On the web, add the server URL as a custom MCP connector instead.",
   },
 ] as const satisfies readonly {
   id: string;

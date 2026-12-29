@@ -7,8 +7,9 @@ import {
   AntigravityMark,
   ClaudeMark,
   CodexMark,
-  CursorMark,
   GeminiMark,
+  GrokMark,
+  MistralMark,
   OpenAIMark,
   VSCodeMark,
   WindsurfMark,
@@ -38,13 +39,14 @@ export const MARKS: Record<
 > = {
   claude: { Mark: ClaudeMark, color: "text-[#D57156]" },
   "claude-code": { Mark: ClaudeMark, color: "text-[#D57156]" },
-  cursor: { Mark: CursorMark, color: "text-black dark:text-white" },
+  cursor: { Mark: GrokMark, color: "text-black dark:text-white" },
   vscode: { Mark: VSCodeMark, color: "text-[#0078D4] dark:text-[#3EA2FF]" },
   chatgpt: { Mark: OpenAIMark, color: "text-black dark:text-white" },
   codex: { Mark: CodexMark, color: "text-black dark:text-white" },
   windsurf: { Mark: WindsurfMark, color: "text-[#0B100F] dark:text-white" },
   antigravity: { Mark: AntigravityMark, color: "text-black dark:text-white" },
   gemini: { Mark: GeminiMark, color: "text-[#3186FF]" },
+  mistral: { Mark: MistralMark, color: "text-[#FA500F]" },
 };
 
 function Mark({ id, className }: { id: KokonutMcpClient; className?: string }) {
@@ -232,7 +234,10 @@ export function AgentsLink() {
             <span className={cn("font-medium", INK)}>
               Install with your agent
             </span>
-            <span className={SOFT}> in Claude, ChatGPT, Cursor and more</span>
+            <span className={SOFT}>
+              {" "}
+              in Claude, ChatGPT, Grok Build and more
+            </span>
           </span>
         </span>
         <ArrowRightIcon

@@ -21,7 +21,7 @@ const POSTRIPPL: UsedInApp = {
   domain: "postrippl.com",
   url: "https://postrippl.com/",
   pitch:
-    "The social media scheduler for people who work in Claude, ChatGPT or Cursor. One prompt posts to 10 platforms.",
+    "The social media scheduler for people who work in Claude, ChatGPT or Grok Build. One prompt posts to 10 platforms.",
   image: "/used-in/postrippl.webp",
   icon: "/used-in/postrippl-icon.svg",
 };
