@@ -7,8 +7,8 @@ import {
   AntigravityMark,
   ClaudeMark,
   CodexMark,
-  CursorMark,
   GeminiMark,
+  GrokMark,
   MistralMark,
   OpenAIMark,
   VSCodeMark,
@@ -39,7 +39,7 @@ export const MARKS: Record<
 > = {
   claude: { Mark: ClaudeMark, color: "text-[#D57156]" },
   "claude-code": { Mark: ClaudeMark, color: "text-[#D57156]" },
-  cursor: { Mark: CursorMark, color: "text-black dark:text-white" },
+  cursor: { Mark: GrokMark, color: "text-black dark:text-white" },
   vscode: { Mark: VSCodeMark, color: "text-[#0078D4] dark:text-[#3EA2FF]" },
   chatgpt: { Mark: OpenAIMark, color: "text-black dark:text-white" },
   codex: { Mark: CodexMark, color: "text-black dark:text-white" },
@@ -234,7 +234,10 @@ export function AgentsLink() {
             <span className={cn("font-medium", INK)}>
               Install with your agent
             </span>
-            <span className={SOFT}> in Claude, ChatGPT, Cursor and more</span>
+            <span className={SOFT}>
+              {" "}
+              in Claude, ChatGPT, Grok Build and more
+            </span>
           </span>
         </span>
         <ArrowRightIcon

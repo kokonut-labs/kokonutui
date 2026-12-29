@@ -20,9 +20,10 @@ export const installCommand = (name: string) =>
   `npx shadcn@latest add @kokonutui/${name}`;
 
 // The four clients with first-class `mcp init` support (see /docs/agents).
+// Grok Build is Cursor renamed; shadcn still calls it `cursor`.
 export const MCP_CLIENTS = [
   { id: "claude", label: "Claude Code" },
-  { id: "cursor", label: "Cursor" },
+  { id: "cursor", label: "Grok Build" },
   { id: "vscode", label: "VS Code" },
   { id: "codex", label: "Codex" },
 ] as const;
