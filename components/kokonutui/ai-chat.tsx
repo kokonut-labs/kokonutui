@@ -425,7 +425,7 @@ function UserBubble({ text, fresh }: { text: string; fresh: boolean }) {
   return (
     <motion.p
       animate={{ opacity: 1, transform: "translateY(0px)" }}
-      className="max-w-[85%] self-end whitespace-pre-wrap text-pretty break-words rounded-[20px] rounded-br-md bg-gradient-to-b from-zinc-50 to-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug shadow-[inset_0_1px_0_rgb(255_255_255),0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.05] dark:from-zinc-800 dark:to-zinc-800/80 dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] dark:ring-white/[0.06]"
+      className="max-w-[85%] self-end whitespace-pre-wrap text-pretty break-words rounded-[20px] rounded-br-md bg-gradient-to-b from-zinc-50 to-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug shadow-[inset_0_1px_0_rgb(255_255_255),0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.05] [unicode-bidi:plaintext] dark:from-zinc-800 dark:to-zinc-800/80 dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] dark:ring-white/[0.06]"
       initial={fresh ? { opacity: 0, transform: "translateY(8px)" } : false}
       transition={{ duration: 0.25, ease: EASE_OUT }}
     >
@@ -796,7 +796,7 @@ function ReplyLine({ line, ink }: { line: Line; ink: Ink }) {
 function ReplyBlock({ block, ink }: { block: Block; ink: Ink }) {
   if (block.kind === "text") {
     return (
-      <p className="whitespace-pre-line">
+      <p className="whitespace-pre-line [unicode-bidi:plaintext]">
         {block.lines.map((line, i) => (
           <Fragment key={line.at}>
             {i > 0 ? "\n" : null}
@@ -808,7 +808,7 @@ function ReplyBlock({ block, ink }: { block: Block; ink: Ink }) {
   }
   if (block.kind === "heading") {
     return (
-      <h3 className="mt-2 font-semibold text-zinc-900 first:mt-0 dark:text-zinc-50">
+      <h3 className="mt-2 font-semibold text-zinc-900 [unicode-bidi:plaintext] first:mt-0 dark:text-zinc-50">
         <ReplyLine ink={ink} line={block.line} />
       </h3>
     );
@@ -1288,7 +1288,7 @@ function Composer({
         >
           <textarea
             aria-label="Message"
-            className="min-h-8 flex-1 resize-none bg-transparent py-[5px] text-[14px] text-zinc-900 leading-[22px] caret-indigo-500 outline-hidden placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:text-base"
+            className="min-h-8 flex-1 resize-none bg-transparent py-[5px] text-[14px] text-zinc-900 leading-[22px] caret-indigo-500 outline-hidden [unicode-bidi:plaintext] placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:text-base"
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder={placeholder}

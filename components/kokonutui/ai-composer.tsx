@@ -1751,7 +1751,7 @@ export default function AIComposer({
               <div className="grid text-[15px] leading-relaxed [@media(pointer:coarse)]:text-base">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none col-start-1 row-start-1 min-h-[64px] whitespace-pre-wrap break-words px-4 pt-3.5 pb-1 text-black dark:text-white"
+                  className="pointer-events-none col-start-1 row-start-1 min-h-[64px] whitespace-pre-wrap break-words px-4 pt-3.5 pb-1 text-black [unicode-bidi:plaintext] dark:text-white"
                 >
                   <MessageBackdrop
                     highlighted={hovered}
@@ -1767,7 +1767,7 @@ export default function AIComposer({
                   }
                   aria-autocomplete="list"
                   aria-controls={menuOpen ? menuId : undefined}
-                  className="col-start-1 row-start-1 resize-none overflow-hidden whitespace-pre-wrap break-words bg-transparent px-4 pt-3.5 pb-1 text-transparent caret-violet-600 outline-none selection:bg-violet-500/20 placeholder:text-black/35 dark:caret-violet-400 dark:placeholder:text-white/35"
+                  className="col-start-1 row-start-1 resize-none overflow-hidden whitespace-pre-wrap break-words bg-transparent px-4 pt-3.5 pb-1 text-transparent caret-violet-600 outline-none [unicode-bidi:plaintext] selection:bg-violet-500/20 placeholder:text-black/35 dark:caret-violet-400 dark:placeholder:text-white/35"
                   id={textareaId}
                   onBlur={() => {
                     setMenuDismissed(true);
