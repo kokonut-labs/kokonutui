@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 import { CopyToast } from "@/components/copy-toast";
 import LazySearchDialog, {
   SearchIntent,
@@ -134,6 +135,9 @@ export default function RootLayout({
         <Analytics />
         <TrackClicks />
         <SpeedInsights />
+        {process.env.NODE_ENV === "development" && (
+          <Script src="/vibegarden/bubble.js" strategy="afterInteractive" />
+        )}
       </body>
     </html>
   );

@@ -53,6 +53,7 @@
     "knip": "^5.88.1",
     "playwright-core": "1.56.1",
     "typescript": "^5.9.3",
-    "ultracite": "7.0.8"
+    "ultracite": "7.0.8",
+    "vibegarden": "^0.6.21"
   }
 }

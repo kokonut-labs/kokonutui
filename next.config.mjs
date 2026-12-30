@@ -214,7 +214,14 @@ const nextConfig = {
     ignoreBuildErrors: Boolean(process.env.VERCEL),
   },
   cacheComponents: true,
-  serverExternalPackages: ["twoslash", "typescript"],
+  serverExternalPackages: ["twoslash", "typescript", "vibegarden"],
 };
 
-export default withMDX(nextConfig);
+const appConfig = withMDX(nextConfig);
+
+export default process.env.NODE_ENV === "development"
+  ? async (...args) =>
+      (await import("vibegarden/next/config")).withVibegarden(appConfig)(
+        ...args
+      )
+  : appConfig;
