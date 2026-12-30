@@ -172,7 +172,9 @@ export default function ScrollIndex({
         start = 0;
         end = Math.max(box.scrollHeight - box.clientHeight, 1);
       }
-      const origin = usesWindow ? 0 : box.getBoundingClientRect().top - scroll;
+      const origin = usesWindow
+        ? 0
+        : box.getBoundingClientRect().top + box.clientTop;
       list = Array.from(content.querySelectorAll<HTMLElement>(selector)).map(
         (el) => {
           const at = Math.min(
