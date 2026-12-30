@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "kokonutui",
+  "version": "1.1.1",
+  "description": "Search 100+ React components for AI chat and apps, and get the shadcn install command and props.",
+  "author": {
+    "name": "Kokonut UI",
+    "url": "https://kokonutui.com"
+  },
+  "homepage": "https://kokonutui.com/docs/agents#kokonut-ui-mcp-server",
+  "repository": "https://github.com/kokonut-labs/kokonutui",
+  "license": "MIT",
+  "keywords": ["react", "shadcn", "tailwind", "ui-components", "ai-chat"]
+}

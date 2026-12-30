@@ -290,7 +290,7 @@ export default function AIChatbot({
             <div className="flex items-center rounded-full bg-zinc-100 p-1 pl-4 dark:bg-white/[0.07]">
               <input
                 aria-label={placeholder}
-                className="h-9 min-w-0 flex-1 bg-transparent pointer-coarse:text-base text-[15px] outline-none placeholder:text-zinc-500 dark:placeholder:text-zinc-400"
+                className="h-9 min-w-0 flex-1 bg-transparent pointer-coarse:text-base text-[15px] outline-none [unicode-bidi:plaintext] placeholder:text-zinc-500 dark:placeholder:text-zinc-400"
                 onChange={(e) => setText(e.target.value)}
                 placeholder={placeholder}
                 ref={field}
@@ -736,7 +736,7 @@ function ReplyLine({ line, tip }: { line: Line; tip: Tip }) {
 function ReplyBlock({ block, tip }: { block: Block; tip: Tip }) {
   if (block.kind === "text") {
     return (
-      <p className="whitespace-pre-line">
+      <p className="whitespace-pre-line [unicode-bidi:plaintext]">
         {block.lines.map((line, i) => (
           <Fragment key={line.at}>
             {i > 0 ? "\n" : null}
@@ -748,7 +748,7 @@ function ReplyBlock({ block, tip }: { block: Block; tip: Tip }) {
   }
   if (block.kind === "heading") {
     return (
-      <h3 className="mt-2 font-semibold text-zinc-900 first:mt-0 dark:text-zinc-50">
+      <h3 className="mt-2 font-semibold text-zinc-900 [unicode-bidi:plaintext] first:mt-0 dark:text-zinc-50">
         <ReplyLine line={block.line} tip={tip} />
       </h3>
     );
@@ -841,7 +841,7 @@ function Log({
         m.role === "user" ? (
           <motion.p
             animate={{ opacity: 1, transform: "translateY(0px)" }}
-            className="ml-auto w-fit max-w-[85%] text-pretty rounded-[20px] rounded-br-md bg-zinc-100 px-4 py-2 dark:bg-zinc-800"
+            className="ml-auto w-fit max-w-[85%] text-pretty rounded-[20px] rounded-br-md bg-zinc-100 px-4 py-2 [unicode-bidi:plaintext] dark:bg-zinc-800"
             initial={{ opacity: 0, transform: "translateY(12px)" }}
             key={m.id}
             transition={{ duration: 0.25, ease: EASE_OUT }}

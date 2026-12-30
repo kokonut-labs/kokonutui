@@ -563,7 +563,7 @@ function UserBubble({
   return (
     <motion.p
       animate={{ opacity: 1 }}
-      className="relative z-10 max-w-[85%] self-end whitespace-pre-wrap text-pretty break-words rounded-[20px] rounded-br-md bg-zinc-100 px-4 py-2.5 text-[15px] text-zinc-900 leading-6 dark:bg-zinc-800 dark:text-zinc-100"
+      className="relative z-10 max-w-[85%] self-end whitespace-pre-wrap text-pretty break-words rounded-[20px] rounded-br-md bg-zinc-100 px-4 py-2.5 text-[15px] text-zinc-900 leading-6 [unicode-bidi:plaintext] dark:bg-zinc-800 dark:text-zinc-100"
       initial={fresh ? { opacity: 0 } : false}
       ref={ref}
       transition={{ duration: 0.18, ease: EASE_OUT }}
@@ -935,7 +935,7 @@ function ReplyLine({ line, ink }: { line: Line; ink: Ink }) {
 function ReplyBlock({ block, ink }: { block: Block; ink: Ink }) {
   if (block.kind === "text") {
     return (
-      <p className="whitespace-pre-line">
+      <p className="whitespace-pre-line [unicode-bidi:plaintext]">
         {block.lines.map((line, i) => (
           <Fragment key={line.at}>
             {i > 0 ? "\n" : null}
@@ -947,7 +947,7 @@ function ReplyBlock({ block, ink }: { block: Block; ink: Ink }) {
   }
   if (block.kind === "heading") {
     return (
-      <h3 className="mt-2 font-semibold text-zinc-900 first:mt-0 dark:text-zinc-50">
+      <h3 className="mt-2 font-semibold text-zinc-900 [unicode-bidi:plaintext] first:mt-0 dark:text-zinc-50">
         <ReplyLine ink={ink} line={block.line} />
       </h3>
     );
@@ -1720,7 +1720,7 @@ function Composer({
       >
         <textarea
           aria-label="Message"
-          className="min-h-9 min-w-0 flex-1 resize-none bg-transparent py-[7px] text-[15px] text-zinc-900 leading-[22px] outline-hidden placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:text-base"
+          className="min-h-9 min-w-0 flex-1 resize-none bg-transparent py-[7px] text-[15px] text-zinc-900 leading-[22px] outline-hidden [unicode-bidi:plaintext] placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:text-base"
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
