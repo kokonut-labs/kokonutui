@@ -10,5 +10,26 @@
   "homepage": "https://kokonutui.com/docs/agents#kokonut-ui-mcp-server",
   "repository": "https://github.com/kokonut-labs/kokonutui",
   "license": "MIT",
-  "keywords": ["react", "shadcn", "tailwind", "ui-components", "ai-chat"]
+  "keywords": ["react", "shadcn", "tailwind", "ui-components", "ai-chat"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Kokonut UI",
+        "shortDescription": "100+ AI & UI components",
+        "longDescription": "Search 100+ React components for AI chat and apps, and get the shadcn install command and props.",
+        "developerName": "Kokonut UI",
+        "category": "Developer Tools",
+        "websiteURL": "https://kokonutui.com",
+        "privacyPolicyURL": "https://kokonutui.com/privacy",
+        "termsOfServiceURL": "https://kokonutui.com/terms",
+        "defaultPrompt": [
+          "Find a Kokonut UI chat input with a model picker",
+          "Which Kokonut UI button asks to hold before deleting?",
+          "What props does the Kokonut UI card-flip take?"
+        ],
+        "composerIcon": "./assets/logo.svg",
+        "logo": "./assets/logo.svg"
+      }
+    }
+  }
 }
