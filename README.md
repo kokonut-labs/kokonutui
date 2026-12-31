@@ -89,6 +89,7 @@ Questions or problems: [hi@kokonutui.pro](mailto:hi@kokonutui.pro) or [open an i
 
 **Also for agents**
 
+- Skill: `npx skills add kokonut-labs/kokonutui` teaches your agent when to use Kokonut UI and how to install it, without the MCP server
 - [Rules file](https://kokonutui.com/docs/agents#add-a-rules-file): tells your agent to check Kokonut UI before it builds a component from scratch
 - [shadcn MCP server](https://ui.shadcn.com/docs/mcp): works too, if you already use it
 - [llms.txt](https://kokonutui.com/llms.txt): the docs as plain text
