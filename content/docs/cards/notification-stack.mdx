@@ -1,6 +1,6 @@
 ---
 title: Notification Stack
-description: Stacked notifications that fan out on hover and swipe away, built with React and Tailwind CSS.
+description: "Stacked notifications with faces and one action each, such as Reply or Pay, that fan out on hover and swipe away, built with React and Tailwind CSS."
 when: "Use it for messages that wait to be read. For feedback on something the person just did, use `promise-toast` instead."
 keywords: ["notifications", "toast", "swipe to dismiss", "stack", "inbox", "gesture"]
 ---
@@ -11,3 +11,24 @@ import NotificationStack from "@/components/kokonutui/notification-stack";
 <PreviewClient link="notification-stack">
     <NotificationStack />
 </PreviewClient>
+
+## Your own actions
+
+Each notification takes one `action`. It turns into its `done` word when pressed, then the card leaves. With `reply`, it opens a field in the card first and `onAction` gets the text.
+
+```tsx
+<NotificationStack
+  notifications={[
+    {
+      id: "msg-1",
+      app: "Messages",
+      title: "Maya Chen",
+      body: "Can you look before standup?",
+      time: "now",
+      avatar: "/people/maya.png",
+      action: { label: "Reply", done: "Sent", reply: true },
+    },
+  ]}
+  onAction={(id, reply) => send(id, reply)}
+/>
+```

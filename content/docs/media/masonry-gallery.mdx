@@ -1,0 +1,32 @@
+---
+title: Masonry Gallery
+description: "A React masonry gallery with filters. Photos of any shape end on one line, and the one you press grows to two columns while the others make room."
+when: "Use it for a portfolio or photo page with mixed shapes. To open photos full screen, use `lightbox-grid` instead."
+keywords: ["masonry", "masonry grid", "photo gallery", "image grid", "filter", "portfolio", "pinterest layout", "justified", "photos"]
+aka: ["masonry grid", "Pinterest layout", "filterable photo gallery"]
+icon: LayoutDashboard
+full: false
+---
+
+import MasonryGallery from "@/components/kokonutui/masonry-gallery";
+
+<Preview link="masonry-gallery">
+    <MasonryGallery />
+</Preview>
+
+## Your own photos
+
+`ratio` is the width divided by the height, so nothing jumps while the photos load. Each `group` becomes a filter. `title` shows on the open photo.
+
+```tsx
+<MasonryGallery
+  columns={3}
+  photos={photos.map((photo) => ({
+    src: photo.url,
+    alt: photo.alt,
+    ratio: photo.width / photo.height,
+    group: photo.album,
+    title: photo.title,
+  }))}
+/>
+```

@@ -1,0 +1,36 @@
+---
+title: Tooltip
+description: "A React tooltip that shows what a tool does. It starts as a label, then opens into a small moving drawing if you stay."
+when: "Use it on icon buttons that need more than a name, such as an editor's tools. For a person in a text, use `hover-card` instead."
+keywords: ["tooltip", "animated tooltip", "toolbar", "icon button", "hint", "hover", "onboarding", "editor", "base ui"]
+aka: ["animated tooltip", "rich tooltip", "toolbar tooltip"]
+icon: MessageSquareText
+full: false
+---
+
+import TooltipToolbar from "@/components/kokonutui/tooltip";
+
+<Preview link="tooltip" comment={["Base UI", "Motion"]}>
+    <div className="flex h-[260px] w-full items-end justify-center pb-10">
+        <TooltipToolbar />
+    </div>
+</Preview>
+
+## Your own buttons
+
+Put the buttons in a `TooltipGroup`, so one tooltip slides between them. Leave out `demo` and it stays a plain label.
+
+```tsx
+import { Tooltip, TooltipGroup } from "@/components/kokonutui/tooltip";
+
+<TooltipGroup>
+  <Tooltip demo={<CropDrawing />} hint="Keep only what's in the frame" label="Crop">
+    <button aria-label="Crop" type="button"><Crop /></button>
+  </Tooltip>
+  <Tooltip label="Undo">
+    <button aria-label="Undo" type="button"><Undo2 /></button>
+  </Tooltip>
+</TooltipGroup>
+```
+
+A drawing gets a space of 208 by 96. Tooltips don't open on touch screens, so give each button its own `aria-label`.

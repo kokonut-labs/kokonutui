@@ -1,0 +1,31 @@
+---
+title: Download Progress
+description: "A React download progress bar made of 64 ticks, each as tall as the speed at that moment. You see how far it is and whether the connection dipped, with pause, resume and time left."
+when: "Use it for a large file on its way in. For steps of a job, use `progress-bar`; for sending files, use `file-upload`."
+keywords: ["download", "progress", "speed", "transfer", "pause", "resume"]
+aka: ["download progress bar", "file download progress"]
+icon: Download
+full: false
+---
+
+import DownloadProgress from "@/components/kokonutui/download-progress";
+
+<Preview link="download-progress">
+    <DownloadProgress />
+</Preview>
+
+## Usage
+
+The file is cut into 64 equal parts. Push the speed in MB per second each time a part is in, and the ticks, the time left and the percentage follow.
+
+```tsx
+import DownloadProgress from "@/components/kokonutui/download-progress";
+
+<DownloadProgress
+  fileName="footage-day-2.zip"
+  onPausedChange={(paused) => (paused ? download.pause() : download.resume())}
+  size={1840}
+  speeds={speeds}
+  topSpeed={60}
+/>
+```

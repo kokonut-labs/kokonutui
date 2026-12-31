@@ -1,0 +1,38 @@
+---
+title: Image Placeholder
+description: "A React image placeholder that starts as 48 colored squares taken from the photo and sharpens in steps when the file arrives. The colors are a 144 character string you keep next to the image."
+when: "Use it for photos that take a moment to arrive. For text and buttons, use `skeleton-loader` instead."
+keywords: ["image loading", "blur placeholder", "blurhash", "lqip", "lazy image", "progressive image"]
+aka: ["image placeholder", "blur-up image", "blurhash alternative"]
+icon: ImageDown
+full: false
+---
+
+import ImagePlaceholder from "@/components/kokonutui/image-placeholder";
+
+<Preview link="image-placeholder">
+    <ImagePlaceholder />
+</Preview>
+
+## Usage
+
+Make the color string once, when a photo is uploaded, and save it with the image. `toColors` reads it from any loaded image or canvas in the browser. An image from another domain needs `crossOrigin="anonymous"` first.
+
+```tsx
+import ImagePlaceholder, { toColors } from "@/components/kokonutui/image-placeholder";
+
+const bitmap = await createImageBitmap(file);
+await savePhoto({ file, colors: toColors(bitmap) });
+
+<ImagePlaceholder
+  images={photos.map((p) => ({
+    id: p.id,
+    src: p.url,
+    title: p.title,
+    place: p.place,
+    colors: p.colors,
+  }))}
+/>
+```
+
+Use photos at 4:3. If a file never arrives, its colors stay and the caption still shows.

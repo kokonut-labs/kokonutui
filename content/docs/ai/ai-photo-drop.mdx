@@ -1,0 +1,64 @@
+---
+title: AI Photo Drop
+description: "Photos dropped into a chat land as a pile of prints and develop as they upload. Open the pile to put them in order, then send and they fly into the message."
+when: "Use it when people send photos with a message. When the assistant asks for photos or a video, use `ai-upload`. For a document the answer cites, use `ai-attachment`; for uploads in forms and settings, use `file-upload`."
+keywords: ["upload", "photos", "images", "drag and drop", "reorder", "attachments", "chat", "message"]
+aka: ["Chat photo upload", "AI image upload"]
+---
+
+import AIPhotoDrop from "@/components/kokonutui/ai-photo-drop";
+
+<Preview link="ai-photo-drop">
+    <AIPhotoDrop />
+</Preview>
+
+## Usage
+
+With no props, four photos drop in and the upload is simulated. Drop, paste or pick your own and they join the pile. Pass `onUpload` to send real files: it gets each `File` and an `onProgress` callback, and resolves with the photo's address. `onSend` receives the photos in the order people put them in, each with its `url`, and the message.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import AIPhotoDrop from "@/components/kokonutui/ai-photo-drop";
+
+/** Sends one photo to your storage and returns its public address. */
+async function upload(file: File, onProgress: (progress: number) => void) {
+  const { url, publicUrl } = await fetch("/api/upload-url", {
+    method: "POST",
+    body: JSON.stringify({ name: file.name, type: file.type }),
+  }).then((res) => res.json());
+
+  await new Promise<void>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.upload.onprogress = (event) => onProgress(event.loaded / event.total);
+    xhr.onload = () =>
+      xhr.status < 300 ? resolve() : reject(new Error("Upload failed."));
+    xhr.onerror = () => reject(new Error("Upload failed."));
+    xhr.open("PUT", url);
+    xhr.send(file);
+  });
+  return publicUrl;
+}
+
+export function PhotoChat({
+  ask,
+}: {
+  ask: (urls: string[], text: string) => Promise<string>;
+}) {
+  const [reply, setReply] = useState("");
+  return (
+    <AIPhotoDrop
+      onSend={async (photos, text) => {
+        setReply("");
+        const urls = photos.flatMap((photo) => photo.url ?? []);
+        setReply(await ask(urls, text));
+      }}
+      onUpload={upload}
+      reply={reply}
+    />
+  );
+}
+```
+
+`max` sets how many photos fit in one message, 6 by default. A photo whose upload throws leaves the pile. In the open row, the arrow keys move a photo and Delete removes it.

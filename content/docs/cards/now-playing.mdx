@@ -1,6 +1,6 @@
 ---
 title: Now Playing
-description: "A music player card with a spinning disc you can grab and turn to scrub, built with React and Tailwind CSS."
+description: "A music player card that plays your files on a spinning record you can grab and turn to scrub, built with React and Tailwind CSS."
 when: "Use it for a music player. For speech with its words, use `synced-transcript` instead."
 keywords: ["music player", "now playing", "vinyl", "turntable", "scrubber", "audio", "media controls"]
 aka: ["music player card", "audio player", "vinyl record player"]
@@ -10,5 +10,31 @@ aka: ["music player card", "audio player", "vinyl record player"]
 import NowPlaying from "@/components/kokonutui/now-playing";
 
 <Preview link="now-playing">
-    <NowPlaying />
+    <NowPlaying
+        tracks={[
+            { title: "Low Tide", artist: "Pale Harbor", src: "/media/low-tide.mp3", duration: 31 },
+            { title: "Static Bloom", artist: "Juniper Wire", src: "/media/static-bloom.mp3", duration: 30 },
+            { title: "Night Signal", artist: "The Quiet Hours", src: "/media/night-signal.mp3", duration: 31 },
+        ]}
+    />
 </Preview>
+
+## Your own music
+
+Give each track its file in `src`. Add a `cover` to print your own picture on the record's label.
+
+```tsx
+<NowPlaying
+  tracks={[
+    {
+      title: "Low Tide",
+      artist: "Pale Harbor",
+      src: "/music/low-tide.mp3",
+      cover: "/music/low-tide.jpg",
+      duration: 192,
+    },
+  ]}
+/>
+```
+
+Holding the record stops the sound, and letting go plays on from where you turned it to. `autoPlay` only works where the browser allows sound before the first press.

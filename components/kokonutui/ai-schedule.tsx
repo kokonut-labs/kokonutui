@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
  * over the initials, so they still show if the image can't load.
  */
 const face = (name: string) =>
-  `url("https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5")`;
+  `url("https://cdn.kokonutui.pro/faces/${encodeURIComponent(name)}.webp")`;
 
 /** A span of hours in the day, e.g. [9.5, 11] for 9:30 to 11:00. */
 type Span = [number, number];

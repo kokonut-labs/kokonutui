@@ -1,0 +1,25 @@
+---
+title: Airplane Banner
+description: "A React sale banner towed by a small plane. The cloth ripples as it flies in and hangs there to read, the whole bar is one link, and closing it sends the plane off the page."
+when: "Use it for a sale or a date people should remember. For product news, use `announcement-bar` instead."
+keywords: ["sale banner", "promo bar", "announcement", "plane", "discount"]
+aka: ["airplane banner", "sale banner", "promo banner"]
+icon: Plane
+full: false
+---
+
+import AirplaneBannerDemo from "@/components/mdx/demos/airplane-banner-demo";
+
+<Preview link="airplane-banner">
+    <AirplaneBannerDemo />
+</Preview>
+
+## Usage
+
+Keep the text to about 40 characters so it stays readable on a phone. The closing button plays the exit, then calls `onVisibleChange` with false.
+
+```tsx
+import AirplaneBanner from "@/components/kokonutui/airplane-banner";
+
+<AirplaneBanner href="/pricing" text="Winter sale, 30% off until Sunday" />
+```

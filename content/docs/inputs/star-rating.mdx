@@ -1,0 +1,26 @@
+---
+title: Star Rating
+description: A star rating input with half stars. The row swells under your pointer or finger, so you can land on 4.5 without aiming. Also shows a rating as read only.
+when: "Use it to ask for a rating, or to show one next to a product. To ask if a page helped, use `helpful-rating` instead."
+keywords: ["star rating", "rating", "review", "stars", "half star", "feedback", "ecommerce"]
+aka: ["rating input", "rating stars"]
+icon: Star
+full: false
+---
+
+import StarRating from "@/components/kokonutui/star-rating";
+
+<Preview link="star-rating">
+    <StarRating />
+</Preview>
+
+## Only the stars
+
+`Stars` is the row on its own, for a form or a product page. It takes the text color. With `readOnly` it shows any rating and takes no input.
+
+```tsx
+import { Stars } from "@/components/kokonutui/star-rating";
+
+<Stars defaultValue={3.5} onValueChange={(value) => save(value)} />
+<Stars className="text-orange-500" readOnly size={18} value={4.3} />
+```

@@ -1,0 +1,33 @@
+---
+title: Pomodoro Timer
+description: "A focus timer you set by dragging round a dial of ticks, with start, pause and reset."
+when: "Use it for a stretch of time people choose themselves, such as focus, cooking or a break. To count down to a date, use `countdown-timer`; for a dial without a clock, use `detent-dial`."
+keywords: ["pomodoro timer", "focus timer", "timer", "circular timer", "time picker dial", "productivity", "react"]
+aka: ["pomodoro timer", "circular timer"]
+icon: AlarmClock
+full: false
+---
+
+import PomodoroTimer from "@/components/kokonutui/pomodoro-timer";
+
+<Preview link="pomodoro-timer" comment={["Motion"]}>
+    <PomodoroTimer />
+</Preview>
+
+Drag round the dial to set it. With the keyboard, the arrow keys move it by one minute, Page Up and Page Down by five, and the space bar starts and pauses.
+
+## A shorter dial
+
+One full turn is `maxMinutes`. `onValueChange` tells you what someone picked, and `onEnd` runs when the time is up.
+
+```tsx
+<PomodoroTimer
+  color="#1f8a4c"
+  defaultMinutes={5}
+  label="Take a break"
+  maxMinutes={15}
+  onEnd={() => new Audio("/chime.mp3").play()}
+/>
+```
+
+It follows the clock, not its own ticking, so it stays right when the tab sleeps in the background.

@@ -3,8 +3,8 @@
 /**
  * @author: @dorianbaffier
  * @description: Slot Picker
- * @version: 2.0.0
- * @date: 2026-10-22
+ * @version: 2.1.0
+ * @date: 2026-12-28
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
@@ -35,7 +35,7 @@ import { cn } from "@/lib/utils";
  * over the initials, so they still show if the image can't load.
  */
 const face = (name: string) =>
-  `url("https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5")`;
+  `url("https://cdn.kokonutui.pro/faces/${encodeURIComponent(name)}.webp")`;
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 /** Meetings start on the quarter hour. */
@@ -63,6 +63,8 @@ export interface SlotPickerProps
   host?: { name: string; title?: string; city?: string; offset?: number };
   /** The days on offer. A demo week, starting next Monday, when omitted. */
   days?: SlotDay[];
+  /** A time to open with. The demo opens with one already placed. */
+  defaultSlot?: { date: string; start: number };
   /** Lengths offered, in minutes. */
   durations?: number[];
   /** The guest's time zone, shown under the rail. */
@@ -118,6 +120,9 @@ const DEMO_WEEK: Omit<SlotDay, "date">[] = [
     ],
   },
 ];
+
+/** Where the demo's meeting sits when it opens. */
+const DEMO_START = h(10, 30);
 
 const DAY_MS = 86_400_000;
 
@@ -262,7 +267,7 @@ function DayStrip({
             aria-pressed={i === active}
             className={cn(
               "relative flex flex-col items-center rounded-2xl py-2 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:cursor-not-allowed",
-              i !== active && "hover:bg-zinc-50 dark:hover:bg-zinc-900"
+              i !== active && "hover:bg-zinc-50 dark:hover:bg-zinc-800"
             )}
             disabled={full}
             key={d.date}
@@ -321,9 +326,9 @@ function Blocked({
   return (
     <div
       className={cn(
-        "absolute inset-x-0 overflow-hidden text-zinc-200 dark:text-zinc-800",
+        "absolute inset-x-0 overflow-hidden text-zinc-200 dark:text-zinc-700",
         label &&
-          "rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900"
+          "rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800"
       )}
       style={{
         top: (span[0] - from) * PX,
@@ -362,7 +367,7 @@ function ConfirmBar({
       ? `${clock(start + host.offset)} for ${host.name.split(" ")[0]}${host.city ? ` in ${host.city}` : ""}`
       : null;
   return (
-    <div className="mt-4 flex items-center gap-3 border-zinc-100 border-t pt-4 dark:border-zinc-900">
+    <div className="mt-4 flex items-center gap-3 border-zinc-100 border-t pt-4 dark:border-zinc-800">
       <div className="relative h-9 min-w-0 flex-1 overflow-hidden">
         <AnimatePresence initial={false} mode="popLayout">
           <motion.div
@@ -397,7 +402,7 @@ function ConfirmBar({
       </div>
       <button
         className={cn(
-          "flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3.5 font-medium text-xs outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:focus-visible:ring-offset-zinc-950",
+          "flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3.5 font-medium text-xs outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:focus-visible:ring-offset-zinc-900",
           booked
             ? "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950"
             : "bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
@@ -447,6 +452,7 @@ export default function SlotPicker({
     offset: 300,
   },
   days: daysProp,
+  defaultSlot,
   durations = [30, 60, 90],
   timezone = "Eastern Time, New York",
   onBook,
@@ -461,8 +467,15 @@ export default function SlotPicker({
     [daysProp, monday]
   );
   const [minutes, setMinutes] = useState(durations[0] ?? 30);
-  const [dayIndex, setDayIndex] = useState(0);
-  const [start, setStart] = useState<number | null>(null);
+  const [dayIndex, setDayIndex] = useState(() =>
+    Math.max(
+      0,
+      days.findIndex((d) => d.date === defaultSlot?.date)
+    )
+  );
+  const [start, setStart] = useState<number | null>(
+    defaultSlot?.start ?? (daysProp ? null : DEMO_START)
+  );
   const [ghost, setGhost] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const [booked, setBooked] = useState(false);
@@ -582,7 +595,11 @@ export default function SlotPicker({
 
   const pickDay = (index: number) => {
     setDayIndex(index);
-    place(null);
+    // The time you had comes along, or the closest one free that day.
+    const next = days[index];
+    place(
+      start === null || !next ? null : nearest(startsFor(next, minutes), start)
+    );
   };
 
   const initials = host.name
@@ -595,7 +612,7 @@ export default function SlotPicker({
     <div
       {...props}
       className={cn(
-        "w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950",
+        "w-full max-w-sm rounded-[28px] bg-white p-5 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.14)] dark:bg-zinc-900 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.09)]",
         className
       )}
     >
@@ -621,7 +638,7 @@ export default function SlotPicker({
         </div>
       </div>
 
-      <div className="mt-4 flex rounded-full bg-zinc-100 p-0.5 dark:bg-zinc-900">
+      <div className="mt-4 flex rounded-full bg-zinc-100 p-0.5 dark:bg-zinc-800">
         {durations.map((d) => (
           <button
             aria-pressed={d === minutes}
@@ -698,7 +715,7 @@ export default function SlotPicker({
           )}
           {hours.map((t) => (
             <span
-              className="absolute inset-x-0 border-zinc-100 border-t dark:border-zinc-900"
+              className="absolute inset-x-0 border-zinc-100 border-t dark:border-zinc-800"
               key={t}
               style={{ top: (t - from) * PX }}
             />
@@ -740,7 +757,7 @@ export default function SlotPicker({
               <button
                 aria-label={`${longDate(day?.date ?? "")}, ${range(start, minutes)}. Arrow keys move it.`}
                 className={cn(
-                  "flex h-full w-full items-start gap-1 overflow-hidden rounded-lg px-2 py-1 text-left font-medium text-[11px] tabular-nums leading-4 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950",
+                  "flex h-full w-full items-start gap-1 overflow-hidden rounded-lg px-2 py-1 text-left font-medium text-[11px] tabular-nums leading-4 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900",
                   booked
                     ? "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950"
                     : "bg-sky-600 text-white shadow-[0_1px_2px_rgb(2_132_199/0.3)] dark:bg-sky-500 dark:text-sky-950",

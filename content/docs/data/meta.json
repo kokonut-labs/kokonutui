@@ -1,0 +1,11 @@
+{
+  "title": "Data",
+  "pages": [
+    "data-table",
+    "kanban-board",
+    "event-calendar",
+    "org-chart",
+    "tree-view",
+    "timeline"
+  ]
+}

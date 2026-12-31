@@ -1,0 +1,46 @@
+---
+title: Org Chart
+description: "A React org chart that opens one team at a time. Pick a person and their reports branch out beside them, so a big company fits on one screen."
+when: "Use it for people and who they report to. For folders and files to pick from, use `tree-view` instead."
+keywords: ["org chart", "react org chart", "organization chart", "hierarchy chart", "tree diagram", "team structure", "reporting lines", "people directory"]
+aka: ["organization chart", "hierarchy chart", "team tree"]
+icon: Network
+full: false
+---
+
+import OrgChart from "@/components/kokonutui/org-chart";
+
+<Preview link="org-chart">
+    <OrgChart />
+</Preview>
+
+## Usage
+
+`root` is the person at the top, and everyone can have `reports`. `defaultPath` lists the ids open at first, from the top down. `onSelect` gives the person someone picked. The up and down arrows move within a team, left goes to the manager and right opens the reports. People without an `image` get a portrait drawn by DiceBear from the name.
+
+```tsx
+import OrgChart from "@/components/kokonutui/org-chart";
+
+export function Studio() {
+  return (
+    <OrgChart
+      defaultPath={["ines"]}
+      onSelect={(person) => console.log(person.name)}
+      root={{
+        id: "ines",
+        name: "Ines Okafor",
+        role: "Director",
+        reports: [
+          {
+            id: "yuna",
+            name: "Yuna Seo",
+            role: "Design lead",
+            reports: [{ id: "ben", name: "Ben Achebe", role: "Illustration" }],
+          },
+          { id: "omar", name: "Omar Haddad", role: "Developer" },
+        ],
+      }}
+    />
+  );
+}
+```

@@ -36,18 +36,22 @@ function SketchDemo({ className }: { className?: string }) {
   );
 }
 
-/** The homepage, drawn: headline, the line under it, the three demos. */
+/** The homepage, drawn: the line under the headline, components around it. */
 export function HomeSketch() {
   return (
-    <div className="flex h-full flex-col gap-2 px-5 pt-5 pb-4">
-      <span className={cn("h-2 w-3/5", SKETCH)} />
-      <span className={cn("h-2 w-2/5", SKETCH)} />
-      <SketchLine className="mt-1.5 justify-center" />
-      <div className="mt-1.5 grid flex-1 grid-cols-3 gap-1.5">
-        <SketchDemo />
-        <SketchDemo />
-        <SketchDemo />
+    <div className="grid h-full grid-cols-[1fr_3fr_1fr] gap-1.5 px-5 pt-5 pb-4">
+      <SketchDemo />
+      <div className="flex flex-col items-center gap-2">
+        <span className={cn("mt-1 h-2 w-4/5", SKETCH)} />
+        <span className={cn("h-2 w-3/5", SKETCH)} />
+        <SketchLine className="mt-1.5" />
+        <div className="mt-1.5 grid w-full flex-1 grid-cols-3 gap-1.5">
+          <SketchDemo />
+          <SketchDemo />
+          <SketchDemo />
+        </div>
       </div>
+      <SketchDemo />
     </div>
   );
 }
@@ -81,7 +85,7 @@ export function DocsSketch() {
 export const PLACES = [
   {
     name: "Homepage",
-    where: "Under the hero, above the demos",
+    where: "Under the headline, with live components around it",
     Sketch: HomeSketch,
   },
   {

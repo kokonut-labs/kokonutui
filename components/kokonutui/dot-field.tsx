@@ -4,7 +4,7 @@
 /**
  * @author: @dorianbaffier
  * @description: Dot Field
- * @version: 1.0.0
+ * @version: 1.1.0
  * @date: 2026-10-14
  * @license: MIT
  * @website: https://kokonutui.com
@@ -68,9 +68,20 @@ const SHOCK_LIFE = 1.3;
 const COMPRESSION_GAIN = 3;
 // Dot sizes are snapped to this many steps; each step is one path.
 const BUCKETS = 10;
+// Dots shrink to nothing around the words: gone this close (px) to a line of
+// text, back to full size this far from it.
+const CLEAR_NEAR = 12;
+const CLEAR_FAR = 104;
 // Below these the field counts as settled and the physics sleeps.
 const REST_SPEED = 2;
 const REST_OFFSET = 0.15;
+
+interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
 
 interface Shock {
   x: number;
@@ -84,6 +95,31 @@ interface Pointer {
   lastX: number;
   lastY: number;
   inside: boolean;
+}
+
+/** The boxes of the words, buttons and pictures over the canvas, in its px. */
+function contentBoxes(root: HTMLElement, canvas: HTMLElement): Box[] {
+  const origin = canvas.getBoundingClientRect();
+  const found: DOMRect[] = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node.textContent?.trim()) {
+      range.selectNodeContents(node);
+      found.push(...range.getClientRects());
+    }
+  }
+  for (const el of root.querySelectorAll("a, button, img, input")) {
+    found.push(el.getBoundingClientRect());
+  }
+  return found
+    .filter((box) => box.width > 2 && box.height > 2)
+    .map((box) => ({
+      left: box.left - origin.left,
+      top: box.top - origin.top,
+      right: box.right - origin.left,
+      bottom: box.bottom - origin.top,
+    }));
 }
 
 /** Seeded 3D gradient noise (Ken Perlin's improved noise), about -1 to 1. */
@@ -171,6 +207,8 @@ interface Field {
   tone: Float32Array;
   /** The noise on a coarser grid, blended into `tone`. */
   coarse: Float32Array;
+  /** How much of each dot is left near the words, 0 to 1. */
+  room: Float32Array;
   ox: Float32Array;
   oy: Float32Array;
   vx: Float32Array;
@@ -195,6 +233,7 @@ function createField(width: number, height: number, spacing: number): Field {
       (Math.ceil((cols - 1) / TONE_STEP) + 1) *
         (Math.ceil((rows - 1) / TONE_STEP) + 1)
     ),
+    room: new Float32Array(size).fill(1),
     ox: new Float32Array(size),
     oy: new Float32Array(size),
     vx: new Float32Array(size),
@@ -241,6 +280,28 @@ function sampleTone(
         coarse[a + coarseCols] +
         (coarse[a + coarseCols + 1] - coarse[a + coarseCols]) * fx;
       tone[j * cols + i] = top + (bottom - top) * fy;
+    }
+  }
+}
+
+/** Shrinks the dots around the words, so text sits on clean paper. */
+function makeRoom(field: Field, boxes: Box[]) {
+  const { cols, rows, spacing, originX, originY, room } = field;
+  for (let j = 0; j < rows; j++) {
+    const y = originY + j * spacing;
+    for (let i = 0; i < cols; i++) {
+      const x = originX + i * spacing;
+      let nearest = CLEAR_FAR;
+      for (const box of boxes) {
+        const dx = Math.max(box.left - x, 0, x - box.right);
+        const dy = Math.max(box.top - y, 0, y - box.bottom);
+        nearest = Math.min(nearest, Math.hypot(dx, dy));
+      }
+      const t = Math.min(
+        1,
+        Math.max(0, (nearest - CLEAR_NEAR) / (CLEAR_FAR - CLEAR_NEAR))
+      );
+      room[j * cols + i] = t * t * (3 - 2 * t);
     }
   }
 }
@@ -424,7 +485,7 @@ function draw(
   size: { width: number; height: number; color: string },
   moving: boolean
 ) {
-  const { cols, rows, spacing, originX, originY, tone, ox, oy } = field;
+  const { cols, rows, spacing, originX, originY, tone, room, ox, oy } = field;
   const maxRadius = spacing * 0.42;
   const paths = Array.from({ length: BUCKETS }, () => new Path2D());
   const filled = new Uint8Array(BUCKETS);
@@ -435,6 +496,7 @@ function draw(
       if (moving) {
         amount *= 1 + COMPRESSION_GAIN * compression(field, i, j);
       }
+      amount *= room[k];
       const bucket = Math.round(
         Math.min(1, Math.max(0, amount)) * (BUCKETS - 1)
       );
@@ -520,6 +582,7 @@ export default function DotField({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       size.color = getComputedStyle(canvas).color;
       field = createField(size.width, size.height, gap);
+      makeRoom(field, contentBoxes(root, canvas));
       sampleTone(field, noise, time);
       awake = false;
     };
@@ -598,6 +661,10 @@ export default function DotField({
     };
     const resizeObserver = new ResizeObserver(redraw);
     resizeObserver.observe(canvas);
+    // The words can change size on their own: a late font, a longer title.
+    for (const child of root.children) {
+      resizeObserver.observe(child);
+    }
 
     // Moving the window to a screen with another pixel ratio doesn't resize
     // the canvas, so watch the ratio too or the dots go soft.
@@ -727,11 +794,8 @@ export default function DotField({
           className="h-full w-full opacity-0 transition-opacity duration-500 ease-out"
           ref={canvasRef}
           style={{
-            // Fade at the edges, and quieter in the middle where the
-            // content usually sits so text stays easy to read.
             maskImage:
-              "radial-gradient(ellipse 75% 70% at 50% 50%, #000 40%, transparent 100%), radial-gradient(ellipse 34% 22% at 50% 50%, rgb(0 0 0 / 0.35), #000 100%)",
-            maskComposite: "intersect",
+              "radial-gradient(ellipse 75% 70% at 50% 50%, #000 40%, transparent 100%)",
           }}
         />
       </div>
@@ -746,7 +810,7 @@ function DefaultContent() {
       <h2 className="font-semibold text-4xl tracking-tight sm:text-5xl">
         Leave a mark
       </h2>
-      <p className="max-w-sm text-base text-zinc-500 dark:text-zinc-400">
+      <p className="max-w-sm text-base text-zinc-600 dark:text-zinc-400">
         A halftone membrane. Swipe fast to leave a wake, click to send a
         shockwave through it.
       </p>

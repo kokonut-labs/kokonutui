@@ -63,17 +63,17 @@ export const PRO_SHOWCASE: ShowcaseGroup[] = [
       {
         name: "rhythm-hero",
         title: "Rhythm Hero",
-        line: "Hairline rings breathe a 4-7-8 cycle over a week of sleep data.",
+        line: "Rings of color breathe a 4-7-8 cycle over a week of sleep data.",
       },
       {
         name: "chart-hero",
         title: "Chart Hero",
-        line: "A full-bleed area chart with a scrub crosshair and range tabs that morph the line.",
+        line: "A solid hill of growth to move along, with range tabs that redraw it.",
       },
       {
-        name: "terminal-hero",
-        title: "Terminal Hero",
-        line: "A big terminal streams a deploy, then a preview card and passing checks land.",
+        name: "phone-app-hero",
+        title: "Phone App Hero",
+        line: "A 3D phone turns toward the pointer while the app's screens slide through it.",
       },
     ],
   },
@@ -89,7 +89,7 @@ export const PRO_SHOWCASE: ShowcaseGroup[] = [
       {
         name: "dashboard-feature",
         title: "Dashboard Feature",
-        line: "Drag across the chart and the nearest release says what it did to the number.",
+        line: "Pick a pin and the chart compares the week before with the week after.",
       },
       {
         name: "alternating-feature",
@@ -135,7 +135,7 @@ export const PRO_SHOWCASE: ShowcaseGroup[] = [
       {
         name: "docs-search",
         title: "Docs Search",
-        line: "Hits grouped by page, and an answer that cites each source.",
+        line: "Opens on common questions and topics, and answers with its sources.",
       },
       {
         name: "team-invite-card",
@@ -192,12 +192,12 @@ export const PRO_SHOWCASE: ShowcaseGroup[] = [
       {
         name: "price-range",
         title: "Price Range",
-        line: "Two handles over a histogram, and the result count follows.",
+        line: "Two handles over a histogram, and a photo of what each end buys.",
       },
       {
         name: "shortcut-recorder",
         title: "Shortcut Recorder",
-        line: "Hold keys to record a binding, and clashes offer to replace.",
+        line: "A keyboard shows which keys are taken, and clashes offer to replace.",
       },
       {
         name: "natural-date-input",
@@ -207,12 +207,12 @@ export const PRO_SHOWCASE: ShowcaseGroup[] = [
       {
         name: "mention-input",
         title: "Mention Input",
-        line: "Type @ to pick people, and see who will be notified before you send.",
+        line: "Type @ to pick people or an AI agent, and see who will be notified.",
       },
       {
         name: "verification-code",
         title: "Verification Code",
-        line: "Fills from typing, paste or autofill, and folds into a Verified pill.",
+        line: "The message arrives and one press fills the code, or type and paste it.",
       },
       {
         name: "swatch-fan",
@@ -248,7 +248,7 @@ export const PRO_SHOWCASE: ShowcaseGroup[] = [
       {
         name: "settings-dialog",
         title: "Settings Dialog",
-        line: "Changes wait for Save, with a count bar and a dot on edited sections.",
+        line: "Themes, members and billing, with a count of changes waiting for Save.",
       },
       {
         name: "feedback-composer",
@@ -274,7 +274,7 @@ export const PRO_SHOWCASE: ShowcaseGroup[] = [
       {
         name: "credit-pack-pricing",
         title: "Credit Pack Pricing",
-        line: "Prepaid credit packs with the price per credit and auto top-up.",
+        line: "A pile of coins grows with the pack and counts what it buys.",
       },
       {
         name: "pay-button",
@@ -305,7 +305,7 @@ export const PRO_SHOWCASE: ShowcaseGroup[] = [
       {
         name: "storefront-page",
         title: "Storefront",
-        line: "Garments that recolour live, quick add and a bag drawer.",
+        line: "Drawn clothes that change color as you point, and a bag drawer.",
       },
     ],
   },

@@ -1,0 +1,27 @@
+---
+title: Text Marquee
+description: "Your announcement runs along a satin ribbon that loops over itself. Drag to pull the ribbon through."
+when: "Use it for a launch, a sale or a closing line on a landing page. For logos, use `logo-marquee` instead."
+keywords: ["marquee", "text marquee", "ticker", "scrolling text", "ribbon", "banner", "announcement", "sale"]
+aka: ["scrolling text", "news ticker", "ribbon marquee"]
+icon: Ribbon
+full: false
+---
+
+import TextMarquee from "@/components/kokonutui/text-marquee";
+
+<Preview link="text-marquee">
+    <TextMarquee className="my-6" />
+</Preview>
+
+## Usage
+
+```tsx
+<TextMarquee
+  color="#5b3df5"
+  phrases={["Tickets are open", "Two days in Lisbon", "May 14 and 15"]}
+  shade="#3a21b8"
+/>
+```
+
+`shade` is the ribbon at the top of the loop, where it turns away from the light. A slightly darker version of `color` works best.

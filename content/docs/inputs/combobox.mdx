@@ -1,0 +1,37 @@
+---
+title: Combobox
+description: "A React combobox that finishes the word for you. The rest of the best match is written in grey after your cursor with its flag in front, and Tab takes it."
+when: "Use it to pick one from a long list people know by name, such as a country. For several, use `multi-select`; for fewer than eight, use `select`; for AI text, use `ai-autocomplete`."
+keywords: ["autocomplete", "typeahead", "country select", "searchable select", "country picker", "ghost text"]
+aka: ["autocomplete combobox", "country select", "searchable select"]
+icon: TextCursorInput
+full: false
+---
+
+import Combobox from "@/components/kokonutui/combobox";
+
+<Preview link="combobox">
+    <Combobox />
+</Preview>
+
+## Usage
+
+Give each option an icon if you have one, and `aliases` for the other names people type: "Holland" finds the Netherlands. The demo's flags are drawn in the file.
+
+```tsx
+import { Building2 } from "lucide-react";
+import Combobox from "@/components/kokonutui/combobox";
+
+<Combobox
+  icon={<Building2 className="size-[18px] text-zinc-400" />}
+  label="Company"
+  name="company"
+  onValueChange={(company) => setCompany(company?.value)}
+  options={companies.map((company) => ({
+    value: company.id,
+    label: company.name,
+    aliases: company.formerNames,
+    icon: <img alt="" className="size-5 rounded" src={company.logo} />,
+  }))}
+/>
+```

@@ -1,0 +1,35 @@
+---
+title: Toggle Switch
+description: "A React toggle switch for settings, with one master switch over the others. Turn it off and they pause one after another but keep their place, so turning it back on brings back the lot."
+when: "Use it for settings that apply at once, such as notifications. For a light and dark theme toggle, use `switch-button`; for a list you submit, use `checkbox`."
+keywords: ["switch", "settings", "notifications", "on off switch", "notification preferences", "master toggle"]
+aka: ["switch component", "settings toggle", "notification settings"]
+icon: ToggleRight
+full: false
+---
+
+import ToggleSwitch from "@/components/kokonutui/toggle-switch";
+
+<Preview link="toggle-switch">
+    <ToggleSwitch />
+</Preview>
+
+## Usage
+
+The master and the rest are separate values: `enabled` says whether any of it runs, and `value` remembers what was on.
+
+```tsx
+import ToggleSwitch from "@/components/kokonutui/toggle-switch";
+
+<ToggleSwitch
+  enabled={settings.emails}
+  items={[
+    { value: "product", label: "Product news" },
+    { value: "security", label: "Security alerts" },
+  ]}
+  label="Emails"
+  onEnabledChange={(emails) => save({ emails })}
+  onValueChange={(topics) => save({ topics })}
+  value={settings.topics}
+/>
+```

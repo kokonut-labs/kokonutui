@@ -22,7 +22,7 @@
 /* The hero arrives in steps, 50ms apart and 300ms each: the headline, the
    copy, the buttons, then the sponsor line. The hero's live
    parts take the same entrance once their code has loaded (Exhibit in
-   gallery.tsx), the composer first and the two sides one beat later. */
+   gallery.tsx), from the middle column out. */
 .home-enter {
   animation: home-enter 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
   animation-delay: calc(var(--enter-index, 0) * 50ms);
@@ -32,30 +32,5 @@
 @media (prefers-reduced-motion: reduce) {
   .home-enter {
     animation: home-fade 150ms ease-out both;
-  }
-}
-
-/* The drawn note above the hero composer. It mounts with the composer, so
-   these delays count from the composer's arrival: the arrow draws once the
-   composer has settled (300ms), the words fade in just behind it. */
-@keyframes live-note-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-
-.live-note-line {
-  stroke-dasharray: 1;
-  animation: live-note-draw 700ms cubic-bezier(0.65, 0, 0.35, 1) 300ms both;
-}
-
-.live-note-text {
-  animation: home-fade 400ms ease-out 700ms both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .live-note-line,
-  .live-note-text {
-    animation: none;
   }
 }

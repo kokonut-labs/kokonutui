@@ -1,6 +1,6 @@
 ---
 title: File Upload
-description: A multi-file upload queue with per-file progress, retry and cancel.
+description: A multi-file upload queue where each thumbnail is its own progress bar, with retry and cancel on every file.
 when: "Use it for uploads in forms and settings. When the assistant asks for files in a chat, use `ai-upload` instead."
 keywords: ["dropzone", "attachment", "drag-n-drop", "uploader", "file input", "upload queue", "multiple files"]
 ---
@@ -11,3 +11,26 @@ import FileUpload from "@/components/kokonutui/file-upload";
 <PreviewClient link="file-upload">
     <FileUpload uploadDelay={2500} simulateFailure />
 </PreviewClient>
+
+## Usage
+
+`onUpload` runs once per file, three at a time. Report progress from 0 to 100, resolve when the file is in, and reject to show the reason with a Retry button. `signal` is aborted when someone cancels. List files that are already on your server with `defaultFiles`.
+
+```tsx
+"use client";
+
+import FileUpload from "@/components/kokonutui/file-upload";
+
+export function Attachments() {
+  return (
+    <FileUpload
+      acceptedFileTypes={["image/*", ".pdf"]}
+      defaultFiles={[{ name: "Contract.pdf", size: 184_320 }]}
+      onDefaultFileRemove={(file) => deleteFile(file.name)}
+      onUpload={(file, { onProgress, signal }) =>
+        uploadToStorage(file, { onProgress, signal })
+      }
+    />
+  );
+}
+```

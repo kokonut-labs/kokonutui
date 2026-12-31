@@ -49,4 +49,17 @@ export const hooks: Registry = [
       },
     ],
   },
+  {
+    name: "use-board-drag",
+    type: "registry:hook",
+    description:
+      "React hook that drags cards between columns with a mouse, a long press on touch, or Space and the arrow keys.",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "hooks/use-board-drag.ts",
+        type: "registry:hook",
+      },
+    ],
+  },
 ];

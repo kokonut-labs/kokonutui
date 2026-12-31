@@ -1,0 +1,55 @@
+---
+title: AI Code Block
+description: "A code block for AI replies that rewrites itself. Ask for a change and the code that stays slides into place, while the new lines come in and glow for a moment."
+when: "Use it for code a model writes and then changes in the same place. To review a change line by line, use `ai-diff-review`; to run the code, use `ai-code-run`."
+keywords: ["code block", "syntax highlighting", "code animation", "magic move", "copy code", "typescript", "ai code"]
+aka: ["AI code snippet", "Animated code block", "Code morph"]
+icon: CodeXml
+full: false
+---
+
+import AICodeBlock from "@/components/kokonutui/ai-code-block";
+
+<Preview link="ai-code-block" room={[540, 500]}>
+    <AICodeBlock />
+</Preview>
+
+## Usage
+
+With no `code`, the demo above runs. Pass `code` and change it whenever you like: the component compares the two and moves what they share. `actions` are the changes offered under the block.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import AICodeBlock from "@/components/kokonutui/ai-code-block";
+
+export function Snippet({ first }: { first: string }) {
+  const [code, setCode] = useState(first);
+  const [value, setValue] = useState<string[]>([]);
+
+  return (
+    <AICodeBlock
+      actions={[
+        { id: "types", label: "Add types" },
+        { id: "comments", label: "Explain it" },
+      ]}
+      code={code}
+      filename="get-user.ts"
+      onValueChange={async (next) => {
+        setValue(next);
+        const response = await fetch("/api/rewrite", {
+          method: "POST",
+          body: JSON.stringify({ code: first, changes: next }),
+        });
+        setCode(await response.text());
+      }}
+      value={value}
+    />
+  );
+}
+```
+
+The highlighter is a few lines inside the component and knows TypeScript and JSX, so there is no package to load. Other languages still read well, with fewer colours.
+
+The text you select, search or copy is the real code, not the moving letters.

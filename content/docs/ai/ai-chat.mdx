@@ -1,6 +1,6 @@
 ---
 title: AI Chat
-description: "An AI chat interface that keeps your place. Your message moves to the top and the reply streams into the space below it, a pill brings you back when you scroll away, and every reply has Copy, rating and Retry."
+description: "An AI chat interface that keeps your place. Your message moves to the top and the reply streams into the space below it, a pill brings you back when you scroll away, and a reply can hold photos or any component of yours."
 when: "Use it for the thread itself: messages, streaming and scroll. It has a simple input; for files, commands and a model menu, pair it with `ai-prompt`."
 keywords: ["chat", "message", "thread", "conversation", "streaming", "scroll", "ai sdk", "useChat", "llm"]
 aka: ["AI chat interface", "chatbot UI", "chat messages"]
@@ -14,7 +14,7 @@ import AIChat from "@/components/kokonutui/ai-chat";
 
 ## Usage
 
-With no `messages`, the component runs the demo above: send the drafted question, scroll up while the reply streams, and the pill brings you back down. Pass `messages` and `status` from `useChat` and it draws your conversation instead, calling `onSend`, `onStop`, `onRetry` and `onFeedback` for you to act on.
+With no `messages`, the component runs the demo above: send the drafted question, open a photo, then pick a time and watch it become your next message. Pass `messages` and `status` from `useChat` and it draws your conversation instead, calling `onSend`, `onStop`, `onRetry` and `onFeedback` for you to act on.
 
 When you send, your message moves to the top of the thread and the reply is written into the space under it. Nothing scrolls while the reply streams, so whatever you are reading stays still. If you scroll away, a pill offers to bring you back, and says "New reply" while the answer is still being written below.
 
@@ -45,6 +45,37 @@ export function Chat() {
 }
 ```
 
-Replies are drawn from Markdown as they stream: paragraphs, headings, nested lists, quotes, code blocks, bold, italic and links. Tables and images show as plain text.
+Replies are drawn from Markdown as they stream: paragraphs, headings, nested lists, quotes, code blocks, bold, italic and links. Tables and images written in Markdown show as plain text.
 
-The root carries `data-state` with the status (`ready`, `submitted`, `streaming` or `error`). Its height is 560px by default; pass a `className` such as `h-full` to fill your layout.
+## Photos and components
+
+Give a reply `parts` and it's drawn from those instead of `text`, in order: text, a row of photos that open full size, or any component. A component gets `answer`, which replies for the person. Their words fly out of what they pressed and land in the chat as their message, through `onSend`.
+
+```tsx
+const message: ChatMessage = {
+  id: "a2",
+  role: "assistant",
+  text: "Two places near you have a table tonight.",
+  parts: [
+    { type: "text", text: "Two places near you have a table tonight." },
+    {
+      type: "photos",
+      photos: [
+        { src: "/ramiro.jpg", alt: "The bar at Ramiro", title: "Ramiro" },
+        { src: "/prado.jpg", alt: "The room at Prado", title: "Prado" },
+      ],
+    },
+    {
+      type: "component",
+      id: "times",
+      render: (answer) => (
+        <TimePicker onPick={(time) => answer(`Book Prado at ${time}`)} />
+      ),
+    },
+  ],
+};
+```
+
+Copy takes the text parts and leaves the rest out.
+
+The root carries `data-state` with the status (`ready`, `submitted`, `streaming` or `error`). Its height is 640px by default; pass a `className` such as `h-full` to fill your layout.

@@ -3,18 +3,19 @@
 /**
  * @author: @kokonutui
  * @description: AI Post
- * @version: 1.0.0
- * @date: 2026-11-28
+ * @version: 2.0.0
+ * @date: 2026-12-28
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { Check, LoaderCircle } from "lucide-react";
+import { ArrowUp, Check, LoaderCircle } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
   type ComponentProps,
   type ReactNode,
+  type RefObject,
   useEffect,
   useRef,
   useState,
@@ -27,7 +28,7 @@ export type PostTargetStatus = "scheduled" | "posting" | "posted" | "failed";
 export interface PostTarget {
   /** "x", "bluesky" and "linkedin" get their marks and limits; any other name gets its initial. */
   platform: string;
-  /** The account it posts as, e.g. "@northwind". */
+  /** The account it posts as, e.g. "@quillmoor". */
   account: string;
   status: PostTargetStatus;
   /** The time, as shown: when it goes out if scheduled, when it went out if posted. */
@@ -38,6 +39,11 @@ export interface PostTarget {
   error?: string;
   /** Characters allowed. Defaults to the platform's limit when known. */
   limit?: number;
+}
+
+export interface PostPhoto {
+  src: string;
+  alt: string;
 }
 
 export interface AIPostProps extends Omit<ComponentProps<"div">, "children"> {
@@ -51,6 +57,8 @@ export interface AIPostProps extends Omit<ComponentProps<"div">, "children"> {
   label?: string;
   /** The text that goes out. */
   caption?: string;
+  /** The photo that goes out with it, drawn small next to the text. */
+  photo?: PostPhoto;
   /**
    * One row per account. Pass them to drive the card from your scheduler;
    * leave them out for the demo.
@@ -58,8 +66,13 @@ export interface AIPostProps extends Omit<ComponentProps<"div">, "children"> {
   targets?: PostTarget[];
   /** Shows Post now while any target is still scheduled. */
   onPostNow?: () => void;
-  /** Shows Edit while any target is still scheduled. */
+  /** Shows Edit while any target is still scheduled, for an editor of yours. */
   onEdit?: () => void;
+  /**
+   * Shows Edit too, but changes the text right here. Called with the new text
+   * for the accounts that are still waiting.
+   */
+  onCaptionChange?: (caption: string) => void;
   className?: string;
 }
 
@@ -83,15 +96,19 @@ const DEMO = {
   done: "All three are live.",
   label: "Launch post",
   caption:
-    "Northwind 2.0 is out. Offline sync, a faster editor, and dark mode that finally matches your OS. Free for everyone today.",
+    "Quillmoor 2.0 is out. Offline sync, a faster editor, and dark mode that finally matches your OS. Free for everyone today.",
+  photo: {
+    src: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=192&h=192&q=80&auto=format&fit=crop",
+    alt: "Snowy peaks above a sea of clouds at sunrise",
+  },
 };
 
 const DEMO_TARGETS: PostTarget[] = [
-  { platform: "x", account: "@northwind", status: "posting" },
-  { platform: "bluesky", account: "northwind.dev", status: "posting" },
+  { platform: "x", account: "@quillmoor", status: "posting" },
+  { platform: "bluesky", account: "quillmoor.dev", status: "posting" },
   {
     platform: "linkedin",
-    account: "Northwind",
+    account: "Quillmoor",
     status: "scheduled",
     when: "Tomorrow 9:00",
   },
@@ -146,7 +163,7 @@ function useDemoTargets(enabled: boolean) {
         setTargets((rows) =>
           rows.map((row) =>
             row.status === "posting"
-              ? { ...row, status: "posted", when: "Just now" }
+              ? { ...row, status: "posted", when: "just now" }
               : row
           )
         ),
@@ -188,26 +205,22 @@ function lengthOn(platform: string, caption: string) {
   }, links * X_LINK);
 }
 
-/** The one line of state above the card: how many are live. */
+/** The one line of state above the text: how many are live. */
 function summarize(targets: PostTarget[]) {
   const live = targets.filter((t) => t.status === "posted").length;
-  const failed = targets.some((t) => t.status === "failed");
-  if (failed) {
-    return { tone: "failed" as const, text: "Needs a look" };
+  if (targets.some((t) => t.status === "failed")) {
+    return { status: "failed" as const, text: "Needs a look" };
   }
   if (targets.length === 0) {
-    return { tone: "empty" as const, text: "No accounts yet" };
+    return { status: undefined, text: "No accounts yet" };
   }
   if (live === targets.length) {
-    return { tone: "done" as const, text: "All live" };
+    return { status: "posted" as const, text: "All live" };
   }
   if (live === 0 && targets.every((t) => t.status === "scheduled")) {
-    return { tone: "waiting" as const, text: "Scheduled" };
+    return { status: "scheduled" as const, text: "Scheduled" };
   }
-  return {
-    tone: "waiting" as const,
-    text: `${live} of ${targets.length} live`,
-  };
+  return { status: undefined, text: `${live} of ${targets.length} live` };
 }
 
 /** The chat text around the card: the demo's only when it's the demo. */
@@ -226,40 +239,142 @@ function shownText(
   };
 }
 
-/** The post's name and how many of its rows are live. */
-function Header({ label, targets }: { label: string; targets: PostTarget[] }) {
-  const summary = summarize(targets);
+const CARD =
+  "rounded-[14px] border border-black/10 bg-white dark:border-[#353533] dark:bg-[#262624]";
+const MUTED = "text-[13px] text-neutral-500 leading-5 dark:text-neutral-400";
+const FOCUS =
+  "outline-none focus-visible:ring-2 focus-visible:ring-[#3ba6f1] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#262624]";
+const TEXT =
+  "whitespace-pre-line break-words text-[14px] text-neutral-950 leading-[1.45] dark:text-neutral-50 [@media(pointer:coarse)]:text-base";
+
+/** The post itself: its photo, how far it got, and the text. */
+function Post({
+  label,
+  targets,
+  photo,
+  caption,
+  draft,
+  onDraft,
+  onSave,
+  onCancel,
+}: {
+  label: string;
+  targets: PostTarget[];
+  photo?: PostPhoto;
+  caption: string;
+  /** The text being changed, or null when it isn't. */
+  draft: string | null;
+  onDraft: (text: string) => void;
+  onSave: () => void;
+  onCancel: () => void;
+}) {
+  const { status, text } = summarize(targets);
   return (
-    <div className="flex h-8 items-center justify-between gap-3 px-3 text-[12px] text-zinc-600 dark:text-zinc-400">
-      <span
-        className="truncate font-medium text-zinc-700 dark:text-zinc-300"
-        title={label}
-      >
-        {label}
-      </span>
-      <span className="flex shrink-0 items-center gap-1.5 tabular-nums">
-        <span
-          className={cn(
-            "size-1.5 rounded-full transition-colors duration-300",
-            summary.tone === "empty" && "bg-zinc-400",
-            summary.tone === "done" && "bg-emerald-500",
-            summary.tone === "waiting" && "bg-blue-500",
-            summary.tone === "failed" && "bg-red-500"
-          )}
+    <div className="flex gap-3 p-4">
+      {photo ? (
+        // biome-ignore lint/performance/noImgElement: a plain img works in any framework
+        <img
+          alt={photo.alt}
+          className="size-12 shrink-0 rounded-lg bg-neutral-100 object-cover dark:bg-white/10"
+          height={48}
+          src={photo.src}
+          width={48}
         />
-        {summary.text}
-      </span>
+      ) : null}
+      <div className="min-w-0 flex-1">
+        <p className={cn("flex items-center justify-between gap-3", MUTED)}>
+          <span className="truncate" title={label}>
+            {label}
+          </span>
+          <Rolling name={text}>
+            {status === "posted" ? <PostedIcon /> : null}
+            <span
+              className={cn(
+                "tabular-nums",
+                status === "failed" && STATUS_INK.failed,
+                status === "scheduled" && STATUS_INK.scheduled
+              )}
+            >
+              {text}
+            </span>
+          </Rolling>
+        </p>
+        {draft === null ? (
+          caption && (
+            <p className={cn("mt-0.5 line-clamp-4", TEXT)} title={caption}>
+              {caption}
+            </p>
+          )
+        ) : (
+          // The hidden copy sets the height, so the box grows with the text.
+          <div className="relative mt-0.5">
+            <p aria-hidden="true" className={cn("invisible", TEXT)}>
+              {`${draft}\u200b`}
+            </p>
+            <textarea
+              aria-label="Text of the post"
+              className={cn(
+                "absolute inset-0 size-full resize-none overflow-hidden bg-transparent caret-[#3ba6f1] outline-none",
+                TEXT
+              )}
+              onChange={(event) => onDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  onCancel();
+                } else if (
+                  event.key === "Enter" &&
+                  (event.metaKey || event.ctrlKey)
+                ) {
+                  onSave();
+                }
+              }}
+              ref={focusEnd}
+              value={draft}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
-/** Edit and Post now, while a row is still waiting for its time. */
+/** Puts the caret at the end of the text as the box appears. */
+function focusEnd(box: HTMLTextAreaElement | null) {
+  box?.focus();
+  box?.setSelectionRange(box.value.length, box.value.length);
+}
+
+/** A few words that roll up into the next ones. */
+function Rolling({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <span className="relative flex h-5 shrink-0 items-center overflow-hidden">
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.span
+          animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+          className="flex items-center gap-1.5 whitespace-nowrap"
+          exit={{ y: -10, opacity: 0, filter: "blur(2px)" }}
+          initial={{ y: 10, opacity: 0, filter: "blur(2px)" }}
+          key={name}
+          transition={{ duration: 0.3, ease: EASE_OUT }}
+        >
+          {children}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
+/** The quiet choice, then the main one with its icon in a blue circle. */
 function Actions({
-  onEdit,
-  onPostNow,
+  note,
+  quiet,
+  quietRef,
+  main,
 }: {
-  onEdit?: () => void;
-  onPostNow?: () => void;
+  note?: string;
+  quiet?: { label: string; run: () => void };
+  quietRef: RefObject<HTMLButtonElement | null>;
+  main?: { label: string; icon: ReactNode; run: () => void };
 }) {
   return (
     <motion.div
@@ -269,33 +384,96 @@ function Actions({
       initial={{ height: 0, opacity: 0 }}
       transition={{ duration: 0.25, ease: EASE_OUT }}
     >
-      <div className="flex items-center justify-between gap-3 border-black/[0.06] border-t px-4 py-2.5 dark:border-white/[0.08]">
-        <span className="min-w-0 truncate text-[12px] text-zinc-500 dark:text-zinc-400">
-          Change or cancel it until it posts
+      <div className="flex items-center justify-end gap-2 px-4 pt-1 pb-4">
+        <span className={cn("min-w-0 flex-1 truncate max-sm:hidden", MUTED)}>
+          {note}
         </span>
-        <span className="flex shrink-0 gap-1.5">
-          {onEdit ? (
-            <button
-              className="h-8 rounded-full px-3 font-medium text-[12.5px] text-zinc-700 outline-hidden ring-1 ring-black/[0.08] transition-colors duration-150 hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-blue-500/50 active:bg-zinc-100 dark:text-zinc-200 dark:ring-white/10 dark:active:bg-white/[0.08] dark:hover:bg-white/[0.05]"
-              onClick={onEdit}
-              type="button"
-            >
-              Edit
-            </button>
-          ) : null}
-          {onPostNow ? (
-            <button
-              className="h-8 rounded-full bg-blue-600 px-3.5 font-medium text-[12.5px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(29_78_216/0.35)] outline-hidden transition-colors duration-150 hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 active:bg-blue-800 dark:bg-blue-600 dark:active:bg-blue-800 dark:focus-visible:ring-offset-zinc-900 dark:hover:bg-blue-700"
-              onClick={onPostNow}
-              type="button"
-            >
-              Post now
-            </button>
-          ) : null}
-        </span>
+        {quiet ? (
+          <button
+            className={cn(
+              "h-9 rounded-full border border-black/10 px-4 font-medium text-[14px] text-neutral-950 transition-colors duration-150 hover:bg-neutral-950/5 active:bg-neutral-950/10 dark:border-white/15 dark:text-neutral-50 dark:active:bg-white/10 dark:hover:bg-white/[0.07]",
+              FOCUS
+            )}
+            onClick={quiet.run}
+            ref={quietRef}
+            type="button"
+          >
+            {quiet.label}
+          </button>
+        ) : null}
+        {main ? (
+          <button
+            className={cn(
+              "flex h-9 items-center gap-2 rounded-full bg-neutral-950 pr-4 pl-1 font-medium text-[14px] text-white transition-colors duration-150 hover:bg-neutral-800 active:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-950 dark:active:bg-neutral-300 dark:hover:bg-neutral-200",
+              FOCUS
+            )}
+            onClick={main.run}
+            type="button"
+          >
+            <span className="flex size-7 items-center justify-center rounded-full bg-[#3ba6f1] text-white [&>svg]:size-4">
+              {main.icon}
+            </span>
+            {main.label}
+          </button>
+        ) : null}
       </div>
     </motion.div>
   );
+}
+
+/** Who a change still reaches, in words. */
+function waitingFor(targets: PostTarget[]) {
+  const names = targets
+    .filter((t) => t.status === "scheduled")
+    .map((t) => NAMES[t.platform] ?? t.platform);
+  return names.length === 1
+    ? `Changes ${names[0]} only`
+    : "Changes what's left";
+}
+
+const keyOf = ({ platform, account }: PostTarget) => `${platform}:${account}`;
+
+/** The text of the post, and the copy being changed while Edit is open. */
+function useCaption(
+  sent: string,
+  {
+    isDemo,
+    rows,
+    onChange,
+  }: {
+    isDemo: boolean;
+    rows: PostTarget[];
+    onChange?: (text: string) => void;
+  }
+) {
+  const [draft, setDraft] = useState<string | null>(null);
+  // The demo keeps its own changes. An app passes the new text back in.
+  const [saved, setSaved] = useState<{ text: string; keys: string[] }>();
+  const caption = (isDemo ? saved?.text : undefined) ?? sent;
+  const waiting = rows.filter((row) => row.status === "scheduled").map(keyOf);
+
+  // It went out while the text was open: there is nothing left to change.
+  if (draft !== null && waiting.length === 0) {
+    setDraft(null);
+  }
+
+  const save = () => {
+    const next = draft?.trim();
+    if (next) {
+      setSaved({ text: next, keys: waiting });
+      onChange?.(next);
+    }
+    setDraft(null);
+  };
+  const open = isDemo || onChange ? () => setDraft(caption) : undefined;
+  /** The text an account gets: one already live keeps what it was sent. */
+  const textFor = (row: PostTarget) => {
+    if (row.status === "scheduled") {
+      return draft ?? caption;
+    }
+    return saved?.keys.includes(keyOf(row)) ? caption : sent;
+  };
+  return { caption, draft, setDraft, save, open, textFor };
 }
 
 export default function AIPost({
@@ -304,9 +482,11 @@ export default function AIPost({
   done,
   label,
   caption,
+  photo,
   targets,
   onPostNow,
   onEdit,
+  onCaptionChange,
   className,
   ...props
 }: AIPostProps) {
@@ -315,9 +495,22 @@ export default function AIPost({
   const rows = targets ?? demo.targets;
   const text = shownText({ prompt, message, done, label, caption }, isDemo);
   const postNow = onPostNow ?? (isDemo ? demo.postNow : undefined);
-  const edit = onEdit ?? (isDemo ? () => undefined : undefined);
   const waiting = rows.some((t) => t.status === "scheduled");
   const allLive = rows.length > 0 && rows.every((t) => t.status === "posted");
+  const words = useCaption(text.caption, {
+    isDemo,
+    rows,
+    onChange: onCaptionChange,
+  });
+  const edit = onEdit ?? words.open;
+  const quietRef = useRef<HTMLButtonElement>(null);
+  // Back to the button that opened it, which is still there.
+  const close = (run: () => void) => () => {
+    quietRef.current?.focus();
+    run();
+  };
+  const cancel = close(() => words.setDraft(null));
+  const save = close(words.save);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -327,52 +520,70 @@ export default function AIPost({
         className={cn("flex w-full max-w-md flex-col gap-4", className)}
       >
         {text.prompt ? (
-          <p className="max-w-[85%] self-end text-pretty rounded-2xl rounded-br-md bg-zinc-100 px-3.5 py-2 text-[14px] text-zinc-800 leading-snug dark:bg-zinc-800 dark:text-zinc-100">
+          <p className="max-w-[85%] self-end text-pretty rounded-[20px] bg-neutral-100 px-4 py-2.5 text-[15px] text-neutral-950 leading-snug dark:bg-[#30302e] dark:text-neutral-50">
             {text.prompt}
           </p>
         ) : null}
         {text.message ? (
-          <p className="text-pretty text-[15px] text-zinc-800 leading-7 dark:text-zinc-200">
+          <p className="text-pretty text-[15px] text-neutral-950 leading-7 dark:text-neutral-50">
             {text.message}
           </p>
         ) : null}
 
-        <div className="rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/[0.06]">
-          <Header label={text.label} targets={rows} />
+        <div className={CARD}>
+          <Post
+            caption={words.caption}
+            draft={words.draft}
+            label={text.label}
+            onCancel={cancel}
+            onDraft={words.setDraft}
+            onSave={save}
+            photo={photo ?? (isDemo ? DEMO.photo : undefined)}
+            targets={rows}
+          />
 
-          <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.06] dark:bg-zinc-900 dark:ring-white/[0.08]">
-            {text.caption ? (
-              <p
-                className="line-clamp-4 whitespace-pre-line text-pretty border-black/[0.06] border-b px-4 py-3.5 text-[14px] text-zinc-800 leading-relaxed dark:border-white/[0.08] dark:text-zinc-200"
-                title={text.caption}
-              >
-                {text.caption}
-              </p>
+          <ul className="mx-4 border-black/10 border-t py-2 dark:border-[#3a3a38]">
+            {rows.map((target) => (
+              <TargetRow
+                caption={words.textFor(target)}
+                key={keyOf(target)}
+                target={target}
+              />
+            ))}
+          </ul>
+
+          <AnimatePresence initial={false}>
+            {waiting && (postNow || edit) ? (
+              <Actions
+                quietRef={quietRef}
+                {...(words.draft === null
+                  ? {
+                      quiet: edit && { label: "Edit", run: edit },
+                      main: postNow && {
+                        label: "Post now",
+                        icon: <ArrowUp aria-hidden="true" strokeWidth={2.5} />,
+                        run: postNow,
+                      },
+                    }
+                  : {
+                      note: waitingFor(rows),
+                      quiet: { label: "Cancel", run: cancel },
+                      main: {
+                        label: "Save",
+                        icon: <Check aria-hidden="true" strokeWidth={2.5} />,
+                        run: save,
+                      },
+                    })}
+              />
             ) : null}
-
-            <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
-              {rows.map((target) => (
-                <TargetRow
-                  caption={text.caption}
-                  key={`${target.platform}:${target.account}`}
-                  target={target}
-                />
-              ))}
-            </ul>
-
-            <AnimatePresence initial={false}>
-              {waiting && (postNow || edit) ? (
-                <Actions onEdit={edit} onPostNow={postNow} />
-              ) : null}
-            </AnimatePresence>
-          </div>
+          </AnimatePresence>
         </div>
 
         <AnimatePresence>
           {allLive && text.done ? (
             <motion.p
               animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-              className="text-pretty text-[15px] text-zinc-800 leading-7 dark:text-zinc-200"
+              className="text-pretty text-[15px] text-neutral-950 leading-7 dark:text-neutral-50"
               initial={{ opacity: 0, filter: "blur(4px)", y: 4 }}
               transition={{ duration: 0.4, ease: EASE_OUT, delay: 0.3 }}
             >
@@ -385,6 +596,19 @@ export default function AIPost({
         </p>
       </div>
     </MotionConfig>
+  );
+}
+
+const STATUS_INK = {
+  scheduled: "text-[#0a6aa8] dark:text-[#3ba6f1]",
+  failed: "text-red-600 dark:text-red-400",
+};
+
+function PostedIcon() {
+  return (
+    <span className="flex size-4 items-center justify-center rounded-full bg-emerald-600 text-white dark:bg-emerald-400 dark:text-neutral-950">
+      <Check aria-hidden="true" className="size-2.5" strokeWidth={3.5} />
+    </span>
   );
 }
 
@@ -402,53 +626,50 @@ function TargetRow({
   const name = NAMES[target.platform] ?? target.platform;
 
   return (
-    <li className="px-4 py-2.5">
+    <li className="py-2">
       <div className="flex items-center gap-3">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white text-zinc-900 ring-1 ring-black/[0.08] dark:bg-zinc-800 dark:text-zinc-100 dark:ring-white/10">
+        <span className="flex size-5 shrink-0 items-center justify-center text-neutral-950 dark:text-neutral-50">
           <PlatformMark platform={target.platform} />
         </span>
         <span className="min-w-0 flex-1">
           <span
-            className="block truncate font-medium text-[13.5px] text-zinc-900 capitalize leading-5 dark:text-zinc-100"
+            className="block truncate text-[14px] text-neutral-950 capitalize leading-5 dark:text-neutral-50"
             title={name}
           >
             {name}
           </span>
-          <span className="block truncate text-[12px] text-zinc-500 leading-4 dark:text-zinc-400">
-            {target.account}
+          <span className={cn("flex", MUTED)}>
+            <span className="truncate" title={target.account}>
+              {target.account}
+            </span>
             {limit === undefined ? null : (
-              <>
+              <span
+                className={cn(
+                  "shrink-0 whitespace-pre tabular-nums",
+                  // On a phone the account comes first, unless the text is too long.
+                  !over && "max-sm:hidden"
+                )}
+              >
                 {" · "}
-                <span
-                  className={cn(
-                    "tabular-nums",
-                    over && "font-medium text-red-600 dark:text-red-400"
-                  )}
-                >
+                <span className={cn(over && STATUS_INK.failed)}>
                   {captionLength.toLocaleString("en-US")} /{" "}
                   {limit.toLocaleString("en-US")}
                 </span>
-              </>
+              </span>
             )}
           </span>
         </span>
-        <span className="relative flex h-5 shrink-0 items-center overflow-hidden text-[12.5px]">
-          <AnimatePresence initial={false} mode="popLayout">
-            <motion.span
-              animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-              className="flex items-center gap-1.5 whitespace-nowrap"
-              exit={{ y: -10, opacity: 0, filter: "blur(2px)" }}
-              initial={{ y: 10, opacity: 0, filter: "blur(2px)" }}
-              key={target.status}
-              transition={{ duration: 0.3, ease: EASE_OUT }}
-            >
-              <Status target={target} />
-            </motion.span>
-          </AnimatePresence>
+        <span className={MUTED}>
+          <Rolling name={target.status}>
+            <Status target={target} />
+          </Rolling>
         </span>
         {target.status === "posted" && target.url ? (
           <a
-            className="shrink-0 rounded-sm font-medium text-[12.5px] text-zinc-900 underline-offset-4 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:text-zinc-100"
+            className={cn(
+              "shrink-0 rounded-sm font-medium text-[#0a6aa8] text-[13px] hover:opacity-80 dark:text-[#3ba6f1]",
+              FOCUS
+            )}
             href={target.url}
             rel="noopener"
             target="_blank"
@@ -458,7 +679,7 @@ function TargetRow({
         ) : null}
       </div>
       {target.status === "failed" && target.error ? (
-        <p className="mt-1.5 pl-10 text-[12px] text-red-600 leading-snug dark:text-red-400">
+        <p className="mt-1 pl-8 text-[13px] text-red-600 leading-snug dark:text-red-400">
           {target.error}
         </p>
       ) : null}
@@ -470,7 +691,7 @@ function Status({ target }: { target: PostTarget }): ReactNode {
   switch (target.status) {
     case "scheduled":
       return (
-        <span className="font-medium text-blue-600 tabular-nums dark:text-blue-400">
+        <span className={cn("tabular-nums", STATUS_INK.scheduled)}>
           {target.when ?? "Scheduled"}
         </span>
       );
@@ -479,39 +700,31 @@ function Status({ target }: { target: PostTarget }): ReactNode {
         <>
           <LoaderCircle
             aria-hidden="true"
-            className="size-3.5 animate-spin text-zinc-400 motion-reduce:animate-none"
+            className="size-3.5 animate-spin motion-reduce:animate-none"
           />
-          <span className="text-zinc-500 dark:text-zinc-400">Posting</span>
+          <span>Posting</span>
         </>
       );
     case "posted":
       return (
         <>
-          <Check
-            aria-hidden="true"
-            className="size-3.5 text-emerald-700 dark:text-emerald-400"
-            strokeWidth={2.5}
-          />
-          <span className="text-zinc-500 tabular-nums dark:text-zinc-400">
+          <PostedIcon />
+          <span className="tabular-nums">
             {target.when ? `Posted ${target.when}` : "Posted"}
           </span>
         </>
       );
     default:
-      return (
-        <span className="font-medium text-red-600 dark:text-red-400">
-          Failed
-        </span>
-      );
+      return <span className={STATUS_INK.failed}>Failed</span>;
   }
 }
 
-/** Single-color marks, so they take the row's ink in both themes. */
+/** Each network in its own colour. X takes the ink of the row. */
 function PlatformMark({ platform }: { platform: string }) {
   switch (platform) {
     case "x":
       return (
-        <svg aria-hidden="true" className="size-3.5" viewBox="0 0 24 24">
+        <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24">
           <path
             d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
             fill="currentColor"
@@ -520,25 +733,25 @@ function PlatformMark({ platform }: { platform: string }) {
       );
     case "bluesky":
       return (
-        <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24">
+        <svg aria-hidden="true" className="size-[18px]" viewBox="0 0 24 24">
           <path
             d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8Z"
-            fill="currentColor"
+            fill="#1185FE"
           />
         </svg>
       );
     case "linkedin":
       return (
-        <svg aria-hidden="true" className="size-3.5" viewBox="0 0 24 24">
+        <svg aria-hidden="true" className="size-[18px]" viewBox="0 0 24 24">
           <path
             d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.064 2.064 0 1 1 0-4.128 2.064 2.064 0 0 1 0 4.128zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
-            fill="currentColor"
+            fill="#0A66C2"
           />
         </svg>
       );
     default:
       return (
-        <span className="font-semibold text-[12px] uppercase">
+        <span className="font-semibold text-[14px] uppercase">
           {platform.slice(0, 1)}
         </span>
       );

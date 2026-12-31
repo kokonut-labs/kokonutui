@@ -14,6 +14,9 @@ const NowPlaying = lazy(() => import("@/components/kokonutui/now-playing"));
 const AITodo = lazy(() => import("@/components/kokonutui/ai-todo"));
 const MetricCard = lazy(() => import("@/components/kokonutui/metric-card"));
 
+/** No file to play, so the record turns without waiting for a press. */
+const TRACKS = [{ title: "Low Tide", artist: "Pale Harbor", duration: 192 }];
+
 /** Passed in, so the list holds still instead of playing its demo. */
 const TODOS = [
   { id: "notes", content: "Read the launch notes", status: "completed" },
@@ -87,7 +90,7 @@ export function CoverFrame({ theme, count }: { theme: Theme; count: string }) {
           <SpendingRing />
         </Placed>
         <Placed left={956} top={-92} width={384}>
-          <NowPlaying />
+          <NowPlaying autoPlay tracks={TRACKS} />
         </Placed>
         <Placed left={952} top={192} width={400}>
           <AITodo todos={[...TODOS]} />

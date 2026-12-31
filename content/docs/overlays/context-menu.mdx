@@ -1,0 +1,31 @@
+---
+title: Context Menu
+description: "A React context menu for chat messages. Right-click or hold a message to react, reply, copy or pin it while the rest of the chat steps back."
+when: "Use it for the actions on a message, a comment or a post. For actions on a visible button, use `dropdown-menu` or `liquid-glass-button` instead."
+keywords: ["context menu", "right click menu", "long press", "chat", "message actions", "emoji reactions", "reply", "messaging", "base ui"]
+aka: ["right click menu", "message menu", "long press menu"]
+icon: MousePointerClick
+full: false
+---
+
+import ContextMenu from "@/components/kokonutui/context-menu";
+
+<Preview link="context-menu" comment={["Base UI", "Motion"]}>
+    <ContextMenu />
+</Preview>
+
+## Your own messages
+
+`onMessagesChange` gets the whole list after every reaction, pin, reply or delete.
+
+```tsx
+<ContextMenu
+  defaultMessages={[
+    { id: "1", text: "Table for four at 8?" },
+    { id: "2", text: "Yes!", mine: true, reactions: ["🔥"] },
+  ]}
+  onMessagesChange={(messages) => sync(messages)}
+/>
+```
+
+On a phone, hold a message. With a keyboard, move to a message and press the menu key or Shift F10.

@@ -1,13 +1,37 @@
 ---
 title: Inline Alert
-description: "An alert that does something about the problem: it lists the failed checks, re-runs them one by one, and turns from red to green when they pass."
-when: "Use it for a problem people can fix and check again in place. For the result of an action, use `promise-toast` instead."
-keywords: ["alert", "banner", "callout", "error", "status", "checks", "deploy"]
+description: "An alert that fixes the problem in place: it lists what didn't go through and why, tries each one again, and folds to one green line when everything is done."
+when: "Use it when part of a batch failed and people can try again in place. For the result of an action, use `promise-toast` instead."
+keywords: ["alert", "banner", "callout", "error", "status", "retry", "failed", "batch"]
 aka: ["alert component", "error alert"]
 ---
 
-import InlineAlert from "@/components/kokonutui/inline-alert";
+import InlineAlertDemo from "@/components/mdx/demos/inline-alert-demo";
 
 <Preview link="inline-alert">
-    <InlineAlert />
+    <InlineAlertDemo />
 </Preview>
+
+## Usage
+
+Pass the whole batch in `items`. The ones with an `error` are listed, and the ring has one piece for each item. `onRetry` tries one item again: resolve when it went through, reject to keep it in the list with the new reason. `labels` writes the three titles.
+
+```tsx
+"use client";
+
+import InlineAlert from "@/components/kokonutui/inline-alert";
+
+export function ImportResult({ contacts }: { contacts: Contact[] }) {
+  return (
+    <InlineAlert
+      items={contacts.map(({ id, email, error }) => ({ id, name: email, error }))}
+      labels={{
+        failed: (failed, total) => `${failed} of ${total} contacts failed`,
+        retrying: (left) => `Importing ${left} again`,
+        done: (total) => `All ${total} contacts imported`,
+      }}
+      onRetry={(item) => importContact(item.id)}
+    />
+  );
+}
+```

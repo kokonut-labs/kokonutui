@@ -1,7 +1,7 @@
 ---
 title: AI Post
-description: A post the assistant sent to several accounts at once. Each row counts the characters against that network's limit and shows when it went out, or when it will.
-when: "Use it to confirm one post sent to several accounts. For a connected account and its numbers, use `account-card` instead."
+description: A post the assistant sent to several accounts at once, with a small photo of what goes out. Each row counts the characters against that network's limit and shows when it went out, or when it will.
+when: "Use it to confirm one post sent to several accounts. To add the accounts first, use `platform-picker` instead."
 keywords: ["social media", "post", "scheduler", "publish", "x", "bluesky", "linkedin", "agent", "chat"]
 ---
 
@@ -13,29 +13,40 @@ import AIPost from "@/components/kokonutui/ai-post";
 
 ## Usage
 
-With no props it plays the demo: X and Bluesky go live, LinkedIn waits for its time, and Post now sends it early. Pass `targets` and the card follows your scheduler instead, one row per account. A row's `status` is `scheduled`, `posting`, `posted` or `failed`; `when` is the time to show, `url` adds a View link once it's live, and `error` explains a failure. Edit and Post now only show while a row is still scheduled, and only when you pass `onEdit` or `onPostNow`.
+With no props it plays the demo: X and Bluesky go live, LinkedIn waits for its time, Edit changes its text in the card, and Post now sends it early. Pass `targets` and the card follows your scheduler instead, one row per account. A row's `status` is `scheduled`, `posting`, `posted` or `failed`; `when` is the time to show, `url` adds a View link once it's live, and `error` explains a failure. Edit and Post now only show while a row is still scheduled, and only when you pass a function for them.
+
+`photo` draws the picture small next to the text. For Edit, pass `onCaptionChange` to change the text right in the card and get it back on Save, or `onEdit` to open an editor of your own.
 
 ```tsx
 "use client";
 
-import AIPost, { type PostTarget } from "@/components/kokonutui/ai-post";
+import AIPost, {
+  type PostPhoto,
+  type PostTarget,
+} from "@/components/kokonutui/ai-post";
 
 /** `targets` comes from your scheduler, refreshed as each post goes out. */
 export function PostCard({
   caption,
+  photo,
   targets,
   publishNow,
+  updateCaption,
 }: {
   caption: string;
+  photo?: PostPhoto;
   targets: PostTarget[];
   publishNow: () => void;
+  updateCaption: (caption: string) => void;
 }) {
   return (
     <AIPost
       caption={caption}
       done="Everything is live."
       label="Weekly update"
+      onCaptionChange={updateCaption}
       onPostNow={publishNow}
+      photo={photo}
       targets={targets}
     />
   );

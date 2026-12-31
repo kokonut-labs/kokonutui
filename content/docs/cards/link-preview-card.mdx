@@ -1,0 +1,36 @@
+---
+title: Link Preview Card
+description: "A React link preview card. Paste an address, it shortens to the site's name, and the page's picture unfolds from under it."
+when: "Use it in a composer, chat or notes app where people paste links. To show a small card when someone hovers a link, use `hover-card` instead."
+keywords: ["link preview", "url preview", "open graph", "og image", "unfurl", "bookmark", "embed", "paste link", "social card", "chat"]
+aka: ["URL preview card", "Open Graph card", "link unfurl"]
+icon: Link
+full: false
+---
+
+import LinkPreviewCard from "@/components/kokonutui/link-preview-card";
+
+<Preview link="link-preview-card">
+    <LinkPreviewCard />
+</Preview>
+
+## Your own links
+
+`onFetch` gets the address and returns the page's `title`, with a `description`, an `image` and an `icon` if it has them. Throw when the page can't be read, and the card says so. Pass `defaultPreview={null}` to start with an empty field.
+
+```tsx
+<LinkPreviewCard
+  defaultPreview={null}
+  recent={["https://vercel.com/blog"]}
+  onFetch={async (url) => {
+    const page = await fetch(`/api/preview?url=${encodeURIComponent(url)}`);
+    if (!page.ok) {
+      throw new Error("Can't read this page");
+    }
+    return page.json();
+  }}
+  onPreviewChange={(preview) => setAttachment(preview)}
+/>
+```
+
+A browser can't read another site, so the route runs on your server. Have it refuse private addresses such as `localhost`.

@@ -3,14 +3,14 @@
 /**
  * @author: @dorianbaffier
  * @description: File Upload
- * @version: 2.0.0
- * @date: 2026-10-16
+ * @version: 3.0.0
+ * @date: 2026-12-28
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { RotateCw, Upload, X } from "lucide-react";
+import { Plus, RotateCw, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   type ChangeEvent,
@@ -37,6 +37,15 @@ export interface UploadHelpers {
   signal: AbortSignal;
 }
 
+/** A file that is already on your server, shown as uploaded. */
+export interface AttachedFile {
+  name: string;
+  /** Size in bytes. */
+  size: number;
+  /** Picture to show for it. Without one, the file type is shown. */
+  previewUrl?: string;
+}
+
 export interface FileUploadProps
   extends Omit<ComponentProps<"div">, "children"> {
   /**
@@ -45,6 +54,10 @@ export interface FileUploadProps
    * uploads are simulated over `uploadDelay`.
    */
   onUpload?: (file: File, helpers: UploadHelpers) => Promise<void>;
+  /** Files that are already uploaded, to list when it opens. */
+  defaultFiles?: AttachedFile[];
+  /** Called when one of `defaultFiles` is removed. */
+  onDefaultFileRemove?: (file: AttachedFile) => void;
   onUploadSuccess?: (file: File) => void;
   /** Called for validation errors and failed uploads. */
   onUploadError?: (error: FileError, file: File) => void;
@@ -72,7 +85,10 @@ type ItemStatus = "queued" | "uploading" | "done" | "error" | "rejected";
 
 interface QueueItem {
   id: string;
-  file: File;
+  name: string;
+  size: number;
+  /** Missing for files that were there from the start. */
+  file?: File;
   index: number;
   status: ItemStatus;
   progress: number;
@@ -88,6 +104,16 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const FILE_SIZES = ["B", "KB", "MB", "GB", "TB"] as const;
 // Module constant, so the default does not change identity every render.
 const NO_ACCEPTED_TYPES: string[] = [];
+
+const attachedItems = (baseId: string, files: AttachedFile[]): QueueItem[] =>
+  files.map((file, index) => ({
+    id: `${baseId}-attached-${index}`,
+    ...file,
+    index,
+    status: "done",
+    progress: 100,
+    attempts: 1,
+  }));
 
 const formatBytes = (bytes: number): string => {
   if (!bytes) {
@@ -241,6 +267,8 @@ const buildItems = (
     const { id, index } = nextId();
     added.push({
       id,
+      name: file.name,
+      size: file.size,
       file,
       index,
       status: error ? "rejected" : "queued",
@@ -315,25 +343,138 @@ const zoneCopy = ({
   return { title: `Drop ${noun} here or `, showBrowse: true, hint };
 };
 
+// One colour per kind of file, so a list can be scanned without reading.
+const FILE_COLORS: Record<string, string> = {
+  PDF: "#e5484d",
+  DOC: "#3e63dd",
+  DOCX: "#3e63dd",
+  TXT: "#3e63dd",
+  XLS: "#218358",
+  XLSX: "#218358",
+  CSV: "#218358",
+  PPT: "#d9480f",
+  PPTX: "#d9480f",
+  KEY: "#d9480f",
+  ZIP: "#8145b5",
+  RAR: "#8145b5",
+  MP4: "#c2298a",
+  MOV: "#c2298a",
+  MP3: "#0d7a86",
+  WAV: "#0d7a86",
+};
+const OTHER_COLOR = "#60646c";
+
+/**
+ * The thumbnail is the progress bar: a photo comes back in colour from the
+ * bottom up, any other file fills with the colour of its type.
+ */
 const FileThumb = ({ item }: { item: QueueItem }) => {
-  if (item.previewUrl) {
-    return (
-      <span
-        aria-hidden="true"
-        className="size-9 shrink-0 rounded-md bg-center bg-cover bg-zinc-100 ring-1 ring-black/5 ring-inset dark:bg-zinc-800 dark:ring-white/10"
-        style={{ backgroundImage: `url("${item.previewUrl}")` }}
-      />
-    );
-  }
+  const extension = extensionOf(item.name);
+  const color = FILE_COLORS[extension] ?? OTHER_COLOR;
+  const waiting = item.status === "queued" || item.status === "uploading";
+  const failed = item.status === "error" || item.status === "rejected";
+  const uncovered = {
+    clipPath: `inset(${100 - item.progress}% 0 0 0)`,
+  };
+  const reveal = cn(
+    "absolute inset-0 transition-[clip-path] duration-200 ease-linear",
+    // A retry starts from zero at once instead of rewinding.
+    item.progress === 0 && "transition-none"
+  );
+
   return (
     <span
-      aria-hidden="true"
-      className="flex size-9 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-zinc-50 font-medium font-mono text-[9px] text-zinc-500 tracking-wide dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
+      className={cn(
+        "relative size-12 shrink-0 overflow-hidden rounded-[14px] bg-zinc-100 transition-[filter,opacity] duration-300 ease-out dark:bg-zinc-800",
+        failed && "opacity-60 grayscale"
+      )}
+      // Only a progress bar while there is progress to hear.
+      {...(waiting
+        ? {
+            role: "progressbar",
+            "aria-label": `Uploading ${item.name}`,
+            "aria-valuemax": 100,
+            "aria-valuemin": 0,
+            "aria-valuenow": Math.round(item.progress),
+          }
+        : { "aria-hidden": true })}
     >
-      {extensionOf(item.file.name)}
+      {item.previewUrl ? (
+        <>
+          <span
+            className="absolute inset-0 bg-center bg-cover opacity-30 grayscale"
+            style={{ backgroundImage: `url("${item.previewUrl}")` }}
+          />
+          <span
+            className={cn(reveal, "bg-center bg-cover")}
+            style={{
+              ...uncovered,
+              backgroundImage: `url("${item.previewUrl}")`,
+            }}
+          />
+          <span className="absolute inset-0 rounded-[inherit] ring-1 ring-black/8 ring-inset dark:ring-white/12" />
+        </>
+      ) : (
+        <>
+          <span className="absolute inset-0 flex items-center justify-center font-semibold text-[11px] text-zinc-500 tracking-tight dark:text-zinc-400">
+            {extension}
+          </span>
+          <span
+            className={cn(
+              reveal,
+              "flex items-center justify-center font-semibold text-[11px] text-white tracking-tight"
+            )}
+            style={{ ...uncovered, backgroundColor: color }}
+          >
+            {extension}
+          </span>
+        </>
+      )}
     </span>
   );
 };
+
+// Three sheets in a pile. They fan out when you point at the drop zone, and
+// further when files are held over it.
+const SHEETS = [
+  {
+    color: "bg-[#3e63dd]",
+    rest: "-rotate-6 -translate-x-1",
+    hover: "group-hover/zone:-rotate-14 group-hover/zone:-translate-x-4",
+    open: "-rotate-20 -translate-x-6",
+  },
+  {
+    color: "bg-[#e5484d]",
+    rest: "rotate-6 translate-x-1",
+    hover: "group-hover/zone:rotate-14 group-hover/zone:translate-x-4",
+    open: "rotate-20 translate-x-6",
+  },
+];
+
+const SheetPile = ({ open }: { open: boolean }) => (
+  <span aria-hidden="true" className="relative block h-12 w-20">
+    {SHEETS.map((sheet) => (
+      <span
+        className={cn(
+          "absolute top-1 left-1/2 -ml-[17px] h-10 w-[34px] origin-bottom rounded-[9px] transition-[translate,rotate] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+          sheet.color,
+          open ? sheet.open : cn(sheet.rest, sheet.hover)
+        )}
+        key={sheet.color}
+      />
+    ))}
+    <span
+      className={cn(
+        "absolute top-0.5 left-1/2 -ml-[18px] flex h-11 w-9 items-center justify-center rounded-[10px] bg-white text-zinc-900 shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_2px_6px_rgb(0_0_0/0.1)] transition-[translate] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] dark:bg-zinc-700 dark:text-zinc-50 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.12)]",
+        open
+          ? "motion-safe:-translate-y-1.5"
+          : "motion-safe:group-hover/zone:-translate-y-0.5"
+      )}
+    >
+      <Plus className="size-4" strokeWidth={2.25} />
+    </span>
+  </span>
+);
 
 const DoneCheck = ({ reduceMotion }: { reduceMotion: boolean | null }) => (
   <svg
@@ -372,7 +513,7 @@ const statusLine = (item: QueueItem): string => {
 };
 
 const iconButton =
-  "flex size-7 shrink-0 items-center justify-center rounded-md text-zinc-500 outline-none transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-900/20 active:bg-zinc-200 dark:text-zinc-400 dark:active:bg-zinc-700 dark:focus-visible:ring-white/25 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
+  "flex size-8 shrink-0 items-center justify-center rounded-full text-zinc-500 outline-none transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-900/20 active:bg-zinc-200 dark:text-zinc-400 dark:active:bg-zinc-700 dark:focus-visible:ring-white/25 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
 
 const QueueRow = ({
   item,
@@ -387,7 +528,7 @@ const QueueRow = ({
 }) => {
   const failed = item.status === "error" || item.status === "rejected";
   const inFlight = item.status === "uploading" || item.status === "queued";
-  const name = item.file.name;
+  const { name } = item;
 
   return (
     <motion.li
@@ -413,52 +554,58 @@ const QueueRow = ({
         },
       }}
     >
-      <div className="group/row relative flex items-center gap-3 px-1 py-2.5">
+      <div className="group/row relative flex items-center gap-3 py-1.5 pr-1 pl-1.5">
         <FileThumb item={item} />
 
         <div className="min-w-0 flex-1">
           <p
-            className="truncate font-medium text-[13px] text-zinc-900 leading-5 dark:text-zinc-100"
+            className="truncate font-medium text-sm text-zinc-900 leading-5 dark:text-zinc-100"
             title={name}
           >
             {name}
           </p>
           <p
             className={cn(
-              "truncate text-xs tabular-nums leading-4",
+              "truncate text-[13px] tabular-nums leading-5",
               failed
                 ? "text-red-600 dark:text-red-400"
                 : "text-zinc-500 dark:text-zinc-400"
             )}
           >
-            <span className="text-zinc-500 dark:text-zinc-400">
-              {formatBytes(item.file.size)}
-            </span>
-            <span
-              aria-hidden="true"
-              className="px-1 text-zinc-300 dark:text-zinc-600"
-            >
-              ·
-            </span>
+            {/* A reason needs the room more than the size does. */}
+            {!failed && (
+              <>
+                {formatBytes(item.size)}
+                <span
+                  aria-hidden="true"
+                  className="px-1 text-zinc-300 dark:text-zinc-600"
+                >
+                  ·
+                </span>
+              </>
+            )}
             {statusLine(item)}
           </p>
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
           {item.status === "done" && (
-            <span className="flex size-7 items-center justify-center">
+            <span className="flex size-8 items-center justify-center">
               <DoneCheck reduceMotion={reduceMotion} />
             </span>
           )}
           {item.status === "error" && (
             <button
               aria-label={`Retry ${name}`}
-              className={cn(iconButton, "w-auto gap-1 px-2 text-xs")}
+              className={cn(
+                iconButton,
+                "w-auto gap-1.5 bg-zinc-100 px-3 font-medium text-[13px] text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100"
+              )}
               onClick={() => onRetry(item.id)}
               type="button"
             >
               <RotateCw aria-hidden="true" className="size-3" />
-              Retry
+              <span className="max-[380px]:hidden">Retry</span>
             </button>
           )}
           <button
@@ -470,39 +617,119 @@ const QueueRow = ({
             <X aria-hidden="true" className="size-3.5" />
           </button>
         </div>
-
-        {/* The row's hairline divider doubles as its progress bar. */}
-        <div className="absolute inset-x-1 bottom-0 h-px bg-zinc-100 dark:bg-zinc-800/80">
-          <div
-            // Only a progress bar while there is progress to hear.
-            {...(inFlight
-              ? {
-                  role: "progressbar",
-                  "aria-label": `Uploading ${name}`,
-                  "aria-valuemax": 100,
-                  "aria-valuemin": 0,
-                  "aria-valuenow": Math.round(item.progress),
-                }
-              : { "aria-hidden": true })}
-            className={cn(
-              "h-full origin-left transition-[transform,opacity,background-color] duration-200 ease-linear",
-              // A retry starts from zero at once instead of rewinding.
-              item.progress === 0 && "transition-none",
-              item.status === "done" &&
-                "bg-emerald-500 opacity-0 delay-300 duration-300 ease-out dark:bg-emerald-400",
-              failed && "bg-red-500 dark:bg-red-400",
-              inFlight && "bg-zinc-900 dark:bg-zinc-100"
-            )}
-            style={{ transform: `scaleX(${item.progress / 100})` }}
-          />
-        </div>
       </div>
     </motion.li>
   );
 };
 
+/** What the drop zone shows: the pile of sheets, or one row once files exist. */
+const DropZoneFace = ({
+  compact,
+  dragging,
+  hint,
+  hintId,
+  isFull,
+  showBrowse,
+  title,
+}: {
+  compact: boolean;
+  dragging: boolean;
+  hint: string;
+  hintId: string;
+  isFull: boolean;
+  showBrowse: boolean;
+  title: string;
+}) => (
+  <>
+    {/* Dashes only while files are in the air: they mark where to let go. */}
+    <svg
+      aria-hidden="true"
+      className={cn(
+        "pointer-events-none absolute inset-0 size-full text-zinc-400 transition-opacity duration-150 dark:text-zinc-500",
+        dragging ? "opacity-100" : "opacity-0"
+      )}
+    >
+      <rect
+        fill="none"
+        height="calc(100% - 9px)"
+        rx="16"
+        stroke="currentColor"
+        strokeDasharray="5 5"
+        strokeLinecap="round"
+        strokeWidth="1.5"
+        width="calc(100% - 9px)"
+        x="4.5"
+        y="4.5"
+      />
+    </svg>
+
+    <span
+      aria-hidden={compact || undefined}
+      className={cn(
+        "absolute inset-x-4 top-0 flex h-[168px] flex-col items-center justify-center gap-4 transition-[opacity,filter] duration-200 ease-out",
+        compact && "opacity-0 blur-[3px]"
+      )}
+    >
+      <SheetPile open={dragging} />
+      <span className="flex flex-col gap-0.5">
+        <span className="font-medium text-[15px] text-zinc-900 dark:text-zinc-100">
+          {title}
+          {showBrowse && (
+            <span className="underline decoration-zinc-400 underline-offset-[3px] transition-colors duration-150 group-hover/zone:decoration-zinc-900 dark:decoration-zinc-500 dark:group-hover/zone:decoration-zinc-100">
+              browse
+            </span>
+          )}
+        </span>
+        <span
+          className="text-[13px] text-zinc-500 tabular-nums dark:text-zinc-400"
+          id={hintId}
+        >
+          {hint}
+        </span>
+      </span>
+    </span>
+
+    {/* With files in the list, the zone folds down to one row. */}
+    <span
+      aria-hidden={!compact || undefined}
+      className={cn(
+        "absolute inset-x-0 top-0 flex h-[60px] items-center gap-3 px-1.5 text-left transition-[opacity,filter] duration-200 ease-out",
+        !compact && "opacity-0 blur-[3px]"
+      )}
+    >
+      <span
+        className={cn(
+          "flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.06)] dark:bg-zinc-700/70 dark:shadow-none",
+          isFull
+            ? "text-zinc-400 dark:text-zinc-500"
+            : "text-zinc-900 dark:text-zinc-100"
+        )}
+      >
+        <Plus className="size-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span
+          className={cn(
+            "block truncate font-medium text-sm leading-5",
+            isFull
+              ? "text-zinc-500 dark:text-zinc-400"
+              : "text-zinc-900 dark:text-zinc-100"
+          )}
+        >
+          {isFull ? title : "Add more files"}
+        </span>
+        <span className="block truncate text-[13px] text-zinc-500 tabular-nums leading-5 dark:text-zinc-400">
+          {hint}
+        </span>
+      </span>
+    </span>
+  </>
+);
+
 export default function FileUpload({
   onUpload,
+  defaultFiles,
+  onDefaultFileRemove,
   onUploadSuccess,
   onUploadError,
   onComplete,
@@ -517,12 +744,14 @@ export default function FileUpload({
   className,
   ...props
 }: FileUploadProps) {
-  const [items, setItems] = useState<QueueItem[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [windowDrag, setWindowDrag] = useState(false);
   const [overZone, setOverZone] = useState(0);
   const reduceMotion = useReducedMotion();
   const baseId = useId();
+  const [items, setItems] = useState<QueueItem[]>(() =>
+    defaultFiles ? attachedItems(baseId, defaultFiles) : []
+  );
   const hintId = `${baseId}-hint`;
   const inputRef = useRef<HTMLInputElement>(null);
   const zoneRef = useRef<HTMLButtonElement>(null);
@@ -581,7 +810,9 @@ export default function FileUpload({
         }
         controllers.current.delete(item.id);
         updateItem(item.id, { status: "done", progress: 100 });
-        latest.current.onUploadSuccess?.(item.file);
+        if (item.file) {
+          latest.current.onUploadSuccess?.(item.file);
+        }
       };
       const fail = (reason: unknown) => {
         if (signal.aborted) {
@@ -596,13 +827,16 @@ export default function FileUpload({
           code: "UPLOAD_FAILED",
         };
         updateItem(item.id, { status: "error", error });
-        latest.current.onUploadError?.(error, item.file);
+        if (item.file) {
+          latest.current.onUploadError?.(error, item.file);
+        }
       };
 
-      if (cb.onUpload) {
+      const { file } = item;
+      if (cb.onUpload && file) {
         const upload = cb.onUpload;
         Promise.resolve()
-          .then(() => upload(item.file, { onProgress, signal }))
+          .then(() => upload(file, { onProgress, signal }))
           .then(succeed, fail);
         return;
       }
@@ -647,7 +881,9 @@ export default function FileUpload({
     // Cancelling everything clears the list; that is not a completion.
     if (wasBusy.current && !busy && items.length > 0) {
       latest.current.onComplete?.(
-        items.filter((item) => item.status === "done").map((item) => item.file)
+        items.flatMap((item) =>
+          item.status === "done" && item.file ? [item.file] : []
+        )
       );
     }
     wasBusy.current = busy;
@@ -757,7 +993,7 @@ export default function FileUpload({
         if (item.previewUrl) {
           previewUrls.current.set(item.id, item.previewUrl);
         }
-        if (item.error) {
+        if (item.error && item.file) {
           onUploadError?.(item.error, item.file);
         }
       }
@@ -785,11 +1021,17 @@ export default function FileUpload({
       const item = items.find((i) => i.id === id);
       setItems((prev) => prev.filter((i) => i.id !== id));
       setNotice(null);
-      if (item) {
+      if (item?.file) {
         onFileRemove?.(item.file);
+      } else if (item) {
+        onDefaultFileRemove?.({
+          name: item.name,
+          size: item.size,
+          previewUrl: item.previewUrl,
+        });
       }
     },
-    [items, onFileRemove]
+    [items, onDefaultFileRemove, onFileRemove]
   );
 
   // The clicked button leaves with its row, so focus returns to the drop
@@ -874,29 +1116,29 @@ export default function FileUpload({
 
   const armed = windowDrag && !isFull;
   const over = overZone > 0 && !isFull;
+  const compact = items.length > 0 && !(armed || over);
 
   return (
     <div
       {...props}
       className={cn(
-        "mx-auto w-full max-w-sm rounded-xl border border-zinc-200 bg-white p-2 shadow-xs dark:border-zinc-800 dark:bg-zinc-950",
+        "mx-auto w-full max-w-sm rounded-[28px] bg-white p-2 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.14)] dark:bg-zinc-900 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.09)]",
         className
       )}
     >
-      <button
+      <motion.button
+        animate={{ height: compact ? 60 : 168 }}
         aria-describedby={hintId}
         aria-disabled={isFull || undefined}
         className={cn(
-          "group/zone flex w-full flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-6 text-center outline-none transition-colors duration-150 ease-out",
-          "focus-visible:border-zinc-400 focus-visible:ring-2 focus-visible:ring-zinc-900/10 dark:focus-visible:border-zinc-500 dark:focus-visible:ring-white/15",
+          "group/zone relative block w-full overflow-hidden rounded-[20px] text-center outline-none transition-colors duration-150 ease-out",
+          "focus-visible:ring-2 focus-visible:ring-zinc-900/30 dark:focus-visible:ring-white/35",
           isFull
-            ? "cursor-not-allowed border-zinc-200 bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900/30"
-            : "cursor-pointer border-zinc-300 bg-zinc-50/60 hover:border-zinc-400 hover:bg-zinc-50 active:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900/40 dark:active:bg-zinc-900 dark:hover:border-zinc-600 dark:hover:bg-zinc-900/70",
-          armed &&
-            "border-zinc-500 bg-zinc-50 dark:border-zinc-500 dark:bg-zinc-900/70",
-          over &&
-            "border-zinc-900 border-solid bg-zinc-100 dark:border-zinc-200 dark:bg-zinc-900"
+            ? "cursor-not-allowed bg-zinc-50 dark:bg-zinc-800/40"
+            : "cursor-pointer bg-zinc-100/80 hover:bg-zinc-100 dark:bg-zinc-800/60 dark:hover:bg-zinc-800",
+          over && "bg-zinc-200/80 dark:bg-zinc-700/70"
         )}
+        initial={false}
         onClick={openPicker}
         onDragEnter={handleZoneDrag}
         onDragLeave={handleZoneLeave}
@@ -904,48 +1146,23 @@ export default function FileUpload({
         onDrop={handleZoneDrop}
         onPaste={handlePaste}
         ref={zoneRef}
+        transition={
+          reduceMotion
+            ? { duration: 0 }
+            : { type: "spring", duration: 0.4, bounce: 0 }
+        }
         type="button"
       >
-        <span
-          aria-hidden="true"
-          className={cn(
-            "flex size-9 items-center justify-center rounded-lg border bg-white shadow-xs transition-colors duration-150 dark:bg-zinc-950",
-            armed || over
-              ? "border-zinc-300 text-zinc-900 dark:border-zinc-600 dark:text-zinc-100"
-              : "border-zinc-200 text-zinc-500 dark:border-zinc-800 dark:text-zinc-400"
-          )}
-        >
-          <Upload
-            className={cn(
-              "size-4 transition-[translate] duration-200 ease-out",
-              (armed || over) && "motion-safe:-translate-y-0.5"
-            )}
-          />
-        </span>
-        <span className="flex flex-col gap-1">
-          <span
-            className={cn(
-              "font-medium text-sm transition-colors duration-150",
-              isFull
-                ? "text-zinc-500 dark:text-zinc-400"
-                : "text-zinc-900 dark:text-zinc-100"
-            )}
-          >
-            {title}
-            {showBrowse && (
-              <span className="underline decoration-zinc-300 underline-offset-[3px] transition-colors duration-150 group-hover/zone:decoration-zinc-900 dark:decoration-zinc-600 dark:group-hover/zone:decoration-zinc-100">
-                browse
-              </span>
-            )}
-          </span>
-          <span
-            className="text-xs text-zinc-500 tabular-nums dark:text-zinc-400"
-            id={hintId}
-          >
-            {hint}
-          </span>
-        </span>
-      </button>
+        <DropZoneFace
+          compact={compact}
+          dragging={armed || over}
+          hint={hint}
+          hintId={hintId}
+          isFull={isFull}
+          showBrowse={showBrowse}
+          title={title}
+        />
+      </motion.button>
 
       <input
         accept={acceptedFileTypes.join(",") || undefined}
@@ -959,14 +1176,14 @@ export default function FileUpload({
 
       {notice && (
         <p
-          className="mt-2 px-1 text-red-600 text-xs dark:text-red-400"
+          className="mt-2 px-3 text-[13px] text-red-600 dark:text-red-400"
           role="alert"
         >
           {notice}
         </p>
       )}
 
-      <ul aria-label="Files" className="mt-1 px-1">
+      <ul aria-label="Files" className={items.length ? "mt-1.5" : undefined}>
         <AnimatePresence initial={false}>
           {items.map((item) => (
             <QueueRow
@@ -992,10 +1209,10 @@ export default function FileUpload({
               ease: EASE_OUT,
             }}
           >
-            <div className="flex items-center justify-between px-2 pt-2 pb-0.5">
+            <div className="flex items-center justify-between py-1 pr-1 pl-3">
               <output
                 aria-live="polite"
-                className="text-xs text-zinc-500 tabular-nums dark:text-zinc-400"
+                className="text-[13px] text-zinc-500 tabular-nums dark:text-zinc-400"
               >
                 <span className="text-zinc-900 dark:text-zinc-100">{done}</span>{" "}
                 of {items.length} uploaded
@@ -1007,7 +1224,7 @@ export default function FileUpload({
                 )}
               </output>
               <button
-                className="-mr-1 rounded-md px-1.5 py-1 text-xs text-zinc-500 outline-none transition-colors duration-150 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-900/20 active:text-zinc-600 dark:text-zinc-400 dark:active:text-zinc-300 dark:focus-visible:ring-white/25 dark:hover:text-zinc-100"
+                className="rounded-full px-3 py-1.5 font-medium text-[13px] text-zinc-500 outline-none transition-colors duration-150 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-900/20 active:text-zinc-600 dark:text-zinc-400 dark:active:text-zinc-300 dark:focus-visible:ring-white/25 dark:hover:text-zinc-100"
                 onClick={clearAll}
                 type="button"
               >

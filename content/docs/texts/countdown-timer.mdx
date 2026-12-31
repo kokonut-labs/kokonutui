@@ -1,0 +1,47 @@
+---
+title: Countdown Timer
+description: "A countdown that shows only the two units that matter. When the days run out, the hours grow into their place."
+when: "Use it for a launch, a sale or an event with a date. For a timer people set themselves, use `pomodoro-timer`."
+keywords: ["countdown timer", "launch countdown", "event countdown", "coming soon", "days hours minutes seconds", "sale timer", "react"]
+aka: ["launch countdown", "event countdown timer"]
+icon: Timer
+full: false
+---
+
+import CountdownTimerDemo from "@/components/mdx/demos/countdown-timer-demo";
+
+<Preview link="countdown-timer" comment={["Motion"]}>
+    <CountdownTimerDemo />
+</Preview>
+
+## Your own date
+
+Give `to` a date with its time zone, so everyone counts down to the same moment. `doneText` takes the stage at zero, and `onEnd` runs once if the page is open.
+
+```tsx
+"use client";
+
+import CountdownTimer from "@/components/kokonutui/countdown-timer";
+
+export function Launch() {
+  return (
+    <CountdownTimer
+      doneLabel="Version 2 is out"
+      doneText="Go and see."
+      label="Version 2 ships in"
+      onEnd={() => window.location.reload()}
+      to="2027-03-01T09:00:00+01:00"
+    />
+  );
+}
+```
+
+## Another language
+
+The unit names come from `locale`, with the right plural.
+
+```tsx
+<CountdownTimer label="Ouverture dans" locale="fr" to="2027-03-01T09:00:00+01:00" />
+```
+
+The time is drawn after the page loads, from the visitor's clock, so a page built yesterday never shows yesterday's time.

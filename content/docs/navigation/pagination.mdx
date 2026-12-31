@@ -1,0 +1,23 @@
+---
+title: Pagination
+description: "A React pagination that never changes width. The page numbers roll on a reel, so Next stays under your pointer, and you can type a page number."
+when: "Use it for tables and search results with many pages. For sections of one long page, use `scroll-index` instead."
+keywords: ["pagination", "paginator", "page numbers", "table pagination", "next previous", "animated pagination"]
+aka: ["paginator", "page navigation"]
+icon: Ellipsis
+full: false
+---
+
+import Pagination from "@/components/kokonutui/pagination";
+
+<Preview link="pagination">
+    <Pagination />
+</Preview>
+
+## Usage
+
+Hold Next or Previous to run through pages. Click the current page to type one.
+
+```tsx
+<Pagination count={totalPages} onValueChange={setPage} value={page} />
+```

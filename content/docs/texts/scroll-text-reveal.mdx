@@ -1,0 +1,35 @@
+---
+title: Scroll Text Reveal
+description: "A paragraph that edits itself down as you scroll, until only the headline hidden inside it is left."
+when: "Use it once on a landing or about page, for a paragraph with one point to make. To mark a phrase without scrolling, use `marker-text`; to turn through several endings, use `rotating-text`."
+keywords: ["scroll text reveal", "text reveal", "scroll animation", "sticky text", "scroll driven", "manifesto", "landing page", "react"]
+aka: ["text reveal on scroll", "scroll reveal text"]
+icon: TextQuote
+full: false
+---
+
+import ScrollTextReveal from "@/components/kokonutui/scroll-text-reveal";
+
+<Preview link="scroll-text-reveal" comment={["Motion"]} room={[540, 540]}>
+    <ScrollTextReveal />
+</Preview>
+
+Scroll inside the demo to edit the paragraph down.
+
+## Your own paragraph
+
+Put stars around the words that stay. Read in order, they should make a sentence of their own.
+
+```tsx
+<ScrollTextReveal text="Most invoices take a week to write. *Yours* should be *done* before the coffee is, and paid the *same day.*" />
+```
+
+## Pinned while the page scrolls
+
+With `mode="page"` the text stays on screen while the page scrolls. `distance` is how far that takes, in pixels. No parent may have `overflow: hidden`, or the text can't stay pinned.
+
+```tsx
+<ScrollTextReveal distance={900} mode="page" />
+```
+
+Screen readers get the full paragraph. With reduced motion the headline fades in, and nothing travels.

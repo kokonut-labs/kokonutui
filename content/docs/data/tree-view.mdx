@@ -1,0 +1,46 @@
+---
+title: Tree View
+description: "A React tree view with checkboxes. Tick a folder and the colored line runs down to everything inside, while a bar shows the space it takes."
+when: "Use it for picking files or folders out of a tree, with a limit on size. For people and who they report to, use `org-chart` instead."
+keywords: ["tree view", "react tree view", "shadcn tree view", "checkbox tree", "file tree", "folder tree", "nested checkboxes", "selective sync"]
+aka: ["file tree", "checkbox tree", "folder picker"]
+icon: FolderTree
+full: false
+---
+
+import TreeView from "@/components/kokonutui/tree-view";
+
+<Preview link="tree-view">
+    <TreeView />
+</Preview>
+
+## Usage
+
+`nodes` can nest as deep as you need. Give leaves a `size` in gigabytes, and folders add up what is inside. `defaultValue` lists the ids ticked at first, `defaultExpanded` the open folders, and `capacity` is the space there is. `onValueChange` gives the ids of the ticked leaves. It follows the tree keyboard pattern: arrows to move and fold, Space or Enter to tick.
+
+```tsx
+import TreeView from "@/components/kokonutui/tree-view";
+
+export function Backup() {
+  return (
+    <TreeView
+      capacity={10}
+      defaultExpanded={["work"]}
+      defaultValue={["slides"]}
+      nodes={[
+        {
+          id: "work",
+          label: "Work",
+          children: [
+            { id: "slides", label: "Slides", size: 1.2 },
+            { id: "footage", label: "Footage", size: 8.4 },
+          ],
+        },
+        { id: "books", label: "Books", size: 0.6 },
+      ]}
+      onValueChange={(ids) => console.log(ids)}
+      title="Back up"
+    />
+  );
+}
+```

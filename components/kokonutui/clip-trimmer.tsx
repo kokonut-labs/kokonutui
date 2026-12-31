@@ -3,15 +3,14 @@
 /**
  * @author: @dorianbaffier
  * @description: Clip Trimmer
- * @version: 1.0.0
- * @date: 2026-10-16
+ * @version: 2.0.0
+ * @date: 2027-01-04
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { Pause, Play } from "lucide-react";
-import Image from "next/image";
+import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import {
   type ComponentProps,
   type KeyboardEvent,
@@ -22,7 +21,10 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
-const FRAMES = 10;
+const FRAMES = 8;
+// The size each frame is drawn at, sharp on dense screens.
+const FRAME_W = 120;
+const FRAME_H = 112;
 // Handles pull to whole seconds within this many px.
 const SNAP_PX = 5;
 
@@ -35,23 +37,22 @@ export interface ClipRange {
 
 export interface ClipTrimmerProps
   extends Omit<ComponentProps<"div">, "children"> {
-  /**
-   * A wide image the demo pans across to stand in for footage. Swap the
-   * preview and filmstrip for your own video and frame grabs.
-   */
+  /** The video to trim. */
   src?: string;
-  alt?: string;
-  /** Clip length in seconds. */
+  /** A picture shown until the video has loaded. */
+  poster?: string;
+  /** What the video shows, for screen readers. */
+  label?: string;
+  /** Clip length in seconds, until the file gives its own. */
   duration?: number;
   defaultRange?: ClipRange;
   /** The shortest clip you can trim to, in seconds. */
   minLength?: number;
+  /** Starts without sound. */
+  defaultMuted?: boolean;
   onRangeChange?: (range: ClipRange) => void;
   className?: string;
 }
-
-const PANORAMA =
-  "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=2400&h=800&fit=crop&auto=format&q=80";
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
@@ -62,16 +63,95 @@ const formatClock = (s: number) => {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}.${tenths % 10}`;
 };
 
+/** Finds a frame of the video, and waits until it can be drawn. */
+const frameAt = (video: HTMLVideoElement, t: number) =>
+  new Promise<void>((resolve) => {
+    video.addEventListener("seeked", () => resolve(), { once: true });
+    video.currentTime = t;
+  });
+
+/** Fills a canvas with the middle of the current frame. */
+function drawFrame(video: HTMLVideoElement, canvas: HTMLCanvasElement) {
+  const { videoWidth: w, videoHeight: h } = video;
+  const scale = Math.max(FRAME_W / w, FRAME_H / h);
+  canvas
+    .getContext("2d")
+    ?.drawImage(
+      video,
+      (FRAME_W - w * scale) / 2,
+      (FRAME_H - h * scale) / 2,
+      w * scale,
+      h * scale
+    );
+}
+
+/** Real frames of the video, read one by one by a second, unseen player. */
+function Filmstrip({ src, poster }: { src: string; poster?: string }) {
+  const strip = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const video = document.createElement("video");
+    let stopped = false;
+    const read = async () => {
+      const slots = strip.current?.querySelectorAll("canvas") ?? [];
+      for (const [i, canvas] of [...slots].entries()) {
+        await frameAt(video, ((i + 0.5) / FRAMES) * video.duration);
+        if (stopped) {
+          return;
+        }
+        drawFrame(video, canvas);
+        canvas.style.opacity = "1";
+      }
+    };
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    video.addEventListener("loadeddata", read, { once: true });
+    video.src = src;
+    return () => {
+      stopped = true;
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, [src]);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute inset-0 flex gap-px overflow-hidden rounded-xl bg-zinc-200 dark:bg-zinc-800"
+      ref={strip}
+    >
+      {Array.from({ length: FRAMES }, (_, i) => (
+        <div
+          className="h-full min-w-0 flex-1 bg-center bg-cover"
+          // biome-ignore lint/suspicious/noArrayIndexKey: fixed frame slots
+          key={i}
+          style={poster ? { backgroundImage: `url("${poster}")` } : undefined}
+        >
+          <canvas
+            className="size-full object-cover opacity-0 transition-opacity duration-300 ease-out"
+            height={FRAME_H}
+            width={FRAME_W}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function ClipTrimmer({
-  src = PANORAMA,
-  alt = "A valley road at dusk",
-  duration = 12,
-  defaultRange = { start: 2.4, end: 9 },
+  src = "https://kokonutui.com/media/five-days.mp4",
+  poster = "https://kokonutui.com/media/five-days.jpg",
+  label = "Five days, a short film",
+  duration: knownDuration = 48,
+  defaultRange = { start: 12, end: 27 },
   minLength = 1,
+  defaultMuted = false,
   onRangeChange,
   className,
   ...props
 }: ClipTrimmerProps) {
+  const [duration, setDuration] = useState(knownDuration);
   const [range, setRange] = useState<ClipRange>(() => {
     const start = clamp(
       defaultRange.start,
@@ -83,6 +163,8 @@ export default function ClipTrimmer({
   });
   const [time, setTime] = useState(range.start);
   const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(defaultMuted);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [active, setActive] = useState<Part | null>(null);
   const [snapped, setSnapped] = useState<number | null>(null);
   const stripRef = useRef<HTMLDivElement>(null);
@@ -108,33 +190,91 @@ export default function ClipTrimmer({
     onRangeChange?.(next);
   };
 
+  // The file gives its real length, which can be shorter than the range.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) {
+      return;
+    }
+    const onLength = () => {
+      const length = video.duration;
+      if (Number.isFinite(length) && length > 0) {
+        setDuration(length);
+        setRange(({ start, end }) => ({
+          start: Math.min(start, Math.max(0, length - 1)),
+          end: Math.min(end, length),
+        }));
+      }
+    };
+    const onPlay = () => setPlaying(true);
+    const onPause = () => {
+      // The end of the file is not a pause: the clip goes around.
+      if (!video.ended) {
+        setPlaying(false);
+      }
+    };
+    // While one frame loads, a drag may have moved on: show the latest.
+    const onSeeked = () => {
+      if (
+        video.paused &&
+        Math.abs(video.currentTime - timeRef.current) > 0.04
+      ) {
+        video.currentTime = timeRef.current;
+      }
+    };
+    onLength();
+    video.addEventListener("durationchange", onLength);
+    video.addEventListener("play", onPlay);
+    video.addEventListener("pause", onPause);
+    video.addEventListener("seeked", onSeeked);
+    return () => {
+      video.removeEventListener("durationchange", onLength);
+      video.removeEventListener("play", onPlay);
+      video.removeEventListener("pause", onPause);
+      video.removeEventListener("seeked", onSeeked);
+    };
+  }, []);
+
   // Playback loops inside the kept range.
   useEffect(() => {
-    if (!playing) {
+    const video = videoRef.current;
+    if (!(playing && video)) {
       return;
     }
     let frame = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
+    const tick = () => {
       const { start, end } = rangeRef.current;
-      let next = timeRef.current + (now - last) / 1000;
-      last = now;
-      if (next >= end || next < start) {
-        next = start;
+      if (!video.seeking) {
+        const t = video.currentTime;
+        if (t >= end || t < start - 0.1 || video.ended) {
+          video.currentTime = start;
+          timeRef.current = start;
+          if (video.paused) {
+            video.play().catch(() => setPlaying(false));
+          }
+        } else {
+          timeRef.current = t;
+        }
+        setTime(timeRef.current);
       }
-      timeRef.current = next;
-      setTime(next);
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [playing]);
 
-  const seek = (t: number) => {
-    const next = clamp(t, rangeRef.current.start, rangeRef.current.end);
-    timeRef.current = next;
-    setTime(next);
+  /** Moves the playhead, and the video once it's done with the last move. */
+  const show = (t: number) => {
+    timeRef.current = t;
+    setTime(t);
+    const video = videoRef.current;
+    if (video && !(video.seeking && video.paused)) {
+      video.currentTime = t;
+    }
   };
+
+  const seek = (t: number) =>
+    show(clamp(t, rangeRef.current.start, rangeRef.current.end));
 
   const pxPerSecond = () =>
     (stripRef.current?.getBoundingClientRect().width ?? 1) / duration;
@@ -167,8 +307,7 @@ export default function ClipTrimmer({
     change(next);
     // The preview shows the frame you're cutting at.
     const at = part === "start" ? next.start : next.end;
-    timeRef.current = at;
-    setTime(at);
+    show(at);
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -188,7 +327,7 @@ export default function ClipTrimmer({
     };
     setActive(part);
     if (part === "start" || part === "end") {
-      setPlaying(false);
+      videoRef.current?.pause();
     } else if (part === "seek") {
       seek(secondsAt(event.clientX));
     }
@@ -214,7 +353,10 @@ export default function ClipTrimmer({
       );
       const next = { start, end: start + length };
       change(next);
-      seek(timeRef.current);
+      // The video only moves when the frame it shows is cut off.
+      if (timeRef.current < next.start || timeRef.current > next.end) {
+        seek(timeRef.current);
+      }
     } else if (d.part === "seek") {
       seek(secondsAt(event.clientX));
     }
@@ -265,41 +407,64 @@ export default function ClipTrimmer({
     };
 
   const togglePlay = () => {
-    if (!playing && timeRef.current >= range.end - 0.05) {
+    const video = videoRef.current;
+    if (!video) {
+      return;
+    }
+    if (playing) {
+      video.pause();
+      return;
+    }
+    const at = timeRef.current;
+    if (at < range.start || at >= range.end - 0.05) {
       seek(range.start);
     }
-    setPlaying((p) => !p);
+    video.play().catch(() => undefined);
   };
 
   const pct = (t: number) => (t / duration) * 100;
   const kept = range.end - range.start;
   const trimming = active === "start" || active === "end";
   const ticks = Array.from({ length: Math.floor(duration) + 1 }, (_, i) => i);
-  // A longer, labelled tick every five seconds, like a tape ruler.
-  const labelEvery = 5;
+  // A longer, labelled tick now and then, like a tape ruler.
+  const labelEvery = duration > 30 ? 10 : 5;
 
   return (
     <div
       {...props}
       className={cn(
-        "w-full max-w-lg select-none rounded-3xl border border-zinc-200 bg-white p-4 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
+        "w-full max-w-lg select-none rounded-[28px] border border-zinc-200 bg-white p-4 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100",
         className
       )}
     >
-      <div className="relative aspect-video overflow-hidden rounded-2xl bg-zinc-100 dark:bg-zinc-900">
-        <Image
-          alt={alt}
-          className="pointer-events-none object-cover"
-          draggable={false}
-          fill
-          sizes="(max-width: 512px) 100vw, 512px"
+      <div className="relative aspect-video overflow-hidden rounded-2xl bg-zinc-100 dark:bg-zinc-800">
+        <video
+          aria-label={label}
+          className="size-full object-cover"
+          muted={muted}
+          onClick={togglePlay}
+          playsInline
+          poster={poster}
+          preload="auto"
+          ref={videoRef}
           src={src}
-          style={{ objectPosition: `${pct(time)}% 50%` }}
-          unoptimized
         />
         <span className="absolute bottom-3 left-3 rounded-full bg-black/55 px-2.5 py-1 font-medium text-[11px] text-white tabular-nums">
           {formatClock(time)}
         </span>
+        <button
+          aria-label="Mute"
+          aria-pressed={muted}
+          className="absolute right-13 bottom-3 flex size-8 items-center justify-center rounded-full bg-black/55 text-white outline-none transition-colors duration-150 ease-out hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-white"
+          onClick={() => setMuted((m) => !m)}
+          type="button"
+        >
+          {muted ? (
+            <VolumeX aria-hidden className="size-4" />
+          ) : (
+            <Volume2 aria-hidden className="size-4" />
+          )}
+        </button>
         <button
           aria-label={playing ? "Pause" : "Play"}
           className="absolute right-3 bottom-3 flex size-8 items-center justify-center rounded-full bg-black/55 text-white outline-none transition-colors duration-150 ease-out hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-white"
@@ -328,38 +493,16 @@ export default function ClipTrimmer({
           onPointerUp={endDrag}
           ref={stripRef}
         >
-          {/* Filmstrip: one wide shot, cut into frames. */}
-          <div className="absolute inset-0 flex overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800">
-            {Array.from({ length: FRAMES }, (_, i) => (
-              <div
-                className="relative h-full flex-1 border-black/10 border-r last:border-r-0"
-                // biome-ignore lint/suspicious/noArrayIndexKey: fixed frame slots
-                key={i}
-              >
-                <Image
-                  alt=""
-                  className="pointer-events-none object-cover"
-                  draggable={false}
-                  fill
-                  sizes="64px"
-                  src={src}
-                  style={{
-                    objectPosition: `${(i / (FRAMES - 1)) * 100}% 50%`,
-                  }}
-                  unoptimized
-                />
-              </div>
-            ))}
-          </div>
+          <Filmstrip poster={poster} src={src} />
 
           {/* What gets cut is dimmed. Full-width layers moved by transform. */}
-          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg">
+          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">
             <div
-              className="absolute inset-0 bg-white/75 dark:bg-zinc-950/75"
+              className="absolute inset-0 bg-white/75 dark:bg-zinc-900/80"
               style={{ transform: `translateX(${pct(range.start) - 100}%)` }}
             />
             <div
-              className="absolute inset-0 bg-white/75 dark:bg-zinc-950/75"
+              className="absolute inset-0 bg-white/75 dark:bg-zinc-900/80"
               style={{ transform: `translateX(${pct(range.end)}%)` }}
             />
           </div>
@@ -367,10 +510,10 @@ export default function ClipTrimmer({
           {/* Playhead */}
           <div
             className={cn(
-              "pointer-events-none absolute -inset-y-1 left-0 w-full transition-opacity duration-150 ease-out",
+              "pointer-events-none absolute -inset-y-1 w-px transition-opacity duration-150 ease-out",
               trimming ? "opacity-0" : "opacity-100"
             )}
-            style={{ transform: `translateX(${pct(time)}%)` }}
+            style={{ left: `${pct(time)}%` }}
           >
             <div className="relative h-full w-px -translate-x-1/2 bg-zinc-900 dark:bg-white">
               <span className="absolute -top-0.5 left-1/2 size-[7px] -translate-x-1/2 rounded-full bg-zinc-900 dark:bg-white" />
@@ -392,15 +535,15 @@ export default function ClipTrimmer({
             {(["start", "end"] as const).map((part) => (
               <div
                 aria-label={part === "start" ? "Trim start" : "Trim end"}
-                aria-valuemax={duration}
+                aria-valuemax={Math.round(duration * 10) / 10}
                 aria-valuemin={0}
                 aria-valuenow={Math.round(range[part] * 10) / 10}
                 aria-valuetext={`${range[part].toFixed(1)} seconds`}
                 className={cn(
-                  "group absolute -inset-y-[3px] flex w-4 cursor-ew-resize items-center justify-center bg-orange-600 outline-none after:absolute after:inset-y-0 after:content-[''] focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950",
+                  "group absolute -inset-y-[3px] flex w-4 cursor-ew-resize items-center justify-center bg-orange-600 outline-none after:absolute after:inset-y-0 after:content-[''] focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900",
                   part === "start"
-                    ? "-left-4 rounded-l-lg after:right-0 after:-left-3"
-                    : "-right-4 rounded-r-lg after:-right-3 after:left-0"
+                    ? "-left-4 rounded-l-xl after:right-0 after:-left-3"
+                    : "-right-4 rounded-r-xl after:-right-3 after:left-0"
                 )}
                 data-part={part}
                 key={part}
@@ -470,8 +613,8 @@ export default function ClipTrimmer({
           of {duration.toFixed(1)}s
         </p>
         <button
-          className="rounded-full px-3 py-1 text-xs text-zinc-500 outline-none transition-colors duration-150 ease-out hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:pointer-events-none disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
-          disabled={range.start === 0 && range.end === duration}
+          className="rounded-full px-3 py-1 text-xs text-zinc-500 outline-none transition-colors duration-150 ease-out hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:pointer-events-none disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          disabled={range.start === 0 && range.end >= duration}
           onClick={() => {
             const full = { start: 0, end: duration };
             change(full);

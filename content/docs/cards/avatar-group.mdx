@@ -1,0 +1,34 @@
+---
+title: Avatar Group
+description: "A stack of avatars that opens into a list of who is here and what they are doing. Each face walks from the stack to its own row."
+when: "Use it in the header of a shared page. To let someone pick a picture, use `avatar-picker` instead, and for an event's guests, use `event-card`."
+keywords: ["avatar", "avatar stack", "avatar group", "presence", "who is online", "collaborators", "facepile", "multiplayer", "team"]
+aka: ["avatar stack", "facepile", "online users list"]
+icon: Users
+full: false
+---
+
+import AvatarGroupDemo from "@/components/mdx/demos/avatar-group-demo";
+
+<Preview link="avatar-group">
+    <AvatarGroupDemo />
+</Preview>
+
+## Your own people
+
+Anyone with the status `away` moves to the end of the list and isn't counted. People can come and go while the list is open.
+
+```tsx
+<AvatarGroup
+  people={[
+    {
+      id: "1",
+      name: "Ines",
+      avatar: "/ines.jpg",
+      activity: "Editing the budget",
+      status: "editing",
+    },
+    { id: "2", name: "Lena", activity: "Away for 12 min", status: "away" },
+  ]}
+/>
+```

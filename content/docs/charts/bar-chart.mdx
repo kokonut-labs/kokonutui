@@ -1,0 +1,38 @@
+---
+title: Bar Chart
+description: "A React bar chart that moves between stacked, side by side and share of total. The same bars travel, so you never lose the one you were reading."
+when: "Use it for a total split into a few parts over time. To compare how several things grew, use `line-chart` instead."
+keywords: ["bar chart", "react bar chart", "stacked bar chart", "grouped bar chart", "100% bar chart", "column chart", "revenue", "dashboard"]
+aka: ["stacked bar chart", "grouped bar chart", "column chart"]
+icon: ChartColumnStacked
+full: false
+---
+
+import BarChart from "@/components/kokonutui/bar-chart";
+
+<Preview link="bar-chart">
+    <BarChart />
+</Preview>
+
+## Usage
+
+Each series has one value per label. The chart starts on `defaultValue`: `"stacked"`, `"grouped"` or `"share"`. To hold the layout yourself, for example in the URL, pass `value` with `onValueChange`. Use `format="number"` for counts.
+
+```tsx
+import BarChart from "@/components/kokonutui/bar-chart";
+
+export function SignUps() {
+  return (
+    <BarChart
+      defaultValue="grouped"
+      format="number"
+      labels={["Q1", "Q2", "Q3", "Q4"]}
+      series={[
+        { name: "Web", color: "var(--chart-1)", values: [420, 510, 640, 720] },
+        { name: "Mobile", color: "var(--chart-2)", values: [180, 260, 390, 530] },
+      ]}
+      title="Sign-ups"
+    />
+  );
+}
+```

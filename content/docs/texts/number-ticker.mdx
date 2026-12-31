@@ -1,0 +1,44 @@
+---
+title: Number Ticker
+description: "An animated number counter drawn in dots. When the number changes, the same dots walk to their new places."
+when: "Use it for one live number that deserves the space, such as visitors or sales. For short words on a board, use `split-flap-text`; for a full stat card, use `metric-card`."
+keywords: ["number ticker", "animated counter", "count up", "animated number", "dot matrix", "live count", "stat", "react"]
+aka: ["animated number counter", "count up animation"]
+icon: Hash
+full: false
+---
+
+import NumberTickerDemo from "@/components/mdx/demos/number-ticker-demo";
+
+<Preview link="number-ticker" comment={["Motion"]}>
+    <NumberTickerDemo />
+</Preview>
+
+## A live number
+
+Pass a new `value` whenever it changes. Dots already in the right place stay where they are, so a small change is a small movement.
+
+```tsx
+"use client";
+
+import NumberTicker from "@/components/kokonutui/number-ticker";
+
+export function Visitors({ count }: { count: number }) {
+  return <NumberTicker className="max-w-md" value={count} />;
+}
+```
+
+## Money, percent and big numbers
+
+`format` takes the same options as `Intl.NumberFormat`. The board has dots for digits, `$`, `€`, `£`, `%`, `K`, `M` and `B`.
+
+```tsx
+<NumberTicker
+  color="#2563eb"
+  columns={32}
+  format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }}
+  value={48250}
+/>
+```
+
+The number takes the text color of its class, and `color` is the shade of a dot on the move. With reduced motion, the new number appears at once.

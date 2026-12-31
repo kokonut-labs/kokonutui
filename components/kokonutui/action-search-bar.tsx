@@ -2,30 +2,36 @@
 
 /**
  * @author: @kokonutui
- * @description: Command Palette with ⌘K, nested pages, fuzzy matching and in-row action progress
- * @version: 2.0.0
- * @date: 2026-10-14
+ * @description: Command Palette with ⌘K, nested pages, people, settings and an AI that answers when nothing matches
+ * @version: 3.0.0
+ * @date: 2026-12-28
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
 import {
-  Activity,
   ArrowUpRight,
+  AtSign,
+  Bell,
   BookOpen,
   Check,
   ChevronRight,
   Copy,
+  CreditCard,
   FilePlus,
   FolderInput,
-  History,
   Keyboard,
   Link2,
   LoaderCircle,
+  MessageCircle,
   Search,
+  Settings,
+  Sparkles,
   SunMoon,
   UserPlus,
+  UserRound,
+  Users,
 } from "lucide-react";
 import { animate, useReducedMotion } from "motion/react";
 import {
@@ -50,6 +56,8 @@ export interface CommandItem {
   id: string;
   label: string;
   icon?: ReactNode;
+  /** Small text after the label, such as a role. */
+  detail?: string;
   /** Section heading on its page, such as "Actions" or "Links". */
   group?: string;
   /** Extra words the row matches on, without being shown. */
@@ -80,6 +88,14 @@ export interface ActionSearchBarProps
    * spinner in the row until it settles; a rejection leaves the palette open.
    */
   onSelect?: (item: CommandItem, path: CommandItem[]) => unknown;
+  /**
+   * Answers what was typed. The offer sits under the results, and takes over
+   * when there are none. Yield the answer in pieces or return it whole; pass
+   * `null` to leave AI out.
+   */
+  onAsk?:
+    | ((question: string) => AsyncIterable<string> | Promise<string>)
+    | null;
   onOpenChange?: (open: boolean) => void;
   defaultOpen?: boolean;
   /**
@@ -119,6 +135,51 @@ const RECENT_LIMIT = 3;
 
 const ICON = "size-4";
 
+/** A face over the person's initial, which shows until it loads. */
+function Face({ name }: { name: string }) {
+  return (
+    <span className="relative flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-200 font-medium text-[11px] text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">
+      {name[0]}
+      <span
+        className="absolute inset-0 bg-center bg-cover"
+        style={{
+          backgroundImage: `url(https://cdn.kokonutui.pro/faces/${encodeURIComponent(name)}.webp)`,
+        }}
+      />
+    </span>
+  );
+}
+
+const person = (name: string, detail: string): CommandItem => {
+  const id = name.toLowerCase().replaceAll(" ", "-");
+  const first = name.split(" ")[0];
+  return {
+    id,
+    label: name,
+    detail,
+    icon: <Face name={name} />,
+    group: "People",
+    placeholder: `What about ${first}?`,
+    children: [
+      {
+        id: `${id}-message`,
+        label: `Message ${first}`,
+        icon: <MessageCircle className={ICON} />,
+      },
+      {
+        id: `${id}-mention`,
+        label: "Mention in this page",
+        icon: <AtSign className={ICON} />,
+      },
+      {
+        id: `${id}-profile`,
+        label: "Open profile",
+        icon: <UserRound className={ICON} />,
+      },
+    ],
+  };
+};
+
 const sampleItems: CommandItem[] = [
   {
     id: "new-document",
@@ -143,21 +204,62 @@ const sampleItems: CommandItem[] = [
     group: "Actions",
     keywords: ["folder", "file"],
     placeholder: "Move to which folder?",
+    children: ["Inbox", "Projects", "Archive"].map((label) => ({
+      id: `move-${label.toLowerCase()}`,
+      label,
+      icon: <FolderInput className={ICON} />,
+    })),
+  },
+  {
+    id: "invite",
+    label: "Invite someone",
+    icon: <UserPlus className={ICON} />,
+    group: "Actions",
+    keywords: ["team", "member", "add"],
+  },
+  {
+    id: "copy-link",
+    label: "Copy link",
+    icon: <Link2 className={ICON} />,
+    group: "Actions",
+    keywords: ["url", "share"],
+    shortcut: ["⌘", "L"],
+  },
+  person("Maya Lin", "Design"),
+  person("Theo Park", "Engineering"),
+  person("Ines Costa", "Support"),
+  {
+    id: "settings",
+    label: "Settings",
+    icon: <Settings className={ICON} />,
+    group: "Workspace",
+    keywords: ["preferences", "options", "account"],
+    shortcut: ["⌘", ","],
+    placeholder: "Which setting?",
     children: [
       {
-        id: "move-inbox",
-        label: "Inbox",
-        icon: <FolderInput className={ICON} />,
+        id: "settings-profile",
+        label: "Profile",
+        icon: <UserRound className={ICON} />,
+        keywords: ["name", "photo", "account"],
       },
       {
-        id: "move-projects",
-        label: "Projects",
-        icon: <FolderInput className={ICON} />,
+        id: "settings-notifications",
+        label: "Notifications",
+        icon: <Bell className={ICON} />,
+        keywords: ["email", "alerts"],
       },
       {
-        id: "move-archive",
-        label: "Archive",
-        icon: <FolderInput className={ICON} />,
+        id: "settings-billing",
+        label: "Billing",
+        icon: <CreditCard className={ICON} />,
+        keywords: ["plan", "invoice", "card", "payment"],
+      },
+      {
+        id: "settings-members",
+        label: "Members",
+        icon: <Users className={ICON} />,
+        keywords: ["team", "people", "roles"],
       },
     ],
   },
@@ -165,7 +267,7 @@ const sampleItems: CommandItem[] = [
     id: "theme",
     label: "Change theme",
     icon: <SunMoon className={ICON} />,
-    group: "Actions",
+    group: "Workspace",
     keywords: ["appearance", "dark", "light", "mode"],
     placeholder: "Choose a theme…",
     children: [
@@ -179,53 +281,54 @@ const sampleItems: CommandItem[] = [
     ],
   },
   {
-    id: "invite",
-    label: "Invite member",
-    icon: <UserPlus className={ICON} />,
-    group: "Actions",
-    keywords: ["team", "share", "add"],
-  },
-  {
-    id: "copy-link",
-    label: "Copy link",
-    icon: <Link2 className={ICON} />,
-    group: "Actions",
-    keywords: ["url", "share"],
-    shortcut: ["⌘", "L"],
-  },
-  {
     id: "docs",
     label: "Documentation",
     icon: <BookOpen className={ICON} />,
-    group: "Links",
+    group: "Workspace",
     keywords: ["help", "guide"],
     href: "/docs",
-  },
-  {
-    id: "changelog",
-    label: "Changelog",
-    icon: <History className={ICON} />,
-    group: "Links",
-    keywords: ["release", "updates", "new"],
-    href: "/changelog",
-  },
-  {
-    id: "status",
-    label: "Status page",
-    icon: <Activity className={ICON} />,
-    group: "Links",
-    keywords: ["uptime", "incident"],
-    href: "/status",
   },
   {
     id: "shortcuts",
     label: "Keyboard shortcuts",
     icon: <Keyboard className={ICON} />,
-    group: "Links",
+    group: "Workspace",
     keywords: ["keys", "hotkeys"],
     href: "/shortcuts",
   },
 ];
+
+/* ---------------------------------------------------------------- demo AI */
+
+const SAMPLE_ANSWERS: { about: RegExp; answer: string }[] = [
+  {
+    about: /invoice|bill|refund|pay|charge|plan/i,
+    answer:
+      "Your last invoice went out on the 1st and was paid by card. Every invoice is under Settings, then Billing, where you can also change the card or the plan.",
+  },
+  {
+    about: /invite|member|team|access|guest/i,
+    answer:
+      "Open Settings, then Members, and paste an email address. People you invite as guests only see the pages you share with them, and they don't count towards your plan.",
+  },
+  {
+    about: /meeting|call|week|summar|decide|decision/i,
+    answer:
+      "Two things were decided this week: the new pricing page goes out on Tuesday, and Maya takes over onboarding from Theo. The notes are in Projects, Weekly sync.",
+  },
+];
+
+/** Stands in for your model, one word at a time. Pass `onAsk` to replace it. */
+async function* sampleAsk(question: string) {
+  const answer =
+    SAMPLE_ANSWERS.find((sample) => sample.about.test(question))?.answer ??
+    "This demo only knows about invoices, invites and this week's meetings. Connect your own model with onAsk and it answers anything typed here.";
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  for (const word of answer.split(" ")) {
+    yield `${word} `;
+    await new Promise((resolve) => setTimeout(resolve, 38));
+  }
+}
 
 /* ---------------------------------------------------------------- matching */
 
@@ -288,7 +391,9 @@ export function fuzzyMatch(
     const matches = Array.from({ length: q.length }, (_, k) => at + k);
     return { score: 100 - at + (isWordStart(t, at) ? 30 : 0), matches };
   }
-  return subsequence(t, q, true) ?? subsequence(t, q, false);
+  const loose = subsequence(t, q, true) ?? subsequence(t, q, false);
+  // Letters scattered over a long label aren't what anyone meant.
+  return loose && loose.score >= q.length * 2 ? loose : null;
 }
 
 function scoreEntry(entry: Entry, query: string) {
@@ -391,6 +496,31 @@ function findEntry(items: CommandItem[], id: string): Entry | undefined {
   return flatten(items).find((e) => e.item.id === id);
 }
 
+const ASK_ID = "ask-ai";
+
+/** What was typed, offered to the AI: last, or alone when nothing matched. */
+function askSection(question: string, alone: boolean): Section {
+  return {
+    key: ASK_ID,
+    label: alone ? "Nothing with that name" : undefined,
+    rows: [
+      {
+        item: {
+          id: ASK_ID,
+          label: question,
+          icon: (
+            <Sparkles className="size-4 text-violet-600 dark:text-violet-400" />
+          ),
+        },
+        path: [],
+        key: ASK_ID,
+        matches: [],
+        score: 0,
+      },
+    ],
+  };
+}
+
 /* ---------------------------------------------------------------- pieces */
 
 function Highlighted({ text, matches }: { text: string; matches: number[] }) {
@@ -428,7 +558,7 @@ function Highlighted({ text, matches }: { text: string; matches: number[] }) {
 
 function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-zinc-200 bg-zinc-50 px-1 font-sans text-[11px] text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-zinc-100 px-1 font-sans text-[11px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
       {children}
     </kbd>
   );
@@ -475,6 +605,66 @@ function RowEnd({
   return null;
 }
 
+interface Answer {
+  question: string;
+  words: string[];
+  phase: "thinking" | "writing" | "done" | "failed";
+}
+
+function AnswerView({ answer }: { answer: Answer }) {
+  return (
+    <div className="px-4 pt-4 pb-5">
+      <p className="flex items-center gap-2 font-medium text-[13px] text-violet-700 dark:text-violet-300">
+        <Sparkles
+          aria-hidden="true"
+          className={cn(
+            "size-4",
+            answer.phase === "thinking" && "motion-safe:animate-pulse"
+          )}
+        />
+        {answer.phase === "thinking" ? "Thinking" : "Answer"}
+      </p>
+      <p
+        aria-live="polite"
+        className="mt-2 min-h-[72px] text-pretty text-[15px] text-zinc-800 leading-6 dark:text-zinc-200"
+      >
+        {answer.phase === "failed"
+          ? "That didn't work. Press Enter to ask again."
+          : answer.words.map((word, i) => (
+              <span
+                className="starting:opacity-0 transition-opacity duration-300 ease-out"
+                // biome-ignore lint/suspicious/noArrayIndexKey: words are only ever added at the end
+                key={i}
+              >
+                {word}
+              </span>
+            ))}
+      </p>
+    </div>
+  );
+}
+
+/** What Enter does right now, for the footer. */
+function enterLabel(
+  row: Row | undefined,
+  answer: Answer | null,
+  copied: boolean
+) {
+  if (answer) {
+    if (answer.phase === "failed") {
+      return "Ask again";
+    }
+    if (answer.phase !== "done") {
+      return "";
+    }
+    return copied ? "Copied" : "Copy";
+  }
+  if (row?.key === ASK_ID) {
+    return "Ask";
+  }
+  return row?.item.children ? "Open" : "Run";
+}
+
 function isPaletteCombo(e: globalThis.KeyboardEvent) {
   return (
     (e.metaKey || e.ctrlKey) &&
@@ -502,8 +692,9 @@ function useIsMac() {
 
 function ActionSearchBar({
   items = sampleItems,
-  defaultRecent = ["copy-link", "theme-dark"],
+  defaultRecent = ["maya-lin-message", "settings-billing"],
   onSelect,
+  onAsk = sampleAsk,
   onOpenChange,
   defaultOpen = false,
   shortcut = false,
@@ -531,6 +722,16 @@ function ActionSearchBar({
   } | null>(null);
   const [recentIds, setRecentIds] = useState(defaultRecent);
   const [announcement, setAnnouncement] = useState("");
+  const [answer, setAnswer] = useState<Answer | null>(null);
+  const askToken = useRef(0);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) {
+      return;
+    }
+    const id = window.setTimeout(() => setCopied(false), 1600);
+    return () => window.clearTimeout(id);
+  }, [copied]);
 
   const rootRef = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
@@ -557,10 +758,13 @@ function ActionSearchBar({
         .slice(0, RECENT_LIMIT),
     [recentIds, items]
   );
-  const sections = useMemo(
-    () => buildSections(page, items, query, recent),
-    [page, items, query, recent]
-  );
+  const canAsk = Boolean(onAsk) && !page && query.trim().length > 1;
+  const sections = useMemo(() => {
+    const found = buildSections(page, items, query, recent);
+    return canAsk
+      ? [...found, askSection(query.trim(), found.length === 0)]
+      : found;
+  }, [page, items, query, recent, canAsk]);
   const rows = useMemo(() => sections.flatMap((s) => s.rows), [sections]);
   const highlighted = Math.min(activeIndex, rows.length - 1);
   const activeRow = open ? rows[highlighted] : undefined;
@@ -591,6 +795,8 @@ function ActionSearchBar({
     (restoreFocus: boolean) => {
       window.clearTimeout(holdTimer.current);
       runToken.current += 1;
+      askToken.current += 1;
+      setAnswer(null);
       setRunning(null);
       setOpenState(false);
       setQuery("");
@@ -819,8 +1025,49 @@ function ActionSearchBar({
     );
   };
 
+  /* -- asking -- */
+
+  const leaveAnswer = () => {
+    askToken.current += 1;
+    setAnswer(null);
+  };
+
+  const ask = async (question: string) => {
+    if (!onAsk) {
+      return;
+    }
+    askToken.current += 1;
+    const token = askToken.current;
+    const current = () => token === askToken.current;
+    springUntil.current = performance.now() + 150;
+    setAnswer({ question, words: [], phase: "thinking" });
+    try {
+      const reply = onAsk(question);
+      const pieces = reply instanceof Promise ? [await reply] : reply;
+      for await (const piece of pieces) {
+        if (!current()) {
+          return;
+        }
+        setAnswer((a) =>
+          a ? { ...a, words: [...a.words, piece], phase: "writing" } : a
+        );
+      }
+      if (current()) {
+        setAnswer((a) => (a ? { ...a, phase: "done" } : a));
+      }
+    } catch {
+      if (current()) {
+        setAnswer((a) => (a ? { ...a, phase: "failed" } : a));
+      }
+    }
+  };
+
   const choose = (row: Row, source: InputSource) => {
     if (running) {
+      return;
+    }
+    if (row.item.id === ASK_ID) {
+      ask(row.item.label);
       return;
     }
     if (row.item.children) {
@@ -845,7 +1092,7 @@ function ActionSearchBar({
       openPalette("keyboard");
       return;
     }
-    if (rows.length === 0) {
+    if (rows.length === 0 || answer) {
       return;
     }
     e.preventDefault();
@@ -860,13 +1107,24 @@ function ActionSearchBar({
     e.preventDefault();
     if (!open) {
       openPalette("keyboard");
+    } else if (answer) {
+      if (answer.phase === "done") {
+        navigator.clipboard?.writeText(answer.words.join("").trim());
+        setAnnouncement("Answer copied");
+        setCopied(true);
+      } else if (answer.phase === "failed") {
+        ask(answer.question);
+      }
     } else if (activeRow) {
       choose(activeRow, "keyboard");
     }
   };
 
   const handleEscape = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (open) {
+    if (answer) {
+      e.preventDefault();
+      leaveAnswer();
+    } else if (open) {
       e.preventDefault();
       closePalette(true);
     } else if (query) {
@@ -908,6 +1166,7 @@ function ActionSearchBar({
   };
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    leaveAnswer();
     setQuery(e.target.value);
     setActiveIndex(0);
     openPalette("keyboard");
@@ -932,6 +1191,7 @@ function ActionSearchBar({
     ? (page.placeholder ?? `Search ${page.label.toLowerCase()}…`)
     : placeholder;
 
+  const enterHint = enterLabel(activeRow, answer, copied);
   let rowIndex = -1;
 
   return (
@@ -939,7 +1199,7 @@ function ActionSearchBar({
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: same focusout handler
     <div
       {...props}
-      className={cn("relative h-[46px] w-full max-w-md", className)}
+      className={cn("relative h-12 w-full max-w-[440px]", className)}
       onBlur={handleBlur}
       onPointerEnter={(e) => {
         hoverRef.current = e.pointerType === "mouse";
@@ -951,13 +1211,13 @@ function ActionSearchBar({
     >
       <div
         className={cn(
-          "@container/palette absolute inset-x-0 top-0 z-30 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950",
+          "@container/palette absolute inset-x-0 top-0 z-30 overflow-hidden rounded-[20px] bg-white transition-shadow duration-200 ease-out dark:bg-zinc-900",
           open
-            ? "shadow-[0_16px_40px_-16px_rgb(0_0_0/0.2)] dark:shadow-[0_16px_40px_-16px_rgb(0_0_0/0.7)]"
-            : "shadow-xs"
+            ? "shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_20px_48px_-16px_rgb(0_0_0/0.28)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.12),0_20px_48px_-16px_rgb(0_0_0/0.8)]"
+            : "shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.12)]"
         )}
       >
-        <div className="flex h-11 items-center gap-2 px-3">
+        <div className="flex h-12 items-center gap-2.5 px-4">
           <Search
             aria-hidden="true"
             className="size-4 shrink-0 text-zinc-400 dark:text-zinc-500"
@@ -965,7 +1225,7 @@ function ActionSearchBar({
           {stack.map((p, i) => (
             <button
               aria-label={`Back from ${p.label}`}
-              className="inline-flex h-6 shrink-0 items-center rounded-md bg-zinc-100 px-2 font-medium text-xs text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+              className="inline-flex h-7 shrink-0 items-center rounded-lg bg-zinc-100 px-2 font-medium text-[13px] text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
               key={p.id}
               onClick={() => {
                 if (i === stack.length - 1 && !running) {
@@ -991,7 +1251,7 @@ function ActionSearchBar({
             aria-controls={open ? listboxId : undefined}
             aria-expanded={open}
             autoComplete="off"
-            className="h-full min-w-0 flex-1 bg-transparent text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:text-base"
+            className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 [@media(pointer:coarse)]:text-base"
             id={inputId}
             onChange={handleChange}
             onKeyDown={handleKeyDown}
@@ -1022,10 +1282,12 @@ function ActionSearchBar({
             <div className="border-zinc-100 border-t dark:border-zinc-800/80" />
             <div className="overflow-hidden" ref={bodyRef}>
               <div ref={contentRef}>
+                {answer ? <AnswerView answer={answer} /> : null}
                 <div
                   aria-busy={running?.phase === "pending"}
                   aria-label={page ? page.label : "Commands"}
-                  className="relative max-h-72 overflow-y-auto overscroll-contain p-1.5"
+                  className="relative max-h-[340px] overflow-y-auto overscroll-contain p-1.5"
+                  hidden={answer !== null}
                   id={listboxId}
                   ref={listRef}
                   role="listbox"
@@ -1043,7 +1305,7 @@ function ActionSearchBar({
                     >
                       {section.label && (
                         <div
-                          className="px-2 pt-2 pb-1 font-medium text-[11px] text-zinc-500 dark:text-zinc-400"
+                          className="px-2.5 pt-2.5 pb-1 font-medium text-xs text-zinc-500 dark:text-zinc-400"
                           id={`${uid}-group-${sectionIndex}`}
                           role="presentation"
                         >
@@ -1061,7 +1323,7 @@ function ActionSearchBar({
                           <div
                             aria-disabled={running !== null && !status}
                             aria-selected={index === highlighted}
-                            className="group/row flex h-9 cursor-default items-center gap-2.5 rounded-md px-2 text-sm text-zinc-700 aria-disabled:opacity-50 aria-selected:bg-zinc-100 dark:text-zinc-300 dark:aria-selected:bg-zinc-800/70"
+                            className="group/row flex h-10 cursor-default items-center gap-2.5 rounded-[12px] px-2.5 text-sm text-zinc-800 aria-disabled:opacity-50 aria-selected:bg-zinc-100 dark:text-zinc-200 dark:aria-selected:bg-zinc-800"
                             id={optionId(index)}
                             key={row.key}
                             onClick={() => choose(row, "pointer")}
@@ -1078,7 +1340,7 @@ function ActionSearchBar({
                           >
                             <span
                               aria-hidden="true"
-                              className="flex size-4 shrink-0 items-center justify-center text-zinc-500 group-aria-selected/row:text-zinc-700 dark:text-zinc-400 dark:group-aria-selected/row:text-zinc-200"
+                              className="flex size-6 shrink-0 items-center justify-center text-zinc-500 group-aria-selected/row:text-zinc-700 dark:text-zinc-400 dark:group-aria-selected/row:text-zinc-200"
                             >
                               {row.item.icon}
                             </span>
@@ -1092,10 +1354,25 @@ function ActionSearchBar({
                                   <span aria-hidden="true"> › </span>
                                 </span>
                               ))}
-                              <Highlighted
-                                matches={row.matches}
-                                text={row.item.label}
-                              />
+                              {row.key === ASK_ID ? (
+                                <>
+                                  <span className="font-medium">Ask AI</span>
+                                  <span className="text-zinc-500 dark:text-zinc-400">
+                                    {" "}
+                                    “{row.item.label}”
+                                  </span>
+                                </>
+                              ) : (
+                                <Highlighted
+                                  matches={row.matches}
+                                  text={row.item.label}
+                                />
+                              )}
+                              {row.item.detail ? (
+                                <span className="ml-2 text-[13px] text-zinc-500 dark:text-zinc-400">
+                                  {row.item.detail}
+                                </span>
+                              ) : null}
                               {row.item.children && (
                                 <span className="sr-only">, opens a page</span>
                               )}
@@ -1116,15 +1393,24 @@ function ActionSearchBar({
                 )}
               </div>
             </div>
-            <div className="flex items-center justify-between gap-3 border-zinc-100 border-t px-3 py-2 text-[11px] text-zinc-500 dark:border-zinc-800/80 dark:text-zinc-400">
+            <div className="flex items-center justify-between gap-3 border-zinc-100 border-t px-4 py-2.5 text-xs text-zinc-500 dark:border-zinc-800/80 dark:text-zinc-400">
               <span className="flex items-center gap-1.5">
-                <span className="@xs/palette:flex hidden items-center gap-1.5">
+                <span
+                  className={cn(
+                    "hidden items-center gap-1.5",
+                    !answer && "@xs/palette:flex"
+                  )}
+                >
                   <Kbd>↑</Kbd>
                   <Kbd>↓</Kbd>
                   <span className="mr-1.5">Navigate</span>
                 </span>
-                <Kbd>↵</Kbd>
-                <span>{activeRow?.item.children ? "Open" : "Run"}</span>
+                {enterHint ? (
+                  <>
+                    <Kbd>↵</Kbd>
+                    <span>{enterHint}</span>
+                  </>
+                ) : null}
               </span>
               <span className="flex items-center gap-1.5">
                 {stack.length > 0 && (
@@ -1134,7 +1420,7 @@ function ActionSearchBar({
                   </>
                 )}
                 <Kbd>esc</Kbd>
-                <span>Close</span>
+                <span>{answer ? "Back" : "Close"}</span>
               </span>
             </div>
           </div>

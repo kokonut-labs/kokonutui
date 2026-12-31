@@ -1,0 +1,31 @@
+---
+title: Logo Marquee
+description: "Grey logos slide under a glass lens that shows each one in colour, with its name and what it does."
+when: "Use it to show integrations, partners or press. For photos, use `3d-marquee` instead."
+keywords: ["marquee", "logo cloud", "logo ticker", "infinite scroll", "integrations", "brands", "carousel"]
+aka: ["logo cloud", "logo ticker", "infinite logo scroll"]
+icon: ScanSearch
+full: false
+---
+
+import LogoMarquee from "@/components/kokonutui/logo-marquee";
+
+<Preview link="logo-marquee">
+    <LogoMarquee className="my-6" />
+</Preview>
+
+Drag the belt, click a logo to bring it under the lens, or focus it and use the arrow keys.
+
+## Usage
+
+```tsx
+<LogoMarquee
+  items={[
+    { name: "Acme", logo: <AcmeLogo />, line: "Orders sync every minute" },
+    { name: "Globex", logo: <GlobexLogo />, line: "One click to connect" },
+  ]}
+  speed={30}
+/>
+```
+
+`logo` takes any SVG or image that fills its box. A negative `speed` runs the belt the other way.

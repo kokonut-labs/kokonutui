@@ -1,0 +1,32 @@
+---
+title: Product Card
+description: A product card for online shops, with color swatches, stock, price and Add to bag. The color you pick floods the photo from its swatch, and one photo can do every color.
+when: "Use it in a shop grid or on a product page when the product comes in several colors. For a button that only adds an item and counts it, use `cart-button` instead."
+keywords: ["product card", "ecommerce", "shop", "color swatches", "variant picker", "add to cart", "sold out", "wishlist"]
+aka: ["ecommerce card", "shop card"]
+icon: ShoppingBag
+full: false
+---
+
+import ProductCard from "@/components/kokonutui/product-card";
+
+<Preview link="product-card">
+    <ProductCard />
+</Preview>
+
+## Your own colors
+
+Give each color its own photo with `image`, and the photos flood into each other:
+
+```tsx
+<ProductCard
+  colors={[
+    { name: "Black", swatch: "#18181b", image: "/bag-black.jpg" },
+    { name: "Sand", swatch: "#d8c7ab", image: "/bag-sand.jpg", stock: 2 },
+  ]}
+  name="Weekend bag"
+  price={180}
+/>
+```
+
+With a single photo of a white product, pass its outline as `cutout`, an SVG path on a 100 × 100 grid, and a `paint` for each color.

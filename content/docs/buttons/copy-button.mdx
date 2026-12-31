@@ -1,0 +1,25 @@
+---
+title: Copy Button
+description: "A React copy to clipboard button. The letters turn green one after another on their way to the icon, which closes into a check."
+when: "Use it to copy a link, a code or a command. For several ways to share, use `liquid-glass-button` instead."
+keywords: ["copy button", "copy to clipboard", "clipboard", "copy link", "invite link", "copy code"]
+aka: ["copy to clipboard button", "clipboard button"]
+---
+
+import CopyButton from "@/components/kokonutui/copy-button";
+
+<Preview link="copy-button">
+    <CopyButton />
+</Preview>
+
+## Usage
+
+It shows the value it copies. Give it a `label` to show words instead, or `iconOnly` for tight spaces.
+
+```tsx
+<CopyButton value="https://example.com/join/k7f2" />
+<CopyButton label="Copy invite link" value={link} />
+<CopyButton iconOnly value={link} />
+```
+
+If the browser refuses the copy, the icon shows a cross and screen readers hear that it failed.

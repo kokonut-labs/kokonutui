@@ -1,0 +1,37 @@
+---
+title: Sidebar
+description: "A collapsible React sidebar you fold with a button or by dragging its edge. Labels fade, counts ride onto their icons, and it settles as an icon rail."
+when: "Use it for the main navigation of an app. On phones, use `mobile-tab-bar`; for settings several levels deep, use `stack-panel`."
+keywords: ["sidebar", "collapsible sidebar", "resizable sidebar", "icon rail", "app shell", "side navigation", "dashboard"]
+aka: ["collapsible sidebar", "resizable sidebar", "side nav"]
+icon: PanelLeft
+full: false
+---
+
+import Sidebar from "@/components/kokonutui/sidebar";
+
+<Preview link="sidebar">
+    <Sidebar className="rounded-3xl" />
+</Preview>
+
+## Usage
+
+Your page goes in as children, and the sidebar gives it the room it frees. The fold button, a drag past the edge, a double-click on the edge and the arrow keys all fold it.
+
+```tsx
+<Sidebar
+  className="h-dvh"
+  onFoldedChange={(folded) => save(folded)}
+  onValueChange={(id) => router.push(`/${id}`)}
+  sections={[
+    { items: [{ id: "home", label: "Home", icon: House, badge: 4 }] },
+    { title: "Projects", items: [{ id: "atlas", label: "Atlas", tile: "bg-orange-600" }] },
+  ]}
+  user={{ name: "Maya Ortega", plan: "Pro plan" }}
+  value={page}
+>
+  {children}
+</Sidebar>
+```
+
+Pass `defaultFolded` to start as a rail. With less than 480px to share it starts as one by itself.

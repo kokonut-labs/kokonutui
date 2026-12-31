@@ -18,24 +18,13 @@ export const PRO_TEMPLATES_PAGE = "/docs/templates";
 
 export const PRO_TEMPLATE_LIST: ProTemplate[] = [
   {
-    slug: "marlow",
-    name: "Marlow",
-    category: "Portfolio",
-    blurb:
-      "A portfolio for product designers and design engineers, with case studies and a lab of interactions.",
-    price: 59,
-    video: "https://cdn.kokonutui.pro/marlow-template.mp4",
-    poster: "/landing/pro-marlow-2.webp",
-    previewLink: "https://marlow-template.vercel.app/",
-  },
-  {
     slug: "murmur",
     name: "Murmur",
     category: "AI apps",
     blurb:
       "An AI chat app that runs: streaming answers with thinking, documents that write themselves beside the chat, memory, history and share links, on the AI SDK.",
     price: 59,
-    video: "https://cdn.kokonutui.pro/templates/murmur/murmur-demo-2.mp4",
+    video: "https://cdn.kokonutui.pro/templates/murmur/murmur-demo-3.mp4",
     poster: "/landing/pro-murmur-3.webp",
     previewLink: "https://murmur-template.vercel.app/",
   },
@@ -46,9 +35,20 @@ export const PRO_TEMPLATE_LIST: ProTemplate[] = [
     blurb:
       "A launch site for an AI agent product: a browser where agents split one request, work their own tabs and come back with a plan to approve.",
     price: 59,
-    video: "https://cdn.kokonutui.pro/templates/fleet/fleet-demo.mp4",
+    video: "https://cdn.kokonutui.pro/templates/fleet/fleet-demo-2.mp4",
     poster: "/landing/pro-fleet-2.webp",
     previewLink: "https://fleet-template-omega.vercel.app/",
+  },
+  {
+    slug: "marlow",
+    name: "Marlow",
+    category: "Portfolio",
+    blurb:
+      "A portfolio for product designers and design engineers, with case studies and a lab of interactions.",
+    price: 59,
+    video: "https://cdn.kokonutui.pro/templates/marlow/marlow-demo.mp4",
+    poster: "/landing/pro-marlow-3.webp",
+    previewLink: "https://marlow-template.vercel.app/",
   },
   {
     slug: "agenta",
@@ -56,7 +56,7 @@ export const PRO_TEMPLATE_LIST: ProTemplate[] = [
     category: "Startups",
     blurb: "Futuristic, with a modern design rich in small details.",
     price: 59,
-    video: "https://cdn.kokonutui.pro/agenta-demo.mp4",
+    video: "https://cdn.kokonutui.pro/templates/agenta/agenta-demo.mp4",
     poster: "/landing/pro-agenta-2.webp",
     previewLink: "https://template-agenta.vercel.app/",
   },
@@ -66,7 +66,7 @@ export const PRO_TEMPLATE_LIST: ProTemplate[] = [
     category: "Startups",
     blurb: "Clean and minimal, for startups building AI, agents and SaaS.",
     price: 59,
-    video: "https://cdn.kokonutui.pro/lume-demo.mp4",
+    video: "https://cdn.kokonutui.pro/templates/lume/lume-demo.mp4",
     poster: "/landing/pro-lume-2.webp",
     previewLink: "https://template-lume.vercel.app/",
   },
@@ -86,7 +86,7 @@ export const PRO_TEMPLATE_LIST: ProTemplate[] = [
     category: "Commerce",
     blurb: "A modern template for selling physical products.",
     price: 49,
-    video: "https://cdn.kokonutui.pro/futur-demo.mp4",
+    video: "https://cdn.kokonutui.pro/templates/futur/futur-demo.mp4",
     poster: "/landing/pro-futur-2.webp",
     previewLink: "https://futur-template.vercel.app/",
   },

@@ -1,0 +1,32 @@
+---
+title: Blur Text
+description: "Blur-in text animation for headlines. Letters arrive as soft color, sharpen, then dry into ink."
+when: "Use it for a headline that should arrive with some color. To type it out, use `type-writer`; for a word that changes, use `dynamic-text`."
+keywords: ["blur text", "blur in", "text animation", "gradient text", "letter animation", "hero headline", "react", "framer motion"]
+aka: ["blur in text animation", "text blur effect"]
+icon: Droplets
+full: false
+---
+
+import BlurText from "@/components/kokonutui/blur-text";
+
+<PreviewClient link="blur-text" comment={["Motion"]}>
+    <BlurText className="text-[clamp(2.1rem,9vw,4.1rem)]" />
+</PreviewClient>
+
+It plays once, when the text scrolls into view. Pass the pointer over the letters and the color comes back for a moment.
+
+## Your own headline
+
+A line break in `text` starts a new line. Render it `as` the heading your page needs, and set the size with a class.
+
+```tsx
+<BlurText
+  as="h1"
+  className="text-left text-6xl"
+  colors={["#2563eb", "#06b6d4", "#16a34a"]}
+  text={"Ship the small thing\nthis week."}
+/>
+```
+
+When `text` changes, the new text blooms in the same way. Lower `stagger` for long text: at 34 ms a letter, forty letters take a little over a second to set off.

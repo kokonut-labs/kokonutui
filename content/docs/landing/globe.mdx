@@ -1,0 +1,31 @@
+---
+title: 3D Globe
+description: "A dotted 3D globe that opens out into a flat world map, with your places pinned the whole way."
+when: "Use it to show offices, stores or where your customers are. To pick a time across cities, use `timezone-planner` instead."
+keywords: ["globe", "3d globe", "world map", "earth", "webgl", "locations", "offices", "dotted map"]
+aka: ["interactive globe", "dotted world map", "WebGL globe"]
+icon: Globe
+full: false
+---
+
+import Globe from "@/components/kokonutui/globe";
+
+<Preview link="globe">
+    <Globe className="my-6" />
+</Preview>
+
+Drag to spin it, press Map to unroll it, and click a pin to read more. It draws with WebGL and needs no 3D library, map tiles or API key.
+
+## Usage
+
+```tsx
+<Globe
+  color="#0ea56b"
+  places={[
+    { name: "Lisbon", detail: "Rua da Rosa 14", lat: 38.7, lon: -9.1 },
+    { name: "Osaka", detail: "Nakazakicho 3", lat: 34.7, lon: 135.5, side: "left" },
+  ]}
+/>
+```
+
+`defaultView="map"` starts it flat. `value` and `onValueChange` control the open pin.

@@ -34,7 +34,7 @@ import { cn } from "@/lib/utils";
  * over the initials, so they still show if the image can't load.
  */
 const face = (name: string) =>
-  `url("https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(name)}&size=96&backgroundColor=e5e5e5")`;
+  `url("https://cdn.kokonutui.pro/faces/${encodeURIComponent(name)}.webp")`;
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 /** Most whole digits you can type, unless `max` is longer. */
@@ -81,21 +81,28 @@ const toNumber = (chars: Char[]) =>
 
 const CURRENCY_CODE = /^[a-z]{3}$/i;
 
-/** Formats money for a currency code ("EUR"), or a symbol ("€") put in front. */
-function moneyFormatter(
-  currency: string,
-  locale: string,
-  digits?: Intl.NumberFormatOptions
-) {
+/**
+ * Formats money for a currency code ("EUR"), or a symbol ("€") put in front.
+ * With `trim`, whole amounts drop their cents.
+ */
+function moneyFormatter(currency: string, locale: string, trim: boolean) {
   const isCode = CURRENCY_CODE.test(currency);
-  const number = new Intl.NumberFormat(
+  const style = isCode ? { style: "currency" as const, currency } : {};
+  const exact = new Intl.NumberFormat(
     locale,
-    isCode
-      ? { style: "currency", currency, ...digits }
-      : { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }
+    isCode ? style : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
   );
-  return (value: number) =>
-    isCode ? number.format(value) : `${currency}${number.format(value)}`;
+  const whole = new Intl.NumberFormat(locale, {
+    ...style,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  });
+  return (value: number) => {
+    const isWhole =
+      trim && exact.format(value) === exact.format(Math.round(value));
+    const text = (isWhole ? whole : exact).format(value);
+    return isCode ? text : `${currency}${text}`;
+  };
 }
 
 interface Notation {
@@ -232,9 +239,7 @@ export default function AmountPad({
   const shakeX = useMotionValue(0);
 
   const notation = notationOf(currency, locale);
-  const money = moneyFormatter(currency, locale, {
-    trailingZeroDisplay: "stripIfInteger",
-  });
+  const money = moneyFormatter(currency, locale, true);
   const value = toNumber(chars);
   const empty = chars.length === 0;
 
@@ -508,7 +513,7 @@ export default function AmountPad({
           >
             {capped
               ? `Up to ${money(max)} per transfer`
-              : `Balance ${moneyFormatter(currency, locale)(balance)}`}
+              : `Balance ${moneyFormatter(currency, locale, false)(balance)}`}
           </motion.p>
         </AnimatePresence>
       </div>

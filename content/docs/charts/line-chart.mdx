@@ -1,0 +1,38 @@
+---
+title: Line Chart
+description: "A React line chart for comparing funds, stocks or products. Drag the start line and every line begins again at zero from that day."
+when: "Use it to compare how several things grew over the same time. For one number with a breakdown, use `metric-card` instead."
+keywords: ["line chart", "react line chart", "multi line chart", "stock chart", "portfolio", "comparison", "performance", "time series", "finance", "dashboard"]
+aka: ["line graph", "performance comparison chart"]
+icon: ChartLine
+full: false
+---
+
+import LineChart from "@/components/kokonutui/line-chart";
+
+<Preview link="line-chart">
+    <LineChart />
+</Preview>
+
+## Usage
+
+`dates` holds one `YYYY-MM-DD` per point, oldest first, and each series has one value per date. Pass the raw values, such as prices: the chart works out growth from whichever day is picked. `amount` is what was put in on that day, so the figures read as money. Set `amount={null}` to read them in percent.
+
+```tsx
+import LineChart from "@/components/kokonutui/line-chart";
+
+export function Funds({ days, prices }: { days: string[]; prices: Prices }) {
+  return (
+    <LineChart
+      amount={5000}
+      currency="EUR"
+      dates={days}
+      defaultValue="2026-01-02"
+      series={[
+        { name: "World", color: "var(--chart-1)", values: prices.world },
+        { name: "Tech", color: "var(--chart-2)", values: prices.tech },
+      ]}
+    />
+  );
+}
+```

@@ -1,0 +1,35 @@
+---
+title: Audio Player
+description: "An audio player for articles. The play button leaves the title and rides down the margin beside the sentence being read, and you can drag it to any line."
+when: "Use it to read an article aloud. For music, use `now-playing` instead."
+keywords: ["react audio player", "audio", "listen to article", "text to speech", "narration", "tts", "read aloud", "podcast", "blog"]
+aka: ["article audio player", "listen to this article", "text to speech player"]
+icon: Headphones
+full: false
+---
+
+import AudioPlayer from "@/components/kokonutui/audio-player";
+
+<Preview link="audio-player">
+    <AudioPlayer src="/media/a-week-without-headphones.mp3" duration={30.88} />
+</Preview>
+
+## Your own article
+
+Pass the recording and the second each sentence starts. Many text to speech services return these times with the audio.
+
+```tsx
+<AudioPlayer
+  src="/posts/slow-software.mp3"
+  title="Slow software"
+  paragraphs={[
+    [
+      { start: 0, text: "I timed every app I opened last week." },
+      { start: 2.8, text: "The slowest one was my calendar." },
+    ],
+    [{ start: 6.1, text: "Here is what I did about it." }],
+  ]}
+/>
+```
+
+With the button focused, the arrow keys move one sentence at a time.

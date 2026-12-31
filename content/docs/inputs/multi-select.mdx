@@ -1,0 +1,38 @@
+---
+title: Multi Select
+description: "A React multi select combobox for people. The face you pick flies from its row into the field, an email that isn't on the list becomes an invite, and Backspace asks before it removes."
+when: "Use it to pick several people or invite new ones. To pick one from a long list, use `combobox` instead."
+keywords: ["combobox", "people picker", "chips", "invite by email", "share", "assignees", "multiple select"]
+aka: ["multi select combobox", "multi select dropdown", "people picker"]
+icon: UsersRound
+full: false
+---
+
+import MultiSelect from "@/components/kokonutui/multi-select";
+
+<Preview link="multi-select">
+    <MultiSelect />
+</Preview>
+
+## Usage
+
+Pass your people, and read the picks from `onValueChange`. Someone typed in by hand comes with `invited: true` and their email as `value`.
+
+```tsx
+import MultiSelect from "@/components/kokonutui/multi-select";
+
+<MultiSelect
+  defaultValue={[]}
+  label="Assign to"
+  onValueChange={(people) => {
+    setAssignees(people.filter((person) => !person.invited));
+    setInvites(people.filter((person) => person.invited));
+  }}
+  people={team.map((user) => ({
+    value: user.id,
+    label: user.name,
+    detail: user.email,
+    image: user.avatarUrl,
+  }))}
+/>
+```

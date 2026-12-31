@@ -24,7 +24,7 @@ const BARS = [
 
 type Frame = Pick<
   AICodeRunProps,
-  "code" | "stdout" | "bars" | "answer" | "activeLine" | "duration"
+  "code" | "stdout" | "headline" | "bars" | "answer" | "activeLine" | "duration"
 > & { status: CodeRunStatus };
 
 /** The code as a model writes it, a line at a time. */
@@ -54,6 +54,7 @@ const SCRIPTS: Record<"ok" | "error", Frame[]> = {
       status: "done",
       code: CODE,
       stdout: "52,300 in Oct",
+      headline: "October, $52,300",
       bars: BARS,
       duration: 2.4,
       answer: "October was your best month yet: $52.3k, up 16% on September.",
