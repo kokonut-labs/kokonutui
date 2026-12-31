@@ -46,7 +46,7 @@
         "playwright-core": "1.56.1",
         "typescript": "^5.9.3",
         "ultracite": "7.0.8",
-        "vibegarden": "^0.6.21",
+        "vibegarden": "^0.6.22",
       },
     },
   },
@@ -1003,7 +1003,7 @@
 
     "vfile-message": ["vfile-message@4.0.4", "", { "dependencies": { "@types/unist": "^3.0.0", "unist-util-stringify-position": "^4.0.0" } }, "sha512-66ycRswIkNmHH9PHku7ADtv5RVwgIrOcuv3J8Svz6h4qgGRrKVa+9/neuKyJZUXyOpYwLTvS+whZ4R2urHHgQg=="],
 
-    "vibegarden": ["vibegarden@0.6.21", "", { "dependencies": { "typescript": "^6.0.3" }, "bin": { "vibegarden": "bin/vibegarden.mjs" } }, "sha512-p2f1L3pFHuRWFIU1QJOXQgQJ5TLbSvylzjB8ciKphFriv6qRa9xd37Qftht24JxTWiRygGT5dW1OdbmYmg9zRQ=="],
+    "vibegarden": ["vibegarden@0.6.22", "", { "dependencies": { "typescript": "^6.0.3" }, "bin": { "vibegarden": "bin/vibegarden.mjs" } }, "sha512-ZpDTguvQygDWOM96HbwQvDG3aLDOhY1lQBnBZmgpjQjcmIlEg8bptDbHj3svysHxAokptQuLOAn/AGEGA3Pd5w=="],
 
     "walk-up-path": ["walk-up-path@4.0.0", "", {}, "sha512-3hu+tD8YzSLGuFYtPRb48vdhKMi0KQV5sn+uWr8+7dMEq/2G/dtLrdDinkLjqq5TIbIBjYJ4Ax/n3YiaW7QM8A=="],
 
