@@ -1,0 +1,12 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Kokonut UI",
+  "description": "Open-source React components for app interfaces and AI chat, built with Tailwind CSS v4 and Motion. A shadcn/ui registry: the shadcn CLI copies each component's source into the project.",
+  "folders": ["content/docs", "plugins/kokonutui"],
+  "rules": [
+    "Install a component with the shadcn CLI, for example `npx shadcn@latest add @kokonutui/ai-prompt`. There is no Kokonut UI npm package to install or import from.",
+    "Import an installed component from `@/components/kokonutui/<name>`, as a default import.",
+    "The project needs Tailwind CSS v4, shadcn/ui and the `@kokonutui` registry in `components.json`.",
+    "Components show demo data when used without props. Pass props to show real data."
+  ]
+}
